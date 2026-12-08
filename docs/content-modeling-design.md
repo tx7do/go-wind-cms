@@ -1,7 +1,7 @@
 # 内容建模（Content Modeling）设计方案
 
-> 状态：**待评审，未实现**
-> 对应审计缺口：A1（README 声称"可视化自定义内容模型，支持文本、数字、富文本、图片、文件、关联等字段类型"，全栈缺失）
+> 状态：**基础层已落地**（2026-08-22 设计定稿；content_model / content_model_translation / field_definition / field_definition_translation 四实体、Category 绑定与 `ValidateValues` 校验挂点已实现并验证——ent schema 见 `backend/app/core/service/internal/data/ent/schema/`；后续 Components/可重复/动态区扩展见 [content-modeling-components-design.md](./content-modeling-components-design.md)，其切片账本为准）
+> 对应审计缺口：A1（README 声称"可视化自定义内容模型，支持文本、数字、富文本、图片、文件、关联等字段类型"）——数据层与校验已闭环；「可视化」编辑器与管理页 UI 为后续切片
 > 日期：2026-08-22
 
 ## 1. 背景与现状
