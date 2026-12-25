@@ -226,7 +226,13 @@ interface HeaderContentProps {
   isDark: boolean;
   onToggleTheme: (event?: React.MouseEvent<HTMLElement>) => void;
   onOpenSettings: () => void;
-  menuData: any[];
+  menuData: Array<{
+    path?: string;
+    name?: string;
+    label?: string;
+    icon?: unknown;
+    children?: HeaderContentProps['menuData'];
+  }>;
   widgetConfig: {
     fullscreen: boolean;
     globalSearch: boolean;
@@ -344,7 +350,6 @@ export const HeaderContent = ({
     navigate,
     t,
     tRoutes,
-    i18n.language,
     breadcrumbPreferences?.showIcon,
     breadcrumbPreferences?.showHome,
   ]);
@@ -739,10 +744,20 @@ export const HeaderContent = ({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [searchHistory, setSearchHistory] = useState<{title: string; path: string; icon?: string}[]>([]);
-
   const SEARCH_HISTORY_KEY = 'menu_search_history';
   const SEARCH_HISTORY_MAX = 5;
+
+  const readSearchHistory = (): {title: string; path: string; icon?: string}[] => {
+    try {
+      const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+      return raw ? (JSON.parse(raw) as {title: string; path: string; icon?: string}[]) : [];
+    } catch (error) {
+      console.error('load search history failed:', error);
+      return [];
+    }
+  };
+
+  const [searchHistory, setSearchHistory] = useState<{title: string; path: string; icon?: string}[]>(readSearchHistory);
 
   // 菜单标题翻译：与面包屑（tRoutes(title)）同语义——i18next 对 'routes:xxx' /
   // 'menu:xxx' 形态的 key 自动按「命名空间:键」解析，无需剥前缀
@@ -753,7 +768,7 @@ export const HeaderContent = ({
   const searchableMenus = useMemo(() => {
     const excluded = ['/login', '/401', '/403', '/404', '/500'];
     const out: { title: string; path: string; icon?: string }[] = [];
-    const walk = (items: any[]) => {
+    const walk = (items: HeaderContentProps['menuData']) => {
       for (const item of items) {
         if (item.children?.length) {
           walk(item.children);
@@ -820,18 +835,8 @@ export const HeaderContent = ({
     [searchQuery, localResults, semanticResults, searchHistory],
   );
 
-  const loadSearchHistory = () => {
-    try {
-      const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
-      setSearchHistory(raw ? JSON.parse(raw) : []);
-    } catch (error) {
-      console.error('load search history failed:', error);
-      setSearchHistory([]);
-    }
-  };
-
-  useEffect(() => {
-    loadSearchHistory();
+  const loadSearchHistory = useCallback(() => {
+    setSearchHistory(readSearchHistory());
   }, []);
 
   const saveSearchHistory = (list: {title: string; path: string; icon?: string}[]) => {
@@ -887,7 +892,7 @@ export const HeaderContent = ({
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [widgetConfig.globalSearch, shortcutEnabled, searchShortcutEnabled]);
+  }, [widgetConfig.globalSearch, shortcutEnabled, searchShortcutEnabled, loadSearchHistory]);
 
   return (
     <div
@@ -960,7 +965,7 @@ export const HeaderContent = ({
                 }
               : undefined
           }
-          items={breadcrumbItems.map((item, _index) => ({
+          items={breadcrumbItems.map((item) => ({
             key: item.key,
             title: item.onClick ? (
               <a
@@ -1284,7 +1289,7 @@ export const HeaderContent = ({
             content={inboxContent}
             trigger="click"
             placement="bottomRight"
-            styles={{ body: { padding: '10px 10px 6px' } } as any}
+            styles={{ content: { padding: '10px 10px 6px' } }}
           >
             <Badge count={unreadCount} size="small" offset={[0, 4]}>
               <Tooltip title={t('header.notification')}>

@@ -1,5 +1,5 @@
 import { useMemo, useCallback, useState } from 'react';
-import { Menu } from 'antd';
+import { Menu, type MenuProps } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -8,8 +8,17 @@ import { getIconFromName } from '../../utils/iconResolver';
 import ControlPanel from './ControlPanel';
 import './SiderMenu.style.less';
 
+interface SiderMenuItem {
+  path?: string;
+  key?: string;
+  icon?: string;
+  name?: string;
+  label?: string;
+  children?: SiderMenuItem[];
+}
+
 interface SiderMenuProps {
-  menuData: any[];
+  menuData: SiderMenuItem[];
   isMobile: boolean;
   isDark: boolean;
   openKeys: string[];
@@ -26,7 +35,7 @@ export const Index = ({
   onOpenChange,
 }: SiderMenuProps) => {
   const navigate = useNavigate();
-  const { i18n, t } = useTranslation();
+  const { t } = useTranslation();
   const { t: tRoutes } = useTranslation('routes');
 
   const preferences = usePreferencesStore((state) => state.preferences);
@@ -70,16 +79,16 @@ export const Index = ({
       return t(label, label);
     };
 
-    const transformItem = (items: any[]): any[] => {
+    const transformItem = (items: SiderMenuItem[]): NonNullable<MenuProps['items']> => {
       return items.map((item) => ({
-        key: item.path || item.key,
+        key: item.path || item.key || '',
         icon: getIconFromName(item.icon),
         label: translateLabel(item.name || item.label), // 翻译标题
         children: item.children ? transformItem(item.children) : undefined,
       }));
     };
     return transformItem(menuData);
-  }, [menuData, t, i18n.language]); // 添加 i18n.language 依赖，语言切换时重新翻译
+  }, [menuData, t, tRoutes]);
 
   // 菜单点击
   const handleMenuClick = useCallback(

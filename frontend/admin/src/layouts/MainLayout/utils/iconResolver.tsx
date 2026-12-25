@@ -18,9 +18,9 @@ export const getIconFromName = (iconName?: string): React.ReactNode => {
   }
 
   // 向后兼容：Ant Design 图标
-  const IconComponent = (Icons as any)[iconName];
-  if (IconComponent) {
-    return React.createElement(IconComponent);
+  const IconComponent = (Icons as Record<string, unknown>)[iconName];
+  if (typeof IconComponent === 'function' || (typeof IconComponent === 'object' && IconComponent !== null)) {
+    return React.createElement(IconComponent as React.ComponentType);
   }
 
   return null;

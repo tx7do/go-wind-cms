@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback, useEffect } from 'react';
+import { useMemo, useState, useCallback, useEffect, type ComponentProps } from 'react';
 import { useLocation } from 'react-router-dom';
 import { PageContainer as ProPageContainer } from '@ant-design/pro-components';
 import { Skeleton, Alert, Button, Space } from 'antd';
@@ -13,7 +13,7 @@ import { usePreferencesStore } from '@/core/preferences/store';
 import { useBreadcrumb } from './hooks/useBreadcrumb';
 import { usePageTitle } from './hooks/usePageTitle';
 import { checkPagePermission } from './utils/permission';
-import type { PageContainerProps } from './types';
+import type { BreadcrumbItem, PageContainerProps } from './types';
 import './PageContainer.style.css'; // 引入样式文件
 
 /**
@@ -37,9 +37,6 @@ export const PageContainer = ({
   loading,
   loadingContent,
   content,
-  contentPadding = true,
-  contentClassName,
-  keepAlive,
   pageKey: customPageKey,
   showRefresh,
   onRefresh,
@@ -123,10 +120,10 @@ export const PageContainer = ({
 
   // 全屏时隐藏面包屑和标题
   const effectiveBreadcrumb = isFullscreen ? false : breadcrumb;
-  const effectiveHeader = isFullscreen ? false : header;
+  const effectiveHeader = isFullscreen ? undefined : (header as ComponentProps<typeof ProPageContainer>['header']);
 
   // 渲染面包屑项
-  const renderBreadcrumbItems = useCallback((items: any[], styleType: string) => {
+  const renderBreadcrumbItems = useCallback((items: BreadcrumbItem[], styleType: string) => {
     return items.map((item) => ({
       title: (
         <span
@@ -216,7 +213,7 @@ export const PageContainer = ({
         className="mt-4"
       />
     );
-  }, [forbiddenFallback]);
+  }, [forbiddenFallback, t]);
 
   // 渲染加载状态
   const renderLoading = useMemo(() => {
@@ -244,8 +241,8 @@ export const PageContainer = ({
     return (
       <ProPageContainer
         ghost={ghost}
-        header={effectiveHeader === false ? undefined : (effectiveHeader as any)}
-        title={effectiveHeader === false ? undefined : pageTitle}
+        header={effectiveHeader}
+        title={isFullscreen ? undefined : pageTitle}
         breadcrumb={breadcrumbConfig}
         extra={actionButtons ? <Space>{actionButtons}</Space> : extra}
         style={fullscreenStyles}
@@ -261,8 +258,8 @@ export const PageContainer = ({
     return (
       <ProPageContainer
         ghost={ghost}
-        header={effectiveHeader === false ? undefined : (effectiveHeader as any)}
-        title={effectiveHeader === false ? undefined : pageTitle}
+        header={effectiveHeader}
+        title={isFullscreen ? undefined : pageTitle}
         breadcrumb={breadcrumbConfig}
         extra={actionButtons ? <Space>{actionButtons}</Space> : extra}
         style={fullscreenStyles}
@@ -278,8 +275,8 @@ export const PageContainer = ({
     <ProPageContainer
       className="page-container-root"
       ghost={ghost}
-      header={effectiveHeader === false ? undefined : (effectiveHeader as any)}
-      title={effectiveHeader === false ? undefined : pageTitle}
+      header={effectiveHeader}
+      title={isFullscreen ? undefined : pageTitle}
       breadcrumb={breadcrumbConfig}
       extra={actionButtons ? <Space>{actionButtons}</Space> : extra}
       footer={footer}

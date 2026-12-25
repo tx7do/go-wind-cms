@@ -11,7 +11,7 @@ interface UseBreadcrumbOptions {
   manual?: BreadcrumbItem[] | false;
 
   /** 当前路由对象（用于获取 meta 信息） */
-  route?: any;
+  route?: { meta?: { title?: string } } | null;
 
   /** 是否显示首页图标 */
   showHomeIcon?: boolean;
@@ -30,13 +30,8 @@ export const useBreadcrumb = ({
   const matches = useMatches();
   const { t } = useI18n('common');
 
-  // 手动传入优先
-  if (manual === false) return false;
-  if (manual?.length) return manual;
-
-  // 自动计算：基于 react-router-dom useMatches
-
-  return useMemo(() => {
+  // 自动计算：基于 react-router-dom useMatches（必须在任何提前返回前调用 Hook）
+  const autoItems = useMemo(() => {
     // 类型定义：为 handle 扩展类型
     type MatchWithHandle = {
       pathname: string;
@@ -45,9 +40,9 @@ export const useBreadcrumb = ({
       handle?: {
         title?: string;
         icon?: string;
-        [key: string]: any;
+        [key: string]: unknown;
       };
-      [key: string]: any;
+      [key: string]: unknown;
     };
 
     const typedMatches = matches as MatchWithHandle[];
@@ -85,5 +80,11 @@ export const useBreadcrumb = ({
     }
 
     return items;
-  }, [matches, route?.meta?.title, navigate, showHomeIcon, showIcon]);
+  }, [matches, route?.meta?.title, navigate, showHomeIcon, showIcon, t]);
+
+  // 手动传入优先
+  if (manual === false) return false;
+  if (manual?.length) return manual;
+
+  return autoItems;
 };

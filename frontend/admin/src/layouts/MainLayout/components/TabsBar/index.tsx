@@ -148,7 +148,12 @@ export const Index = () => {
 
   // 当前标签
   const currentTab = useMemo(() => {
-    const lastMatch = matches.at(-1) as any;
+    const lastMatch = matches.at(-1) as
+      | {
+          handle?: { title?: string; icon?: string; hideInTab?: boolean };
+          data?: { title?: string; icon?: string; hideInTab?: boolean };
+        }
+      | undefined;
     const rawTitle = lastMatch?.handle?.title || lastMatch?.data?.title || t('unknownPage');
 
     // 翻译标题
@@ -218,7 +223,7 @@ export const Index = () => {
       ),
       closable: tab.closable,
     }));
-  }, [tabs, tabbarConfig.showIcon, i18n.language, translateTitle]);
+  }, [tabs, tabbarConfig.showIcon]);
 
   // 处理标签切换
   const handleTabChange = useCallback(
@@ -483,11 +488,14 @@ export const Index = () => {
 
   // 自定义渲染 TabBar，添加右键菜单和拖拽功能
   const renderTabBar: TabsProps['renderTabBar'] = useCallback(
-    (props: any, DefaultTabBar: React.ComponentType<any>) => {
+    (props, DefaultTabBar) => {
       // 如果启用了拖拽，添加拖拽相关的事件处理
       if (tabbarConfig.draggable) {
+        const DraggableTabBar = DefaultTabBar as React.ComponentType<
+          typeof props & React.HTMLAttributes<HTMLElement>
+        >;
         return (
-          <DefaultTabBar
+          <DraggableTabBar
             {...props}
             onDragStart={(e: React.DragEvent) => {
               const target = e.target as HTMLElement;
