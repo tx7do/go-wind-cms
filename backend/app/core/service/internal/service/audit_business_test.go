@@ -758,3 +758,10 @@ func TestAiKnowledgeNilRequestGuards(t *testing.T) {
 		t.Fatal("AiConversationService.Update(nil) should return 400 instead of panicking")
 	}
 }
+
+func TestNotificationChannelDeleteValidation(t *testing.T) {
+	svc := &NotificationChannelService{log: testLogger()}
+	if _, err := svc.Delete(context.Background(), nil); err == nil {
+		t.Fatal("Delete(nil) should fail with 400")
+	}
+}

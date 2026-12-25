@@ -117,11 +117,12 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 		return nil, adminV1.ErrorForbidden("no permission to update system role")
 	}
 
-	// 保护角色字段不可修改
+	// 保护角色字段不可修改（兼顾 snake_case 与 camelCase）
 	if r.GetIsProtected() {
 		if len(req.GetUpdateMask().Paths) > 0 {
 			req.GetUpdateMask().Paths = sliceutil.FilterBlacklist(req.GetUpdateMask().Paths, []string{
 				"is_protected",
+				"isProtected",
 				"type",
 				"status",
 				"code",

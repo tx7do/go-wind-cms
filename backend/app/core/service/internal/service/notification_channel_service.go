@@ -102,7 +102,7 @@ func (s *NotificationChannelService) Create(ctx context.Context, req *notifyV1.C
 	if err != nil {
 		return nil, err
 	}
-
+	s.sanitizeSettings(created)
 	return created, nil
 }
 
@@ -144,6 +144,9 @@ func (s *NotificationChannelService) Update(ctx context.Context, req *notifyV1.U
 }
 
 func (s *NotificationChannelService) Delete(ctx context.Context, req *notifyV1.DeleteNotificationChannelRequest) (*emptypb.Empty, error) {
+	if req == nil || req.GetId() == 0 {
+		return nil, errors.BadRequest("NOTIFICATION_CHANNEL", "id is required")
+	}
 	if err := requireNotificationPlatformContext(ctx, "notification channels"); err != nil {
 		return nil, err
 	}
