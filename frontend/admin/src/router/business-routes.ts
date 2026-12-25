@@ -10,6 +10,6 @@ const modulesRoutes = import.meta.glob<AppRouteObject[][]>('./modules/**/*.tsx',
 // 而 index.tsx 会 eager glob 全部页面模块，页面反向引用会形成循环依赖
 export const businessRoutes: AppRouteObject[] = Object.values(modulesRoutes).flatMap((module) => {
   // 模块可能导出 default 或具名导出 (如 dashboardRoutes)
-  const routes = (module as any).default || Object.values(module)[0];
+  const routes = (module as { default?: AppRouteObject[] }).default || Object.values(module)[0];
   return Array.isArray(routes) ? routes : [];
 });

@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { RouterProvider } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { RouterProvider, type RouterProviderProps } from 'react-router-dom';
 
 import { createAccessibleRouter } from '@/core/router/factory';
 import { AccessibleRoutesContext } from '@/core/router';
@@ -46,7 +46,7 @@ const rawPageModules = import.meta.glob('../pages/app/**/*.tsx', { eager: true }
 // 所以 pageMap 键也应该是 "/dashboard" 格式（去掉 /pages/app 前缀）
 const pageMap: ComponentRecordType = {};
 for (const [globPath, module] of Object.entries(rawPageModules)) {
-  const mod = module as any;
+  const mod = module as { default?: ComponentRecordType[string] };
   const Component = mod?.default || mod;
   if (typeof Component === 'function') {
     // globPath: "../pages/app/dashboard/index.tsx"
@@ -88,9 +88,17 @@ export const allRoutes: AppRouteObject[] = [
 ];
 
 export const AppRouter = () => {
-  const [routerBundle, setRouterBundle] = useState<{ router: any; routes: AppRouteObject[] } | null>(null);
+  const [routerBundle, setRouterBundle] = useState<{
+    router: RouterProviderProps['router'];
+    routes: AppRouteObject[];
+  } | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const auth = useAuth();
+  const authRef = useRef(auth);
+  useEffect(() => {
+    authRef.current = auth;
+  }, [auth]);
   const { accessToken } = useAuthStore();
   const accessMode = usePreferencesStore((s) => s.preferences.app.accessMode);
   const { t } = useI18n('common');
@@ -112,10 +120,8 @@ export const AppRouter = () => {
         // 对齐 Vue 版 setupAccessGuard：权限码获取 + 字典预加载
         if (isAuthenticated) {
           try {
-            const auth = useAuth();
-
             // 获取用户权限码（角色 + 权限码，首次会调 API）；失败=认证失效走登出
-            await auth.getUserPermissionCodes();
+            await authRef.current.getUserPermissionCodes();
           } catch (authErr) {
             // 认证失败（token 过期/无效）：forceLogout 已在拦截器中被调用
             // 清除 userStore 防止脏数据

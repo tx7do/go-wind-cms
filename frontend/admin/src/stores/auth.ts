@@ -169,8 +169,9 @@ export const useAuthStore = create<AuthState>()(
 
           const now = Date.now();
           await applySuccessfulLogin(set, response, now, onSuccess);
-        } catch (err: any) {
-          const errorMsg = err?.message || i18next.t('auth:loginFailed');
+        } catch (err: unknown) {
+          const errorMsg =
+            err instanceof Error && err.message ? err.message : i18next.t('auth:loginFailed');
           // 登录失败时清除任何可能被部分写入的认证状态（含空 token / 未来 expiry / MFA 状态），
           // 避免脏数据残留导致后续鉴权误判。
           set({
@@ -202,8 +203,9 @@ export const useAuthStore = create<AuthState>()(
           // MFA 验证成功后清掉挑战态，复用登录成功流程存 token / 拉用户信息 / 跳转。
           set({ mfaOperationId: null });
           await applySuccessfulLogin(set, response, Date.now(), onSuccess);
-        } catch (err: any) {
-          const errorMsg = err?.message || i18next.t('auth:mfaVerifyFailed');
+        } catch (err: unknown) {
+          const errorMsg =
+            err instanceof Error && err.message ? err.message : i18next.t('auth:mfaVerifyFailed');
           set({ error: errorMsg, mfaOperationId: null });
           throw err;
         } finally {
@@ -213,7 +215,8 @@ export const useAuthStore = create<AuthState>()(
 
       // 登出（主动，调后端接口）
       // 清除状态后由 React 组件响应状态变化自然重定向
-      logout: async (_redirect = true) => {
+      logout: async (redirect = true) => {
+        void redirect;
         stopRefreshTimer();
         disconnectSSEServer();
         try {

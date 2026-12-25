@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { matchRoutes } from 'react-router-dom';
+import { matchRoutes, type RouteObject } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { usePreferencesStore } from '@/core/preferences/store';
@@ -39,14 +39,16 @@ export function useDocumentTitle(
     const updateTitle = () => {
       const pathname = router.state?.location?.pathname;
       if (!pathname) return;
-      // meta 是本仓路由对象的自定义字段，react-router 类型不含它——定向 any
-      const matches = matchRoutes(routes as any, pathname) ?? [];
+      const matches = matchRoutes(routes as RouteObject[], pathname) ?? [];
       const titleMeta = [...matches]
         .reverse()
-        .find((match) => typeof match.route?.meta?.title === 'string')?.route
-        ?.meta?.title as string | undefined;
-      if (titleMeta) {
-        document.title = `${translateRouteTitle(titleMeta, tMenu)} - ${
+        .find((match) => {
+          const meta = (match.route as AppRouteObject | undefined)?.meta;
+          return typeof meta?.title === 'string';
+        })?.route as AppRouteObject | undefined;
+      const titleKey = titleMeta?.meta?.title as string | undefined;
+      if (titleKey) {
+        document.title = `${translateRouteTitle(titleKey, tMenu)} - ${
           appName || import.meta.env.VITE_APP_TITLE || ''
         }`;
       } else {
