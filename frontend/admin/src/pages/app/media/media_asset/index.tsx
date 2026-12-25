@@ -86,7 +86,9 @@ const MediaAssetList = () => {
       console.error('上传媒体资源失败', error);
       try {
         onError?.(error, file);
-      } catch {}
+      } catch (callbackErr) {
+        console.warn('上传错误回调执行失败', callbackErr);
+      }
       const dupHint =
         error instanceof Error ? error.message : String(error ?? '');
       if (dupHint.includes('duplicate of media asset')) {

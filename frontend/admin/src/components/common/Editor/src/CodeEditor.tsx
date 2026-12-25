@@ -111,6 +111,7 @@ const CodeEditor: React.FC<CodeEditorProps> = ({
         const detectedKey = typeof detected === 'string' ? detected.toLowerCase() : '';
         return languageMap[detectedKey] || 'plaintext';
       } catch (error) {
+        console.warn('代码语言自动检测失败', error);
         return language || 'plaintext';
       }
     },
