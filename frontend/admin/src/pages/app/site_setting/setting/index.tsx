@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { siteservicev1_SiteSetting } from '@/api/generated/admin/service/v1';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import ListTable from '@/components/common/ListTable';
@@ -28,7 +29,7 @@ const SiteSettingList = () => {
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [editingRow, setEditingRow] = useState<any>(null);
+  const [editingRow, setEditingRow] = useState<siteservicev1_SiteSetting | null>(null);
 
   const deleteMutation = useDeleteSiteSetting({
     onSuccess: () => {
@@ -41,7 +42,7 @@ const SiteSettingList = () => {
     },
   });
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<siteservicev1_SiteSetting>[] = [
     {
       title: t('label'),
       dataIndex: 'label',
@@ -65,8 +66,8 @@ const SiteSettingList = () => {
         showSearch: true,
       },
       render: (_, record) => (
-        <Tag color={getTypeColor(record.type)}>
-          {getTypeLabel(t, record.type)}
+        <Tag color={getTypeColor(record.type ?? '')}>
+          {getTypeLabel(t, record.type ?? '')}
         </Tag>
       ),
     },
@@ -113,7 +114,7 @@ const SiteSettingList = () => {
   return (
     <>
       <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-        <ListTable<any>
+        <ListTable<siteservicev1_SiteSetting>
           actionRef={actionRef}
           columns={columns}
           headerTitle={t('settingList')}

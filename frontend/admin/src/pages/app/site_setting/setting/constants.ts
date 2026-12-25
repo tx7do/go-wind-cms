@@ -2,7 +2,7 @@
  * 站点配置模块常量（类型枚举展示）
  */
 
-type TFn = (key: string, options?: Record<string, any>) => string;
+type TFn = (key: string, options?: Record<string, unknown>) => string;
 
 const SETTING_TYPE_COLOR_MAP: Record<string, string> = {
   SETTING_TYPE_TEXT: 'blue',

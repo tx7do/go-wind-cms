@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { siteservicev1_Site } from '@/api/generated/admin/service/v1';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import ListTable from '@/components/common/ListTable';
@@ -28,7 +29,7 @@ const SiteList = () => {
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [editingSite, setEditingSite] = useState<any>(null);
+  const [editingSite, setEditingSite] = useState<siteservicev1_Site | null>(null);
 
   const deleteMutation = useDeleteSite({
     onSuccess: () => {
@@ -41,7 +42,7 @@ const SiteList = () => {
     },
   });
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<siteservicev1_Site>[] = [
     {
       title: t('name'),
       dataIndex: 'name',
@@ -63,8 +64,8 @@ const SiteList = () => {
         options: statusOptions(t),
       },
       render: (_, record) => (
-        <Tag color={getStatusColor(record.status)}>
-          {getStatusLabel(t, record.status)}
+        <Tag color={getStatusColor(record.status ?? '')}>
+          {getStatusLabel(t, record.status ?? '')}
         </Tag>
       ),
     },
@@ -83,7 +84,7 @@ const SiteList = () => {
     {
       title: t('isDefault'),
       dataIndex: 'isDefault',
-      render: (_, record) => getBoolLabel(t, record.isDefault),
+      render: (_, record) => getBoolLabel(t, Boolean(record.isDefault)),
     },
     {
       title: t('action'),
@@ -123,7 +124,7 @@ const SiteList = () => {
   return (
     <>
       <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-        <ListTable<any>
+        <ListTable<siteservicev1_Site>
           actionRef={actionRef}
           columns={columns}
           headerTitle={t('siteList')}

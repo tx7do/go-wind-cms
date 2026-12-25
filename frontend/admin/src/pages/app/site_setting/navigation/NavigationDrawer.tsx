@@ -22,7 +22,7 @@ import { locationOptions } from './constants';
 interface NavigationDrawerProps {
   open: boolean;
   mode: 'create' | 'edit';
-  data?: any;
+  data?: siteservicev1_Navigation | null;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -55,7 +55,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           new PaginationQuery({ orderBy: ['sortOrder'] }),
         );
         setLanguageOptions(
-          resp.items?.map((lang: any) => ({
+          resp.items?.map((lang: { nativeName?: string; languageCode?: string }) => ({
             label: lang.nativeName || lang.languageCode || '',
             value: lang.languageCode || '',
           })) || [],
@@ -109,10 +109,10 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   // 提交表单
   // 导航项（items）由独立的导航项子表管理 CRUD，此抽屉仅处理导航自身字段；
   // payload 不含 items，避免整体替换语义误清空子项。
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
-      const payload: Record<string, any> = {
+      const payload: Record<string, unknown> = {
         name: values.name,
         location: values.location,
         locale: values.locale,
@@ -125,7 +125,8 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
         await createMutation.mutateAsync({ data: payload as unknown as siteservicev1_Navigation });
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error('save navigation failed:', error);
       return false;
     } finally {
       setConfirmLoading(false);

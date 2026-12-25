@@ -2,7 +2,7 @@
  * 站点模块常量（状态枚举展示）
  */
 
-type TFn = (key: string, options?: Record<string, any>) => string;
+type TFn = (key: string, options?: Record<string, unknown>) => string;
 
 const STATUS_COLOR_MAP: Record<string, string> = {
   SITE_STATUS_ACTIVE: 'blue',

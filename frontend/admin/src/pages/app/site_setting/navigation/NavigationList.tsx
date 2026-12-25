@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { siteservicev1_Navigation } from '@/api/generated/admin/service/v1';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import ListTable from '@/components/common/ListTable';
@@ -40,7 +41,7 @@ const NavigationList: React.FC<NavigationListProps> = ({
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [editingRow, setEditingRow] = useState<any>(null);
+  const [editingRow, setEditingRow] = useState<siteservicev1_Navigation | null>(null);
 
 
   const deleteMutation = useDeleteNavigation({
@@ -54,7 +55,7 @@ const NavigationList: React.FC<NavigationListProps> = ({
     },
   });
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<siteservicev1_Navigation>[] = [
     {
       title: t('name'),
       dataIndex: 'name',
@@ -68,8 +69,8 @@ const NavigationList: React.FC<NavigationListProps> = ({
         options: locationOptions(t),
       },
       render: (_, record) => (
-        <Tag color={getLocationColor(record.location)}>
-          {getLocationLabel(t, record.location)}
+        <Tag color={getLocationColor(record.location ?? '')}>
+          {getLocationLabel(t, record.location ?? '')}
         </Tag>
       ),
     },
@@ -80,7 +81,7 @@ const NavigationList: React.FC<NavigationListProps> = ({
     {
       title: t('isActive'),
       dataIndex: 'isActive',
-      render: (_, record) => getBoolLabel(t, record.isActive),
+      render: (_, record) => getBoolLabel(t, Boolean(record.isActive)),
     },
     {
       title: t('createdAt'),
@@ -131,7 +132,7 @@ const NavigationList: React.FC<NavigationListProps> = ({
         className="page-container-content"
         style={{ padding: '0 4px', height: '100%', display: 'flex', flexDirection: 'column' }}
       >
-        <ListTable<any>
+        <ListTable<siteservicev1_Navigation>
           actionRef={actionRef}
           columns={columns}
           headerTitle={t('moduleName')}
@@ -201,13 +202,14 @@ const NavigationList: React.FC<NavigationListProps> = ({
           scroll={{ y: tableScrollY }}
           onRow={(record) => ({
             onClick: () => {
-              if (typeof record.id === 'number') {
-                onNavigationSelect(record.id);
+              const idNum = Number(record.id);
+              if (Number.isFinite(idNum) && idNum > 0) {
+                onNavigationSelect(idNum);
               }
             },
             style: { cursor: 'pointer' },
             className:
-              record.id === currentNavigationId
+              currentNavigationId !== null && Number(record.id) === currentNavigationId
                 ? 'ant-table-row-selected'
                 : undefined,
           })}

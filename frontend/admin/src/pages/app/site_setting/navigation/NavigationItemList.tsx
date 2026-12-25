@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { siteservicev1_NavigationItem } from '@/api/generated/admin/service/v1';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import ListTable from '@/components/common/ListTable';
@@ -51,7 +52,7 @@ const NavigationItemList: React.FC<NavigationItemListProps> = ({
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [editingRow, setEditingRow] = useState<any>(null);
+  const [editingRow, setEditingRow] = useState<siteservicev1_NavigationItem | null>(null);
 
   const deleteMutation = useDeleteNavigationItem({
     onSuccess: () => {
@@ -69,7 +70,7 @@ const NavigationItemList: React.FC<NavigationItemListProps> = ({
     actionRef.current?.reload();
   }, [navigationId]);
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<siteservicev1_NavigationItem>[] = [
     {
       title: t('title'),
       dataIndex: 'title',
@@ -104,8 +105,8 @@ const NavigationItemList: React.FC<NavigationItemListProps> = ({
         options: linkTypeOptions(t),
       },
       render: (_, record) => (
-        <Tag color={getLinkTypeColor(record.linkType)}>
-          {getLinkTypeLabel(t, record.linkType)}
+        <Tag color={getLinkTypeColor(record.linkType ?? '')}>
+          {getLinkTypeLabel(t, record.linkType ?? '')}
         </Tag>
       ),
     },
@@ -113,13 +114,13 @@ const NavigationItemList: React.FC<NavigationItemListProps> = ({
       title: t('isOpenNewTab'),
       dataIndex: 'isOpenNewTab',
       width: 90,
-      render: (_, record) => getBoolLabel(t, record.isOpenNewTab),
+      render: (_, record) => getBoolLabel(t, Boolean(record.isOpenNewTab)),
     },
     {
       title: t('isInvalid'),
       dataIndex: 'isInvalid',
       width: 90,
-      render: (_, record) => getBoolLabel(t, record.isInvalid),
+      render: (_, record) => getBoolLabel(t, Boolean(record.isInvalid)),
     },
     {
       title: t('createdAt'),
@@ -171,7 +172,7 @@ const NavigationItemList: React.FC<NavigationItemListProps> = ({
         style={{ padding: '0 4px', height: '100%', display: 'flex', flexDirection: 'column' }}
       >
         {navigationId ? (
-          <ListTable<any>
+          <ListTable<siteservicev1_NavigationItem>
             actionRef={actionRef}
             columns={columns}
             headerTitle={t('itemList')}

@@ -25,7 +25,7 @@ import { typeOptions } from './constants';
 interface SiteSettingDrawerProps {
   open: boolean;
   mode: 'create' | 'edit';
-  data?: any;
+  data?: siteservicev1_SiteSetting | null;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -84,7 +84,7 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
           new PaginationQuery({ orderBy: ['sortOrder'] }),
         );
         setLanguageOptions(
-          resp.items?.map((lang: any) => ({
+          resp.items?.map((lang: { nativeName?: string; languageCode?: string }) => ({
             label: lang.nativeName || lang.languageCode || '',
             value: lang.languageCode || '',
           })) || [],
@@ -100,7 +100,7 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
   useEffect(() => {
     if (open && mode === 'edit' && data) {
       setTimeout(() => {
-        let value: any = data.value;
+        let value: unknown = data.value;
         if (data.type === 'SETTING_TYPE_NUMBER') {
           value = data.value === '' || data.value == null ? undefined : Number(data.value);
         } else if (data.type === 'SETTING_TYPE_BOOLEAN') {
@@ -152,12 +152,12 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
 
       // optionsJson 是 options 的字符串桥接（前端编辑用），提交前还原回 options 对象
-      const payload: Record<string, any> = {
+      const payload: Record<string, unknown> = {
         siteId: values.siteId,
         type: values.type,
         key: values.key,
@@ -169,7 +169,7 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
         description: values.description,
         isRequired: values.isRequired ?? false,
         options: values.type === 'SETTING_TYPE_SELECT'
-          ? parseOptionsJson(values.optionsJson ?? '')
+          ? parseOptionsJson(String(values.optionsJson ?? ''))
           : {},
       };
 

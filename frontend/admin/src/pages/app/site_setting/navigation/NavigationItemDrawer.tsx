@@ -20,7 +20,7 @@ import { linkTypeOptions } from './constants';
 interface NavigationItemDrawerProps {
   open: boolean;
   mode: 'create' | 'edit';
-  data?: any;
+  data?: siteservicev1_NavigationItem | null;
   /** 父级导航归属：Create 时由列表上下文注入（当前选中导航），编辑时以行数据为准 */
   navigationId: number | null;
   onClose: () => void;
@@ -89,7 +89,7 @@ const NavigationItemDrawer: React.FC<NavigationItemDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     // 父级导航归属：Create 时由列表上下文注入（当前选中导航），
     // 不在表单渲染；缺则拒绝创建以避免产生无归属的孤儿导航项。
     const parentNavigationId =
@@ -101,7 +101,7 @@ const NavigationItemDrawer: React.FC<NavigationItemDrawerProps> = ({
 
     try {
       setConfirmLoading(true);
-      const payload: Record<string, any> = {
+      const payload: Record<string, unknown> = {
         title: values.title,
         description: values.description,
         icon: values.icon,

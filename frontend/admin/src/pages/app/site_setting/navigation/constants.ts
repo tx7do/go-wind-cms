@@ -2,7 +2,7 @@
  * 导航模块常量（位置/链接类型枚举展示）
  */
 
-type TFn = (key: string, options?: Record<string, any>) => string;
+type TFn = (key: string, options?: Record<string, unknown>) => string;
 
 const LOCATION_COLOR_MAP: Record<string, string> = {
   HEADER: 'geekblue',

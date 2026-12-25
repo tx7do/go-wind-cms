@@ -20,7 +20,7 @@ import { statusOptions } from './constants';
 interface SiteDrawerProps {
   open: boolean;
   mode: 'create' | 'edit';
-  data?: any;
+  data?: siteservicev1_Site | null;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -53,7 +53,7 @@ const SiteDrawer: React.FC<SiteDrawerProps> = ({
           new PaginationQuery({ orderBy: ['sortOrder'] }),
         );
         setLanguageOptions(
-          resp.items?.map((lang: any) => ({
+          resp.items?.map((lang: { nativeName?: string; languageCode?: string }) => ({
             label: lang.nativeName || lang.languageCode || '',
             value: lang.languageCode || '',
           })) || [],
@@ -113,7 +113,7 @@ const SiteDrawer: React.FC<SiteDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
       // 桥接：alternateDomainsText（换行分隔文本）→ alternateDomains（string[]）
@@ -124,7 +124,7 @@ const SiteDrawer: React.FC<SiteDrawerProps> = ({
 
       // 显式白名单构造 payload：row 回填残留（id/updatedBy/createdAt 等）或
       // 表单辅助字段（alternateDomainsText）一旦混入 updateMask，proto 校验会整体拒绝
-      const payload: Record<string, any> = {
+      const payload: Record<string, unknown> = {
         name: values.name,
         slug: values.slug,
         domain: values.domain,
