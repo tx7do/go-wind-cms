@@ -31,9 +31,15 @@ func NewBackupService(
 }
 
 func (s *BackupService) ListBackups(ctx context.Context, req *taskV1.ListBackupsRequest) (*taskV1.ListBackupsResponse, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "backup management"); err != nil {
+		return nil, err
+	}
 	return s.backupArchiveServiceClient.ListBackups(ctx, req)
 }
 
 func (s *BackupService) DownloadBackup(ctx context.Context, req *taskV1.DownloadBackupRequest) (*taskV1.DownloadBackupResponse, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "backup management"); err != nil {
+		return nil, err
+	}
 	return s.backupArchiveServiceClient.DownloadBackup(ctx, req)
 }

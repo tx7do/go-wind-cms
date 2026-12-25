@@ -43,6 +43,9 @@ func (s *MonitorAlertService) GetMonitorAlertRule(ctx context.Context, req *moni
 }
 
 func (s *MonitorAlertService) CreateMonitorAlertRule(ctx context.Context, req *monitorAlertV1.CreateMonitorAlertRuleRequest) (*monitorAlertV1.MonitorAlertRule, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "monitor alert management"); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -57,6 +60,9 @@ func (s *MonitorAlertService) CreateMonitorAlertRule(ctx context.Context, req *m
 }
 
 func (s *MonitorAlertService) UpdateMonitorAlertRule(ctx context.Context, req *monitorAlertV1.UpdateMonitorAlertRuleRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "monitor alert management"); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -71,9 +77,15 @@ func (s *MonitorAlertService) UpdateMonitorAlertRule(ctx context.Context, req *m
 }
 
 func (s *MonitorAlertService) DeleteMonitorAlertRule(ctx context.Context, req *monitorAlertV1.DeleteMonitorAlertRuleRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "monitor alert management"); err != nil {
+		return nil, err
+	}
 	return s.monitorAlertCli.DeleteMonitorAlertRule(ctx, req)
 }
 
 func (s *MonitorAlertService) EvaluateMonitorAlerts(ctx context.Context, req *monitorAlertV1.EvaluateMonitorAlertsRequest) (*monitorAlertV1.EvaluateMonitorAlertsResponse, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "monitor alert management"); err != nil {
+		return nil, err
+	}
 	return s.monitorAlertCli.EvaluateMonitorAlerts(ctx, req)
 }

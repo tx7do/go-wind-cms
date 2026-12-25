@@ -36,17 +36,29 @@ func (s *NotificationRuleService) Get(ctx context.Context, req *notifyV1.GetNoti
 }
 
 func (s *NotificationRuleService) Create(ctx context.Context, req *notifyV1.CreateNotificationRuleRequest) (*notifyV1.NotificationRule, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "notification rule management"); err != nil {
+		return nil, err
+	}
 	return s.ruleCli.Create(ctx, req)
 }
 
 func (s *NotificationRuleService) Update(ctx context.Context, req *notifyV1.UpdateNotificationRuleRequest) (*notifyV1.NotificationRule, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "notification rule management"); err != nil {
+		return nil, err
+	}
 	return s.ruleCli.Update(ctx, req)
 }
 
 func (s *NotificationRuleService) Delete(ctx context.Context, req *notifyV1.DeleteNotificationRuleRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "notification rule management"); err != nil {
+		return nil, err
+	}
 	return s.ruleCli.Delete(ctx, req)
 }
 
 func (s *NotificationRuleService) TestDispatch(ctx context.Context, req *notifyV1.TestDispatchNotificationRequest) (*notifyV1.TestDispatchNotificationResponse, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "notification rule management"); err != nil {
+		return nil, err
+	}
 	return s.ruleCli.TestDispatch(ctx, req)
 }

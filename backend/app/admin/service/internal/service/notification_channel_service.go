@@ -36,18 +36,30 @@ func (s *NotificationChannelService) Get(ctx context.Context, req *notifyV1.GetN
 }
 
 func (s *NotificationChannelService) Create(ctx context.Context, req *notifyV1.CreateNotificationChannelRequest) (*notifyV1.NotificationChannel, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "notification channel management"); err != nil {
+		return nil, err
+	}
 	return s.channelCli.Create(ctx, req)
 }
 
 func (s *NotificationChannelService) Update(ctx context.Context, req *notifyV1.UpdateNotificationChannelRequest) (*notifyV1.NotificationChannel, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "notification channel management"); err != nil {
+		return nil, err
+	}
 	return s.channelCli.Update(ctx, req)
 }
 
 func (s *NotificationChannelService) Delete(ctx context.Context, req *notifyV1.DeleteNotificationChannelRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "notification channel management"); err != nil {
+		return nil, err
+	}
 	return s.channelCli.Delete(ctx, req)
 }
 
 func (s *NotificationChannelService) SendTestEmail(ctx context.Context, req *notifyV1.SendTestEmailRequest) (*notifyV1.SendTestEmailResponse, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "notification channel management"); err != nil {
+		return nil, err
+	}
 	return s.channelCli.SendTestEmail(ctx, req)
 }
 

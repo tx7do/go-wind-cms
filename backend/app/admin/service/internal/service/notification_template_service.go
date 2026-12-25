@@ -36,14 +36,23 @@ func (s *NotificationTemplateService) Get(ctx context.Context, req *notifyV1.Get
 }
 
 func (s *NotificationTemplateService) Create(ctx context.Context, req *notifyV1.CreateNotificationTemplateRequest) (*notifyV1.NotificationTemplate, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "notification template management"); err != nil {
+		return nil, err
+	}
 	return s.templateCli.Create(ctx, req)
 }
 
 func (s *NotificationTemplateService) Update(ctx context.Context, req *notifyV1.UpdateNotificationTemplateRequest) (*notifyV1.NotificationTemplate, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "notification template management"); err != nil {
+		return nil, err
+	}
 	return s.templateCli.Update(ctx, req)
 }
 
 func (s *NotificationTemplateService) Delete(ctx context.Context, req *notifyV1.DeleteNotificationTemplateRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "notification template management"); err != nil {
+		return nil, err
+	}
 	return s.templateCli.Delete(ctx, req)
 }
 

@@ -37,6 +37,9 @@ func NewTaskService(
 
 // InspectSystemTasks 一站式巡检系统级常驻任务（透传 core：asynq Redis 与调度条目都在 core 侧）。
 func (s *TaskService) InspectSystemTasks(ctx context.Context, req *taskV1.InspectSystemTasksRequest) (*taskV1.InspectSystemTasksResponse, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "task management"); err != nil {
+		return nil, err
+	}
 	return s.taskServiceClient.InspectSystemTasks(ctx, req)
 }
 
@@ -57,6 +60,9 @@ func (s *TaskService) ListTaskTypeName(ctx context.Context, req *emptypb.Empty) 
 }
 
 func (s *TaskService) Create(ctx context.Context, req *taskV1.CreateTaskRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "task management"); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -74,6 +80,9 @@ func (s *TaskService) Create(ctx context.Context, req *taskV1.CreateTaskRequest)
 }
 
 func (s *TaskService) Update(ctx context.Context, req *taskV1.UpdateTaskRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "task management"); err != nil {
+		return nil, err
+	}
 	if req == nil || req.Data == nil {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
@@ -96,25 +105,40 @@ func (s *TaskService) Update(ctx context.Context, req *taskV1.UpdateTaskRequest)
 }
 
 func (s *TaskService) Delete(ctx context.Context, req *taskV1.DeleteTaskRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "task management"); err != nil {
+		return nil, err
+	}
 	return s.taskServiceClient.Delete(ctx, req)
 }
 
 // ControlTask 控制调度任务
 func (s *TaskService) ControlTask(ctx context.Context, req *taskV1.ControlTaskRequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "task management"); err != nil {
+		return nil, err
+	}
 	return s.taskServiceClient.ControlTask(ctx, req)
 }
 
 // StopAllTask 停止所有的调度任务
 func (s *TaskService) StopAllTask(ctx context.Context, req *emptypb.Empty) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "task management"); err != nil {
+		return nil, err
+	}
 	return s.taskServiceClient.StopAllTask(ctx, req)
 }
 
 // StartAllTask 启动所有的调度任务
 func (s *TaskService) StartAllTask(ctx context.Context, req *emptypb.Empty) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "task management"); err != nil {
+		return nil, err
+	}
 	return s.taskServiceClient.StartAllTask(ctx, req)
 }
 
 // RestartAllTask 重启所有的调度任务
 func (s *TaskService) RestartAllTask(ctx context.Context, req *emptypb.Empty) (*taskV1.RestartAllTaskResponse, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "task management"); err != nil {
+		return nil, err
+	}
 	return s.taskServiceClient.RestartAllTask(ctx, req)
 }
