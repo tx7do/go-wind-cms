@@ -105,7 +105,7 @@ func TestGetClientID(t *testing.T) {
 	assert.Equal(t, "from-token", getClientID(req, tok))
 
 	// 头优先于 token。
-	req.Header.Set("X-Client-IP", "client-header")
+	req.Header.Set("X-Client-ID", "client-header")
 	assert.Equal(t, "client-header", getClientID(req, tok))
 }
 

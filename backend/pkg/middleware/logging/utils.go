@@ -163,7 +163,7 @@ func getClientID(request *http.Request, userToken *authenticationV1.UserTokenPay
 	}
 
 	// 我们可以自定义一个Header叫做：X-Client-ID。
-	xci := request.Header.Get(HeaderKeyXClientIP)
+	xci := request.Header.Get(HeaderKeyXClientID)
 	if xci != "" {
 		return xci
 	}

@@ -11,4 +11,5 @@ const (
 	HeaderKeyXForwardedFor  = "X-Forwarded-For"
 	HeaderKeyXRealIP        = "X-Real-IP"
 	HeaderKeyXClientIP      = "X-Client-IP"
+	HeaderKeyXClientID      = "X-Client-ID"
 )

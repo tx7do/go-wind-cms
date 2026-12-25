@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"strings"
 
 	"github.com/go-kratos/kratos/v2/transport/http"
 	"github.com/tx7do/go-utils/trans"
@@ -19,6 +20,69 @@ import (
 
 	appViewer "go-wind-cms/pkg/entgo/viewer"
 )
+
+// maxAuditBodyBytes 审计日志采集请求体的最大字节数，避免大请求体导致 OOM。
+const maxAuditBodyBytes = 64 * 1024
+
+var sensitiveBodyKeys = map[string]struct{}{
+	"password":        {},
+	"oldpassword":     {},
+	"newpassword":     {},
+	"confirmpassword": {},
+	"secret":          {},
+	"clientsecret":    {},
+	"totpcode":        {},
+	"token":           {},
+	"accesstoken":     {},
+	"refreshtoken":    {},
+	"idtoken":         {},
+	"authorization":   {},
+	"apikey":          {},
+	"credential":      {},
+	"oldcredential":   {},
+	"newcredential":   {},
+}
+
+func isSensitiveKey(k string) bool {
+	norm := strings.ToLower(strings.ReplaceAll(strings.ReplaceAll(k, "_", ""), "-", ""))
+	_, ok := sensitiveBodyKeys[norm]
+	return ok
+}
+
+func redactValue(v any) {
+	switch val := v.(type) {
+	case map[string]any:
+		for k, child := range val {
+			if isSensitiveKey(k) {
+				val[k] = "[REDACTED]"
+			} else {
+				redactValue(child)
+			}
+		}
+	case []any:
+		for _, elem := range val {
+			redactValue(elem)
+		}
+	}
+}
+
+// redactSensitiveBody 脱敏 JSON 请求体中的敏感字段（口令、密钥、令牌、动态码等）。
+// 非 JSON 请求体保持截断后的原文。
+func redactSensitiveBody(raw []byte) string {
+	if len(raw) == 0 {
+		return ""
+	}
+	var parsed any
+	if err := json.Unmarshal(raw, &parsed); err != nil {
+		return string(raw)
+	}
+	redactValue(parsed)
+	out, err := json.Marshal(parsed)
+	if err != nil {
+		return ""
+	}
+	return string(out)
+}
 
 type ApiAuditLogMiddleware struct {
 	op *options
@@ -44,7 +108,10 @@ func (a *ApiAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transport,
 	clientIp := getClientRealIP(htr.Request())
 	referer, _ := url.QueryUnescape(htr.RequestHeader().Get(HeaderKeyReferer))
 	requestUri, _ := url.QueryUnescape(htr.Request().RequestURI)
-	bodyBytes, _ := io.ReadAll(htr.Request().Body)
+	var bodyBytes []byte
+	if htr.Request().Body != nil {
+		bodyBytes, _ = io.ReadAll(io.LimitReader(htr.Request().Body, maxAuditBodyBytes))
+	}
 
 	apiAuditLog.HttpMethod = trans.Ptr(htr.Request().Method)
 	apiAuditLog.ApiOperation = trans.Ptr(htr.Operation())
@@ -53,7 +120,7 @@ func (a *ApiAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transport,
 	apiAuditLog.IpAddress = trans.Ptr(clientIp)
 	apiAuditLog.RequestId = trans.Ptr(getRequestId(htr.Request()))
 	apiAuditLog.RequestUri = trans.Ptr(requestUri)
-	apiAuditLog.RequestBody = trans.Ptr(string(bodyBytes))
+	apiAuditLog.RequestBody = trans.Ptr(redactSensitiveBody(bodyBytes))
 
 	ut := extractAuthToken(htr)
 	if ut != nil {
