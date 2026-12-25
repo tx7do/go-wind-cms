@@ -69,9 +69,10 @@ func (s *AccessKeyService) ResetSecret(ctx context.Context, req *accesskeyV1.Res
 }
 
 // IssueToken 令牌交换（免鉴权）：AK/SK 换机器 JWT。
-// core 无法感知 HTTP 层，防爆破限流所需的调用方 IP 在此注入（同 Login 的 client_ip 先例）。
+// core 无法感知 HTTP 层，防爆破限流所需的调用方 IP 在此强制从 HTTP 请求覆盖注入，
+// 防止未鉴权调用方在请求体伪造 clientIp 绕过限流。
 func (s *AccessKeyService) IssueToken(ctx context.Context, req *accesskeyV1.IssueTokenRequest) (*accesskeyV1.IssueTokenResponse, error) {
-	if req != nil && req.ClientIp == nil {
+	if req != nil {
 		if tr, ok := ktransport.FromServerContext(ctx); ok {
 			if htr, hok := tr.(*khttp.Transport); hok && htr.Request() != nil {
 				req.ClientIp = trans.Ptr(logging.ClientRealIP(htr.Request()))

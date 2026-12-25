@@ -71,6 +71,9 @@ func (s *AiChatService) RegisterAiChatPublisher(publisher AiChatPublisher) {
 
 // Chat 一轮对话。
 func (s *AiChatService) Chat(ctx context.Context, req *aiV1.ChatRequest) (*aiV1.ChatResponse, error) {
+	if req == nil {
+		return nil, aiV1.ErrorBadRequest("invalid parameter")
+	}
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
