@@ -22,7 +22,14 @@ interface OrgListProps {
   /** 外部选中态（组织架构页复用，issue #5）：传入后组件不触碰用户页 store
       的 currentOrgUnitId，选中以本键回显、完整节点经 onOrgSelectNode 上抛 */
   externalSelectedKey?: React.Key | undefined;
-  onOrgSelectNode?: (node: any | null) => void;
+  onOrgSelectNode?: (node: OrgTreeItem | null) => void;
+}
+
+interface OrgTreeItem {
+  key: React.Key;
+  id: string;
+  title: string;
+  children?: OrgTreeItem[];
 }
 
 /**
@@ -45,7 +52,7 @@ const OrgList: React.FC<OrgListProps> = ({
   const [tenantOptions, setTenantOptions] = useState<{ label: string; value: string }[]>([]);
 
   // 组织树
-  const [treeData, setTreeData] = useState<any[]>([]);
+  const [treeData, setTreeData] = useState<OrgTreeItem[]>([]);
   // 左栏三段式回显（issue #4）：当前选择 → 搜索框 → 机构树
   const [selectedTitle, setSelectedTitle] = useState<string>('');
   const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([]);
@@ -57,17 +64,19 @@ const OrgList: React.FC<OrgListProps> = ({
   // - t 来自 useTranslation，切换语言时会变化，会导致组织树被重新拉取并重置展开/选中状态；
   // - treeData 进入搜索 effect 依赖会导致每次重拉都清空用户手动展开的节点。
   const tRef = useRef(t);
-  tRef.current = t;
   const messageRef = useRef(message);
-  messageRef.current = message;
   const treeDataRef = useRef(treeData);
-  treeDataRef.current = treeData;
+  useEffect(() => {
+    tRef.current = t;
+    messageRef.current = message;
+    treeDataRef.current = treeData;
+  }, [t, message, treeData]);
 
   // 获取有效租户 ID
   const effectiveTenantId = useMemo(() => {
     if (isTenantUser) {
       const userStore = useUserStore.getState();
-      return (userStore as any).tenantId ?? '0';
+      return userStore.tenantId ?? '0';
     }
     return currentTenantId ?? '0';
   }, [isTenantUser, currentTenantId]);
@@ -77,13 +86,16 @@ const OrgList: React.FC<OrgListProps> = ({
     if (!isTenantUser) {
       fetchListTenants(new PaginationQuery({ formValues: { status: 'ON' } }))
         .then((res) => {
-          const opts = (res.items || []).map((item: any) => ({
+          const opts = (res.items || []).map((item: { name?: string; code?: string; id?: string | number }) => ({
             label: item.name ?? item.code ?? String(item.id ?? ''),
-            value: item.id,
+            value: String(item.id ?? ''),
           }));
           setTenantOptions(opts);
         })
-        .catch(() => setTenantOptions([]));
+        .catch((error: unknown) => {
+          console.error('fetch tenants failed:', error);
+          setTenantOptions([]);
+        });
     }
   }, [isTenantUser]);
 
@@ -98,20 +110,24 @@ const OrgList: React.FC<OrgListProps> = ({
           },
         }),
       );
-      const items = (res.items || []) as any[];
+      const items = (res.items || []) as Array<{ id?: string; name?: string; children?: unknown[] }>;
       // API 已返回树形结构，只需清理空 children
       cleanEmptyChildren(items);
       const tree = mapToAntTree(items);
       setTreeData(tree);
       // 默认折叠全部节点，与 Vue 版一致
-    } catch (error: any) {
-      messageRef.current.error(error.message || tRef.current('fetchFailed'));
+    } catch (error: unknown) {
+      console.error('fetch org units failed:', error);
+      messageRef.current.error((error instanceof Error ? error.message : '') || tRef.current('fetchFailed'));
       setTreeData([]);
     }
   }, [effectiveTenantId]);
 
   useEffect(() => {
-    fetchOrgUnits();
+    const timer = setTimeout(() => {
+      void fetchOrgUnits();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchOrgUnits]);
 
   // 租户切换
@@ -127,7 +143,7 @@ const OrgList: React.FC<OrgListProps> = ({
   };
 
   // 选中组织节点
-  const handleSelect = (keys: React.Key[], info: any) => {
+  const handleSelect = (keys: React.Key[], info: { node?: OrgTreeItem }) => {
     setSelectedKeys(keys);
     if (keys.length > 0) {
       const node = info.node;
@@ -149,40 +165,46 @@ const OrgList: React.FC<OrgListProps> = ({
 
   // 同步 selectedKeys 与 currentOrgUnitId（树数据加载后重建选中状态）
   useEffect(() => {
-    if (currentOrgUnitId == null) {
-      setSelectedKeys([]);
-      return;
-    }
-    if (treeData.length === 0) return;
-    const findKeyByOrgId = (nodes: any[]): string | null => {
-      for (const node of nodes) {
-        if (node.id === currentOrgUnitId) return node.key;
-        if (node.children?.length) {
-          const found = findKeyByOrgId(node.children);
-          if (found) return found;
-        }
+    const timer = setTimeout(() => {
+      if (currentOrgUnitId == null) {
+        setSelectedKeys([]);
+        return;
       }
-      return null;
-    };
-    const key = findKeyByOrgId(treeData);
-    if (key) {
-      setSelectedKeys([key]);
-    }
+      if (treeData.length === 0) return;
+      const findKeyByOrgId = (nodes: OrgTreeItem[]): React.Key | null => {
+        for (const node of nodes) {
+          if (node.id === currentOrgUnitId) return node.key;
+          if (node.children?.length) {
+            const found = findKeyByOrgId(node.children);
+            if (found) return found;
+          }
+        }
+        return null;
+      };
+      const key = findKeyByOrgId(treeData);
+      if (key) {
+        setSelectedKeys([key]);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [currentOrgUnitId, treeData]);
 
   // 搜索自动展开：只依赖 searchValue，treeData 经 ref 读取。
   // 避免把 treeData 放入依赖导致每次重拉（租户/语言切换）都清空用户手动展开的节点。
   useEffect(() => {
-    const q = searchValue.trim();
-    if (!q) {
-      setExpandedKeys([]);
-      setAutoExpandParent(false);
-      return;
-    }
-    const parentKeys = new Set<React.Key>();
-    collectMatchParents(treeDataRef.current, q.toLowerCase(), parentKeys);
-    setExpandedKeys([...parentKeys]);
-    setAutoExpandParent(true);
+    const timer = setTimeout(() => {
+      const q = searchValue.trim();
+      if (!q) {
+        setExpandedKeys([]);
+        setAutoExpandParent(false);
+        return;
+      }
+      const parentKeys = new Set<React.Key>();
+      collectMatchParents(treeDataRef.current, q.toLowerCase(), parentKeys);
+      setExpandedKeys([...parentKeys]);
+      setAutoExpandParent(true);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [searchValue]);
 
   // 展开全部
@@ -315,8 +337,8 @@ const OrgList: React.FC<OrgListProps> = ({
             setAutoExpandParent(false);
           }}
           onSelect={handleSelect}
-          titleRender={(nodeData: any) => {
-            const title = nodeData.title as string;
+          titleRender={(nodeData: OrgTreeItem) => {
+            const title = nodeData.title;
             const q = searchValue.trim();
             const highlighted = (() => {
               if (!q || !title) return title;
@@ -352,16 +374,16 @@ export default OrgList;
  * 将 API 返回的树形 OrgUnit 数据映射为 antd Tree 所需的格式
  * API 已返回 children 树形结构，只需添加 key/title 并递归处理
  */
-function mapToAntTree(items: any[]): any[] {
+function mapToAntTree(items: Array<{ id?: string; name?: string; children?: unknown[] }>): OrgTreeItem[] {
   if (!items || items.length === 0) return [];
   return items.map((item) => {
-    const node: any = {
-      key: item.id,
-      id: item.id,
+    const node: OrgTreeItem = {
+      key: item.id ?? '',
+      id: item.id ?? '',
       title: item.name || '',
     };
     if (item.children && item.children.length > 0) {
-      node.children = mapToAntTree(item.children);
+      node.children = mapToAntTree(item.children as Array<{ id?: string; name?: string; children?: unknown[] }>);
     }
     return node;
   });
@@ -370,13 +392,13 @@ function mapToAntTree(items: any[]): any[] {
 /**
  * 清理 API 返回树形数据中的空 children 数组
  */
-function cleanEmptyChildren(nodes: any[]): void {
+function cleanEmptyChildren(nodes: Array<{ children?: unknown[] }>): void {
   nodes.forEach((n) => {
     if (n.children) {
       if (n.children.length === 0) {
         delete n.children;
       } else {
-        cleanEmptyChildren(n.children);
+        cleanEmptyChildren(n.children as Array<{ children?: unknown[] }>);
       }
     }
   });
@@ -385,9 +407,9 @@ function cleanEmptyChildren(nodes: any[]): void {
 /**
  * 收集树所有节点 key
  */
-function collectAllKeys(tree: any[]): React.Key[] {
+function collectAllKeys(tree: OrgTreeItem[]): React.Key[] {
   const keys: React.Key[] = [];
-  const walk = (nodes: any[]) => {
+  const walk = (nodes: OrgTreeItem[]) => {
     nodes.forEach((n) => {
       keys.push(n.key);
       if (n.children?.length) walk(n.children);
@@ -400,7 +422,7 @@ function collectAllKeys(tree: any[]): React.Key[] {
 /**
  * 收集匹配搜索文字的父节点 key
  */
-function collectMatchParents(tree: any[], query: string, parentKeys: Set<React.Key>, parents: React.Key[] = []) {
+function collectMatchParents(tree: OrgTreeItem[], query: string, parentKeys: Set<React.Key>, parents: React.Key[] = []) {
   tree.forEach((node) => {
     const title = (node.title || '').toLowerCase();
     if (title.includes(query)) {

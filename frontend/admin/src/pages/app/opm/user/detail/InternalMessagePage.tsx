@@ -132,7 +132,7 @@ const InternalMessagePage: React.FC<InternalMessagePageProps> = ({ userId }) => 
         actionRef={actionRef}
         columns={columns}
         request={async (params) => {
-          const formValues: Record<string, any> = {};
+          const formValues: Record<string, unknown> = {};
           Object.entries(params).forEach(([key, value]) => {
             if (!['current', 'pageSize'].includes(key) && value !== undefined) {
               formValues[key] = value;

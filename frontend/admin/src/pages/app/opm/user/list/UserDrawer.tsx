@@ -19,7 +19,7 @@ import { buildOrgTreeSelectData } from './tree-utils';
 interface UserDrawerProps {
   open: boolean;
   mode: 'create' | 'edit';
-  data?: any;
+  data?: Record<string, unknown> | null;
   tenantId: string | undefined;
   onClose: () => void;
   onSuccess: () => void;
@@ -53,8 +53,8 @@ const UserDrawer: React.FC<UserDrawerProps> = ({
   );
 
   // 下拉数据
-  const [roleTreeData, setRoleTreeData] = useState<any[]>([]);
-  const [orgUnitTreeData, setOrgUnitTreeData] = useState<any[]>([]);
+  const [roleTreeData, setRoleTreeData] = useState<RoleTreeNode[]>([]);
+  const [orgUnitTreeData, setOrgUnitTreeData] = useState<ReturnType<typeof buildOrgTreeSelectData>>([]);
   const [positionOptions, setPositionOptions] = useState<{ label: string; value: string }[]>([]);
 
   // 加载下拉数据
@@ -75,7 +75,10 @@ const UserDrawer: React.FC<UserDrawerProps> = ({
           const tree = buildRoleTreeSelect(res?.items || []);
           setRoleTreeData(tree);
         })
-        .catch(() => setRoleTreeData([]));
+        .catch((error: unknown) => {
+          console.error('fetch roles failed:', error);
+          setRoleTreeData([]);
+        });
 
       // 组织
       fetchListOrgUnits(
@@ -85,18 +88,24 @@ const UserDrawer: React.FC<UserDrawerProps> = ({
           const tree = buildOrgTreeSelectData(res?.items || []);
           setOrgUnitTreeData(tree);
         })
-        .catch(() => setOrgUnitTreeData([]));
+        .catch((error: unknown) => {
+          console.error('fetch org units failed:', error);
+          setOrgUnitTreeData([]);
+        });
 
       // 职位
       fetchListPositions(new PaginationQuery({ formValues: { status: 'ON' } }))
         .then((res) => {
-          const opts = (res.items || []).map((item: any) => ({
+          const opts = (res.items || []).map((item: { name?: string; id?: string }) => ({
             label: item.name || '',
-            value: item.id,
+            value: item.id ?? '',
           }));
           setPositionOptions(opts);
         })
-        .catch(() => setPositionOptions([]));
+        .catch((error: unknown) => {
+          console.error('fetch positions failed:', error);
+          setPositionOptions([]);
+        });
     }
   }, [open, tenantId]);
 
@@ -149,7 +158,7 @@ const UserDrawer: React.FC<UserDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
 
@@ -164,17 +173,18 @@ const UserDrawer: React.FC<UserDrawerProps> = ({
         if (!updateValues.password) {
           delete updateValues.password;
         }
-        await updateMutation.mutateAsync({ id: data.id, values: updateValues });
+        await updateMutation.mutateAsync({ id: String(data.id), values: updateValues });
       } else {
         // 创建：需要 data + password 包装
         const { password, ...restValues } = values;
         await createMutation.mutateAsync({
-          data: restValues as any,
-          password: password || undefined,
+          data: restValues as Parameters<typeof createMutation.mutateAsync>[0]['data'],
+          password: (password as string | undefined) || undefined,
         });
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error('save user failed:', error);
       return false;
     } finally {
       setConfirmLoading(false);
@@ -341,11 +351,19 @@ export default UserDrawer;
 /**
  * 将角色扁平列表构建为 TreeSelect 数据
  */
-function buildRoleTreeSelect(items: any[]): any[] {
+interface RoleTreeNode {
+  value: string | number;
+  label: string;
+  title: string;
+  children?: RoleTreeNode[];
+  parentId?: string | number;
+}
+
+function buildRoleTreeSelect(items: Array<{ id?: string | number; name?: string; parentId?: string | number }>): RoleTreeNode[] {
   if (!items || items.length === 0) return [];
 
-  const map = new Map<number, any>();
-  const roots: any[] = [];
+  const map = new Map<string | number, RoleTreeNode>();
+  const roots: RoleTreeNode[] = [];
 
   items.forEach((item) => {
     if (item.id == null) return;
@@ -360,14 +378,14 @@ function buildRoleTreeSelect(items: any[]): any[] {
 
   map.forEach((node) => {
     if (node.parentId && map.has(node.parentId)) {
-      map.get(node.parentId)!.children.push(node);
+      map.get(node.parentId)!.children!.push(node);
     } else {
       roots.push(node);
     }
   });
 
   // 清理空 children
-  const cleanEmpty = (nodes: any[]) => {
+  const cleanEmpty = (nodes: RoleTreeNode[]) => {
     nodes.forEach((n) => {
       if (n.children && n.children.length === 0) {
         delete n.children;

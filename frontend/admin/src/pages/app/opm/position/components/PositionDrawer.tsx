@@ -45,7 +45,7 @@ const PositionDrawer: React.FC<PositionDrawerProps> = ({
   const { message } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
-  const [orgTreeData, setOrgTreeData] = useState<any[]>([]);
+  const [orgTreeData, setOrgTreeData] = useState<ReturnType<typeof buildOrgTreeData>>([]);
 
   // 加载组织树
   useEffect(() => {
@@ -53,27 +53,31 @@ const PositionDrawer: React.FC<PositionDrawerProps> = ({
       fetchListOrgUnits(new PaginationQuery({ formValues: { status: 'ON' } }))
         .then((res) => {
           const items = res?.items || [];
-          setOrgTreeData(buildOrgTreeData(items as any[]));
+          setOrgTreeData(buildOrgTreeData(items));
         })
-        .catch(() => setOrgTreeData([]));
+        .catch((error: unknown) => {
+          console.error('fetch org unit tree failed:', error);
+          setOrgTreeData([]);
+        });
     }
   }, [open]);
 
   // 编辑模式填充表单
   useEffect(() => {
     if (open && mode === 'edit' && data) {
+      const row = data as unknown as Record<string, unknown>;
       // 使用 setTimeout 确保 DrawerForm 内部初始化完成后再设值
       setTimeout(() => {
         formRef.current?.setFieldsValue({
           name: data.name || '',
           code: data.code || '',
           type: data.type || 'REGULAR',
-          orgUnitId: (data as any).orgUnitId || undefined,
-          headcount: (data as any).headcount ?? 1,
-          sortOrder: (data as any).sortOrder ?? 1,
+          orgUnitId: row.orgUnitId || undefined,
+          headcount: row.headcount ?? 1,
+          sortOrder: row.sortOrder ?? 1,
           status: data.status || 'ON',
-          description: (data as any).description || '',
-          remark: (data as any).remark || '',
+          description: row.description || '',
+          remark: row.remark || '',
         });
       }, 0);
     }
@@ -103,13 +107,13 @@ const PositionDrawer: React.FC<PositionDrawerProps> = ({
     },
   });
 
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     setConfirmLoading(true);
     try {
       if (mode === 'create') {
-        await createMutation.mutateAsync({ data: values });
+        await createMutation.mutateAsync({ data: values as Parameters<typeof createMutation.mutateAsync>[0]['data'] });
       } else if (data?.id) {
-        await updateMutation.mutateAsync({ id: data.id, values });
+        await updateMutation.mutateAsync({ id: data.id, values: values as Parameters<typeof updateMutation.mutateAsync>[0]['values'] });
       }
     } finally {
       setConfirmLoading(false);
@@ -169,8 +173,8 @@ const PositionDrawer: React.FC<PositionDrawerProps> = ({
         fieldProps={{
           showSearch: true,
           allowClear: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input: string, option?: { label?: string }) =>
+            String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
         }}
       />
 

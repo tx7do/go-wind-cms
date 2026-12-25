@@ -40,7 +40,7 @@ const OrgDrawer: React.FC<OrgDrawerProps> = ({ open, mode, data, onClose, onSucc
   const { message } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
-  const [parentTreeData, setParentTreeData] = useState<any[]>([]);
+  const [parentTreeData, setParentTreeData] = useState<OrgTreeSelectNode[]>([]);
   const [leaderOptions, setLeaderOptions] = useState<{ label: string; value: string }[]>([]);
 
   // 加载上级组织树和用户列表
@@ -51,45 +51,52 @@ const OrgDrawer: React.FC<OrgDrawerProps> = ({ open, mode, data, onClose, onSucc
         .then((res) => {
           const items = res?.items || [];
           // 构建树形选择数据
-          const treeData = buildOrgTreeSelect(items as any[], data?.id);
+          const treeData = buildOrgTreeSelect(items as OrgTreeInput[], data?.id);
           setParentTreeData(treeData);
         })
-        .catch(() => setParentTreeData([]));
+        .catch((error: unknown) => {
+          console.error('fetch org unit tree failed:', error);
+          setParentTreeData([]);
+        });
 
       // 加载用户列表（负责人）
       fetchListUsers(new PaginationQuery({}))
         .then((res) => {
           const items = res?.items || [];
           setLeaderOptions(
-            items.map((u: any) => ({
+            items.map((u: { id?: string; nickname?: string; username?: string }) => ({
               label: u.nickname || u.username || String(u.id),
-              value: u.id as string,
+              value: u.id ?? '',
             })),
           );
         })
-        .catch(() => setLeaderOptions([]));
+        .catch((error: unknown) => {
+          console.error('fetch leader user list failed:', error);
+          setLeaderOptions([]);
+        });
     }
   }, [open, data?.id]);
 
   // 编辑模式填充表单
   useEffect(() => {
     if (open && mode === 'edit' && data) {
+      const row = data as unknown as Record<string, unknown>;
       // 使用 setTimeout 确保 DrawerForm 内部初始化完成后再设值
       setTimeout(() => {
         formRef.current?.setFieldsValue({
           name: data.name || '',
           code: data.code || '',
-          parentId: (data as any).parentId || undefined,
-          leaderId: (data as any).leaderId || undefined,
+          parentId: row.parentId || undefined,
+          leaderId: row.leaderId || undefined,
           type: data.type || undefined,
-          sortOrder: (data as any).sortOrder ?? 1,
+          sortOrder: row.sortOrder ?? 1,
           status: data.status || 'ON',
-          isLegalEntity: (data as any).isLegalEntity ?? false,
-          registrationNumber: (data as any).registrationNumber || '',
-          taxId: (data as any).taxId || '',
-          address: (data as any).address || '',
-          description: (data as any).description || '',
-          remark: (data as any).remark || '',
+          isLegalEntity: row.isLegalEntity ?? false,
+          registrationNumber: row.registrationNumber || '',
+          taxId: row.taxId || '',
+          address: row.address || '',
+          description: row.description || '',
+          remark: row.remark || '',
         });
       }, 0);
     }
@@ -119,13 +126,13 @@ const OrgDrawer: React.FC<OrgDrawerProps> = ({ open, mode, data, onClose, onSucc
     },
   });
 
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     setConfirmLoading(true);
     try {
       if (mode === 'create') {
-        await createMutation.mutateAsync({ data: values });
+        await createMutation.mutateAsync({ data: values as Parameters<typeof createMutation.mutateAsync>[0]['data'] });
       } else if (data?.id) {
-        await updateMutation.mutateAsync({ id: data.id, values });
+        await updateMutation.mutateAsync({ id: data.id, values: values as Parameters<typeof updateMutation.mutateAsync>[0]['values'] });
       }
     } finally {
       setConfirmLoading(false);
@@ -196,8 +203,8 @@ const OrgDrawer: React.FC<OrgDrawerProps> = ({ open, mode, data, onClose, onSucc
         fieldProps={{
           showSearch: true,
           allowClear: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input: string, option?: { label?: string }) =>
+            String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
         }}
       />
 
@@ -210,8 +217,8 @@ const OrgDrawer: React.FC<OrgDrawerProps> = ({ open, mode, data, onClose, onSucc
         fieldProps={{
           showSearch: true,
           allowClear: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input: string, option?: { label?: string }) =>
+            String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
         }}
       />
 
@@ -275,14 +282,24 @@ const OrgDrawer: React.FC<OrgDrawerProps> = ({ open, mode, data, onClose, onSucc
  * 将 API 返回的树形组织数据转为 TreeSelect 格式，
  * 并排除当前编辑节点及其子节点，防止循环引用
  */
-function buildOrgTreeSelect(items: any[], excludeId?: number | string): any[] {
-  const result: any[] = [];
+type OrgTreeInput = { id?: string | number; name?: string; children?: OrgTreeInput[] };
+type OrgTreeSelectNode = {
+  id?: string | number;
+  key?: string | number;
+  value?: string | number;
+  title: string;
+  label: string;
+  children?: OrgTreeSelectNode[];
+};
+
+function buildOrgTreeSelect(items: OrgTreeInput[], excludeId?: number | string): OrgTreeSelectNode[] {
+  const result: OrgTreeSelectNode[] = [];
 
   for (const item of items) {
-    // 排除当前编辑节点
-    if (excludeId && item.id === Number(excludeId)) continue;
+    // 排除当前编辑节点（int64 序列化为字符串，须统一按字符串比对）
+    if (excludeId !== undefined && excludeId !== '' && String(item.id) === String(excludeId)) continue;
 
-    const node: any = {
+    const node: OrgTreeSelectNode = {
       id: item.id,
       key: item.id,
       value: item.id,

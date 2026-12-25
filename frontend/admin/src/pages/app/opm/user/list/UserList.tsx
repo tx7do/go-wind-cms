@@ -8,6 +8,7 @@ import { EditOutlined, DeleteOutlined, PlusOutlined, InfoCircleOutlined, LockOut
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import type { identityservicev1_User } from '@/api/generated/admin/service/v1';
 
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
@@ -41,7 +42,7 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [editingUser, setEditingUser] = useState<any>(null);
+  const [editingUser, setEditingUser] = useState<identityservicev1_User | null>(null);
 
   const statusMap = getUserStatusMap(t);
 
@@ -82,7 +83,7 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
 
   // 列配置
 
-  const columns: ProColumns<any>[] = ([
+  const columns: ProColumns<identityservicev1_User>[] = ([
     {
       title: t('username'),
       dataIndex: 'username',
@@ -250,7 +251,7 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
         />
       ),
     },
-  ] satisfies ProColumns<any>[]).filter((col) => {
+  ] satisfies ProColumns<identityservicev1_User>[]).filter((col) => {
     const key = typeof col.dataIndex === 'string' ? col.dataIndex : undefined;
     return !key || !userHiddenFields.has(key);
   });
@@ -262,13 +263,13 @@ const UserList: React.FC<UserListProps> = ({ tenantId, orgUnitId }) => {
         className="page-container-content"
         style={{ padding: '0 8px', height: '100%' }}
       >
-        <ListTable<any>
+        <ListTable<identityservicev1_User>
           actionRef={actionRef}
           columns={columns}
           headerTitle={false}
           params={{ tenantId, orgUnitId }}
           request={async (params) => {
-            const formValues: Record<string, any> = {
+            const formValues: Record<string, unknown> = {
               ...Object.fromEntries(
                 Object.entries(params).filter(
                   ([key]) => !['current', 'pageSize', 'tenantId', 'orgUnitId'].includes(key),
@@ -361,12 +362,13 @@ export default UserList;
 /**
  * 格式化 wellKnownTimestamp（秒级或毫秒级时间戳）
  */
-function formatTimestamp(ts: any): string {
+function formatTimestamp(ts: unknown): string {
   if (!ts) return '-';
   let ms: number;
-  if (typeof ts === 'object' && ts.seconds !== undefined) {
+  if (typeof ts === 'object' && ts !== null && 'seconds' in ts && (ts as { seconds?: unknown }).seconds !== undefined) {
+    const obj = ts as { seconds?: string | number; nanos?: number };
     // protobuf Timestamp: { seconds: string|number, nanos?: number }
-    ms = Number(ts.seconds) * 1000 + Math.floor((ts.nanos || 0) / 1e6);
+    ms = Number(obj.seconds) * 1000 + Math.floor((obj.nanos || 0) / 1e6);
   } else if (typeof ts === 'number') {
     ms = ts > 1e12 ? ts : ts * 1000;
   } else if (typeof ts === 'string') {

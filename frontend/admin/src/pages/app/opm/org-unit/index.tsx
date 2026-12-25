@@ -50,11 +50,11 @@ const OrgUnitManagement = () => {
 
   // 左树选中（issue #5）：undefined = 全部。回显键与 OrgList 树键同构（node.key）；
   // 右表按 parentId 精确过滤（Id$ 后缀键走 EQ 不带 __contains）。
-  const [selectedOrgNode, setSelectedOrgNode] = useState<any | null>(null);
+  const [selectedOrgNode, setSelectedOrgNode] = useState<{ key?: React.Key; id?: string | number } | null>(null);
   const selectedOrgKey: React.Key | undefined = selectedOrgNode
-    ? (selectedOrgNode.key as React.Key)
+    ? selectedOrgNode.key
     : undefined;
-  const handleOrgNodeSelect = (node: any | null) => {
+  const handleOrgNodeSelect = (node: { key?: React.Key; id?: string | number } | null) => {
     setSelectedOrgNode(node);
     actionRef.current?.reload();
   };
@@ -75,13 +75,13 @@ const OrgUnitManagement = () => {
   });
 
   // 清理 API 返回树形数据中的空 children 数组
-  const cleanEmptyChildren = (nodes: any[]): void => {
+  const cleanEmptyChildren = (nodes: Array<{ children?: unknown[] }>): void => {
     nodes.forEach((n) => {
       if (n.children) {
         if (n.children.length === 0) {
           delete n.children;
         } else {
-          cleanEmptyChildren(n.children);
+          cleanEmptyChildren(n.children as Array<{ children?: unknown[] }>);
         }
       }
     });
@@ -95,8 +95,9 @@ const OrgUnitManagement = () => {
     const collectKeys = (items: OrgUnit[]) => {
       items.forEach((item) => {
         keys.push(item.id as string);
-        if ((item as any).children?.length) {
-          collectKeys((item as any).children);
+        const children = (item as unknown as { children?: OrgUnit[] }).children;
+        if (children?.length) {
+          collectKeys(children);
         }
       });
     };
@@ -237,7 +238,7 @@ const OrgUnitManagement = () => {
           <ListTable<OrgUnit>
             actionRef={actionRef}
             columns={columns}
-            request={async (params, _sorter, _filter) => {
+            request={async (params) => {
               const formEntries = Object.entries(params).filter(
                 ([key]) => !['current', 'pageSize'].includes(key),
               );
@@ -252,12 +253,12 @@ const OrgUnitManagement = () => {
               const response = await fetchListOrgUnits(query);
               const items = (response.items || []) as OrgUnit[];
               // API 已返回树形结构，只需清理空 children
-              cleanEmptyChildren(items as any[]);
+              cleanEmptyChildren(items as unknown as Array<{ children?: unknown[] }>);
               setTreeData(items);
 
               return {
                 data: items,
-                total: (response as any).total ?? items.length,
+                total: Number((response as { total?: string | number }).total ?? items.length),
                 success: true,
               };
 

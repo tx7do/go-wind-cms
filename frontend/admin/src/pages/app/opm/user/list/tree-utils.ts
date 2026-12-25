@@ -17,13 +17,15 @@ interface TreeNode {
  * @param items API 返回的已嵌套组织树
  * @param excludeId 可选，需从候选中排除的节点 id（防止把自身设为父级形成自环）
  */
+type OrgNodeInput = { id?: string; name?: string; children?: OrgNodeInput[] };
+
 export function buildOrgTreeSelectData(
-  items: Array<{ id?: string; name?: string; children?: any[] }>,
+  items: OrgNodeInput[],
   excludeId?: string,
 ): TreeNode[] {
   if (!items || items.length === 0) return [];
 
-  const build = (nodes: Array<{ id?: string; name?: string; children?: any[] }>): TreeNode[] => {
+  const build = (nodes: OrgNodeInput[]): TreeNode[] => {
     const result: TreeNode[] = [];
     nodes.forEach((item) => {
       if (item.id == null) return;
