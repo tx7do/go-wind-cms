@@ -22,6 +22,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"go-wind-cms/pkg/netutil"
 	"go-wind-cms/pkg/social"
 )
 
@@ -69,7 +70,7 @@ func WithHTTPClient(httpClient *http.Client) Option {
 func NewClient(opts ...Option) *Client {
 	c := &Client{
 		endpoint:   DefaultPDS,
-		httpClient: &http.Client{Timeout: defaultTimeout},
+		httpClient: netutil.SafeHTTPClient(),
 	}
 	for _, opt := range opts {
 		opt(c)

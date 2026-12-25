@@ -20,6 +20,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"go-wind-cms/pkg/netutil"
 	"go-wind-cms/pkg/social"
 )
 
@@ -52,7 +53,7 @@ func WithHTTPClient(httpClient *http.Client) Option {
 
 // NewClient 构造客户端（服务器地址来自凭据的 server 键，逐调用解析）。
 func NewClient(opts ...Option) *Client {
-	c := &Client{httpClient: &http.Client{Timeout: defaultTimeout}}
+	c := &Client{httpClient: netutil.SafeHTTPClient()}
 	for _, opt := range opts {
 		opt(c)
 	}

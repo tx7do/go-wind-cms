@@ -30,7 +30,7 @@ func TestValidateCredentials_OK(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	if err := NewClient().ValidateCredentials(context.Background(), creds(srv.URL)); err != nil {
+	if err := NewClient(WithHTTPClient(srv.Client())).ValidateCredentials(context.Background(), creds(srv.URL)); err != nil {
 		t.Fatalf("expected nil error, got %v", err)
 	}
 }
@@ -42,7 +42,7 @@ func TestValidateCredentials_Unauthorized(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	err := NewClient().ValidateCredentials(context.Background(), creds(srv.URL))
+	err := NewClient(WithHTTPClient(srv.Client())).ValidateCredentials(context.Background(), creds(srv.URL))
 	if !errors.Is(err, social.ErrInvalidCredentials) {
 		t.Fatalf("expected ErrInvalidCredentials, got %v", err)
 	}
@@ -74,7 +74,7 @@ func TestPublish_OK(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	res, err := NewClient().Publish(context.Background(), creds(srv.URL),
+	res, err := NewClient(WithHTTPClient(srv.Client())).Publish(context.Background(), creds(srv.URL),
 		&social.PublishInput{Title: "My Title", Text: "body text"})
 	if err != nil {
 		t.Fatalf("expected success, got %v", err)

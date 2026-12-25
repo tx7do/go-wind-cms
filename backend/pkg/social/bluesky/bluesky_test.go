@@ -17,7 +17,7 @@ func newTestServer(t *testing.T, handler http.HandlerFunc) *Client {
 	t.Helper()
 	srv := httptest.NewServer(handler)
 	t.Cleanup(srv.Close)
-	return NewClient(WithEndpoint(srv.URL))
+	return NewClient(WithEndpoint(srv.URL), WithHTTPClient(srv.Client()))
 }
 
 func creds() social.Credentials {

@@ -30,7 +30,7 @@ func TestValidateCredentials_OK(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := NewClient()
+	c := NewClient(WithHTTPClient(srv.Client()))
 	if err := c.ValidateCredentials(context.Background(), creds(srv.URL)); err != nil {
 		t.Fatalf("expected nil error, got %v", err)
 	}
@@ -43,7 +43,7 @@ func TestValidateCredentials_BadToken(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	err := NewClient().ValidateCredentials(context.Background(), creds(srv.URL))
+	err := NewClient(WithHTTPClient(srv.Client())).ValidateCredentials(context.Background(), creds(srv.URL))
 	if !errors.Is(err, social.ErrInvalidCredentials) {
 		t.Fatalf("expected ErrInvalidCredentials, got %v", err)
 	}
@@ -82,7 +82,7 @@ func TestPublish_OK(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	res, err := NewClient().Publish(context.Background(), creds(srv.URL), &social.PublishInput{Text: "hello"})
+	res, err := NewClient(WithHTTPClient(srv.Client())).Publish(context.Background(), creds(srv.URL), &social.PublishInput{Text: "hello"})
 	if err != nil {
 		t.Fatalf("expected success, got %v", err)
 	}
@@ -111,7 +111,7 @@ func TestPublish_RateLimited(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	_, err := NewClient().Publish(context.Background(), creds(srv.URL), &social.PublishInput{Text: "hi"})
+	_, err := NewClient(WithHTTPClient(srv.Client())).Publish(context.Background(), creds(srv.URL), &social.PublishInput{Text: "hi"})
 	if !errors.Is(err, social.ErrRateLimited) {
 		t.Fatalf("expected ErrRateLimited, got %v", err)
 	}
@@ -128,7 +128,7 @@ func TestFetchStats_OK(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	stats, err := NewClient().FetchStats(context.Background(), creds(srv.URL), "109", "")
+	stats, err := NewClient(WithHTTPClient(srv.Client())).FetchStats(context.Background(), creds(srv.URL), "109", "")
 	if err != nil {
 		t.Fatalf("expected success, got %v", err)
 	}
@@ -236,5 +236,17 @@ func TestClassifyErrorAndHelpers(t *testing.T) {
 	}
 	if got := stripHTMLTags("<p>Hi <span>there</span>!</p>"); got != "Hi there !" {
 		t.Fatalf("unexpected stripHTMLTags result: %q", got)
+	}
+}
+
+func TestDefaultClientBlocksLoopbackSSRF(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		t.Fatal("default SafeHTTPClient must not reach loopback server")
+	}))
+	defer srv.Close()
+
+	err := NewClient().ValidateCredentials(context.Background(), creds(srv.URL))
+	if err == nil || !strings.Contains(err.Error(), "blocked") {
+		t.Fatalf("expected SSRF loopback block error, got %v", err)
 	}
 }
