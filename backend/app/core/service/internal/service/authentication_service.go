@@ -453,6 +453,7 @@ func (s *AuthenticationService) doGrantTypeRefreshToken(ctx context.Context, req
 		TokenType:        authenticationV1.TokenType_bearer,
 		AccessToken:      accessToken,
 		RefreshToken:     trans.Ptr(refreshToken),
+		Jti:              trans.Ptr(newJti),
 		ExpiresIn:        int64(s.authenticator.GetAccessTokenExpires(req.GetClientType()).Seconds()),
 		RefreshExpiresIn: trans.Ptr(int64(s.authenticator.GetRefreshTokenExpires(req.GetClientType()).Seconds())),
 	}, nil

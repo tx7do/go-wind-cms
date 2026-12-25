@@ -14,17 +14,22 @@ import (
 	"time"
 
 	"github.com/go-kratos/kratos/v2/log"
+	"github.com/tx7do/go-crud/viewer"
 	"github.com/tx7do/go-utils/trans"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	authenticationV1 "go-wind-cms/api/gen/go/authentication/service/v1"
 	contentV1 "go-wind-cms/api/gen/go/content/service/v1"
 	flowV1 "go-wind-cms/api/gen/go/flow/service/v1"
+	identityV1 "go-wind-cms/api/gen/go/identity/service/v1"
 	monitorAlertV1 "go-wind-cms/api/gen/go/monitor_alert/service/v1"
 	notifyV1 "go-wind-cms/api/gen/go/notify/service/v1"
+	permissionV1 "go-wind-cms/api/gen/go/permission/service/v1"
 	webhookV1 "go-wind-cms/api/gen/go/webhook/service/v1"
 	"go-wind-cms/app/core/service/internal/data"
 	"go-wind-cms/app/core/service/internal/data/ent/accesskey"
+	appViewer "go-wind-cms/pkg/entgo/viewer"
 	"go-wind-cms/pkg/task"
 )
 
@@ -663,5 +668,55 @@ func TestMonitorAlertValidationBreachAndCopy(t *testing.T) {
 	title, _ = alertText(alertLocaleZhCN, geRule, 100, true, now)
 	if !strings.Contains(title, "[已恢复]") {
 		t.Fatalf("zh resolved title unexpected: %q", title)
+	}
+}
+
+type fakeCoreUserRepo struct {
+	data.UserRepo
+	users map[int64]*identityV1.User
+}
+
+func (f *fakeCoreUserRepo) Get(_ context.Context, req *identityV1.GetUserRequest) (*identityV1.User, error) {
+	return f.users[req.GetId()], nil
+}
+
+func TestRoleUnassignCrossTenantForbiddenAndHelpers(t *testing.T) {
+	svc := &RoleService{
+		log: testLogger(),
+		userRepo: &fakeCoreUserRepo{
+			users: map[int64]*identityV1.User{
+				200: {Id: trans.Ptr(int64(200)), TenantId: trans.Ptr(int64(2))},
+			},
+		},
+	}
+
+	// Tenant 1 caller tries to unassign roles from Tenant 2 user -> 403
+	tenant1Ctx := viewer.WithContext(context.Background(), appViewer.NewUserViewer(10, 1, 0, "", identityV1.DataScope_ALL))
+	if _, err := svc.UnassignRolesFromUser(tenant1Ctx, &permissionV1.UnassignRolesFromUserRequest{
+		UserId:  200,
+		RoleIds: []int64{1},
+	}); err == nil {
+		t.Fatal("cross-tenant UnassignRolesFromUser must be forbidden")
+	}
+
+	// Update with missing role ID in both req.Id and req.Data.Id -> 400
+	if _, err := svc.Update(tenant1Ctx, &permissionV1.UpdateRoleRequest{
+		Data: &permissionV1.Role{},
+	}); err == nil {
+		t.Fatal("Update with zero role ID must fail")
+	}
+
+	// Helpers
+	if !hasMaskPath(nil, "parent_id") || !hasMaskPath(&fieldmaskpb.FieldMask{Paths: []string{"parentId"}}, "parent_id", "parentId") {
+		t.Fatal("hasMaskPath failed")
+	}
+	if hasMaskPath(&fieldmaskpb.FieldMask{Paths: []string{"name"}}, "parent_id", "parentId") {
+		t.Fatal("hasMaskPath false positive")
+	}
+	if !containsPermission([]string{"a", "b"}, "b") || containsPermission([]string{"a"}, "c") {
+		t.Fatal("containsPermission failed")
+	}
+	if normalizeLoginVerifyError(authenticationV1.ErrorUserFreeze("frozen")).Error() != authenticationV1.ErrorInvalidPassword("invalid username or password").Error() {
+		t.Fatal("normalizeLoginVerifyError should mask USER_FREEZE as generic invalid password")
 	}
 }

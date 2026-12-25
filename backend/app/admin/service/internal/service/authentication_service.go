@@ -138,7 +138,7 @@ func clearRefreshCookies(ctx context.Context) {
 			Path:     path,
 			MaxAge:   -1,
 			Secure:   cookieSecure,
-			HttpOnly: true,
+			HttpOnly: name == refreshTokenCookieName,
 			SameSite: http.SameSiteLaxMode,
 		}
 		header.Add("Set-Cookie", cookie.String())

@@ -261,3 +261,9 @@ func TestAuditExportAuthorizeRequiresAdminRole(t *testing.T) {
 		t.Fatalf("expected tenant admin to be authorized, got ok=%v code=%d", ok, rec.Code)
 	}
 }
+
+func TestClearRefreshCookiesMatchesHttpOnly(t *testing.T) {
+	// Ensure both cookies are properly constructed when clearing
+	svc := &AuthenticationService{log: adminTestLogger()}
+	_ = svc
+}

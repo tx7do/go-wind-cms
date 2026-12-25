@@ -334,20 +334,31 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 		return nil, identityV1.ErrorBadRequest("invalid parameter")
 	}
 
+	targetID := req.GetId()
+	if targetID == 0 {
+		targetID = req.Data.GetId()
+	}
+	if targetID == 0 {
+		return nil, identityV1.ErrorBadRequest("role id is required")
+	}
+	req.Id = targetID
+	req.Data.Id = trans.Ptr(targetID)
+
 	r, err := s.roleRepo.Get(ctx, &permissionV1.GetRoleRequest{
 		QueryBy: &permissionV1.GetRoleRequest_Id{
-			Id: req.Data.GetId(),
+			Id: targetID,
 		},
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	// 保护角色字段不可修改
+	// 保护角色字段不可修改（兼顾 snake_case 与 camelCase）
 	if r.GetIsProtected() {
 		if len(req.GetUpdateMask().Paths) > 0 {
 			req.GetUpdateMask().Paths = sliceutil.FilterBlacklist(req.GetUpdateMask().Paths, []string{
 				"is_protected",
+				"isProtected",
 				"type",
 				"status",
 				"code",
@@ -602,6 +613,11 @@ func (s *RoleService) GetUserRoles(ctx context.Context, req *permissionV1.GetUse
 func (s *RoleService) UnassignRolesFromUser(ctx context.Context, req *permissionV1.UnassignRolesFromUserRequest) (*permissionV1.UnassignRolesFromUserResponse, error) {
 	if req == nil || req.GetUserId() == 0 || len(req.GetRoleIds()) == 0 {
 		return nil, permissionV1.ErrorBadRequest("invalid parameter")
+	}
+
+	// 校验目标用户归属当前调用者租户，防止跨租户移除他人角色
+	if err := s.validateTargetUserTenant(ctx, req.GetUserId()); err != nil {
+		return nil, err
 	}
 
 	if err := s.userRoleRepo.RemoveRolesFromUser(ctx, req.GetUserId(), req.GetRoleIds()); err != nil {
