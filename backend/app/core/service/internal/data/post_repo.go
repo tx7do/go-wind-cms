@@ -174,7 +174,7 @@ func (r *PostRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*
 		return nil, contentV1.ErrorBadRequest("invalid parameter")
 	}
 
-	builder := r.entClient.Client().Debug().Post.Query()
+	builder := r.entClient.Client().Post.Query()
 
 	excludeConditions, translationMaskFields, needQueryTranslation, err := r.prepareTranslationMaskFields(req)
 	if err != nil {

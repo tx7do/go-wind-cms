@@ -205,7 +205,7 @@ func (r *TaskRepo) Update(ctx context.Context, req *taskV1.UpdateTaskRequest) (*
 
 	tid, hasTenant := maybeTenantFromViewer(ctx)
 	callerUserID, hasUser := viewerUserIDFromContext(ctx)
-	builder := r.entClient.Client().Debug().Task.UpdateOneID(req.GetId())
+	builder := r.entClient.Client().Task.UpdateOneID(req.GetId())
 	builder.Where(task.IDEQ(req.GetId()))
 	if hasTenant {
 		builder.Where(task.TenantIDEQ(tid))

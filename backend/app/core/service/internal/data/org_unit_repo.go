@@ -316,7 +316,7 @@ func (r *OrgUnitRepo) Update(ctx context.Context, req *identityV1.UpdateOrgUnitR
 
 	tid, hasTenant := maybeTenantFromViewer(ctx)
 	callerUserID, hasUser := viewerUserIDFromContext(ctx)
-	builder := r.entClient.Client().Debug().OrgUnit.Update()
+	builder := r.entClient.Client().OrgUnit.Update()
 	builder.Where(orgunit.IDEQ(req.GetId()))
 	if hasTenant {
 		builder.Where(orgunit.TenantIDEQ(tid))
@@ -390,7 +390,7 @@ func (r *OrgUnitRepo) Delete(ctx context.Context, req *identityV1.DeleteOrgUnitR
 		ids = append(ids, id)
 	}
 
-	builder := r.entClient.Client().Debug().OrgUnit.Delete()
+	builder := r.entClient.Client().OrgUnit.Delete()
 
 	deletePreds := []predicate.OrgUnit{
 		func(s *sql.Selector) {

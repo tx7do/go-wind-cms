@@ -367,7 +367,7 @@ func (r *ApiRepo) Update(ctx context.Context, req *permissionV1.UpdateApiRequest
 		}
 	}
 
-	builder := r.entClient.Client().Debug().Api.Update()
+	builder := r.entClient.Client().Api.Update()
 	// 租户作用域：仅更新本租户 API，避免跨租户改他人数据（按 hasTenant 条件加）
 	if tid, hasTenant := maybeTenantFromViewer(ctx); hasTenant {
 		builder.Where(api.TenantIDEQ(tid))
@@ -403,7 +403,7 @@ func (r *ApiRepo) Delete(ctx context.Context, req *permissionV1.DeleteApiRequest
 		return permissionV1.ErrorBadRequest("invalid parameter")
 	}
 
-	builder := r.entClient.Client().Debug().Api.Delete()
+	builder := r.entClient.Client().Api.Delete()
 	// 租户作用域：仅删除本租户 API，避免跨租户删他人数据（按 hasTenant 条件加）
 	if tid, hasTenant := maybeTenantFromViewer(ctx); hasTenant {
 		builder.Where(api.TenantIDEQ(tid))

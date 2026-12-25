@@ -251,7 +251,7 @@ func (r *FileRepo) Update(ctx context.Context, req *storageV1.UpdateFileRequest)
 
 	tid, hasTenant := maybeTenantFromViewer(ctx)
 	callerUserID, hasUser := viewerUserIDFromContext(ctx)
-	builder := r.entClient.Client().Debug().File.Update()
+	builder := r.entClient.Client().File.Update()
 	builder.Where(file.IDEQ(req.GetId()))
 	if hasTenant {
 		builder.Where(file.TenantIDEQ(tid))

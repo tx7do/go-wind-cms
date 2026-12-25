@@ -359,7 +359,7 @@ func (r *InternalMessageCategoryRepo) Update(ctx context.Context, req *internalM
 		}
 	}
 
-	builder := r.entClient.Client().Debug().InternalMessageCategory.Update()
+	builder := r.entClient.Client().InternalMessageCategory.Update()
 	builder.Where(internalmessagecategory.IDEQ(req.GetId()))
 	if hasTenant {
 		builder.Where(internalmessagecategory.TenantIDEQ(tid))
@@ -409,7 +409,7 @@ func (r *InternalMessageCategoryRepo) Delete(ctx context.Context, req *internalM
 		ids = append(ids, id)
 	}
 
-	builder := r.entClient.Client().Debug().InternalMessageCategory.Delete()
+	builder := r.entClient.Client().InternalMessageCategory.Delete()
 
 	deletePreds := []predicate.InternalMessageCategory{
 		func(s *sql.Selector) {

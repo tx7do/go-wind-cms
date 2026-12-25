@@ -206,7 +206,7 @@ func (r *InternalMessageRepo) Update(ctx context.Context, req *internalMessageV1
 
 	tid, hasTenant := maybeTenantFromViewer(ctx)
 	callerUserID, hasUser := viewerUserIDFromContext(ctx)
-	builder := r.entClient.Client().Debug().InternalMessage.Update()
+	builder := r.entClient.Client().InternalMessage.Update()
 	builder.Where(internalmessage.IDEQ(req.GetId()))
 	if hasTenant {
 		builder.Where(internalmessage.TenantIDEQ(tid))

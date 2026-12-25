@@ -186,7 +186,7 @@ func (r *LoginPolicyRepo) Update(ctx context.Context, req *authenticationV1.Upda
 		}
 	}
 
-	builder := r.entClient.Client().Debug().LoginPolicy.Update()
+	builder := r.entClient.Client().LoginPolicy.Update()
 	// 租户作用域：仅更新本租户登录策略，避免跨租户改他人策略（按 hasTenant 条件加）
 	if tid, hasTenant := maybeTenantFromViewer(ctx); hasTenant {
 		builder.Where(loginpolicy.TenantIDEQ(tid))
@@ -220,7 +220,7 @@ func (r *LoginPolicyRepo) Delete(ctx context.Context, req *authenticationV1.Dele
 		return authenticationV1.ErrorBadRequest("invalid parameter")
 	}
 
-	builder := r.entClient.Client().Debug().LoginPolicy.Delete()
+	builder := r.entClient.Client().LoginPolicy.Delete()
 	// 租户作用域：仅删除本租户登录策略，避免跨租户删他人策略（按 hasTenant 条件加）
 	if tid, hasTenant := maybeTenantFromViewer(ctx); hasTenant {
 		builder.Where(loginpolicy.TenantIDEQ(tid))

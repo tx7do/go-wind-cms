@@ -209,7 +209,7 @@ func (r *UserPositionRepo) ListPositionIDs(ctx context.Context, userID int64, ex
 		return []int64{}, nil
 	}
 
-	q := r.entClient.Client().Debug().UserPosition.Query().
+	q := r.entClient.Client().UserPosition.Query().
 		Where(
 			userposition.UserIDEQ(userID),
 		)

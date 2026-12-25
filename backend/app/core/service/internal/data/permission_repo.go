@@ -435,7 +435,7 @@ func (r *PermissionRepo) Update(ctx context.Context, req *permissionV1.UpdatePer
 		})
 	}
 
-	builder := r.entClient.Client().Debug().Permission.UpdateOneID(req.GetId())
+	builder := r.entClient.Client().Permission.UpdateOneID(req.GetId())
 	// 租户作用域：仅更新本租户权限，避免跨租户改他人数据（按 hasTenant 条件加）
 	if tid, hasTenant := maybeTenantFromViewer(ctx); hasTenant {
 		builder.Where(permission.TenantIDEQ(tid))

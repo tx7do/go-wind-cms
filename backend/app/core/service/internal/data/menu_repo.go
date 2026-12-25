@@ -281,7 +281,7 @@ func (r *MenuRepo) Update(ctx context.Context, req *permissionV1.UpdateMenuReque
 		sanitizedMask = &field_mask.FieldMask{Paths: topPaths}
 	}
 
-	builder := r.entClient.Client().Debug().Menu.Update()
+	builder := r.entClient.Client().Menu.Update()
 	// 租户作用域：仅更新本租户菜单，避免跨租户改他人菜单
 	if tid, hasTenant := maybeTenantFromViewer(ctx); hasTenant {
 		builder.Where(menu.TenantIDEQ(tid))
@@ -359,7 +359,7 @@ func (r *MenuRepo) Delete(ctx context.Context, req *permissionV1.DeleteMenuReque
 		ids = append(ids, id)
 	}
 
-	builder := r.entClient.Client().Debug().Menu.Delete()
+	builder := r.entClient.Client().Menu.Delete()
 
 	deletePreds := []predicate.Menu{
 		func(s *sql.Selector) {
