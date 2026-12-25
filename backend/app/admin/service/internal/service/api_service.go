@@ -154,16 +154,16 @@ func (s *ApiService) syncWithOpenAPI(ctx context.Context) error {
 	loader := openapi3.NewLoader()
 	doc, err := loader.LoadFromData(assets.OpenApiData)
 	if err != nil {
-		s.log.Fatalf("加载 OpenAPI 文档失败: %v", err)
+		s.log.Errorf("加载 OpenAPI 文档失败: %v", err)
 		return adminV1.ErrorInternalServerError("load OpenAPI document failed")
 	}
 
 	if doc == nil {
-		s.log.Fatal("OpenAPI 文档为空")
+		s.log.Error("OpenAPI 文档为空")
 		return adminV1.ErrorInternalServerError("OpenAPI document is nil")
 	}
 	if doc.Paths == nil {
-		s.log.Fatal("OpenAPI 文档的路径为空")
+		s.log.Error("OpenAPI 文档的路径为空")
 		return adminV1.ErrorInternalServerError("OpenAPI document paths is nil")
 	}
 

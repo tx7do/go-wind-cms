@@ -344,3 +344,26 @@ func TestAppPostAndPageListPushDownPublishedFilter(t *testing.T) {
 		t.Fatalf("page status filter not pushed down: %s", pageCli.lastReq.GetQuery())
 	}
 }
+
+func TestMediaAssetEtagMatchesAndServeImageBytes(t *testing.T) {
+	if !etagMatches("*", `"img-1"`) || !etagMatches(`"other", "img-1"`, `"img-1"`) || etagMatches(`"other"`, `"img-1"`) {
+		t.Fatal("etagMatches failed")
+	}
+
+	// 200 OK path
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/app/v1/media-assets/1/content", nil)
+	serveImageBytes(rec, req, `"img-1-raw"`, "image/png", []byte("png-bytes"))
+	if rec.Code != http.StatusOK || rec.Body.String() != "png-bytes" || rec.Header().Get("ETag") != `"img-1-raw"` {
+		t.Fatalf("expected 200 png-bytes, got code=%d body=%q etag=%q", rec.Code, rec.Body.String(), rec.Header().Get("ETag"))
+	}
+
+	// 304 Not Modified path
+	rec = httptest.NewRecorder()
+	req = httptest.NewRequest(http.MethodGet, "/app/v1/media-assets/1/content", nil)
+	req.Header.Set("If-None-Match", `"img-1-raw"`)
+	serveImageBytes(rec, req, `"img-1-raw"`, "image/png", []byte("png-bytes"))
+	if rec.Code != http.StatusNotModified || rec.Body.Len() != 0 {
+		t.Fatalf("expected 304 empty body, got code=%d len=%d", rec.Code, rec.Body.Len())
+	}
+}
