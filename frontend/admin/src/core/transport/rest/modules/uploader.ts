@@ -11,13 +11,13 @@ class FileUploader {
 
   public async upload(
     url: string,
-    data: { file: Blob | File } & Record<string, any>,
+    data: { file: Blob | File } & Record<string, unknown>,
     config?: AxiosRequestConfig,
   ): Promise<AxiosResponse> {
     const formData = new FormData();
 
     Object.entries(data).forEach(([key, value]) => {
-      formData.append(key, value);
+      formData.append(key, value instanceof Blob ? value : String(value));
     });
 
     // 必须显式声明 multipart：实例默认头是 application/json，axios 1.x 对

@@ -26,10 +26,10 @@ class InterceptorManager {
     this.axiosInstance.interceptors.request.use(fulfilled, rejected);
   }
 
-  addResponseInterceptor<T = any>({
+  addResponseInterceptor<T = unknown>({
     fulfilled,
     rejected,
-  }: ResponseInterceptorConfig<T> = defaultResponseInterceptorConfig) {
+  }: ResponseInterceptorConfig<T> = defaultResponseInterceptorConfig as ResponseInterceptorConfig<T>) {
     this.axiosInstance.interceptors.response.use(fulfilled, rejected);
   }
 }

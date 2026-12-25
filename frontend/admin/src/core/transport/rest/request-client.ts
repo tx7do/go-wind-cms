@@ -176,7 +176,7 @@ class RequestClient {
         const { data: responseData, status } = response;
 
         if (status >= 200 && status < 400) {
-          return responseData;
+          return responseData as AxiosResponse;
         }
 
         throw Object.assign({}, responseData, { response });
