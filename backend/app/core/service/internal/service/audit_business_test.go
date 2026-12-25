@@ -720,3 +720,23 @@ func TestRoleUnassignCrossTenantForbiddenAndHelpers(t *testing.T) {
 		t.Fatal("normalizeLoginVerifyError should mask USER_FREEZE as generic invalid password")
 	}
 }
+
+func TestSocialTenantHelpers(t *testing.T) {
+	if tid, ok := maybeTenantFromViewerSocial(context.Background()); ok || tid != 0 {
+		t.Fatalf("empty ctx should return (0, false), got (%d, %v)", tid, ok)
+	}
+	sysCtx := appViewer.NewSystemViewerContext(context.Background())
+	if tid, ok := maybeTenantFromViewerSocial(sysCtx); ok || tid != 0 {
+		t.Fatalf("system viewer (tid=0) should return (0, false), got (%d, %v)", tid, ok)
+	}
+	if tid := socialTenantIDFromViewerContext(sysCtx); tid != 0 {
+		t.Fatalf("socialTenantIDFromViewerContext(sysCtx) = %d, want 0", tid)
+	}
+	userCtx := viewer.WithContext(context.Background(), appViewer.NewUserViewer(1, 7, 0, "", identityV1.DataScope_ALL))
+	if tid, ok := maybeTenantFromViewerSocial(userCtx); !ok || tid != 7 {
+		t.Fatalf("user viewer should return (7, true), got (%d, %v)", tid, ok)
+	}
+	if tid := socialTenantIDFromViewerContext(userCtx); tid != 7 {
+		t.Fatalf("socialTenantIDFromViewerContext(userCtx) = %d, want 7", tid)
+	}
+}

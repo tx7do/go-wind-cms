@@ -269,6 +269,49 @@ func (r *SocialAccountRepo) ListEnabledByPlatforms(ctx context.Context, platform
 	return out, nil
 }
 
+// EnabledSocialAccount 启用中的社交账号及其归属租户（收件箱同步落库需携带 tenant_id）。
+type EnabledSocialAccount struct {
+	Account  *socialV1.SocialAccount
+	TenantID int64
+}
+
+// ListEnabledAccountsWithTenant 同 ListEnabledByPlatforms，同时返回每条记录的 tenant_id。
+func (r *SocialAccountRepo) ListEnabledAccountsWithTenant(ctx context.Context, platforms []socialV1.Platform) ([]EnabledSocialAccount, error) {
+	ents := make([]socialaccount.Platform, 0, len(platforms))
+	for _, p := range platforms {
+		if e := r.platformConverter.ToEntity(trans.Ptr(p)); e != nil {
+			ents = append(ents, *e)
+		}
+	}
+	if len(ents) == 0 {
+		return nil, nil
+	}
+
+	rows, err := r.entClient.Client().SocialAccount.Query().
+		Where(
+			socialaccount.IsEnabled(true),
+			socialaccount.PlatformIn(ents...),
+		).
+		All(ctx)
+	if err != nil {
+		r.log.Errorf("list enabled accounts failed: %s", err.Error())
+		return nil, err
+	}
+
+	out := make([]EnabledSocialAccount, 0, len(rows))
+	for _, row := range rows {
+		var tid int64
+		if row.TenantID != nil {
+			tid = *row.TenantID
+		}
+		out = append(out, EnabledSocialAccount{
+			Account:  r.mapper.ToDTO(row),
+			TenantID: tid,
+		})
+	}
+	return out, nil
+}
+
 // socialTenantIDFromContext 解析写入侧租户归属：viewer 优先，
 // 回落内网可信元数据 x-md-global-tenant-id（与评论链路口径一致），缺省 0（平台）。
 func socialTenantIDFromContext(ctx context.Context) int64 {

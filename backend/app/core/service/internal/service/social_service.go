@@ -192,18 +192,21 @@ func (s *SocialService) UpdateSocialAccount(ctx context.Context, req *socialV1.U
 		ensureMaskPath(req, "credentials")
 		ensureMaskPath(req, "credential_hint")
 
-		provider, err := social.GetProvider(data.GetPlatform().String())
+		existing, err := s.accountRepo.Get(ctx, &socialV1.GetSocialAccountRequest{Id: req.GetId()})
+		if err != nil {
+			return nil, err
+		}
+		platform := existing.GetPlatform()
+		if platform == socialV1.Platform_PLATFORM_UNSPECIFIED {
+			platform = data.GetPlatform()
+		}
+		provider, err := social.GetProvider(platform.String())
 		if err != nil {
 			return nil, socialV1.ErrorPlatformUnsupported("platform not supported yet")
 		}
 		newCreds, err := social.ParseCredentials(data.GetCredentials())
 		if err != nil {
 			return nil, socialV1.ErrorCredentialsMissing("credentials must be a JSON object string")
-		}
-
-		existing, err := s.accountRepo.Get(ctx, &socialV1.GetSocialAccountRequest{Id: req.GetId()})
-		if err != nil {
-			return nil, err
 		}
 		merged := social.Credentials{}
 		if raw := existing.GetCredentials(); raw != "" {
@@ -222,7 +225,7 @@ func (s *SocialService) UpdateSocialAccount(ctx context.Context, req *socialV1.U
 			}
 		}
 		// Bluesky 的 handle 列是唯一事实源：列值覆盖凭据内的 handle 键
-		if data.GetPlatform() == socialV1.Platform_PLATFORM_BLUESKY && data.GetHandle() != "" {
+		if platform == socialV1.Platform_PLATFORM_BLUESKY && data.GetHandle() != "" {
 			merged["handle"] = data.GetHandle()
 		}
 
@@ -404,13 +407,21 @@ func (s *SocialService) UpdateSocialDistribution(ctx context.Context, req *socia
 		return nil, socialV1.ErrorBadRequest("publish_time cannot be cleared while scheduled")
 	}
 
-	// 换绑账号 → 与 Create 同样的账号校验
+	// 换绑账号 → 与 Create 同样的账号校验（部分更新缺省时回落已有值）
 	if maskHasPath(req.GetUpdateMask(), "account_id") || maskHasPath(req.GetUpdateMask(), "platform") {
-		acct, err := s.accountRepo.Get(ctx, &socialV1.GetSocialAccountRequest{Id: req.Data.GetAccountId()})
+		targetAccountID := req.Data.GetAccountId()
+		if targetAccountID == 0 {
+			targetAccountID = existing.GetAccountId()
+		}
+		targetPlatform := req.Data.GetPlatform()
+		if targetPlatform == socialV1.Platform_PLATFORM_UNSPECIFIED {
+			targetPlatform = existing.GetPlatform()
+		}
+		acct, err := s.accountRepo.Get(ctx, &socialV1.GetSocialAccountRequest{Id: targetAccountID})
 		if err != nil {
 			return nil, socialV1.ErrorAccountNotFound("social account not found")
 		}
-		if req.Data.GetPlatform() != socialV1.Platform_PLATFORM_UNSPECIFIED && acct.GetPlatform() != req.Data.GetPlatform() {
+		if targetPlatform != socialV1.Platform_PLATFORM_UNSPECIFIED && acct.GetPlatform() != targetPlatform {
 			return nil, socialV1.ErrorBadRequest("platform mismatch with account")
 		}
 		if !acct.GetIsEnabled() {
@@ -1161,7 +1172,7 @@ func (s *SocialService) MarkSocialInboxRead(ctx context.Context, req *socialV1.M
 func (s *SocialService) InboxSyncWorker(taskType string, payload *task.PublishSweepPayload) error {
 	ctx := appViewer.NewSystemViewerContext(context.Background())
 
-	accounts, err := s.accountRepo.ListEnabledByPlatforms(ctx, socialInboxPlatforms)
+	accounts, err := s.accountRepo.ListEnabledAccountsWithTenant(ctx, socialInboxPlatforms)
 	if err != nil {
 		s.log.Errorf("inbox sync: list accounts failed: %v", err)
 		return err
@@ -1169,7 +1180,8 @@ func (s *SocialService) InboxSyncWorker(taskType string, payload *task.PublishSw
 
 	since := time.Now().Add(-socialInboxPullWindow)
 	total := 0
-	for _, acct := range accounts {
+	for _, entry := range accounts {
+		acct := entry.Account
 		provider, perr := social.GetProvider(acct.GetPlatform().String())
 		if perr != nil {
 			continue
@@ -1190,7 +1202,8 @@ func (s *SocialService) InboxSyncWorker(taskType string, payload *task.PublishSw
 			continue
 		}
 
-		tenantID := socialTenantIDFromViewerContext(ctx)
+		// 收件箱行归属账号自身租户，而非 SystemViewer 的 0（否则租户永远看不到自己的收件箱）
+		tenantID := entry.TenantID
 		for i := range items {
 			item := &socialV1.SocialInboxItem{
 				Platform:     acct.Platform,
