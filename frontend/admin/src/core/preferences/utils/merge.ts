@@ -5,7 +5,7 @@ import {isValidElement} from "react";
  * 深度合并对象
  */
 export function mergeDeep<T extends object>(target: T, source: DeepPartial<T>): T {
-    const result: any = {...target};
+    const result: Record<string, unknown> = {...(target as Record<string, unknown>)};
 
     for (const key in source) {
         if (Object.prototype.hasOwnProperty.call(source, key)) {
@@ -29,8 +29,8 @@ export function mergeDeep<T extends object>(target: T, source: DeepPartial<T>): 
                 isPlainObject(sourceValue)
             ) {
                 result[key] = mergeDeep(
-                    targetValue as Record<string, any>,
-                    sourceValue as DeepPartial<any>
+                    targetValue,
+                    sourceValue as DeepPartial<Record<string, unknown>>
                 );
             }
             // 否则直接使用源值覆盖（包括 undefined 的情况）
@@ -40,13 +40,13 @@ export function mergeDeep<T extends object>(target: T, source: DeepPartial<T>): 
         }
     }
 
-    return result;
+    return result as T;
 }
 
 /**
  * 判断是否为普通对象
  */
-export function isPlainObject(value: any): value is Record<string, any> {
+export function isPlainObject(value: unknown): value is Record<string, unknown> {
     return (
         value !== null &&
         typeof value === 'object' &&

@@ -263,7 +263,9 @@ export const LayoutPanel: React.FC = () => {
               { label: t('layout.headerModes.static'), value: 'static' },
             ]}
             value={preferences.header.mode}
-            onChange={(value) => setPreferences({ header: { mode: value as any } })}
+            onChange={(value) =>
+              setPreferences({ header: { mode: value as typeof preferences.header.mode } })
+            }
           />
         </div>
       </section>
@@ -279,7 +281,9 @@ export const LayoutPanel: React.FC = () => {
               { label: t('layout.menuStyles.plain'), value: 'plain' },
             ]}
             value={preferences.navigation.styleType}
-            onChange={(value) => setPreferences({ navigation: { styleType: value as any } })}
+            onChange={(value) =>
+              setPreferences({ navigation: { styleType: value as typeof preferences.navigation.styleType } })
+            }
           />
         </div>
         <div className="preference-item">
@@ -337,7 +341,9 @@ export const LayoutPanel: React.FC = () => {
               { label: t('layout.breadcrumbStyles.background'), value: 'background' },
             ]}
             value={preferences.breadcrumb.styleType}
-            onChange={(value) => setPreferences({ breadcrumb: { styleType: value as any } })}
+            onChange={(value) =>
+              setPreferences({ breadcrumb: { styleType: value as typeof preferences.breadcrumb.styleType } })
+            }
           />
         </div>
       </section>
@@ -398,7 +404,9 @@ export const LayoutPanel: React.FC = () => {
               { label: t('layout.tabbarStyles.plain'), value: 'plain' },
             ]}
             value={preferences.tabbar.styleType}
-            onChange={(value) => setPreferences({ tabbar: { styleType: value as any } })}
+            onChange={(value) =>
+              setPreferences({ tabbar: { styleType: value as typeof preferences.tabbar.styleType } })
+            }
           />
         </div>
       </section>
@@ -473,7 +481,11 @@ export const LayoutPanel: React.FC = () => {
             ]}
             value={preferences.app.preferencesButtonPosition}
             onChange={(value) =>
-              setPreferences({ app: { preferencesButtonPosition: value as any } })
+              setPreferences({
+                app: {
+                  preferencesButtonPosition: value as typeof preferences.app.preferencesButtonPosition,
+                },
+              })
             }
           />
         </div>

@@ -62,12 +62,14 @@ export interface RouteMeta {
 
     // 外部链接/iframe
     link?: string;                    // 外链跳转 URL
+    redirect?: string;                // 重定向路径
     iframeSrc?: string;               // iframe 嵌入地址
     openInNewWindow?: boolean;        // 新窗口打开
+    disabled?: boolean;               // 是否禁用菜单项
 
     // 其他
     order?: number;                   // 菜单排序
-    query?: Record<string, any>;      // 路由携带参数
+    query?: Record<string, unknown>;      // 路由携带参数
     maxNumOfOpenTab?: number;         // 标签页最大打开数（-1 无限制）
 
     // 菜单徽标
@@ -76,7 +78,7 @@ export interface RouteMeta {
     badgeVariants?: BadgeVariant;     // 徽标颜色
 
     // 其他扩展（保留灵活性）
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 export interface AppRoute extends Omit<RouteObject, 'meta' | 'children' | 'element'> {
@@ -182,12 +184,12 @@ export interface AppMenu extends AppMenuBadge {
     meta?: RouteMeta;
 
     // 其他自定义字段
-    [key: string]: any;
+    [key: string]: unknown;
 }
 
 // React 组件映射类型
-export type ComponentRecordType = Record<string, ComponentType<any>>;
-export type ComponentRecord = Record<string, ComponentType<any>>;
+export type ComponentRecordType = Record<string, ComponentType>;
+export type ComponentRecord = Record<string, ComponentType>;
 
 export interface GenerateMenuAndRoutesOptions {
     fetchMenuListAsync?: () => Promise<BackendRoute[]>;
@@ -216,8 +218,10 @@ export interface RouteModuleType {
  */
 export type RouteModuleRecord = Record<string, RouteModuleType | AppRouteObject[] | (() => Promise<RouteModuleType>)>;
 
-export const isAppRoute = (route: any): route is AppRouteObject => {
-    return route && typeof route.name === 'string' && typeof route.path === 'string';
+export const isAppRoute = (route: unknown): route is AppRouteObject => {
+    if (!route || typeof route !== 'object') return false;
+    const candidate = route as Record<string, unknown>;
+    return typeof candidate.name === 'string' && typeof candidate.path === 'string';
 };
 
 

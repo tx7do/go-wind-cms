@@ -763,7 +763,10 @@ class StorageManager implements IStorageCache {
   // ================= 监控埋点 =================
 
   private trackMetric(key: keyof StorageMetrics): void {
-    (this.metrics as any)[key]++;
+    const metrics = this.metrics as unknown as Record<string, number>;
+    if (typeof metrics[key] === 'number') {
+      metrics[key]++;
+    }
     this.updateHitRate();
     this.debounceReportMetrics();
   }
