@@ -46,7 +46,7 @@ export async function fetchAllDictEntries(): Promise<void> {
   // 按 typeCode 分组缓存条目
   const newCache: Record<string, dictservicev1_DictEntry[]> = {};
   for (const entry of entries) {
-    const typeCode = types.find((type: any) => type.id === entry.typeId)?.typeCode;
+    const typeCode = types.find((type) => type.id === entry.typeId)?.typeCode;
     if (!typeCode) continue;
 
     if (!newCache[typeCode]) {

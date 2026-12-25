@@ -15,13 +15,15 @@ export const useTimes = () => {
     const [time, setTime] = useState(() => dayjs().format(timeFormat(i18n.language)));
 
     useEffect(() => {
-        setTime(dayjs().format(timeFormat(i18n.language)));
+        const format = timeFormat(i18n.language);
+        const immediate = setTimeout(() => setTime(dayjs().format(format)), 0);
 
         timer.current = setInterval(() => {
-            setTime(dayjs().format(timeFormat(i18n.language)));
+            setTime(dayjs().format(format));
         }, 1000);
 
         return () => {
+            clearTimeout(immediate);
             if (timer.current) {
                 clearInterval(timer.current);
                 timer.current = null;
