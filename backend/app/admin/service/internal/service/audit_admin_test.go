@@ -288,3 +288,21 @@ func TestFileTransferParseKey(t *testing.T) {
 		}
 	}
 }
+
+func TestGenerateImageVariantsSkipsUnsupportedMIME(t *testing.T) {
+	if got := generateImageVariants(context.Background(), nil, "b", "a.pdf", "application/pdf", nil); got != nil {
+		t.Fatal("non-image should return nil")
+	}
+	if got := generateImageVariants(context.Background(), nil, "b", "a.svg", "image/svg+xml", nil); got != nil {
+		t.Fatal("svg should return nil")
+	}
+	if got := generateImageVariants(context.Background(), nil, "b", "a.gif", "image/gif", nil); got != nil {
+		t.Fatal("gif should return nil")
+	}
+	if got := generateImageVariants(context.Background(), nil, "b", "a.png", "image/png", []byte("not-an-image")); got != nil {
+		t.Fatal("undecodable image should return nil")
+	}
+	if w, h := imageDimensionsUnused([]byte("not-an-image")); w != 0 || h != 0 {
+		t.Fatalf("invalid image dims should be (0,0), got (%d,%d)", w, h)
+	}
+}

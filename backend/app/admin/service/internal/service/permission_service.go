@@ -129,7 +129,7 @@ func (s *PermissionService) List(ctx context.Context, req *paginationV1.PagingRe
 			}),
 		}
 
-		if req.FilteringType == nil {
+		if existing := req.GetFilterExpr(); existing == nil {
 			req.FilteringType = &paginationV1.PagingRequest_FilterExpr{
 				FilterExpr: &paginationV1.FilterExpr{
 					Type: paginationV1.ExprType_AND,
@@ -138,8 +138,17 @@ func (s *PermissionService) List(ctx context.Context, req *paginationV1.PagingRe
 					},
 				},
 			}
+		} else if existing.Type == paginationV1.ExprType_OR {
+			// 外层是 OR 时必须新包一层 AND，防止客户端 OR 条件绕过租户权限 ID 集合限制
+			req.FilteringType = &paginationV1.PagingRequest_FilterExpr{
+				FilterExpr: &paginationV1.FilterExpr{
+					Type:       paginationV1.ExprType_AND,
+					Conditions: []*paginationV1.FilterCondition{condition},
+					Groups:     []*paginationV1.FilterExpr{existing},
+				},
+			}
 		} else {
-			req.GetFilterExpr().Conditions = append(req.GetFilterExpr().GetConditions(), condition)
+			existing.Conditions = append(existing.Conditions, condition)
 		}
 	}
 
