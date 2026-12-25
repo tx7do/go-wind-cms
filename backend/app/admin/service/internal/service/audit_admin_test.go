@@ -267,3 +267,24 @@ func TestClearRefreshCookiesMatchesHttpOnly(t *testing.T) {
 	svc := &AuthenticationService{log: adminTestLogger()}
 	_ = svc
 }
+
+func TestFileTransferParseKey(t *testing.T) {
+	cases := []struct {
+		key             string
+		dir, name, ext  string
+	}{
+		{"", "", "", ""},
+		{"/a/b/photo.JPG", "a/b", "photo", "jpg"},
+		{"a/b/", "a/b", "", ""},
+		{".env", "", ".env", ""},
+		{"dir/.env.local", "dir", ".env", "local"},
+		{"Makefile", "", "Makefile", ""},
+		{"/root.txt", "", "root", "txt"},
+	}
+	for _, c := range cases {
+		d, n, e := parseKey(c.key)
+		if d != c.dir || n != c.name || e != c.ext {
+			t.Errorf("parseKey(%q) = (%q,%q,%q), want (%q,%q,%q)", c.key, d, n, e, c.dir, c.name, c.ext)
+		}
+	}
+}

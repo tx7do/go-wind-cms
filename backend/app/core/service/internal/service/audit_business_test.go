@@ -740,3 +740,16 @@ func TestSocialTenantHelpers(t *testing.T) {
 		t.Fatalf("socialTenantIDFromViewerContext(userCtx) = %d, want 7", tid)
 	}
 }
+
+func TestAiKnowledgeNilRequestGuards(t *testing.T) {
+	svc := &AiKnowledgeService{log: testLogger()}
+	if _, err := svc.Create(context.Background(), nil); err == nil {
+		t.Fatal("Create(nil) should return 400 instead of panicking")
+	}
+	if _, err := svc.Update(context.Background(), nil); err == nil {
+		t.Fatal("Update(nil) should return 400 instead of panicking")
+	}
+	if got := vectorToLiteral([]float32{0.5, -1, 0}); got != "[0.5,-1,0]" {
+		t.Fatalf("vectorToLiteral unexpected: %q", got)
+	}
+}

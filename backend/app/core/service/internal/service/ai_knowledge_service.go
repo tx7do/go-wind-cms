@@ -85,7 +85,7 @@ func (s *AiKnowledgeService) Get(ctx context.Context, req *aiV1.GetAiKnowledgeBa
 }
 
 func (s *AiKnowledgeService) Create(ctx context.Context, req *aiV1.CreateAiKnowledgeBaseRequest) (*emptypb.Empty, error) {
-	if req.Data == nil {
+	if req == nil || req.Data == nil {
 		return nil, aiV1.ErrorBadRequest("invalid parameter")
 	}
 	userId, tenantId := s.operator(ctx)
@@ -109,7 +109,7 @@ func (s *AiKnowledgeService) Create(ctx context.Context, req *aiV1.CreateAiKnowl
 }
 
 func (s *AiKnowledgeService) Update(ctx context.Context, req *aiV1.UpdateAiKnowledgeBaseRequest) (*emptypb.Empty, error) {
-	if req.Data == nil {
+	if req == nil || req.Data == nil || req.GetId() == 0 {
 		return nil, aiV1.ErrorBadRequest("invalid parameter")
 	}
 	userId, _ := s.operator(ctx)

@@ -107,6 +107,10 @@ func (s *FileTransferService) recordFile(
 ) (*storageV1.File, error) {
 
 	dir, fileName, ext := parseKey(info.Key)
+	saveFileName := fileName
+	if ext != "" {
+		saveFileName = fileName + "." + ext
+	}
 
 	var err error
 	var file *storageV1.File
@@ -114,7 +118,7 @@ func (s *FileTransferService) recordFile(
 		Data: &storageV1.File{
 			Provider:      trans.Ptr(storageV1.OSSProvider_MINIO),
 			BucketName:    trans.Ptr(info.Bucket),
-			SaveFileName:  trans.Ptr(fileName + "." + ext),
+			SaveFileName:  trans.Ptr(saveFileName),
 			FileDirectory: trans.Ptr(dir),
 			FileName:      trans.Ptr(sourceFileName),
 			Extension:     trans.Ptr(ext),

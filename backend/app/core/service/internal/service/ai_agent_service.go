@@ -25,6 +25,7 @@ import (
 	"go-wind-cms/app/core/service/internal/data"
 	"go-wind-cms/app/core/service/internal/data/ent"
 	"go-wind-cms/app/core/service/internal/data/ent/aiagentrun"
+	"go-wind-cms/pkg/netutil"
 	"go-wind-cms/pkg/sseevent"
 )
 
@@ -55,6 +56,8 @@ func NewAiAgentService(
 	usageLogRepo *data.AiUsageLogRepo,
 	rdb *redis.Client,
 ) *AiAgentService {
+	client := netutil.SafeHTTPClient()
+	client.Timeout = 10 * time.Second
 	return &AiAgentService{
 		log:           ctx.NewLoggerHelper("ai-agent/service/core-service"),
 		appRepo:       appRepo,
@@ -63,7 +66,7 @@ func NewAiAgentService(
 		knowledgeRepo: knowledgeRepo,
 		usageLogRepo:  usageLogRepo,
 		rdb:           rdb,
-		httpClient:    &http.Client{Timeout: 10 * time.Second},
+		httpClient:    client,
 	}
 }
 
