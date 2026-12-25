@@ -478,6 +478,9 @@ func (s *AuthenticationService) RegisterUser(ctx context.Context, req *authentic
 	if req == nil {
 		return nil, authenticationV1.ErrorBadRequest("invalid request")
 	}
+	if strings.TrimSpace(req.GetUsername()) == "" || req.GetPassword() == "" {
+		return nil, authenticationV1.ErrorBadRequest("username and password are required")
+	}
 
 	var tenantId *int64
 	if constants.IsTenantModeEnabled {
@@ -490,9 +493,10 @@ func (s *AuthenticationService) RegisterUser(ctx context.Context, req *authentic
 			return nil, authenticationV1.ErrorServiceUnavailable("failed to get tenant information")
 		}
 
-		if tenant != nil {
-			tenantId = tenant.Id
+		if tenant == nil || tenant.GetStatus() != identityV1.Tenant_ON {
+			return nil, authenticationV1.ErrorBadRequest("invalid tenant")
 		}
+		tenantId = tenant.Id
 	}
 
 	// 用户和凭证创建必须在同一事务中，避免凭证创建失败时产生孤立用户行
