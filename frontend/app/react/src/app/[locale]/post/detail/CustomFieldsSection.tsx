@@ -1,6 +1,7 @@
 'use client';
 
 import {useQuery} from '@tanstack/react-query';
+import DOMPurify from 'dompurify';
 import {useLocale, useTranslations} from 'next-intl';
 import {apiClient} from '@/api/client';
 import MediaRefImage, {isMediaImageValue} from '@/components/content/MediaRefImage';
@@ -196,7 +197,7 @@ export default function CustomFieldsSection({
                         <dd className="min-w-0 text-sm text-foreground">
                             {row.type === 'FIELD_TYPE_RICHTEXT' ? (
                                 <div className="prose-sm max-w-none [&_a]:text-primary [&_img]:max-w-full"
-                                    dangerouslySetInnerHTML={{__html: row.value}}/>
+                                    dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(row.value)}}/>
                             ) : row.type === 'FIELD_TYPE_IMAGE' && isMediaImageValue(row.value) ? (
                                 <MediaRefImage value={row.value} alt={row.label}
                                     className="max-h-64 rounded-lg object-cover"/>

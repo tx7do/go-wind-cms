@@ -78,9 +78,9 @@ function loadMoreComments() {
 }
 
 async function handleSubmitComment() {
-  const tmpDiv = document.createElement('div')
-  tmpDiv.innerHTML = newComment.content
-  const textContent = tmpDiv.textContent?.trim() || ''
+  // 使用 DOMParser 提取纯文本，避免 detached div innerHTML 触发 onerror
+  const doc = new DOMParser().parseFromString(newComment.content, 'text/html')
+  const textContent = doc.body.textContent?.trim() || ''
   if (!textContent) {
     alert(t('comment.empty_content'))
     return

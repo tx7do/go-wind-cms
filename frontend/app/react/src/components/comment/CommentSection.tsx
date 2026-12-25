@@ -120,10 +120,9 @@ const CommentSection: React.FC<CommentSectionProps> = ({
 
     // 提交评论
     async function handleSubmitComment() {
-        // Tiptap 空内容会返回 <p></p>，需要用 textContent 检查
-        const tmpDiv = document.createElement('div');
-        tmpDiv.innerHTML = newComment.content;
-        const textContent = tmpDiv.textContent?.trim() || '';
+        // Tiptap 空内容会返回 <p></p>；使用 DOMParser 提取纯文本，避免 detached div innerHTML 触发 onerror
+        const doc = new DOMParser().parseFromString(newComment.content, 'text/html');
+        const textContent = doc.body.textContent?.trim() || '';
         if (!textContent) {
             alert(t('empty_content'));
             return;

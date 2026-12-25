@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {useQuery} from '@tanstack/vue-query'
+import DOMPurify from 'dompurify'
 import {apiClient} from '@/api/client'
 
 /**
@@ -180,7 +181,7 @@ const fieldByName = (name: string): FieldDef | undefined =>
           <div
             v-if="row.type === 'FIELD_TYPE_RICHTEXT'"
             class="max-w-none text-sm [&_a]:text-primary [&_img]:max-w-full"
-            v-html="row.value"
+            v-html="DOMPurify.sanitize(row.value)"
           />
           <MediaRefImage
             v-else-if="row.type === 'FIELD_TYPE_IMAGE' && isMediaImageValue(row.value)"
