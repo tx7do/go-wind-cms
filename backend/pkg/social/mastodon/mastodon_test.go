@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"go-wind-cms/pkg/social"
 )
@@ -143,5 +144,97 @@ func TestRegistryRegistration(t *testing.T) {
 	}
 	if _, ok := p.(*Client); !ok {
 		t.Fatalf("registered provider is not *Client")
+	}
+}
+
+func TestPublish_WithMediaAndInputGuards(t *testing.T) {
+	var uploaded, posted bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v1/media":
+			uploaded = true
+			_ = json.NewEncoder(w).Encode(map[string]string{"id": "media-1"})
+		case "/api/v1/statuses":
+			posted = true
+			raw, _ := io.ReadAll(r.Body)
+			if !strings.Contains(string(raw), "media_ids%5B%5D=media-1") {
+				t.Errorf("expected media_ids[]=media-1 in form body, got %s", string(raw))
+			}
+			_ = json.NewEncoder(w).Encode(statusView{ID: "200", URL: "https://m.example/@a/200"})
+		default:
+			t.Errorf("unexpected path %s", r.URL.Path)
+		}
+	}))
+	defer srv.Close()
+
+	c := NewClient(WithHTTPClient(srv.Client()))
+	if _, err := c.Publish(context.Background(), creds(srv.URL), nil); err == nil {
+		t.Fatal("expected error for nil input")
+	}
+	if _, err := c.Publish(context.Background(), creds(srv.URL), &social.PublishInput{Text: "   "}); err == nil {
+		t.Fatal("expected error for empty text and media")
+	}
+
+	res, err := c.Publish(context.Background(), creds(srv.URL), &social.PublishInput{
+		Text:  "with pic",
+		Media: []social.MediaAttachment{{Filename: "a.png", Data: []byte("png")}},
+	})
+	if err != nil || !uploaded || !posted || res.ExternalID != "200" {
+		t.Fatalf("unexpected publish with media result: res=%+v uploaded=%v posted=%v err=%v", res, uploaded, posted, err)
+	}
+}
+
+func TestFetchInbox_FiltersAndStripsHTML(t *testing.T) {
+	oldTime := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	newTime := time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/notifications" {
+			t.Errorf("unexpected path %s", r.URL.Path)
+		}
+		_, _ = io.WriteString(w, `[
+			{"id":"1","type":"mention","created_at":"`+oldTime.Format(time.RFC3339)+`","account":{"username":"old","display_name":"Old"}},
+			{"id":"2","type":"mention","created_at":"`+newTime.Format(time.RFC3339)+`","account":{"username":"bob","display_name":"Bob"},"status":{"id":"s2","url":"https://m.example/s2","content":"<p>Hello <b>world</b></p>","account":{"username":"bob","display_name":"Bob"}}},
+			{"id":"3","type":"mention","created_at":"`+newTime.Format(time.RFC3339)+`","account":{"username":"carol","display_name":"Carol"}}
+		]`)
+	}))
+	defer srv.Close()
+
+	items, err := NewClient(WithHTTPClient(srv.Client())).FetchInbox(context.Background(), creds(srv.URL), time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC))
+	if err != nil {
+		t.Fatalf("FetchInbox unexpected error: %v", err)
+	}
+	if len(items) != 2 {
+		t.Fatalf("expected 2 items after since filter, got %d", len(items))
+	}
+	if items[0].ExternalID != "s2" || items[0].Content != "Hello world" {
+		t.Fatalf("unexpected first inbox item: %+v", items[0])
+	}
+	if items[1].ExternalID != "3" || items[1].AuthorHandle != "carol" {
+		t.Fatalf("unexpected second inbox item: %+v", items[1])
+	}
+}
+
+func TestClassifyErrorAndHelpers(t *testing.T) {
+	if !errors.Is(classifyError(http.StatusForbidden, nil), social.ErrInvalidCredentials) {
+		t.Fatal("403 should map to ErrInvalidCredentials")
+	}
+	if !errors.Is(classifyError(http.StatusNotFound, nil), social.ErrNotFound) {
+		t.Fatal("404 should map to ErrNotFound")
+	}
+	if !errors.Is(classifyError(http.StatusUnprocessableEntity, []byte(`{"error":"Validation failed: character limit"}`)), social.ErrContentTooLong) {
+		t.Fatal("422 character limit should map to ErrContentTooLong")
+	}
+	if err := classifyError(http.StatusInternalServerError, []byte(`{"error":"boom"}`)); err == nil || !strings.Contains(err.Error(), "boom") {
+		t.Fatalf("expected wrapped 500 error, got %v", err)
+	}
+	if clampUint64(-3) != 0 || clampUint64(5) != 5 {
+		t.Fatal("clampUint64 mismatch")
+	}
+	if !parseMastoTime("not-a-time").IsZero() {
+		t.Fatal("invalid time should return zero")
+	}
+	if got := stripHTMLTags("<p>Hi <span>there</span>!</p>"); got != "Hi there !" {
+		t.Fatalf("unexpected stripHTMLTags result: %q", got)
 	}
 }
