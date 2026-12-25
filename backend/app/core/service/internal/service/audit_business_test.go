@@ -752,4 +752,9 @@ func TestAiKnowledgeNilRequestGuards(t *testing.T) {
 	if got := vectorToLiteral([]float32{0.5, -1, 0}); got != "[0.5,-1,0]" {
 		t.Fatalf("vectorToLiteral unexpected: %q", got)
 	}
+
+	convSvc := &AiConversationService{log: testLogger()}
+	if _, err := convSvc.Update(context.Background(), nil); err == nil {
+		t.Fatal("AiConversationService.Update(nil) should return 400 instead of panicking")
+	}
 }
