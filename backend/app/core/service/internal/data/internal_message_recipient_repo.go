@@ -204,6 +204,7 @@ func (r *InternalMessageRecipientRepo) Update(ctx context.Context, req *internal
 			return err
 		}
 		if !exist {
+			req.Data.RecipientUserId = &callerUserID
 			req.Data.CreatedBy = req.Data.UpdatedBy
 			req.Data.UpdatedBy = nil
 			_, err = r.Create(ctx, req.Data)
@@ -211,12 +212,11 @@ func (r *InternalMessageRecipientRepo) Update(ctx context.Context, req *internal
 		}
 	}
 
-	builder := r.entClient.Client().Debug().InternalMessageRecipient.Update()
+	builder := r.entClient.Client().InternalMessageRecipient.Update()
 	err := r.repository.UpdateX(ctx, builder, req.Data, req.GetUpdateMask(),
 		func(dto *internalMessageV1.InternalMessageRecipient) {
+			// 收件箱归属字段（message_id / recipient_user_id）不可被收件人篡改，防 IDOR 转移消息
 			builder.
-				SetNillableMessageID(req.Data.MessageId).
-				SetNillableRecipientUserID(req.Data.RecipientUserId).
 				SetNillableStatus(r.statusConverter.ToEntity(req.Data.Status)).
 				SetNillableReceivedAt(timeutil.TimestamppbToTime(req.Data.ReceivedAt)).
 				SetNillableReadAt(timeutil.TimestamppbToTime(req.Data.ReadAt)).
