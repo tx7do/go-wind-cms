@@ -9,6 +9,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	adminV1 "go-wind-cms/api/gen/go/admin/service/v1"
+	contentV1 "go-wind-cms/api/gen/go/content/service/v1"
 	"go-wind-cms/pkg/preview"
 )
 
@@ -17,12 +18,20 @@ import (
 type PreviewService struct {
 	adminV1.PreviewServiceHTTPServer
 
-	log *log.Helper
+	log               *log.Helper
+	postServiceClient contentV1.PostServiceClient
+	pageServiceClient contentV1.PageServiceClient
 }
 
-func NewPreviewService(ctx *bootstrap.Context) *PreviewService {
+func NewPreviewService(
+	ctx *bootstrap.Context,
+	postServiceClient contentV1.PostServiceClient,
+	pageServiceClient contentV1.PageServiceClient,
+) *PreviewService {
 	return &PreviewService{
-		log: ctx.NewLoggerHelper("preview/service/admin-service"),
+		log:               ctx.NewLoggerHelper("preview/service/admin-service"),
+		postServiceClient: postServiceClient,
+		pageServiceClient: pageServiceClient,
 	}
 }
 
@@ -30,12 +39,24 @@ func (s *PreviewService) CreatePostPreviewToken(ctx context.Context, req *adminV
 	if req == nil || req.GetId() == 0 {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
 	}
+	// 先按当前调用方租户视角校验帖子存在且可见，防止跨租户签发他人草稿预览令牌。
+	if _, err := s.postServiceClient.Get(ctx, &contentV1.GetPostRequest{
+		QueryBy: &contentV1.GetPostRequest_Id{Id: req.GetId()},
+	}); err != nil {
+		return nil, err
+	}
 	return s.mint(ctx, preview.KindPost, req.GetId())
 }
 
 func (s *PreviewService) CreatePagePreviewToken(ctx context.Context, req *adminV1.CreatePagePreviewTokenRequest) (*adminV1.PreviewToken, error) {
 	if req == nil || req.GetId() == 0 {
 		return nil, adminV1.ErrorBadRequest("invalid parameter")
+	}
+	// 先按当前调用方租户视角校验页面存在且可见，防止跨租户签发他人草稿预览令牌。
+	if _, err := s.pageServiceClient.Get(ctx, &contentV1.GetPageRequest{
+		QueryBy: &contentV1.GetPageRequest_Id{Id: req.GetId()},
+	}); err != nil {
+		return nil, err
 	}
 	return s.mint(ctx, preview.KindPage, req.GetId())
 }

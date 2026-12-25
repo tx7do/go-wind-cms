@@ -200,7 +200,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	permissionGroupService := service.NewPermissionGroupService(ctx, permissionServiceClient, permissionGroupServiceClient)
 	permissionService := service.NewPermissionService(ctx, permissionServiceClient, permissionGroupServiceClient, roleServiceClient, apiServiceClient, menuServiceClient)
 	adminPortalService := service.NewRouterService(ctx, menuServiceClient, permissionServiceClient, roleServiceClient, userServiceClient)
-	previewService := service.NewPreviewService(ctx)
+	previewService := service.NewPreviewService(ctx, postServiceClient, pageServiceClient)
 
 	// 任务 / 文件 / 翻译
 	taskService := service.NewTaskService(ctx, taskServiceClient)

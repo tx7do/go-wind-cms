@@ -49,6 +49,9 @@ func (s *OnlineSessionService) ListMyOnlineSession(ctx context.Context, req *onl
 	if err != nil {
 		return nil, err
 	}
+	if req == nil {
+		req = &onlineSessionV1.ListMyOnlineSessionRequest{}
+	}
 
 	req.UserId = trans.Ptr(operator.UserId)
 	req.CurrentJti = operator.Jti
@@ -61,6 +64,9 @@ func (s *OnlineSessionService) RevokeMyOnlineSession(ctx context.Context, req *o
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if req == nil {
+		return nil, adminV1.ErrorBadRequest("invalid request")
 	}
 
 	// 自撤只允许操作自己的会话：userId 一律以认证上下文为准，不信任请求体
