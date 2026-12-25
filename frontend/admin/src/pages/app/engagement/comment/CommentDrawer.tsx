@@ -11,11 +11,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { useUpdateComment } from '@/api/hooks/comment';
+import type { commentservicev1_Comment } from '@/api/generated/admin/service/v1';
 import { statusOptions } from './constants';
 
 interface CommentDrawerProps {
   open: boolean;
-  data?: any;
+  data?: commentservicev1_Comment | null;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -65,7 +66,7 @@ const CommentDrawer: React.FC<CommentDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
       if (!data?.id) return false;

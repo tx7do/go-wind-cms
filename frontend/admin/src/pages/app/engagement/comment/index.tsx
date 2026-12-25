@@ -4,6 +4,7 @@ import TableExportButton from '@/components/common/TableExportButton';
 import ListTable from '@/components/common/ListTable';
 import TableActions from '@/components/common/TableActions';
 import { Tag, App, Modal, Input } from 'antd';
+import type { commentservicev1_Comment } from '@/api/generated/admin/service/v1';
 import AiGenerateButton from '@/components/common/AiGenerateButton';
 import { EditOutlined, DeleteOutlined, MessageOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
@@ -46,16 +47,16 @@ const CommentList = () => {
   const userInfo = useUserStore((s) => s.userInfo);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editingRow, setEditingRow] = useState<any>(null);
+  const [editingRow, setEditingRow] = useState<commentservicev1_Comment | null>(null);
 
   // 回复弹窗状态
   const [replyOpen, setReplyOpen] = useState(false);
   const [replySubmitting, setReplySubmitting] = useState(false);
   const [replyContent, setReplyContent] = useState('');
-  const [replyRow, setReplyRow] = useState<any>(null);
+  const [replyRow, setReplyRow] = useState<commentservicev1_Comment | null>(null);
 
   // 树形展开受控：数据异步加载后 defaultExpandAllRows 不生效，改为加载后全展开
-  const [expandedKeys, setExpandedKeys] = useState<readonly any[]>([]);
+  const [expandedKeys, setExpandedKeys] = useState<readonly React.Key[]>([]);
 
   const deleteMutation = useDeleteComment({
     onSuccess: () => {
@@ -80,7 +81,7 @@ const CommentList = () => {
   });
 
   /* 回复：以管理员身份对选中评论发表回复 */
-  const handleReply = (row: any) => {
+  const handleReply = (row: commentservicev1_Comment) => {
     setReplyRow(row);
     setReplyContent('');
     setReplyOpen(true);
@@ -105,7 +106,7 @@ const CommentList = () => {
           authorId: userInfo?.id ?? 0,
           authorName: userInfo?.username,
           status: 'STATUS_APPROVED',
-        } as any,
+        } as Parameters<typeof createMutation.mutateAsync>[0]['data'],
       });
       setReplyOpen(false);
       setReplyContent('');
@@ -114,7 +115,7 @@ const CommentList = () => {
     }
   };
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<commentservicev1_Comment>[] = [
     {
       title: t('authorName'),
       dataIndex: 'authorName',
@@ -139,8 +140,8 @@ const CommentList = () => {
         showSearch: true,
       },
       render: (_, record) => (
-        <Tag color={getContentTypeColor(record.contentType)}>
-          {getContentTypeLabel(t, record.contentType)}
+        <Tag color={getContentTypeColor(record.contentType ?? '')}>
+          {getContentTypeLabel(t, record.contentType ?? '')}
         </Tag>
       ),
     },
@@ -154,8 +155,8 @@ const CommentList = () => {
         showSearch: true,
       },
       render: (_, record) => (
-        <Tag color={getAuthorTypeColor(record.authorType)}>
-          {getAuthorTypeLabel(t, record.authorType)}
+        <Tag color={getAuthorTypeColor(record.authorType ?? '')}>
+          {getAuthorTypeLabel(t, record.authorType ?? '')}
         </Tag>
       ),
     },
@@ -169,8 +170,8 @@ const CommentList = () => {
         showSearch: true,
       },
       render: (_, record) => (
-        <Tag color={getStatusColor(record.status)}>
-          {getStatusLabel(t, record.status)}
+        <Tag color={getStatusColor(record.status ?? '')}>
+          {getStatusLabel(t, record.status ?? '')}
         </Tag>
       ),
     },
@@ -209,7 +210,7 @@ const CommentList = () => {
         { label: t('dateRange.lastMonth'), value: [dayjs().subtract(1, 'month').startOf('month'), dayjs().subtract(1, 'month').endOf('month')] },
       ] },
       search: {
-        transform: (value: any[]) => ({
+        transform: (value: Parameters<typeof dayjs>[0][]) => ({
           created_at__gte: value?.[0]
             ? dayjs(value[0]).format('YYYY-MM-DD HH:mm:ss')
             : undefined,
@@ -263,7 +264,7 @@ const CommentList = () => {
   return (
     <>
       <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-        <ListTable<any>
+        <ListTable<commentservicev1_Comment>
           actionRef={actionRef}
           columns={columns}
           headerTitle={t('commentList')}
@@ -284,9 +285,9 @@ const CommentList = () => {
             const response = await fetchListComments(query);
 
             // 全部展开：收集所有含 children 的父评论 id
-            const collectParentIds = (items: any[]): any[] =>
+            const collectParentIds = (items: commentservicev1_Comment[]): React.Key[] =>
               items.flatMap((item) =>
-                item.children?.length
+                item.children?.length && item.id !== undefined
                   ? [item.id, ...collectParentIds(item.children)]
                   : [],
               );
@@ -330,7 +331,7 @@ const CommentList = () => {
           scroll={{ x: 1100, y: tableScrollY }}
           expandable={{
             expandedRowKeys: expandedKeys,
-            onExpandedRowsChange: (keys: readonly any[]) => setExpandedKeys(keys),
+            onExpandedRowsChange: (keys: readonly React.Key[]) => setExpandedKeys(keys),
           }}
         />
       </div>

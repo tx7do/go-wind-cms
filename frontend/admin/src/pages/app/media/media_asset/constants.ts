@@ -2,7 +2,7 @@
  * 媒体资源模块常量（类型/处理状态枚举展示）
  */
 
-type TFn = (key: string, options?: Record<string, any>) => string;
+type TFn = (key: string, options?: Record<string, unknown>) => string;
 
 const ASSET_TYPE_COLOR_MAP: Record<string, string> = {
   ASSET_TYPE_IMAGE: 'purple',

@@ -3,7 +3,7 @@
  * 页面和 Drawer 共用
  */
 
-type TFn = (key: string, options?: Record<string, any>) => string;
+type TFn = (key: string, options?: Record<string, unknown>) => string;
 
 // ========== 租户类型 ==========
 
@@ -125,6 +125,6 @@ export function getTenantStatusOptions(t: TFn) {
 export const SELECT_FILTER_PROPS = {
   showSearch: true,
   allowClear: true,
-  filterOption: (input: string, option: any) =>
+  filterOption: (input: string, option?: { label?: string }) =>
     (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
 };

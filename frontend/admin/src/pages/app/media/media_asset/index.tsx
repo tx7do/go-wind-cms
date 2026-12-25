@@ -3,7 +3,8 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import ListTable from '@/components/common/ListTable';
 import TableActions from '@/components/common/TableActions';
-import { Button, Tag, App, Upload } from 'antd';
+import { Button, Tag, App, Upload, type UploadProps } from 'antd';
+import type { mediaservicev1_MediaAsset } from '@/api/generated/admin/service/v1';
 import {
   EditOutlined,
   DeleteOutlined,
@@ -49,7 +50,7 @@ const MediaAssetList = () => {
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [editingRow, setEditingRow] = useState<any>(null);
+  const [editingRow, setEditingRow] = useState<mediaservicev1_MediaAsset | null>(null);
   const [duplicatesOpen, setDuplicatesOpen] = useState(false);
   const [referencesRow, setReferencesRow] = useState<{
     id?: string;
@@ -68,24 +69,25 @@ const MediaAssetList = () => {
   });
 
   /* 上传媒体资源（antd Upload customRequest 适配） */
-  const handleUploadMediaAsset = async (options: any) => {
+  const handleUploadMediaAsset: UploadProps['customRequest'] = async (options) => {
     const { file, onSuccess, onError } = options;
+    const uploadFileObj = file as File;
     try {
       await uploadMediaAsset(
         {
           fileDirectory: 'media',
-          title: file.name,
+          title: uploadFileObj.name,
         },
-        file,
+        uploadFileObj,
       );
-      onSuccess?.({}, file);
+      onSuccess?.({}, uploadFileObj);
       actionRef.current?.reload();
       queryClient.invalidateQueries({ queryKey: ['listMediaAssets'] });
       message.success(t('uploadSuccess'));
     } catch (error) {
       console.error('上传媒体资源失败', error);
       try {
-        onError?.(error, file);
+        onError?.(error instanceof Error ? error : new Error(String(error ?? '')));
       } catch (callbackErr) {
         console.warn('上传错误回调执行失败', callbackErr);
       }
@@ -117,7 +119,7 @@ const MediaAssetList = () => {
     },
   ];
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<mediaservicev1_MediaAsset>[] = [
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
@@ -134,7 +136,7 @@ const MediaAssetList = () => {
       hideInTable: true,
       fieldProps: { showTime: true, presets: rangePresets },
       search: {
-        transform: (value: any[]) => ({
+        transform: (value: Parameters<typeof dayjs>[0][]) => ({
           created_at__gte: value?.[0]
             ? dayjs(value[0]).format('YYYY-MM-DD HH:mm:ss')
             : undefined,
@@ -157,8 +159,8 @@ const MediaAssetList = () => {
         showSearch: true,
       },
       render: (_, record) => (
-        <Tag color={getAssetTypeColor(record.type)}>
-          {getAssetTypeLabel(t, record.type)}
+        <Tag color={getAssetTypeColor(record.type ?? '')}>
+          {getAssetTypeLabel(t, record.type ?? '')}
         </Tag>
       ),
     },
@@ -195,8 +197,8 @@ const MediaAssetList = () => {
         showSearch: true,
       },
       render: (_, record) => (
-        <Tag color={getProcessingStatusColor(record.processingStatus)}>
-          {getProcessingStatusLabel(t, record.processingStatus)}
+        <Tag color={getProcessingStatusColor(record.processingStatus ?? '')}>
+          {getProcessingStatusLabel(t, record.processingStatus ?? '')}
         </Tag>
       ),
     },
@@ -256,7 +258,7 @@ const MediaAssetList = () => {
   return (
     <>
       <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-        <ListTable<any>
+        <ListTable<mediaservicev1_MediaAsset>
           actionRef={actionRef}
           columns={columns}
           headerTitle={t('assetList')}

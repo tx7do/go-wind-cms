@@ -21,7 +21,7 @@ import { assetTypeOptions } from './constants';
 interface MediaAssetDrawerProps {
   open: boolean;
   mode: 'create' | 'edit';
-  data?: any;
+  data?: mediaservicev1_MediaAsset | null;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -86,10 +86,10 @@ const MediaAssetDrawer: React.FC<MediaAssetDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
-      const payload: Record<string, any> = {
+      const payload: Record<string, unknown> = {
         filename: values.filename,
         type: values.type,
         title: values.title,

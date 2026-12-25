@@ -79,7 +79,7 @@ const TenantDrawer: React.FC<TenantDrawerProps> = ({
   }, [open, mode, data]);
 
   // 提交处理
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: Record<string, string>) => {
     try {
       if (mode === 'create') {
         // 检查密码和确认密码是否一致
@@ -144,8 +144,9 @@ const TenantDrawer: React.FC<TenantDrawerProps> = ({
       onClose();
 
       return true;
-    } catch (error: any) {
-      message.error(error.message || (mode === 'create' ? t('createFailed') : t('updateFailed')));
+    } catch (error: unknown) {
+      console.error(mode === 'create' ? 'create tenant failed:' : 'update tenant failed:', error);
+      message.error((error instanceof Error ? error.message : '') || (mode === 'create' ? t('createFailed') : t('updateFailed')));
       return false;
     }
   };

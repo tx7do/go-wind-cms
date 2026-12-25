@@ -2,7 +2,7 @@
  * 评论模块常量（状态/内容类型/作者类型枚举展示）
  */
 
-type TFn = (key: string, options?: Record<string, any>) => string;
+type TFn = (key: string, options?: Record<string, unknown>) => string;
 
 const STATUS_COLOR_MAP: Record<string, string> = {
   STATUS_PENDING: 'geekblue',
