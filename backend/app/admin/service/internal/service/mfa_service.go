@@ -55,6 +55,9 @@ func (s *MFAService) StartEnrollMethod(ctx context.Context, req *authenticationV
 	if operator.GetUserId() == 0 {
 		return nil, authenticationV1.ErrorBadRequest("operator not resolved")
 	}
+	if req == nil {
+		return nil, authenticationV1.ErrorBadRequest("invalid request")
+	}
 	req.UserId = trans.Ptr(operator.GetUserId())
 	req.Account = trans.Ptr(operator.GetUsername())
 	return s.mfaServiceClient.StartEnrollMethod(ctx, req)
@@ -71,6 +74,9 @@ func (s *MFAService) DisableMFA(ctx context.Context, req *authenticationV1.Disab
 	}
 	if operator.GetUserId() == 0 {
 		return nil, authenticationV1.ErrorBadRequest("operator not resolved")
+	}
+	if req == nil {
+		return nil, authenticationV1.ErrorBadRequest("invalid request")
 	}
 	req.UserId = trans.Ptr(operator.GetUserId())
 	return s.mfaServiceClient.DisableMFA(ctx, req)
@@ -92,5 +98,11 @@ func (s *MFAService) VerifyMFAChallenge(ctx context.Context, req *authentication
 }
 
 func (s *MFAService) ResetUserMFA(ctx context.Context, req *authenticationV1.ResetUserMFARequest) (*emptypb.Empty, error) {
+	if err := requirePlatformAdmin(ctx, s.log, "user MFA reset"); err != nil {
+		return nil, err
+	}
+	if req == nil {
+		return nil, adminV1.ErrorBadRequest("invalid request")
+	}
 	return s.mfaServiceClient.ResetUserMFA(ctx, req)
 }

@@ -150,4 +150,15 @@ func TestAdminPlatformGuardsBlockTenantOperators(t *testing.T) {
 	assertForbidden(t, "NotificationTemplateService.Update", err)
 	_, err = tplSvc.Delete(ctx, &notifyV1.DeleteNotificationTemplateRequest{})
 	assertForbidden(t, "NotificationTemplateService.Delete", err)
+
+	// 6. MFAService.ResetUserMFA (cross-tenant TOTP wipe) & nil request guards
+	mfaSvc := &MFAService{log: discardLog}
+	_, err = mfaSvc.ResetUserMFA(ctx, &authenticationV1.ResetUserMFARequest{UserId: 1})
+	assertForbidden(t, "MFAService.ResetUserMFA", err)
+	if _, err = mfaSvc.StartEnrollMethod(ctx, nil); err == nil {
+		t.Fatal("MFAService.StartEnrollMethod(nil): expected error, got nil")
+	}
+	if _, err = mfaSvc.DisableMFA(ctx, nil); err == nil {
+		t.Fatal("MFAService.DisableMFA(nil): expected error, got nil")
+	}
 }
