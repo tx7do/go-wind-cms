@@ -285,7 +285,7 @@ const renderedContent = computed(() => {
         return sanitizeHtml(`<pre class="plain-text-block">${escapeHtml(props.content)}</pre>`)
       }
       default:
-        return props.content
+        return sanitizeHtml(props.content)
     }
   } catch (error) {
     console.error('Error rendering content:', error)
@@ -302,8 +302,8 @@ watch([renderedContent, shikiReady], () => {
       try {
         const mermaid = (await import('mermaid')).default
         mermaid.contentLoaded()
-      } catch {
-        // mermaid 渲染失败
+      } catch (error) {
+        console.warn('Failed to initialize mermaid:', error)
       }
     })
   }

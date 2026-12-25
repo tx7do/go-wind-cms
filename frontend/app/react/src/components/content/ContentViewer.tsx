@@ -306,7 +306,7 @@ const ContentViewer: React.FC<ContentViewerProps> = ({
                 case 'text':
                     return sanitizeHtml(`<pre class="plain-text-block">${escapeHtml(content)}</pre>`);
                 default:
-                    return content;
+                    return sanitizeHtml(content);
             }
         } catch (error) {
             console.error('Error rendering content:', error);
