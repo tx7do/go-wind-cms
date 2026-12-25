@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { socialservicev1_SocialDistribution } from '@/api/generated/admin/service/v1';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import ListTable from '@/components/common/ListTable';
 import TableActions from '@/components/common/TableActions';
@@ -49,16 +50,16 @@ const SocialDistributionList = () => {
   const { message } = App.useApp();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editingRow, setEditingRow] = useState<any>(null);
+  const [editingRow, setEditingRow] = useState<socialservicev1_SocialDistribution | null>(null);
   const [calendarPrefillDate, setCalendarPrefillDate] = useState<string | undefined>();
 
   // KPI 汇总：随列表刷新联动（invalidate 时 summary 一并失效）
   const summary = useSocialDistributionSummary();
-  const [trendRow, setTrendRow] = useState<any>(null);
+  const [trendRow, setTrendRow] = useState<socialservicev1_SocialDistribution | null>(null);
 
   // ── 日历视图 ──
   const [viewMode, setViewMode] = useState<'list' | 'calendar' | 'kanban'>('list');
-  const [monthItems, setMonthItems] = useState<any[]>([]);
+  const [monthItems, setMonthItems] = useState<socialservicev1_SocialDistribution[]>([]);
   const [calendarMonth, setCalendarMonth] = useState<dayjs.Dayjs>(dayjs());
 
   const fetchMonthItems = useCallback(async (month: dayjs.Dayjs) => {
@@ -82,7 +83,7 @@ const SocialDistributionList = () => {
   };
 
   // ── 看板视图 ──
-  const [kanbanItems, setKanbanItems] = useState<any[]>([]);
+  const [kanbanItems, setKanbanItems] = useState<socialservicev1_SocialDistribution[]>([]);
   const fetchKanbanItems = useCallback(async () => {
     const query = new PaginationQuery({
       paging: { page: 1, pageSize: 100 },
@@ -93,9 +94,11 @@ const SocialDistributionList = () => {
   }, []);
 
   useEffect(() => {
-    if (viewMode === 'kanban') {
-      fetchKanbanItems();
-    }
+    if (viewMode !== 'kanban') return;
+    const timer = setTimeout(() => {
+      void fetchKanbanItems();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [viewMode, fetchKanbanItems]);
 
   const KANBAN_COLUMNS: { status: string; labelKey: string }[] = [
@@ -106,24 +109,25 @@ const SocialDistributionList = () => {
   ];
 
   const itemsByStatus = useMemo(() => {
-    const map: Record<string, any[]> = {};
+    const map: Record<string, socialservicev1_SocialDistribution[]> = {};
     for (const item of kanbanItems) {
-      (map[item.status] ??= []).push(item);
+      const status = item.status ?? '';
+      (map[status] ??= []).push(item);
     }
     return map;
   }, [kanbanItems]);
 
-  const handleDropToStatus = (record: any, targetStatus: string) => {
+  const handleDropToStatus = (record: socialservicev1_SocialDistribution, targetStatus: string) => {
     if (record.status === targetStatus) return;
     if (targetStatus === 'STATUS_PUBLISHED') {
       message.warning(t('moveToPublishedForbidden'));
       return;
     }
-    moveMutation.mutate({ id: record.id, targetStatus } as any);
+    moveMutation.mutate({ id: String(record.id), targetStatus } as Parameters<typeof moveMutation.mutate>[0]);
   };
 
   const itemsByDay = useMemo(() => {
-    const map: Record<string, any[]> = {};
+    const map: Record<string, socialservicev1_SocialDistribution[]> = {};
     for (const item of monthItems) {
       if (!item.publishTime) continue;
       const key = dayjs(item.publishTime).format('YYYY-MM-DD');
@@ -132,21 +136,21 @@ const SocialDistributionList = () => {
     return map;
   }, [monthItems]);
 
-  const renderDateCell = (current: dayjs.Dayjs, info: any) => {
+  const renderDateCell = (current: dayjs.Dayjs, info: { type: string }) => {
     if (info.type !== 'date') return null;
     const dayItems = itemsByDay[current.format('YYYY-MM-DD')] || [];
     if (!dayItems.length) return null;
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {dayItems.slice(0, 3).map((item: any) => (
+        {dayItems.slice(0, 3).map((item) => (
           <div
             key={item.id}
             style={{ fontSize: 12, lineHeight: '18px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
           >
-            <Tag color={getStatusColor(item.status)} style={{ marginRight: 4 }}>
+            <Tag color={getStatusColor(item.status ?? '')} style={{ marginRight: 4 }}>
               {dayjs(item.publishTime).format('HH:mm')}
             </Tag>
-            {getPlatformLabel(t, item.platform)}
+            {getPlatformLabel(t, item.platform ?? '')}
           </div>
         ))}
         {dayItems.length > 3 && (
@@ -207,7 +211,7 @@ const SocialDistributionList = () => {
     },
   });
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<socialservicev1_SocialDistribution>[] = [
     {
       title: t('platform'),
       dataIndex: 'platform',
@@ -218,8 +222,8 @@ const SocialDistributionList = () => {
         showSearch: true,
       },
       render: (_, record) => (
-        <Tag color={getPlatformColor(record.platform)}>
-          {getPlatformLabel(t, record.platform)}
+        <Tag color={getPlatformColor(record.platform ?? '')}>
+          {getPlatformLabel(t, record.platform ?? '')}
         </Tag>
       ),
     },
@@ -257,7 +261,7 @@ const SocialDistributionList = () => {
       },
       render: (_, record) => (
         <Tooltip title={record.status === 'STATUS_FAILED' ? record.errorMessage : undefined}>
-          <Tag color={getStatusColor(record.status)}>{getStatusLabel(t, record.status)}</Tag>
+          <Tag color={getStatusColor(record.status ?? '')}>{getStatusLabel(t, record.status ?? '')}</Tag>
         </Tooltip>
       ),
     },
@@ -312,7 +316,7 @@ const SocialDistributionList = () => {
       fixed: 'right',
       render: (_, record) => {
         const publishable = ['STATUS_DRAFT', 'STATUS_SCHEDULED', 'STATUS_FAILED'].includes(
-          record.status,
+          record.status ?? '',
         );
         return (
           <TableActions
@@ -429,7 +433,7 @@ const SocialDistributionList = () => {
                     {items.length === 0 && (
                       <div style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 12 }}>{t('kanbanEmpty')}</div>
                     )}
-                    {items.map((item: any) => {
+                    {items.map((item) => {
                       const draggable = item.status !== 'STATUS_PUBLISHED';
                       return (
                         <Card
@@ -443,8 +447,8 @@ const SocialDistributionList = () => {
                           }}
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 4 }}>
-                            <Tag color={getPlatformColor(item.platform)} style={{ marginRight: 0 }}>
-                              {getPlatformLabel(t, item.platform)}
+                            <Tag color={getPlatformColor(item.platform ?? '')} style={{ marginRight: 0 }}>
+                              {getPlatformLabel(t, item.platform ?? '')}
                             </Tag>
                             {item.publishTime && (
                               <span style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)' }}>
@@ -481,7 +485,7 @@ const SocialDistributionList = () => {
             />
           </Card>
         ) : (
-        <ListTable<any>
+        <ListTable<socialservicev1_SocialDistribution>
           actionRef={actionRef}
           columns={columns}
           headerTitle={t('distributionList')}

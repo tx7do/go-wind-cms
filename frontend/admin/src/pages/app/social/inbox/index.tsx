@@ -50,7 +50,7 @@ const SocialInboxList = () => {
         loading={isLoading}
         dataSource={items}
         locale={{ emptyText: t('inboxEmpty') }}
-        renderItem={(item: any) => (
+        renderItem={(item: { id?: string; readAt?: string; platform?: string; url?: string; type?: string; authorName?: string; authorHandle?: string; content?: string; occurredAt?: string }) => (
           <List.Item
             actions={[
               !item.readAt && (
@@ -75,8 +75,8 @@ const SocialInboxList = () => {
               title={
                 <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
                   {!item.readAt && <Badge status="processing" />}
-                  <Tag color={getPlatformColor(item.platform)}>
-                    {getPlatformLabel(t, item.platform)}
+                  <Tag color={getPlatformColor(item.platform ?? '')}>
+                    {getPlatformLabel(t, item.platform ?? '')}
                   </Tag>
                   <span>{item.type}</span>
                   <span style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 12 }}>

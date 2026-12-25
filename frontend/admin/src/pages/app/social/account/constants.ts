@@ -2,7 +2,7 @@
  * 社交账号模块常量（平台枚举展示 + 按平台动态凭据字段配置）
  */
 
-type TFn = (key: string, options?: Record<string, any>) => string;
+type TFn = (key: string, options?: Record<string, unknown>) => string;
 
 const PLATFORM_COLOR_MAP: Record<string, string> = {
   PLATFORM_BLUESKY: 'geekblue',

@@ -18,6 +18,7 @@ import { fetchListPosts } from '@/api/hooks/post';
 import { PaginationQuery } from '@/core';
 import { fetchListMediaAssets } from '@/api/hooks/media-asset';
 import { fetchListSocialAccounts, useCreateSocialDistribution, useUpdateSocialDistribution } from '@/api/hooks/social';
+import type { socialservicev1_SocialDistribution } from '@/api/generated/admin/service/v1';
 import { MAX_POST_CHARS, getPlatformLabel, supportedPlatformOptions } from './constants';
 
 /** 支持配图的平台 */
@@ -31,7 +32,7 @@ const MEDIA_PLATFORMS = new Set([
 
 interface SocialDistributionDrawerProps {
   open: boolean;
-  data?: any;
+  data?: socialservicev1_SocialDistribution | null;
   /** 新建模式的预填（文章编辑页"分发到社交"/日历点日期入口带入） */
   prefill?: {
     postId?: number;
@@ -67,7 +68,7 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
   const prefillPostTitle = prefill?.postTitle;
   // 已发布/发布中的记录不可编辑
   const immutable =
-    isEdit && ['STATUS_PUBLISHED', 'STATUS_PUBLISHING'].includes(data?.status);
+    isEdit && ['STATUS_PUBLISHED', 'STATUS_PUBLISHING'].includes(data?.status ?? '');
 
   useEffect(() => {
     if (open) {
@@ -96,14 +97,15 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
       const resp = await fetchListSocialAccounts(query);
       // 编辑回显时保留停用账号（仅作展示，select 本身已禁用）；新建只列启用中的
       const items = (resp.items || []).filter(
-        (item: any) => isEdit || item.isEnabled !== false,
+        (item: { isEnabled?: boolean }) => isEdit || item.isEnabled !== false,
       );
       const groups = new Map<string, { label: string; value: number; platform: string }[]>();
-      items.forEach((item: any) => {
-        const label = `${item.name}（${item.handle || getPlatformLabel(t, item.platform)}）`;
-        const list = groups.get(item.platform) || [];
-        list.push({ label, value: item.id, platform: item.platform });
-        groups.set(item.platform, list);
+      items.forEach((item: { id?: string | number; name?: string; handle?: string; platform?: string }) => {
+        const plt = item.platform ?? '';
+        const label = `${item.name ?? ''}（${item.handle || getPlatformLabel(t, plt)}）`;
+        const list = groups.get(plt) || [];
+        list.push({ label, value: Number(item.id), platform: plt });
+        groups.set(plt, list);
       });
       return Array.from(groups.entries()).map(([plt, opts]) => ({
         label: getPlatformLabel(t, plt),
@@ -123,8 +125,8 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
       });
       const resp = await fetchListMediaAssets(query);
       return (resp.items || [])
-        .filter((item: any) => (item.mimeType || '').startsWith('image/'))
-        .map((item: any) => ({
+        .filter((item: { mimeType?: string }) => (item.mimeType || '').startsWith('image/'))
+        .map((item: { id?: string | number; filename?: string; title?: string }) => ({
           label: `${item.filename || item.title || `#${item.id}`}`,
           value: item.id,
         }));
@@ -140,15 +142,15 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
         orderBy: ['-created_at'],
       });
       const resp = await fetchListPosts(query);
-      const options = (resp.items || []).map((item: any) => {
-        const title = item.translations?.find((tr: any) => tr.title)?.title;
+      const options = (resp.items || []).map((item: { id?: string | number; code?: string; translations?: Array<{ title?: string }> }) => {
+        const title = item.translations?.find((tr) => tr.title)?.title;
         return {
           label: `${title || item.code || `#${item.id}`}`,
           value: item.id,
         };
       });
       // 预填的源帖可能不在最近列表里，前置补一条保证回显有 label
-      if (prefillPostId && !options.some((o: any) => o.value === prefillPostId)) {
+      if (prefillPostId && !options.some((o: { value?: string | number }) => Number(o.value) === prefillPostId)) {
         options.unshift({
           label: prefillPostTitle || `#${prefillPostId}`,
           value: prefillPostId,
@@ -182,23 +184,24 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
     },
   });
 
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
       const publishTime = values.publishTime
-        ? dayjs(values.publishTime).toISOString()
+        ? dayjs(values.publishTime as string | number | Date | dayjs.Dayjs).toISOString()
         : undefined;
 
+      const mediaIdsVal = (values.mediaIds as string[] | undefined) ?? [];
       // 配图仅支持特定平台：不支持时明确报错（后端也有同样校验兜底）
-      if (values.mediaIds?.length && !MEDIA_PLATFORMS.has(values.platform)) {
+      if (mediaIdsVal.length && !MEDIA_PLATFORMS.has(String(values.platform ?? ''))) {
         message.error(t('mediaUnsupported'));
         return false;
       }
-      const mediaIds: string[] = values.mediaIds || [];
+      const mediaIds: string[] = mediaIdsVal;
 
-      if (isEdit) {
+      if (isEdit && data?.id) {
         const maskKeys: string[] = ['overrideText', 'publishTime'];
-        const payload: Record<string, any> = {
+        const payload: Record<string, unknown> = {
           overrideText: values.overrideText,
           publishTime: publishTime ?? null,
         };
@@ -218,7 +221,7 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
           payload.mediaIds = mediaIds;
           maskKeys.push('mediaIds');
         }
-        await updateMutation.mutateAsync({ id: data.id, values: payload, maskKeys });
+        await updateMutation.mutateAsync({ id: String(data.id), values: payload, maskKeys });
       } else {
         await createMutation.mutateAsync({
           data: {
@@ -231,11 +234,12 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
             // 缺省 SCHEDULED：publishTime 为空时后端立即入队
             status: 'STATUS_SCHEDULED',
             publishTime,
-          } as any,
+          } as Parameters<typeof createMutation.mutateAsync>[0]['data'],
         });
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error('save social distribution failed:', error);
       return false;
     } finally {
       setConfirmLoading(false);

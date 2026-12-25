@@ -12,6 +12,7 @@ import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
 import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import { useDeleteSocialAccount, fetchListSocialAccounts } from '@/api/hooks/social';
+import type { socialservicev1_SocialAccount } from '@/api/generated/admin/service/v1';
 import { getPlatformColor, getPlatformLabel, platformOptions } from './constants';
 import SocialAccountDrawer from './SocialAccountDrawer';
 
@@ -27,7 +28,7 @@ const SocialAccountList = () => {
   const { message } = App.useApp();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editingRow, setEditingRow] = useState<any>(null);
+  const [editingRow, setEditingRow] = useState<socialservicev1_SocialAccount | null>(null);
 
   const deleteMutation = useDeleteSocialAccount({
     onSuccess: () => {
@@ -40,7 +41,7 @@ const SocialAccountList = () => {
     },
   });
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<socialservicev1_SocialAccount>[] = [
     {
       title: t('accountName'),
       dataIndex: 'name',
@@ -56,8 +57,8 @@ const SocialAccountList = () => {
         showSearch: true,
       },
       render: (_, record) => (
-        <Tag color={getPlatformColor(record.platform)}>
-          {getPlatformLabel(t, record.platform)}
+        <Tag color={getPlatformColor(record.platform ?? '')}>
+          {getPlatformLabel(t, record.platform ?? '')}
         </Tag>
       ),
     },
@@ -141,7 +142,7 @@ const SocialAccountList = () => {
   return (
     <>
       <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-        <ListTable<any>
+        <ListTable<socialservicev1_SocialAccount>
           actionRef={actionRef}
           columns={columns}
           headerTitle={t('accountList')}

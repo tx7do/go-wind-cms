@@ -2,7 +2,7 @@
  * 内容分发模块常量（平台/状态枚举展示）
  */
 
-type TFn = (key: string, options?: Record<string, any>) => string;
+type TFn = (key: string, options?: Record<string, unknown>) => string;
 
 const PLATFORM_COLOR_MAP: Record<string, string> = {
   PLATFORM_BLUESKY: 'geekblue',

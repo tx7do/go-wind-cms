@@ -16,7 +16,14 @@ import { PLATFORM_CREDENTIAL_FIELDS, platformOptions } from './constants';
 
 interface SocialAccountDrawerProps {
   open: boolean;
-  data?: any;
+  data?: {
+    id?: string;
+    platform?: string;
+    name?: string;
+    handle?: string;
+    isEnabled?: boolean;
+    remark?: string;
+  } | null;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -92,11 +99,12 @@ const SocialAccountDrawer: React.FC<SocialAccountDrawerProps> = ({
   // 凭据字段表单名前缀，避免与账号列字段撞名
   const credFormKey = (key: string) => `cred_${key}`;
 
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
 
-      const fields = PLATFORM_CREDENTIAL_FIELDS[values.platform] ?? [];
+      const platformVal = String(values.platform ?? '');
+      const fields = PLATFORM_CREDENTIAL_FIELDS[platformVal] ?? [];
       // 只收集非空凭据键（编辑路径留空 = 保留已存值，服务端增量合并）
       const credentialValues: Record<string, string> = {};
       for (const f of fields) {
@@ -109,9 +117,9 @@ const SocialAccountDrawer: React.FC<SocialAccountDrawerProps> = ({
       // alsoHandle 平台：凭据键的值同时作为 handle 展示列
       const alsoHandleKey = fields.find((f) => f.alsoHandle)?.key;
 
-      if (isEdit) {
+      if (isEdit && data?.id) {
         const maskKeys: string[] = ['name', 'isEnabled', 'remark'];
-        const payload: Record<string, any> = {
+        const payload: Record<string, unknown> = {
           name: values.name,
           isEnabled: values.isEnabled ?? true,
           remark: values.remark,
@@ -137,11 +145,12 @@ const SocialAccountDrawer: React.FC<SocialAccountDrawerProps> = ({
             isEnabled: values.isEnabled ?? true,
             remark: values.remark,
             credentials: JSON.stringify(credentialValues),
-          } as any,
+          } as Parameters<typeof createMutation.mutateAsync>[0]['data'],
         });
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error('save social account failed:', error);
       return false;
     } finally {
       setConfirmLoading(false);
