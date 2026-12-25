@@ -234,7 +234,7 @@ func oidcStateKey(state string) string {
 	return "gowind-cms:oidc:state:" + state
 }
 
-// oidcConsumeState 校验并一次性消费 state（不存在/已用过/为空均拒绝）。
+// oidcConsumeState 原子校验并一次性消费 state（不存在/已用过/为空均拒绝）。
 // Redis 不可用按配置错误拒绝——跳过校验等于放弃 CSRF 防护。
 func (s *AuthenticationService) oidcConsumeState(ctx context.Context, state string) error {
 	if state == "" {
@@ -243,11 +243,10 @@ func (s *AuthenticationService) oidcConsumeState(ctx context.Context, state stri
 	if s.redisClient == nil {
 		return authenticationV1.ErrorInternalServerError("oidc state store unavailable")
 	}
-	stored, err := s.redisClient.Get(ctx, oidcStateKey(state)).Result()
+	stored, err := s.redisClient.GetDel(ctx, oidcStateKey(state)).Result()
 	if err != nil || stored == "" {
 		return authenticationV1.ErrorBadRequest("invalid oidc state")
 	}
-	s.redisClient.Del(ctx, oidcStateKey(state))
 	return nil
 }
 

@@ -19,7 +19,6 @@ import (
 
 	aiV1 "go-wind-cms/api/gen/go/ai/service/v1"
 	auditV1 "go-wind-cms/api/gen/go/audit/service/v1"
-	identityV1 "go-wind-cms/api/gen/go/identity/service/v1"
 	permissionV1 "go-wind-cms/api/gen/go/permission/service/v1"
 
 	appMetadata "go-wind-cms/pkg/metadata"
@@ -262,9 +261,14 @@ func (s *AuditExportService) authorize(w http.ResponseWriter, r *http.Request) (
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
 		return nil, false
 	}
+	// 手动路由未走生成端点的 RBAC 选择器：仅放行平台管理员与租户管理员导出审计日志
+	if !payload.GetIsPlatformAdmin() && !payload.GetIsTenantAdmin() {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return nil, false
+	}
 
 	ctx, err := appMetadata.NewContext(r.Context(), appMetadata.NewUserOperator(
-		int64(payload.GetUserId()), int64(payload.GetTenantId()), 0, identityV1.DataScope_ALL,
+		int64(payload.GetUserId()), int64(payload.GetTenantId()), payload.GetOrgUnitId(), payload.GetDataScope(),
 	))
 	if err != nil {
 		http.Error(w, "identity error", http.StatusInternalServerError)
@@ -328,20 +332,41 @@ func (s *AuditExportService) exportType(
 	writeXLSX(w, fileBase, headers, rows)
 }
 
+// neutralizeCSVCell 防御 CSV 公式注入（Excel/Calc 会执行以 =/+/-/@/\t/\r 开头的单元格）。
+func neutralizeCSVCell(s string) string {
+	if s == "" {
+		return s
+	}
+	switch s[0] {
+	case '=', '+', '-', '@', '\t', '\r':
+		return "'" + s
+	}
+	return s
+}
+
 func writeCSV(w http.ResponseWriter, fileBase string, headers []string, rows [][]string) {
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s.csv"`, fileBase))
 	_, _ = w.Write([]byte{0xEF, 0xBB, 0xBF})
 	cw := csv.NewWriter(w)
-	_ = cw.Write(headers)
+	safeHeaders := make([]string, len(headers))
+	for i, h := range headers {
+		safeHeaders[i] = neutralizeCSVCell(h)
+	}
+	_ = cw.Write(safeHeaders)
 	for _, row := range rows {
-		_ = cw.Write(row)
+		safeRow := make([]string, len(row))
+		for i, cell := range row {
+			safeRow[i] = neutralizeCSVCell(cell)
+		}
+		_ = cw.Write(safeRow)
 	}
 	cw.Flush()
 }
 
 func writeXLSX(w http.ResponseWriter, fileBase string, headers []string, rows [][]string) {
 	f := excelize.NewFile()
+	defer func() { _ = f.Close() }()
 	sheet := "Sheet1"
 	for i, h := range headers {
 		cell, _ := excelize.CoordinatesToCellName(i+1, 1)

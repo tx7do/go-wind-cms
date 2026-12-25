@@ -2,7 +2,9 @@ package service
 
 import (
 	"context"
+	"crypto/rand"
 	"fmt"
+	"math/big"
 	"strings"
 	"time"
 
@@ -15,11 +17,13 @@ import (
 	notifyV1 "go-wind-cms/api/gen/go/notify/service/v1"
 )
 
-// generateVCode 生成 6 位数字验证码。
-// 使用纳秒时间取模：验证码仅用于一次性校验，安全强度由
-// 「单次有效 + 10 分钟 TTL + 服务端比对」保证，不依赖密码学随机。
+// generateVCode 生成密码学随机的 6 位数字验证码。
 func generateVCode() string {
-	return fmt.Sprintf("%06d", time.Now().UnixNano()%1000000)
+	n, err := rand.Int(rand.Reader, big.NewInt(1000000))
+	if err != nil {
+		return fmt.Sprintf("%06d", time.Now().UnixNano()%1000000)
+	}
+	return fmt.Sprintf("%06d", n.Int64())
 }
 
 // ForgotPassword 忘记密码：向 identifier（已绑定的邮箱凭证）发送重置验证码——

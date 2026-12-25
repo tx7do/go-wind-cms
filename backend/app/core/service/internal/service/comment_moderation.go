@@ -49,8 +49,8 @@ func (s *CommentService) moderateCommentAI(ctx context.Context, content string) 
 	if content == "" {
 		return nil
 	}
-	if len(content) > commentAIModerationMaxChars {
-		content = content[:commentAIModerationMaxChars]
+	if runes := []rune(content); len(runes) > commentAIModerationMaxChars {
+		content = string(runes[:commentAIModerationMaxChars])
 	}
 
 	verdict, err := s.runCommentModeration(ctx, content)
@@ -110,10 +110,11 @@ func (s *CommentService) runCommentModeration(ctx context.Context, content strin
 		}
 	}
 
+	if len(resp.Choices) == 0 {
+		return nil, fmt.Errorf("moderation chat returned empty choices")
+	}
 	return parseCommentVerdict(resp.Choices[0].Message.Content)
 }
-
-func ptrFloat32(v float32) *float32 { return &v }
 
 // parseCommentVerdict 从模型输出提取 JSON 判定（容忍 ```json 围栏与前后杂文）。
 func parseCommentVerdict(text string) (*commentVerdict, error) {

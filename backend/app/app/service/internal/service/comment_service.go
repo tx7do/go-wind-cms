@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"strconv"
 
 	"github.com/go-kratos/kratos/v2/log"
@@ -44,20 +45,42 @@ func NewCommentService(
 }
 
 func (s *CommentService) List(ctx context.Context, req *paginationV1.PagingRequest) (*commentV1.ListCommentResponse, error) {
+	if req == nil {
+		req = &paginationV1.PagingRequest{}
+	}
+	// 下推 status=STATUS_APPROVED 过滤到服务端，避免内存过滤导致分页与 total 失真
+	query := map[string]any{}
+	if raw := req.GetQuery(); raw != "" {
+		if err := json.Unmarshal([]byte(raw), &query); err != nil {
+			query = map[string]any{}
+		}
+	}
+	query["status"] = commentV1.Comment_STATUS_APPROVED.String()
+	if b, err := json.Marshal(query); err == nil {
+		req.FilteringType = &paginationV1.PagingRequest_Query{Query: string(b)}
+	}
+
 	resp, err := s.commentClient.List(ctx, req)
 	if err != nil {
 		return nil, err
 	}
-	// 公开端点仅返回已批准评论，过滤待审核/拒绝/垃圾等状态
+	// 防御性兜底：仅当服务端仍返回非已批准评论时剔除并同步扣减 total
 	if resp != nil {
-		filtered := make([]*commentV1.Comment, 0, len(resp.GetItems()))
+		origLen := len(resp.GetItems())
+		filtered := make([]*commentV1.Comment, 0, origLen)
 		for _, c := range resp.GetItems() {
 			if c != nil && c.GetStatus() == commentV1.Comment_STATUS_APPROVED {
 				filtered = append(filtered, c)
 			}
 		}
-		resp.Items = filtered
-		resp.Total = int64(len(filtered))
+		if removed := origLen - len(filtered); removed > 0 {
+			resp.Items = filtered
+			if resp.Total >= int64(removed) {
+				resp.Total -= int64(removed)
+			} else {
+				resp.Total = int64(len(filtered))
+			}
+		}
 	}
 	return resp, nil
 }
@@ -164,6 +187,9 @@ func (s *CommentService) ensureCommentOwner(ctx context.Context, commentID int64
 }
 
 func (s *CommentService) Update(ctx context.Context, req *commentV1.UpdateCommentRequest) (*commentV1.Comment, error) {
+	if req == nil || req.Data == nil || req.GetId() == 0 {
+		return nil, commentV1.ErrorBadRequest("invalid parameter")
+	}
 	if err := s.ensureCommentOwner(ctx, req.GetId()); err != nil {
 		return nil, err
 	}
@@ -172,6 +198,25 @@ func (s *CommentService) Update(ctx context.Context, req *commentV1.UpdateCommen
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
+	}
+	// 防止 C 端作者通过 Update 越权篡改审核状态或归属字段（例如自审 STATUS_APPROVED）
+	req.Data.Status = nil
+	req.Data.AuthorId = nil
+	req.Data.AuthorType = nil
+	req.Data.CreatedBy = nil
+	req.Data.ObjectId = nil
+	if req.UpdateMask != nil {
+		filtered := make([]string, 0, len(req.UpdateMask.Paths))
+		for _, p := range req.UpdateMask.Paths {
+			switch p {
+			case "status", "author_id", "authorId", "author_type", "authorType",
+				"created_by", "createdBy", "object_id", "objectId":
+				continue
+			default:
+				filtered = append(filtered, p)
+			}
+		}
+		req.UpdateMask.Paths = filtered
 	}
 	req.Data.UpdatedBy = trans.Ptr(operator.GetUserId())
 

@@ -15,6 +15,7 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
 	appViewer "go-wind-cms/pkg/entgo/viewer"
+	"go-wind-cms/pkg/netutil"
 
 	"go-wind-cms/app/core/service/internal/data"
 	"go-wind-cms/pkg/task"
@@ -51,10 +52,12 @@ type ContentHealthService struct {
 }
 
 func NewContentHealthService(ctx *bootstrap.Context, postRepo *data.PostRepo) *ContentHealthService {
+	client := netutil.SafeHTTPClient()
+	client.Timeout = contentHealthHTTPTimeout
 	return &ContentHealthService{
 		log:        ctx.NewLoggerHelper("content-health/service/core-service"),
 		postRepo:   postRepo,
-		httpClient: &http.Client{Timeout: contentHealthHTTPTimeout},
+		httpClient: client,
 	}
 }
 
@@ -99,11 +102,13 @@ func (s *ContentHealthService) AsyncContentHealthSweep(taskType string, taskData
 					"《%s》(#%d) %s 缺少摘要", firstNonEmptyMcp(tr.GetTitle(), "#"+strconv.FormatInt(int64(p.GetId()), 10)),
 					p.GetId(), tr.GetLanguageCode()))
 			}
-			// 外链探测（每篇限 10 条；全局预算防长尾）
+			// 外链探测（每篇限 contentHealthMaxLinksPerPost 条；全局预算防长尾）
+			postChecked := 0
 			for _, link := range extractExternalLinks(tr.GetContent()) {
-				if checkedLinks >= contentHealthMaxPosts*contentHealthMaxLinksPerPost/2 {
+				if postChecked >= contentHealthMaxLinksPerPost || checkedLinks >= contentHealthMaxPosts*contentHealthMaxLinksPerPost/2 {
 					break
 				}
+				postChecked++
 				checkedLinks++
 				if status, lerr := s.probeLink(link); lerr != nil || status >= 400 {
 					detail := "无法访问"
@@ -209,7 +214,7 @@ func firstNonEmptyMcp(a, b string) string {
 func countDistinctPosts(issueLines []string) int {
 	set := map[string]bool{}
 	for _, line := range issueLines {
-		if idx := strings.Index(line, "(#"); idx >= 0 {
+		if idx := strings.LastIndex(line, "(#"); idx >= 0 {
 			if end := strings.Index(line[idx:], ")"); end > 0 {
 				set[line[idx+1:idx+end]] = true
 			}

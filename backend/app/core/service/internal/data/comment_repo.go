@@ -261,8 +261,7 @@ func (r *CommentRepo) Update(ctx context.Context, req *commentV1.UpdateCommentRe
 		if !exist {
 			req.Data.CreatedBy = req.Data.UpdatedBy
 			req.Data.UpdatedBy = nil
-			_, err = r.Create(ctx, &commentV1.CreateCommentRequest{Data: req.Data})
-			return nil, err
+			return r.Create(ctx, &commentV1.CreateCommentRequest{Data: req.Data})
 		}
 	}
 

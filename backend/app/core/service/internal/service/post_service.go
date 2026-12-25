@@ -574,6 +574,18 @@ func (s *PostService) RestoreVersion(ctx context.Context, req *contentV1.Restore
 		return nil, contentV1.ErrorBadRequest("invalid parameter")
 	}
 
+	// 审批闸门：审核中的文章不允许经版本恢复直接覆盖（防绕过审批流）
+	existing, err := s.postRepo.Get(ctx, &contentV1.GetPostRequest{
+		QueryBy: &contentV1.GetPostRequest_Id{Id: req.GetPostId()},
+	})
+	if err != nil {
+		return nil, err
+	}
+	if existing.GetInProgress() {
+		return nil, contentV1.ErrorBadRequest(
+			"post is under review: cannot restore version while under review")
+	}
+
 	ver, err := s.postVersionRepo.Get(ctx, req.GetVersionId())
 	if err != nil {
 		return nil, err
@@ -597,6 +609,9 @@ func (s *PostService) RestoreVersion(ctx context.Context, req *contentV1.Restore
 	}); err != nil {
 		return nil, err
 	}
+
+	// 引用追踪钩子：恢复后的正文/缩略图可能变更，重建媒体引用计数
+	s.syncPostReferences(ctx, req.GetPostId())
 
 	// 恢复动作本身落一个新版本，保证版本链完整可回溯
 	s.snapshotPostVersion(ctx, req.GetPostId())
@@ -701,9 +716,12 @@ func (s *PostService) ApproveReview(ctx context.Context, req *contentV1.ReviewPo
 	// ===== 多级审批推进：当前级别 +1；达到配置级数才置 PUBLISHED =====
 	operatorID, tenantID, _ := operatorTenantUserID(ctx)
 	totalLevels := s.reviewPolicy.Levels(ctx, tenantID)
-	currentLevel, err := s.reviewLogRepo.CurrentLevel(ctx, "post", req.GetPostId())
-	if err != nil {
-		return nil, err
+	var currentLevel uint32
+	if s.reviewLogRepo != nil {
+		currentLevel, err = s.reviewLogRepo.CurrentLevel(ctx, "post", req.GetPostId())
+		if err != nil {
+			return nil, err
+		}
 	}
 	nextLevel := currentLevel + 1
 	if err = s.reviewPolicy.CheckApprover(ctx, tenantID, operatorID, int(nextLevel)); err != nil {
@@ -752,7 +770,8 @@ func (s *PostService) ApproveReview(ctx context.Context, req *contentV1.ReviewPo
 		_ = s.reviewLogRepo.Create(ctx, "post", req.GetPostId(), "APPROVE", nextLevel, "", operatorID, tenantID)
 	}
 
-	// 发布链路钩子：索引可见性变化 + Webhook published 事件（repo.Update 不带这些，这里补齐）
+	// 发布链路钩子：版本快照 + 索引可见性变化 + Webhook published 事件（repo.Update 不带这些，这里补齐）
+	s.snapshotPostVersion(ctx, req.GetPostId())
 	s.enqueuePostReindex(ctx, req.GetPostId(), "index")
 	s.dispatchWebhookEvent(ctx, task.WebhookEventPostPublished, req.GetPostId(), updated.GetStatus())
 

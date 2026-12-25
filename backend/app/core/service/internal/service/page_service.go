@@ -150,6 +150,15 @@ func (s *PageService) Update(ctx context.Context, req *contentV1.UpdatePageReque
 }
 
 func (s *PageService) Delete(ctx context.Context, req *contentV1.DeletePageRequest) (*emptypb.Empty, error) {
+	// Flow 快照在删除前取好（删除后实体不可回查；best-effort）
+	var flowSnapshot map[string]string
+	if s.flowSvc != nil && req.GetId() != 0 {
+		if existing, gErr := s.pageRepo.Get(ctx, &contentV1.GetPageRequest{
+			QueryBy: &contentV1.GetPageRequest_Id{Id: req.GetId()},
+		}); gErr == nil {
+			flowSnapshot = PageEventSnapshot(existing, "")
+		}
+	}
 	err := s.pageRepo.Delete(ctx, req)
 	if err != nil {
 		return nil, err
@@ -162,14 +171,8 @@ func (s *PageService) Delete(ctx context.Context, req *contentV1.DeletePageReque
 	if s.webhookService != nil && req.GetId() != 0 {
 		s.webhookService.DispatchEvent(ctx, task.WebhookEventPageDeleted, req.GetId())
 	}
-	// Flow 规则触发（best-effort；快照在删除前取好，删除后实体不可回查）
+	// Flow 规则触发（best-effort；快照已在删除前取好）
 	if s.flowSvc != nil && req.GetId() != 0 {
-		var flowSnapshot map[string]string
-		if existing, gErr := s.pageRepo.Get(ctx, &contentV1.GetPageRequest{
-			QueryBy: &contentV1.GetPageRequest_Id{Id: req.GetId()},
-		}); gErr == nil {
-			flowSnapshot = PageEventSnapshot(existing, "")
-		}
 		s.flowSvc.DispatchFlow(ctx, task.WebhookEventPageDeleted, req.GetId(), flowSnapshot)
 	}
 	return &emptypb.Empty{}, nil
@@ -253,6 +256,18 @@ func (s *PageService) RestoreVersion(ctx context.Context, req *contentV1.Restore
 		return nil, contentV1.ErrorBadRequest("invalid parameter")
 	}
 
+	// 审批闸门：审核中的页面不允许经版本恢复直接覆盖（防绕过审批流）
+	existing, err := s.pageRepo.Get(ctx, &contentV1.GetPageRequest{
+		QueryBy: &contentV1.GetPageRequest_Id{Id: req.GetPageId()},
+	})
+	if err != nil {
+		return nil, err
+	}
+	if existing.GetInProgress() {
+		return nil, contentV1.ErrorBadRequest(
+			"page is under review: cannot restore version while under review")
+	}
+
 	ver, err := s.pageVersionRepo.Get(ctx, req.GetVersionId())
 	if err != nil {
 		return nil, err
@@ -275,6 +290,9 @@ func (s *PageService) RestoreVersion(ctx context.Context, req *contentV1.Restore
 	}); err != nil {
 		return nil, err
 	}
+
+	// 引用追踪钩子：恢复后的封面/区块图片可能变更，重建媒体引用计数
+	s.syncPageReferences(ctx, req.GetPageId())
 
 	// 恢复动作本身落一个新版本，保证版本链完整可回溯
 	s.snapshotPageVersion(ctx, req.GetPageId())
@@ -367,9 +385,12 @@ func (s *PageService) ApproveReview(ctx context.Context, req *contentV1.ReviewPa
 	// ===== 多级审批推进（与 post 同款语义）=====
 	operatorID, tenantID, _ := operatorTenantUserID(ctx)
 	totalLevels := s.reviewPolicy.Levels(ctx, tenantID)
-	currentLevel, err := s.reviewLogRepo.CurrentLevel(ctx, "page", req.GetPageId())
-	if err != nil {
-		return nil, err
+	var currentLevel uint32
+	if s.reviewLogRepo != nil {
+		currentLevel, err = s.reviewLogRepo.CurrentLevel(ctx, "page", req.GetPageId())
+		if err != nil {
+			return nil, err
+		}
 	}
 	nextLevel := currentLevel + 1
 	if err = s.reviewPolicy.CheckApprover(ctx, tenantID, operatorID, int(nextLevel)); err != nil {
@@ -410,7 +431,8 @@ func (s *PageService) ApproveReview(ctx context.Context, req *contentV1.ReviewPa
 		_ = s.reviewLogRepo.Create(ctx, "page", req.GetPageId(), "APPROVE", nextLevel, "", operatorID, tenantID)
 	}
 
-	// 发布链路钩子：Webhook published 事件（页面无 ES 索引，无重索引链）
+	// 发布链路钩子：版本快照 + Webhook published 事件（页面无 ES 索引，无重索引链）
+	s.snapshotPageVersion(ctx, req.GetPageId())
 	if s.webhookService != nil {
 		s.webhookService.DispatchEvent(ctx, task.WebhookEventPagePublished, req.GetPageId())
 	}

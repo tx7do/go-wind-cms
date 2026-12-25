@@ -176,11 +176,11 @@ func (s *UserService) Update(ctx context.Context, req *identityV1.UpdateUserRequ
 
 	req.Data.UpdatedBy = trans.Ptr(operator.GetUserId())
 	if req.UpdateMask != nil {
-		// 管理端 Update 排除租户/用户名/密码/创建者等敏感字段，
+		// 管理端 Update 排除租户/用户名/密码/创建者等敏感字段（同时覆盖 snake_case 与 camelCase），
 		// 这些字段不可经通用更新路径修改（租户由后端按操作人强制、用户名创建后不可变、
 		// 密码走专用改密流程、创建者不可改）。updated_by 由上方强制注入。
 		req.UpdateMask.Paths = sliceutil.FilterBlacklist(req.UpdateMask.GetPaths(), []string{
-			"tenant_id", "username", "password", "created_by",
+			"tenant_id", "tenantId", "username", "password", "created_by", "createdBy", "updated_by", "updatedBy",
 		})
 		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "updated_by")
 	}
@@ -190,29 +190,6 @@ func (s *UserService) Update(ctx context.Context, req *identityV1.UpdateUserRequ
 	}
 
 	req.Data.Id = trans.Ptr(req.GetId())
-
-	if req.GetPassword() != "" {
-		// 通过目标用户 ID 查询其当前用户名，避免使用客户端可改的 req.Data.Username
-		// （重命名场景下新名尚不存在，或撞名会误改他人密码）
-		u, err := s.userServiceClient.Get(ctx, &identityV1.GetUserRequest{
-			QueryBy: &identityV1.GetUserRequest_Id{
-				Id: req.GetId(),
-			},
-		})
-		if err != nil {
-			return nil, err
-		}
-
-		if _, err = s.userCredentialServiceClient.ResetCredential(ctx, &authenticationV1.ResetCredentialRequest{
-			IdentityType:  authenticationV1.UserCredential_USERNAME,
-			Identifier:    u.GetUsername(),
-			NewCredential: req.GetPassword(),
-			NeedDecrypt:   false,
-		}); err != nil {
-			s.log.Errorf("reset user password err: %v", err)
-			return nil, err
-		}
-	}
 
 	var roleIds []int64
 	if len(req.Data.GetRoleIds()) > 0 {
@@ -258,17 +235,39 @@ func (s *UserService) Update(ctx context.Context, req *identityV1.UpdateUserRequ
 		return nil, adminV1.ErrorBadRequest("at least one role is required")
 	}
 
-	if len(roleIds) > 0 {
-		if _, err = s.roleServiceClient.AssignRolesToUser(ctx, &permissionV1.AssignRolesToUserRequest{
-			UserId:     req.Data.GetId(),
-			TenantId:   req.Data.GetTenantId(),
-			RoleIds:    roleIds,
-			OperatorId: req.Data.GetUpdatedBy(),
-			Reason:     "更新用户信息，分配角色",
-		}); err != nil {
-			s.log.Errorf("assign roles to user err: %v", err)
+	// 角色校验通过后再执行改密，避免校验失败却已产生改密副作用
+	if req.GetPassword() != "" {
+		// 通过目标用户 ID 查询其当前用户名，避免使用客户端可改的 req.Data.Username
+		// （重命名场景下新名尚不存在，或撞名会误改他人密码）
+		u, err := s.userServiceClient.Get(ctx, &identityV1.GetUserRequest{
+			QueryBy: &identityV1.GetUserRequest_Id{
+				Id: req.GetId(),
+			},
+		})
+		if err != nil {
 			return nil, err
 		}
+
+		if _, err = s.userCredentialServiceClient.ResetCredential(ctx, &authenticationV1.ResetCredentialRequest{
+			IdentityType:  authenticationV1.UserCredential_USERNAME,
+			Identifier:    u.GetUsername(),
+			NewCredential: req.GetPassword(),
+			NeedDecrypt:   false,
+		}); err != nil {
+			s.log.Errorf("reset user password err: %v", err)
+			return nil, err
+		}
+	}
+
+	if _, err = s.roleServiceClient.AssignRolesToUser(ctx, &permissionV1.AssignRolesToUserRequest{
+		UserId:     req.Data.GetId(),
+		TenantId:   req.Data.GetTenantId(),
+		RoleIds:    roleIds,
+		OperatorId: req.Data.GetUpdatedBy(),
+		Reason:     "更新用户信息，分配角色",
+	}); err != nil {
+		s.log.Errorf("assign roles to user err: %v", err)
+		return nil, err
 	}
 
 	return s.userServiceClient.Update(ctx, req)

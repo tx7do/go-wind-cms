@@ -24,6 +24,7 @@ import (
 	"go-wind-cms/app/core/service/internal/data"
 	"go-wind-cms/app/core/service/internal/data/ent"
 	"go-wind-cms/app/core/service/internal/data/ent/user"
+	appViewer "go-wind-cms/pkg/entgo/viewer"
 	"go-wind-cms/pkg/task"
 )
 
@@ -110,7 +111,7 @@ func (s *MonitorAlertService) CreateMonitorAlertRule(ctx context.Context, req *m
 }
 
 func (s *MonitorAlertService) UpdateMonitorAlertRule(ctx context.Context, req *monitorAlertV1.UpdateMonitorAlertRuleRequest) (*emptypb.Empty, error) {
-	if req == nil || req.GetData() == nil {
+	if req == nil || req.GetData() == nil || req.GetId() == 0 {
 		return nil, errors.BadRequest("MONITOR_ALERT", "invalid parameter")
 	}
 	if err := requireNotificationPlatformContext(ctx, "monitor alert rules"); err != nil {
@@ -129,6 +130,9 @@ func (s *MonitorAlertService) UpdateMonitorAlertRule(ctx context.Context, req *m
 }
 
 func (s *MonitorAlertService) DeleteMonitorAlertRule(ctx context.Context, req *monitorAlertV1.DeleteMonitorAlertRuleRequest) (*emptypb.Empty, error) {
+	if req == nil || req.GetId() == 0 {
+		return nil, errors.BadRequest("MONITOR_ALERT", "id is required")
+	}
 	if err := requireNotificationPlatformContext(ctx, "monitor alert rules"); err != nil {
 		return nil, err
 	}
@@ -469,9 +473,9 @@ func normalizeLocaleTag(tag string) string {
 
 // ==== 周期任务 ====
 
-// AsyncMonitorAlertScan 周期扫描 handler（系统级常驻任务，SystemContext 上下文）。
+// AsyncMonitorAlertScan 周期扫描 handler（系统级常驻任务，SystemViewerContext 上下文）。
 func (s *MonitorAlertService) AsyncMonitorAlertScan(taskType string, _ *task.MonitorAlertScanTaskData) error {
-	ctx := context.Background()
+	ctx := appViewer.NewSystemViewerContext(context.Background())
 	s.log.Infof("[%s] scan start", taskType)
 
 	outcomes := s.evaluateOnce(ctx)

@@ -139,14 +139,15 @@ func extractSectionContentURLs(sections []*contentV1.Section) []string {
 	walk = func(v any) {
 		switch tv := v.(type) {
 		case string:
-			collect(tv)
 			trimmed := strings.TrimSpace(tv)
 			if strings.HasPrefix(trimmed, "[") || strings.HasPrefix(trimmed, "{") {
 				var decoded any
 				if err := json.Unmarshal([]byte(trimmed), &decoded); err == nil {
 					walk(decoded)
+					return
 				}
 			}
+			collect(tv)
 		case []any:
 			for _, item := range tv {
 				walk(item)

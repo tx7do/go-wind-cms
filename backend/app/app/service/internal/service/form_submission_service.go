@@ -50,10 +50,11 @@ func (s *FormSubmissionService) Submit(ctx context.Context, req *contentV1.Submi
 		}
 	}
 	resp, err := s.formSubmissionClient.Submit(ctx, req)
-	if err == nil && tenantMD != "" {
+	if err == nil {
 		// A/B 实验转化归因：访客（gwc_vid cookie）在页面实验中参与过，
 		// 其表单提交计为该变体的转化。后台协程 + 独立超时执行，
 		// gRPC 陈旧连接挂起也不拖累提交响应（best-effort）。
+		// 单租户/默认域名下 tenantMD 为空也照常归因（落平台租户）。
 		hr, ok := khttp.RequestFromServerContext(ctx)
 		if ok && hr != nil {
 			if vid, cerr := hr.Cookie(experimentVisitorCookie); cerr == nil && vid.Value != "" {

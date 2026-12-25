@@ -23,6 +23,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	appViewer "go-wind-cms/pkg/entgo/viewer"
+	"go-wind-cms/pkg/netutil"
 	"go-wind-cms/pkg/task"
 
 	commentV1 "go-wind-cms/api/gen/go/comment/service/v1"
@@ -77,6 +78,8 @@ type FlowService struct {
 }
 
 func NewFlowService(ctx *bootstrap.Context, flowRepo *data.FlowRepo, postRepo *data.PostRepo, pageRepo *data.PageRepo, taskService *TaskService, internalMessageSvc *InternalMessageService) *FlowService {
+	client := netutil.SafeHTTPClient()
+	client.Timeout = 10 * time.Second
 	return &FlowService{
 		log:                ctx.NewLoggerHelper("flow/service/core-service"),
 		flowRepo:           flowRepo,
@@ -84,7 +87,7 @@ func NewFlowService(ctx *bootstrap.Context, flowRepo *data.FlowRepo, postRepo *d
 		pageRepo:           pageRepo,
 		taskService:        taskService,
 		internalMessageSvc: internalMessageSvc,
-		httpClient:         &http.Client{Timeout: 10 * time.Second},
+		httpClient:         client,
 	}
 }
 
@@ -764,16 +767,20 @@ func (s *FlowService) ScheduleTickWorker(taskType string, payload *task.FlowSche
 	return nil
 }
 
-// expandPlaceholders 展开通知模板占位符：{event}/{entity_id}/{rule_id} 与
+// expandPlaceholders 单趟展开通知模板占位符：{event}/{entity_id}/{rule_id} 与
 // 事件快照字段 {status}/{title}/{slug} 等（{field} 形态，未知字段原样保留）。
+// 单趟 Replacer 避免快照值包含占位符时触发二次替换（防 map 随机顺序副作用）。
 func (s *FlowService) expandPlaceholders(tpl string, rule *flowV1.FlowRule, payload *task.FlowExecutePayload) string {
-	out := strings.ReplaceAll(tpl, "{event}", payload.Event)
-	out = strings.ReplaceAll(out, "{entity_id}", strconv.FormatInt(int64(payload.EntityID), 10))
-	out = strings.ReplaceAll(out, "{rule_id}", strconv.FormatInt(int64(rule.GetId()), 10))
+	pairs := make([]string, 0, 6+len(payload.Snapshot)*2)
+	pairs = append(pairs,
+		"{event}", payload.Event,
+		"{entity_id}", strconv.FormatInt(int64(payload.EntityID), 10),
+		"{rule_id}", strconv.FormatInt(int64(rule.GetId()), 10),
+	)
 	for field, value := range payload.Snapshot {
-		out = strings.ReplaceAll(out, "{"+field+"}", value)
+		pairs = append(pairs, "{"+field+"}", value)
 	}
-	return out
+	return strings.NewReplacer(pairs...).Replace(tpl)
 }
 
 // maxFlowHTTPBodyBytes http 动作 body 模板上限。
@@ -793,9 +800,10 @@ func (s *FlowService) doHTTPAction(a flowAction, rule *flowV1.FlowRule, payload 
 		return false, 0, "too many headers (max 8)"
 	}
 
+	var body string
 	var bodyReader io.Reader
 	if method == http.MethodPost {
-		body := s.expandPlaceholders(a.Body, rule, payload)
+		body = s.expandPlaceholders(a.Body, rule, payload)
 		if body == "" {
 			body = s.defaultFlowEnvelope(rule, payload)
 		}
@@ -821,8 +829,13 @@ func (s *FlowService) doHTTPAction(a flowAction, rule *flowV1.FlowRule, payload 
 		req.Header.Set(k, v)
 	}
 	if a.Secret != "" {
+		// 对实际发送的 body 做 HMAC-SHA256 签名（GET 时 body 为空，回退签名 envelope）
+		signPayload := body
+		if method != http.MethodPost {
+			signPayload = s.defaultFlowEnvelope(rule, payload)
+		}
 		mac := hmac.New(sha256.New, []byte(a.Secret))
-		mac.Write([]byte(s.defaultFlowEnvelope(rule, payload)))
+		mac.Write([]byte(signPayload))
 		req.Header.Set("X-Webhook-Signature", "sha256="+hex.EncodeToString(mac.Sum(nil)))
 	}
 

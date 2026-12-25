@@ -22,6 +22,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	appViewer "go-wind-cms/pkg/entgo/viewer"
+	"go-wind-cms/pkg/netutil"
 	"go-wind-cms/pkg/task"
 
 	webhookV1 "go-wind-cms/api/gen/go/webhook/service/v1"
@@ -43,11 +44,13 @@ type WebhookService struct {
 }
 
 func NewWebhookService(ctx *bootstrap.Context, webhookRepo *data.WebhookRepo, taskService *TaskService) *WebhookService {
+	client := netutil.SafeHTTPClient()
+	client.Timeout = webhookHTTPTimeout
 	return &WebhookService{
 		log:         ctx.NewLoggerHelper("webhook/service/core-service"),
 		webhookRepo: webhookRepo,
 		taskService: taskService,
-		httpClient:  &http.Client{Timeout: webhookHTTPTimeout},
+		httpClient:  client,
 	}
 }
 
@@ -82,6 +85,9 @@ func (s *WebhookService) Create(ctx context.Context, req *webhookV1.CreateWebhoo
 func (s *WebhookService) Update(ctx context.Context, req *webhookV1.UpdateWebhookRequest) (*webhookV1.Webhook, error) {
 	if req == nil || req.Data == nil || req.GetId() == 0 {
 		return nil, errors.New(http.StatusBadRequest, "INVALID_PARAMETER", "invalid parameter")
+	}
+	if u := req.Data.GetUrl(); u != "" && !bytes.HasPrefix([]byte(u), []byte("http://")) && !bytes.HasPrefix([]byte(u), []byte("https://")) {
+		return nil, errors.New(http.StatusBadRequest, "INVALID_PARAMETER", "url must start with http:// or https://")
 	}
 	return s.webhookRepo.Update(ctx, req.GetId(), req.Data)
 }
