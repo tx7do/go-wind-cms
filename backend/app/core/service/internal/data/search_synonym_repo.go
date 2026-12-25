@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-kratos/kratos/v2/log"
 	entCrud "github.com/tx7do/go-crud/entgo"
+	"github.com/tx7do/go-crud/viewer"
 	"github.com/tx7do/go-utils/trans"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
@@ -95,15 +96,19 @@ func (r *SearchSynonymRepo) Create(ctx context.Context, tenantID int64, dto *con
 	return r.toProto(row), nil
 }
 
-// Delete 删除。
+// Delete 删除（租户视角强制限定 tenant_id，防跨租户删除；平台/系统视角不受限）。
 func (r *SearchSynonymRepo) Delete(ctx context.Context, id int64) error {
-	err := r.entClient.Client().SearchSynonym.DeleteOneID(id).Exec(ctx)
+	builder := r.entClient.Client().SearchSynonym.Delete().Where(searchsynonym.IDEQ(id))
+	if vc, exist := viewer.FromContext(ctx); exist && vc != nil && !vc.IsPlatformContext() {
+		builder = builder.Where(searchsynonym.TenantIDEQ(int64(vc.TenantID())))
+	}
+	affected, err := builder.Exec(ctx)
 	if err != nil {
-		if ent.IsNotFound(err) {
-			return contentV1.ErrorNotFound("search synonym not found")
-		}
 		r.log.Errorf("delete search synonym failed: %s", err.Error())
 		return contentV1.ErrorInternalServerError("delete search synonym failed")
+	}
+	if affected == 0 {
+		return contentV1.ErrorNotFound("search synonym not found")
 	}
 	return nil
 }

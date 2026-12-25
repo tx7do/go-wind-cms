@@ -25,6 +25,7 @@ import (
 	"go-wind-cms/app/core/service/internal/data/ent/contentmodel"
 	"go-wind-cms/app/core/service/internal/data/ent/enttest"
 	"go-wind-cms/app/core/service/internal/data/ent/fielddefinition"
+	"go-wind-cms/app/core/service/internal/data/ent/searchsynonym"
 	"go-wind-cms/app/core/service/internal/data/ent/usercredential"
 
 	_ "github.com/xiaoqidun/entps"
@@ -235,6 +236,43 @@ func TestTenantWriteIsolationUserCredential(t *testing.T) {
 	require.NoError(t, credRepo.Delete(ctx, c1.ID), "本租户 Delete 必须成功")
 	_, err = db.UserCredential.Query().Where(usercredential.IDEQ(c1.ID)).Only(sysCtx)
 	require.Error(t, err, "本租户凭证应已被删除")
+}
+
+// TestTenantWriteIsolationSearchSynonym 钉住搜索同义词 Delete 的跨租户隔离。
+func TestTenantWriteIsolationSearchSynonym(t *testing.T) {
+	drv, err := entCrud.CreateDriver(
+		"sqlite3",
+		"file:ent_"+strings.ReplaceAll(t.Name(), "/", "_")+"?mode=memory&cache=shared&_fk=1&_time_format=sqlite",
+		false, false,
+	)
+	require.NoError(t, err)
+
+	db := enttest.NewClient(t, enttest.WithOptions(
+		ent.Driver(drv),
+		ent.Log(func(a ...any) { t.Log(a...) }),
+	))
+	client.ApplyTimeDefaultHooks(db)
+
+	wrapped := entCrud.NewEntClient(db, drv)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, log.DefaultLogger)
+	repo := NewSearchSynonymRepo(bctx, wrapped)
+	sysCtx := systemViewerContext()
+
+	s1, err := db.SearchSynonym.Create().SetTenantID(1).SetTerm("cms").SetSynonyms(`["内容管理"]`).Save(sysCtx)
+	require.NoError(t, err)
+	s2, err := db.SearchSynonym.Create().SetTenantID(2).SetTerm("ai").SetSynonyms(`["人工智能"]`).Save(sysCtx)
+	require.NoError(t, err)
+
+	// 租户 1 尝试删除租户 2 的同义词：必须 NotFound 且 s2 仍存在
+	ctxT1 := viewer.WithContext(context.Background(), appViewer.NewUserViewer(101, 1, 0, "", 0))
+	require.Error(t, repo.Delete(ctxT1, s2.ID), "跨租户 Delete SearchSynonym 必须 NotFound")
+	_, err = db.SearchSynonym.Query().Where(searchsynonym.IDEQ(s2.ID)).Only(sysCtx)
+	require.NoError(t, err, "跨租户删除后租户 2 同义词必须仍存在")
+
+	// 正向对照：租户 1 删除本租户同义词成功
+	require.NoError(t, repo.Delete(ctxT1, s1.ID), "本租户 Delete SearchSynonym 必须成功")
+	_, err = db.SearchSynonym.Query().Where(searchsynonym.IDEQ(s1.ID)).Only(sysCtx)
+	require.Error(t, err, "本租户同义词应已被删除")
 }
 
 func ptrString(s string) *string { return &s }
