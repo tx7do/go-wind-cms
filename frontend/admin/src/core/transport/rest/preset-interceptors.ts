@@ -40,7 +40,7 @@ export const authenticateResponseInterceptor = ({
 
       // refresh-token 请求自身返回 401，说明 refresh token 已失效
       // 必须直接走重新认证，否则会死锁（刷新请求进入队列等待自己完成）
-      if (config.url?.includes('/refresh-token')) {
+      if (config?.url?.includes('/refresh-token')) {
         await doReAuthenticate();
         throw Object.assign(error, {
           __handledByAuthInterceptor: true,
@@ -118,6 +118,9 @@ export const authenticateResponseInterceptor = ({
         // 清空队列
         client.refreshTokenQueue = [];
 
+        if (error.config.headers) {
+          error.config.headers.Authorization = formatToken(newToken);
+        }
         return client.request(error.config.url, { ...error.config });
       } catch (refreshError) {
         // 如果刷新 token 失败，处理错误（如强制登出或跳转登录页面）

@@ -24,7 +24,7 @@ export interface ThemeProviderProps {
   children: React.ReactNode;
 }
 
-const localeMap: Record<SupportedLanguagesType, any> = {
+const localeMap: Record<SupportedLanguagesType, typeof zhCN> = {
   'zh-CN': zhCN,
   'en-US': enUS,
 };
@@ -39,13 +39,15 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   const appPrefs = usePreferencesStore((state) => state.preferences.app);
 
   // 2. 系统主题监听（仅当 mode === 'auto' 时生效）
-  const [systemIsDark, setSystemIsDark] = useState(false);
+  const [systemIsDark, setSystemIsDark] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
   useEffect(() => {
     if (themePrefs.mode !== 'auto') return;
 
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    setSystemIsDark(mediaQuery.matches);
-
     const handleChange = (e: MediaQueryListEvent) => setSystemIsDark(e.matches);
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);

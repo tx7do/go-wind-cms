@@ -19,6 +19,7 @@ export class SSEClient {
   private eventSource: EventSource | null = null;
   // 存储事件监听器（键：事件名，值：回调数组）
   private handlers = new Map<SSEEventName, SSEEventHandler[]>();
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private status: SSEConnectionStatus = 'disconnected';
   private readonly transport: SSETransport;
 
@@ -106,7 +107,13 @@ export class SSEClient {
       // 连接关闭时尝试重连（排除手动关闭的情况）
       if (this.eventSource?.readyState === EventSource.CLOSED) {
         this.status = 'disconnected';
-        setTimeout(() => this.connect(), this.config.reconnectDelay);
+        if (this.reconnectTimer) {
+          clearTimeout(this.reconnectTimer);
+        }
+        this.reconnectTimer = setTimeout(() => {
+          this.reconnectTimer = null;
+          this.connect();
+        }, this.config.reconnectDelay);
       }
     });
   }
@@ -189,6 +196,10 @@ export class SSEClient {
    * 关闭 SSE 连接
    */
   close(): void {
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
     if (this.eventSource) {
       this.eventSource.close();
       this.eventSource = null;
