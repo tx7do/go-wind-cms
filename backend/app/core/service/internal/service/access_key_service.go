@@ -161,13 +161,7 @@ func (s *AccessKeyService) IssueToken(ctx context.Context, req *accesskeyV1.Issu
 		return nil, errors.BadRequest("ACCESS_KEY", "invalid access key or secret")
 	}
 
-	if entity.Status == nil || *entity.Status != accesskey.StatusOn {
-		return nil, errors.BadRequest("ACCESS_KEY", "access key is disabled")
-	}
-	if entity.ExpiresAt != nil && time.Now().After(*entity.ExpiresAt) {
-		return nil, errors.BadRequest("ACCESS_KEY", "access key is expired")
-	}
-
+	// 先校验密钥摘要再判断状态/过期，避免未鉴权调用方借报错信息枚举已禁用或已过期的 AK
 	sum := sha256.Sum256([]byte(req.GetSecret()))
 	given := hex.EncodeToString(sum[:])
 	if entity.SecretHash == nil ||
@@ -176,6 +170,13 @@ func (s *AccessKeyService) IssueToken(ctx context.Context, req *accesskeyV1.Issu
 			s.log.Errorf("access key rate limiter incr failed: %s", ierr.Error())
 		}
 		return nil, errors.BadRequest("ACCESS_KEY", "invalid access key or secret")
+	}
+
+	if entity.Status == nil || *entity.Status != accesskey.StatusOn {
+		return nil, errors.BadRequest("ACCESS_KEY", "access key is disabled")
+	}
+	if entity.ExpiresAt != nil && time.Now().After(*entity.ExpiresAt) {
+		return nil, errors.BadRequest("ACCESS_KEY", "access key is expired")
 	}
 
 	// 交换成功：清除该 IP+AK 的失败计数

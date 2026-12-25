@@ -568,6 +568,9 @@ func (s *AiAgentService) doHTTPForAgent() func(ctx context.Context, node *agentG
 		if err != nil {
 			return 0, "", fmt.Errorf("invalid url: %w", err)
 		}
+		if req.URL == nil || (req.URL.Scheme != "http" && req.URL.Scheme != "https") {
+			return 0, "", fmt.Errorf("unsupported url scheme: %q", req.URL.Scheme)
+		}
 		if method == "POST" && body != "" {
 			req.Header.Set("Content-Type", "application/json")
 		}

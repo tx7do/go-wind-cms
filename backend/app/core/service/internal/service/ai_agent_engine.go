@@ -868,8 +868,11 @@ func agentDataUint32(data map[string]any, key string) int64 {
 		}
 		return int64(v)
 	case string:
-		n, _ := strconv.ParseInt(v, 10, 64)
-		return int64(n)
+		n, err := strconv.ParseInt(strings.TrimSpace(v), 10, 64)
+		if err != nil || n <= 0 {
+			return 0
+		}
+		return n
 	default:
 		return 0
 	}
