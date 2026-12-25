@@ -70,19 +70,19 @@ const LoginPolicyDrawer: React.FC<LoginPolicyDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     setConfirmLoading(true);
 
     try {
       // target_id 是 proto uint32：留空不传，避免空串/undefined 触发 protojson 400
-      const payload: any = { ...values };
+      const payload: Record<string, unknown> = { ...values };
       if (payload.targetId === undefined || payload.targetId === null) {
         delete payload.targetId;
       }
       if (mode === 'create') {
-        await createMutation.mutateAsync(payload);
+        await createMutation.mutateAsync(payload as Parameters<typeof createMutation.mutateAsync>[0]);
       } else if (data?.id) {
-        await updateMutation.mutateAsync({ id: data.id, values: payload });
+        await updateMutation.mutateAsync({ id: data.id, values: payload as Parameters<typeof updateMutation.mutateAsync>[0]['values'] });
       }
     } finally {
       setConfirmLoading(false);
@@ -137,8 +137,8 @@ const LoginPolicyDrawer: React.FC<LoginPolicyDrawerProps> = ({
         rules={[{ required: true, message: t('requiredType') }]}
         fieldProps={{
           showSearch: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input: string, option?: { label?: string }) =>
+            String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
         }}
       />
 
@@ -150,8 +150,8 @@ const LoginPolicyDrawer: React.FC<LoginPolicyDrawerProps> = ({
         rules={[{ required: true, message: t('requiredMethod') }]}
         fieldProps={{
           showSearch: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input: string, option?: { label?: string }) =>
+            String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
         }}
       />
 

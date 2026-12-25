@@ -68,7 +68,7 @@ const LanguageDrawer: React.FC<LanguageDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     setConfirmLoading(true);
 
     try {
@@ -79,7 +79,7 @@ const LanguageDrawer: React.FC<LanguageDrawerProps> = ({
       };
 
       if (mode === 'create') {
-        await createMutation.mutateAsync({ data: payload });
+        await createMutation.mutateAsync({ data: payload as Parameters<typeof createMutation.mutateAsync>[0]['data'] });
       } else if (data?.id) {
         await updateMutation.mutateAsync({ id: data.id, values: payload });
       }

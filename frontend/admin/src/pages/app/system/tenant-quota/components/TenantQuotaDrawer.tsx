@@ -80,7 +80,7 @@ export default function TenantQuotaDrawer({
     onClose();
   };
 
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     setConfirmLoading(true);
     try {
       if (mode === 'create') {
@@ -98,7 +98,7 @@ export default function TenantQuotaDrawer({
       resetAndClose();
       onSuccess();
       return true;
-    } catch (error: any) {
+    } catch (error: unknown) {
       // 原始错误必须留在控制台：用户可见的那句翻译不包含服务端的原因
       console.error('save tenant quota failed', error);
       message.error(errMessage(error, t('fetchFailed')));

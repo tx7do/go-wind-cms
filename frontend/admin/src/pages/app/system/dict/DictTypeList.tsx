@@ -34,7 +34,13 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [editingType, setEditingType] = useState<any>(null);
+  const [editingType, setEditingType] = useState<{
+    id?: string;
+    typeName?: string;
+    typeCode?: string;
+    sortOrder?: number;
+    isEnabled?: boolean;
+  } | null>(null);
 
   // 删除 mutation
   const deleteMutation = useDeleteDictType({
@@ -49,7 +55,13 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
   });
 
   // 列配置
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<{
+    id?: string;
+    typeName?: string;
+    typeCode?: string;
+    sortOrder?: number;
+    isEnabled?: boolean;
+  }>[] = [
     {
       title: t('typeName'),
       dataIndex: 'typeName',
@@ -66,8 +78,8 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
         options: enableBoolOptions(t),
       },
       render: (_, record) => (
-        <Tag color={getEnableColor(record.isEnabled)}>
-          {getEnableLabel(t, record.isEnabled)}
+        <Tag color={getEnableColor(Boolean(record.isEnabled))}>
+          {getEnableLabel(t, Boolean(record.isEnabled))}
         </Tag>
       ),
     },
@@ -109,7 +121,13 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
   return (
     <>
       <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-        <ListTable<any>
+        <ListTable<{
+          id?: string;
+          typeName?: string;
+          typeCode?: string;
+          sortOrder?: number;
+          isEnabled?: boolean;
+        }>
           actionRef={actionRef}
           columns={columns}
           headerTitle={t('dictTypeList')}
@@ -174,9 +192,12 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
           scroll={{ y: tableScrollY }}
           onRow={(record) => ({
             onClick: () => {
-              onTypeSelect(record.id);
+              const idNum = Number(record.id);
+              if (Number.isFinite(idNum) && idNum > 0) {
+                onTypeSelect(idNum);
+              }
             },
-            className: record.id === currentTypeId ? 'ant-table-row-selected' : undefined,
+            className: currentTypeId !== null && Number(record.id) === currentTypeId ? 'ant-table-row-selected' : undefined,
             style: {
               cursor: 'pointer',
             },

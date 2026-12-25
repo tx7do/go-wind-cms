@@ -80,7 +80,7 @@ export default function AccessKeyDrawer({
     onSuccess();
   };
 
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     setConfirmLoading(true);
     try {
       if (mode === 'create') {
@@ -89,7 +89,7 @@ export default function AccessKeyDrawer({
             name: values.name,
             expiresAt: values.expiresAt ?? undefined,
           },
-        } as any);
+        } as Parameters<typeof createMutation.mutateAsync>[0]);
         queryClient.invalidateQueries({ queryKey: ['listAccessKeys'] });
         setCreatedSecret(resp.secret ?? null);
         markClean(); // Secret 已生成即已保存成功，后续关闭不再确认
@@ -107,7 +107,7 @@ export default function AccessKeyDrawer({
       resetAndClose();
       onSuccess();
       return true;
-    } catch (error: any) {
+    } catch (error: unknown) {
       // 原始错误必须留在控制台：用户可见的那句翻译不包含服务端的原因
       console.error('save access key failed', error);
       message.error(errMessage(error, t('fetchFailed')));

@@ -17,7 +17,13 @@ import { enableBoolRadioOptions } from './constants';
 interface DictTypeDrawerProps {
   open: boolean;
   mode: 'create' | 'edit';
-  data?: any;
+  data?: {
+    id?: string;
+    typeName?: string;
+    typeCode?: string;
+    sortOrder?: number;
+    isEnabled?: boolean;
+  } | null;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -83,7 +89,7 @@ const DictTypeDrawer: React.FC<DictTypeDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
       if (mode === 'edit' && data?.id) {
@@ -92,7 +98,8 @@ const DictTypeDrawer: React.FC<DictTypeDrawerProps> = ({
         await createMutation.mutateAsync({ data: values });
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error('save dict type failed:', error);
       return false;
     } finally {
       setConfirmLoading(false);

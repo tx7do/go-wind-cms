@@ -57,7 +57,7 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
   // 编辑模式填充表单
   useEffect(() => {
     if (open && mode === 'edit' && data) {
-      const taskOptions = (data as any).taskOptions || {};
+      const taskOptions = ((data as unknown as { taskOptions?: Record<string, unknown> }).taskOptions) || {};
       setTimeout(() => {
         formRef.current?.setFieldsValue({
           type: data.type || 'PERIODIC',
@@ -100,7 +100,7 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
     },
   });
 
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     setConfirmLoading(true);
     try {
       // 聚合 taskOptions 嵌套字段
@@ -114,14 +114,14 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
         taskOptions: {
           maxRetry: values['taskOptions.maxRetry'] ?? 3,
           timeout: values['taskOptions.timeout'],
-          deadline: toProtoTimestamp(values['taskOptions.deadline']),
-          processIn: toProtoTimestamp(values['taskOptions.processIn']),
-          processAt: toProtoTimestamp(values['taskOptions.processAt']),
+          deadline: toProtoTimestamp(values['taskOptions.deadline'] as string | null | undefined),
+          processIn: toProtoTimestamp(values['taskOptions.processIn'] as string | null | undefined),
+          processAt: toProtoTimestamp(values['taskOptions.processAt'] as string | null | undefined),
         },
       };
 
       if (mode === 'create') {
-        await createMutation.mutateAsync({ data: payload });
+        await createMutation.mutateAsync({ data: payload as Parameters<typeof createMutation.mutateAsync>[0]['data'] });
       } else if (data?.id) {
         await updateMutation.mutateAsync({ id: data.id, values: payload });
       }
@@ -165,8 +165,8 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
         rules={[{ required: true, message: t('requiredType') }]}
         fieldProps={{
           showSearch: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input: string, option?: { label?: string }) =>
+            String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
         }}
       />
 
@@ -178,8 +178,8 @@ const TaskDrawer: React.FC<TaskDrawerProps> = ({ open, mode, data, onClose, onSu
         rules={[{ required: true, message: t('requiredTypeName') }]}
         fieldProps={{
           showSearch: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input: string, option?: { label?: string }) =>
+            String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
         }}
       />
 

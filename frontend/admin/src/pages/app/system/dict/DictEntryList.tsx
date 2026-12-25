@@ -36,9 +36,18 @@ const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
   // 获取当前语言
   const locale = usePreferencesStore((state) => state.preferences.app.locale);
 
+type DictEntryRow = {
+  id?: string;
+  typeId?: string | number;
+  entryValue?: string;
+  numericValue?: number;
+  sortOrder?: number;
+  isEnabled?: boolean;
+  i18n?: Record<string, { description?: string; entryLabel?: string }>;
+};
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [editingEntry, setEditingEntry] = useState<any>(null);
+  const [editingEntry, setEditingEntry] = useState<DictEntryRow | null>(null);
 
   // 当 typeId 变化时自动刷新列表
   useEffect(() => {
@@ -60,7 +69,7 @@ const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
   });
 
   // 列配置
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<DictEntryRow>[] = [
     {
       title: t('entryLabel'),
       dataIndex: 'entryLabel',
@@ -94,8 +103,8 @@ const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
         options: enableBoolOptions(t),
       },
       render: (_, record) => (
-        <Tag color={getEnableColor(record.isEnabled)}>
-          {getEnableLabel(t, record.isEnabled)}
+        <Tag color={getEnableColor(Boolean(record.isEnabled))}>
+          {getEnableLabel(t, Boolean(record.isEnabled))}
         </Tag>
       ),
     },
@@ -138,7 +147,7 @@ const DictEntryList: React.FC<DictEntryListProps> = ({ typeId }) => {
     <>
       <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
         {typeId ? (
-          <ListTable<any>
+          <ListTable<DictEntryRow>
             actionRef={actionRef}
             columns={columns}
             headerTitle={false}

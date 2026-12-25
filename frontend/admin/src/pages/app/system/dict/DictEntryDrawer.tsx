@@ -28,7 +28,15 @@ interface I18nRow {
 interface DictEntryDrawerProps {
   open: boolean;
   mode: 'create' | 'edit';
-  data?: any;
+  data?: {
+    id?: string;
+    typeId?: string | number;
+    entryValue?: string;
+    numericValue?: number;
+    sortOrder?: number;
+    isEnabled?: boolean;
+    i18n?: Record<string, { description?: string; entryLabel?: string }>;
+  } | null;
   typeId: number;
   onClose: () => void;
   onSuccess: () => void;
@@ -76,13 +84,16 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
       // is_enabled 是布尔列：传布尔值走 EQ；字符串会被序列化成 __contains，后端对布尔列报 500
       fetchListDictTypes(new PaginationQuery({ formValues: { is_enabled: true } }))
         .then((res) => {
-          const options = (res.items || []).map((item: any) => ({
-            label: item.typeName,
-            value: item.id,
+          const options = (res.items || []).map((item: { typeName?: string; id?: string | number }) => ({
+            label: item.typeName ?? '',
+            value: Number(item.id),
           }));
           setTypeOptions(options);
         })
-        .catch(() => setTypeOptions([]));
+        .catch((error: unknown) => {
+          console.error('fetch dict types failed:', error);
+          setTypeOptions([]);
+        });
     }
   }, [open]);
 
@@ -120,25 +131,40 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
 
   // 加载 i18n 数据（打开时加载语言列表）
   useEffect(() => {
-    if (open) {
+    if (!open) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
       setI18nLoading(true);
       fetchListLanguages(new PaginationQuery({ orderBy: ['sortOrder'] }))
         .then((res) => {
+          if (cancelled) return;
           const i18nMap = (data?.i18n ?? {}) as Record<string, { description?: string; entryLabel?: string }>;
           const rows: I18nRow[] = (res.items || [])
-            .filter((lang: any) => lang.languageCode)
-            .map((lang: any) => ({
-              key: lang.languageCode,
-              languageCode: lang.languageCode,
-              languageName: lang.nativeName || '',
-              entryLabel: i18nMap[lang.languageCode]?.entryLabel ?? '',
-              description: i18nMap[lang.languageCode]?.description ?? '',
-            }));
+            .filter((lang: { languageCode?: string }) => Boolean(lang.languageCode))
+            .map((lang: { languageCode?: string; nativeName?: string }) => {
+              const code = lang.languageCode ?? '';
+              return {
+                key: code,
+                languageCode: code,
+                languageName: lang.nativeName || '',
+                entryLabel: i18nMap[code]?.entryLabel ?? '',
+                description: i18nMap[code]?.description ?? '',
+              };
+            });
           setI18nData(rows);
         })
-        .catch(() => setI18nData([]))
-        .finally(() => setI18nLoading(false));
-    }
+        .catch((error: unknown) => {
+          console.error('fetch languages for dict entry failed:', error);
+          if (!cancelled) setI18nData([]);
+        })
+        .finally(() => {
+          if (!cancelled) setI18nLoading(false);
+        });
+    }, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [open, data?.i18n]);
 
   // 创建 mutation
@@ -168,13 +194,13 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
 
       // 构建 i18n map：只提交用户实际填写过的语言行。
       // 后端 entry_label 有 NotEmpty 校验，空标签行会导致 500（对齐 vue-element/vben 行为）。
-      const i18nMap: Record<string, any> = {};
+      const i18nMap: Record<string, { languageCode: string; entryLabel: string; description: string }> = {};
       i18nData.forEach((row) => {
         const label = (row.entryLabel || '').trim();
         const desc = (row.description || '').trim();
@@ -237,7 +263,7 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
     setEditingKey('');
   };
 
-  const save = (_key: string) => {
+  const save = () => {
     // 保存：保留改动，清除快照
     setI18nBackup(null);
     setEditingKey('');
@@ -264,13 +290,13 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
     {
       title: t('entryLabel'),
       dataIndex: 'entryLabel',
-      render: (_: any, record: I18nRow) => {
+      render: (_: unknown, record: I18nRow) => {
         if (isEditing(record)) {
           return (
             <Input
               value={record.entryLabel}
               onChange={(e) => updateI18nRow(record.key, 'entryLabel', e.target.value)}
-              onPressEnter={() => save(record.key)}
+              onPressEnter={save}
               size="small"
             />
           );
@@ -281,13 +307,13 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
     {
       title: t('description'),
       dataIndex: 'description',
-      render: (_: any, record: I18nRow) => {
+      render: (_: unknown, record: I18nRow) => {
         if (isEditing(record)) {
           return (
             <Input
               value={record.description}
               onChange={(e) => updateI18nRow(record.key, 'description', e.target.value)}
-              onPressEnter={() => save(record.key)}
+              onPressEnter={save}
               size="small"
             />
           );
@@ -299,11 +325,11 @@ const DictEntryDrawer: React.FC<DictEntryDrawerProps> = ({
       title: t('action'),
       dataIndex: 'action',
       width: 120,
-      render: (_: any, record: I18nRow) => {
+      render: (_: unknown, record: I18nRow) => {
         if (isEditing(record)) {
           return (
             <Space size={4}>
-              <Button type="link" size="small" onClick={() => save(record.key)}>
+              <Button type="link" size="small" onClick={save}>
                 {t('common:button.ok')}
               </Button>
               <Button type="link" size="small" onClick={cancel}>
