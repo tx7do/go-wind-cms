@@ -64,7 +64,7 @@ function convertRoutes(
         };
 
         if (componentPath) {
-            let Component: ComponentType<any> | undefined;
+            let Component: ComponentType | undefined;
 
             // 1. 优先匹配布局组件
             if (layoutMap[componentPath]) {
@@ -115,7 +115,7 @@ function convertRoutes(
                     index: true,
                     element: createElement(Navigate, {to: rest.redirect, replace: true}),
                 };
-                route.children = [indexRoute, ...(rest.children as any[])];
+                route.children = [indexRoute, ...(rest.children as unknown as AppRouteObject[])];
             } else if (!componentPath) {
                 // 纯重定向路由（无组件、无子路由）
                 route.element = createElement(Navigate, {to: rest.redirect, replace: true});

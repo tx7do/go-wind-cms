@@ -1,6 +1,6 @@
 import type { AxiosResponse, CreateAxiosDefaults, InternalAxiosRequestConfig } from 'axios';
 
-type RequestResponse<T = any> = AxiosResponse<T>;
+type RequestResponse<T = unknown> = AxiosResponse<T>;
 
 type RequestContentType =
   | 'application/json;charset=utf-8'
@@ -13,16 +13,16 @@ type RequestClientOptions = CreateAxiosDefaults;
 interface RequestInterceptorConfig {
   fulfilled?: (
     config: InternalAxiosRequestConfig,
-  ) => InternalAxiosRequestConfig<any> | Promise<InternalAxiosRequestConfig<any>>;
-  rejected?: (error: any) => any;
+  ) => InternalAxiosRequestConfig | Promise<InternalAxiosRequestConfig>;
+  rejected?: (error: unknown) => unknown;
 }
 
-interface ResponseInterceptorConfig<T = any> {
+interface ResponseInterceptorConfig<T = unknown> {
   fulfilled?: (response: AxiosResponse<T>) => AxiosResponse | Promise<AxiosResponse>;
-  rejected?: (error: any) => any;
+  rejected?: (error: unknown) => unknown;
 }
 
-type MakeErrorMessageFn = (message: string, error: any) => void;
+type MakeErrorMessageFn = (message: string, error: unknown) => void;
 
 interface HttpResponse {
   code: number;

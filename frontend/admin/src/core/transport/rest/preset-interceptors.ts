@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { type AxiosRequestConfig } from 'axios';
 
 import type { RequestClient } from './request-client';
 import type { MakeErrorMessageFn, ResponseInterceptorConfig } from './types';
@@ -16,6 +16,15 @@ const REFRESH_QUEUE_TIMEOUT_MS = 30_000;
  * @param formatToken 格式化 token 的函数，接受原始 token 字符串，返回格式化后的 token 字符串（如添加 "Bearer " 前缀），如果返回 null 则不设置 Authorization 头
  * @returns 响应拦截器配置对象
  */
+type RetryRequestConfig = AxiosRequestConfig & {
+  __isRetryRequest?: boolean;
+};
+
+interface AxiosLikeError {
+  config?: RetryRequestConfig;
+  response?: { status?: number };
+}
+
 export const authenticateResponseInterceptor = ({
   client,
   doReAuthenticate,
@@ -30,12 +39,13 @@ export const authenticateResponseInterceptor = ({
   formatToken: (token: string) => null | string;
 }): ResponseInterceptorConfig => {
   return {
-    rejected: async (error) => {
+    rejected: async (rawError: unknown) => {
+      const error = (rawError && typeof rawError === 'object' ? rawError : {}) as AxiosLikeError;
       const { config, response } = error;
 
       /// 不是 401 → 直接抛错，交给错误拦截器处理
       if (response?.status !== 401) {
-        throw error;
+        throw rawError;
       }
 
       // refresh-token 请求自身返回 401，说明 refresh token 已失效
@@ -49,7 +59,7 @@ export const authenticateResponseInterceptor = ({
 
       // 判断是否启用了 refreshToken 功能
       // 如果没有启用或者已经是重试请求了，直接跳转到重新登录
-      if (!enableRefreshToken || config.__isRetryRequest) {
+      if (!enableRefreshToken || !config || config.__isRetryRequest) {
         await doReAuthenticate();
         // 标记错误已由认证拦截器处理
 
@@ -78,8 +88,10 @@ export const authenticateResponseInterceptor = ({
               );
               return;
             }
-            config.headers.Authorization = formatToken(newToken);
-            resolve(client.request(config.url, { ...config }));
+            if (config.headers) {
+              config.headers.Authorization = formatToken(newToken);
+            }
+            resolve(client.request(config.url ?? '', { ...config }));
           };
           const timer = setTimeout(() => {
             client.refreshTokenQueue = client.refreshTokenQueue.filter((cb) => cb !== callback);
@@ -118,10 +130,10 @@ export const authenticateResponseInterceptor = ({
         // 清空队列
         client.refreshTokenQueue = [];
 
-        if (error.config.headers) {
-          error.config.headers.Authorization = formatToken(newToken);
+        if (config.headers) {
+          config.headers.Authorization = formatToken(newToken);
         }
-        return client.request(error.config.url, { ...error.config });
+        return client.request(config.url ?? '', { ...config });
       } catch (refreshError) {
         // 如果刷新 token 失败，处理错误（如强制登出或跳转登录页面）
         client.refreshTokenQueue.forEach((callback) => callback(''));
