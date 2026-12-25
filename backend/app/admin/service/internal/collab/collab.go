@@ -15,6 +15,7 @@ import (
 
 	authenticationV1 "go-wind-cms/api/gen/go/authentication/service/v1"
 	contentV1 "go-wind-cms/api/gen/go/content/service/v1"
+	"go-wind-cms/pkg/metadata"
 )
 
 // Service 协同编辑服务。
@@ -85,9 +86,6 @@ func (s *Service) seedRoom(room string, doc *crdt.Doc) {
 	}
 	if s.postClient == nil {
 		s.log.Warnf("seed: post client nil, skip %s", room)
-		return
-	}
-	if doc.GetXmlFragment("default").Len() > 0 {
 		return
 	}
 	if doc.GetXmlFragment("default").Len() > 0 {
@@ -194,15 +192,18 @@ func (s *Service) CloseRoomsByPrefix(prefix string) {
 	}
 }
 
-// authenticate ws upgrade 准入：query token → core ValidateToken（admin 端）。
-// 浏览器 WebSocket 无法带 Authorization 头，token 走 query 参数；
-// 内容级细粒度权限由保存链路（core Update）兜底，准入门槛与 SSE 同级。
+// authenticate ws upgrade 准入：query token → core ValidateToken（admin 端），
+// 并对 post:{id}:{locale} 房间按调用方租户视角校验帖子可见性，防止跨租户
+// 接入他人协同编辑房间读写草稿（seedRoom 走无 viewer 的后台上下文）。
 func (s *Service) authenticate(r *http.Request) bool {
 	token := r.URL.Query().Get("token")
 	if token == "" {
 		return false
 	}
-	resp, err := s.authClient.ValidateToken(context.Background(), &authenticationV1.ValidateTokenRequest{
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	resp, err := s.authClient.ValidateToken(ctx, &authenticationV1.ValidateTokenRequest{
 		ClientType:    authenticationV1.ClientType_admin,
 		Token:         token,
 		TokenCategory: authenticationV1.TokenCategory_ACCESS,
@@ -211,11 +212,45 @@ func (s *Service) authenticate(r *http.Request) bool {
 		s.log.Errorf("collab token authentication failed: %v", err)
 		return false
 	}
-	if resp.GetIsBlocked() {
-		s.log.Warnf("collab token is blocked")
+	if resp.GetIsBlocked() || !resp.GetIsValid() {
+		if resp.GetIsBlocked() {
+			s.log.Warnf("collab token is blocked")
+		}
 		return false
 	}
-	return resp.GetIsValid()
+
+	room := strings.TrimPrefix(r.URL.Path, "/")
+	if idx := strings.LastIndex(room, "/"); idx >= 0 {
+		room = room[idx+1:]
+	}
+	targetType, targetID, _, ok := parseRoom(room)
+	if !ok {
+		s.log.Warnf("collab upgrade rejected: invalid room %q", room)
+		return false
+	}
+	if targetType == "post" && s.postClient != nil {
+		payload := resp.GetPayload()
+		scopedCtx := ctx
+		if payload != nil {
+			op := metadata.NewUserOperator(
+				payload.GetUserId(),
+				payload.GetTenantId(),
+				payload.GetOrgUnitId(),
+				payload.GetDataScope(),
+			)
+			if mctx, merr := metadata.NewContext(ctx, op); merr == nil {
+				scopedCtx = mctx
+			}
+		}
+		if _, gerr := s.postClient.Get(scopedCtx, &contentV1.GetPostRequest{
+			QueryBy: &contentV1.GetPostRequest_Id{Id: targetID},
+		}); gerr != nil {
+			s.log.Warnf("collab upgrade rejected: post %d not accessible for user %d (tenant %d): %v",
+				targetID, payload.GetUserId(), payload.GetTenantId(), gerr)
+			return false
+		}
+	}
+	return true
 }
 
 // ParseAllowedOrigins 解析逗号分隔的允许来源列表（环境变量 COLLAB_ALLOWED_ORIGINS）。
