@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { contentservicev1_Category } from '@/api/generated/admin/service/v1';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import ListTable from '@/components/common/ListTable';
@@ -40,7 +41,7 @@ const CategoryList = () => {
   const { message } = App.useApp();
 
   // 树形展开受控：数据异步加载后全展开
-  const [expandedKeys, setExpandedKeys] = useState<readonly any[]>([]);
+  const [expandedKeys, setExpandedKeys] = useState<readonly React.Key[]>([]);
 
   const deleteMutation = useDeleteCategory({
     onSuccess: () => {
@@ -53,7 +54,7 @@ const CategoryList = () => {
     },
   });
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<contentservicev1_Category>[] = [
     {
       title: t('name'),
       dataIndex: 'translations',
@@ -175,7 +176,7 @@ const CategoryList = () => {
 
   return (
     <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-      <ListTable<any>
+      <ListTable<contentservicev1_Category>
         actionRef={actionRef}
         columns={columns}
         headerTitle={t('categoryList')}
@@ -196,10 +197,10 @@ const CategoryList = () => {
           const response = await fetchListCategories(query);
 
           // 树形展开受控：收集所有含 children 的父分类 id
-          const collectParentIds = (items: any[]): any[] =>
+          const collectParentIds = (items: Array<{ id?: React.Key; children?: unknown[] }>): React.Key[] =>
             items.flatMap((item) =>
-              item.children?.length
-                ? [item.id, ...collectParentIds(item.children)]
+              item.children?.length && item.id !== undefined
+                ? [item.id, ...collectParentIds(item.children as Array<{ id?: React.Key; children?: unknown[] }>)]
                 : [],
             );
           setExpandedKeys(collectParentIds(response.items || []));
@@ -250,7 +251,7 @@ const CategoryList = () => {
         scroll={{ x: 1200, y: tableScrollY }}
         expandable={{
           expandedRowKeys: expandedKeys,
-          onExpandedRowsChange: (keys: readonly any[]) => setExpandedKeys(keys),
+          onExpandedRowsChange: (keys: readonly React.Key[]) => setExpandedKeys(keys),
         }}
       />
     </div>

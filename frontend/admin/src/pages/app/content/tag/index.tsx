@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import type { contentservicev1_Tag } from '@/api/generated/admin/service/v1';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import ListTable from '@/components/common/ListTable';
@@ -51,11 +52,11 @@ const TagList = () => {
     navigate(`/content/tags/create?lang=${i18n.language}`);
   };
 
-  const handleEdit = (row: any) => {
+  const handleEdit = (row: { id?: string }) => {
     navigate(`/content/tags/edit/${row.id}?lang=${i18n.language}`);
   };
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<contentservicev1_Tag>[] = [
     {
       title: t('name'),
       dataIndex: 'translations.name',
@@ -166,7 +167,7 @@ const TagList = () => {
 
   return (
     <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-      <ListTable<any>
+      <ListTable<contentservicev1_Tag>
         actionRef={actionRef}
         columns={columns}
         headerTitle={t('tagList')}

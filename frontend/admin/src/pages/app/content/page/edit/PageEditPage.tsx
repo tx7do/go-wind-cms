@@ -152,7 +152,7 @@ const PageEditPage = () => {
   const [contentModelOptions, setContentModelOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  const [fieldDefinitions, setFieldDefinitions] = useState<any[]>([]);
+  const [fieldDefinitions, setFieldDefinitions] = useState<Array<Record<string, unknown>>>([]);
 
   const translateMutation = useTranslate();
   const sections = useMemo(() => formData.sections ?? [], [formData.sections]);
@@ -225,20 +225,24 @@ const PageEditPage = () => {
   // 内容模型变化时拉取字段定义，驱动动态字段表单
   useEffect(() => {
     if (!formData.contentModelId) {
-      setFieldDefinitions([]);
-      return;
+      const timer = setTimeout(() => setFieldDefinitions([]), 0);
+      return () => clearTimeout(timer);
     }
+    let cancelled = false;
     (async () => {
       try {
         const resp = await fetchListFieldDefinitions({
           contentModelId: formData.contentModelId,
         });
-        setFieldDefinitions(resp.items ?? []);
+        if (!cancelled) setFieldDefinitions((resp.items ?? []) as Array<Record<string, unknown>>);
       } catch (error) {
         console.error('Failed to load field definitions:', error);
-        setFieldDefinitions([]);
+        if (!cancelled) setFieldDefinitions([]);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [formData.contentModelId]);
 
   /** 加载页面（编辑模式）：元数据必载，翻译缺失时回退首条并提示需要翻译 */
@@ -347,7 +351,7 @@ const PageEditPage = () => {
           new PaginationQuery({ orderBy: ['sortOrder'] }),
         );
         setLanguageOptions(
-          resp.items?.map((l: any) => ({
+          resp.items?.map((l: { nativeName?: string; languageCode?: string }) => ({
             label: l.nativeName || '',
             value: l.languageCode || '',
           })) || [],
@@ -361,9 +365,9 @@ const PageEditPage = () => {
           new PaginationQuery({ paging: { page: 1, pageSize: 100 } }),
         );
         setContentModelOptions(
-          models.items?.map((m: any) => ({
+          models.items?.map((m: { id?: string; name?: string; translations?: Array<{ name?: string }> }) => ({
             label: m.translations?.[0]?.name || m.name || `Model #${m.id}`,
-            value: m.id,
+            value: m.id ?? '',
           })) || [],
         );
       } catch (error) {
@@ -374,13 +378,16 @@ const PageEditPage = () => {
   }, []);
 
   useEffect(() => {
-    setLang(initLang);
-    if (isCreateMode) {
-      setNeedTranslate(false);
-      setFormData(loadDraft(initLang) ?? emptyForm(initLang));
-    } else {
-      fetchPage(initLang);
-    }
+    const timer = setTimeout(() => {
+      setLang(initLang);
+      if (isCreateMode) {
+        setNeedTranslate(false);
+        setFormData(loadDraft(initLang) ?? emptyForm(initLang));
+      } else {
+        fetchPage(initLang);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initLang, isCreateMode, pageId]);
 
@@ -571,7 +578,7 @@ const PageEditPage = () => {
         return;
       }
 
-      const data: Record<string, any> = {
+      const data: Record<string, unknown> = {
         editorType: formData.editorType,
         parentId: formData.parentId,
         type: formData.type,
@@ -599,11 +606,11 @@ const PageEditPage = () => {
       };
 
       if (isCreateMode) {
-        await apiClient.pageService.Create({ data: data as any });
+        await apiClient.pageService.Create({ data: data as Parameters<typeof apiClient.pageService.Create>[0]['data'] });
       } else {
         await apiClient.pageService.Update({
           id: formData.id || '0',
-          data: data as any,
+          data: data as Parameters<typeof apiClient.pageService.Update>[0]['data'],
           updateMask: Object.keys(data)
             .filter((k) => k !== 'translations' && k !== 'sections')
             .concat('id')

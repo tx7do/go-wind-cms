@@ -199,7 +199,7 @@ const TagEditPage = () => {
           new PaginationQuery({ orderBy: ['sortOrder'] }),
         );
         setLanguageOptions(
-          resp.items?.map((l: any) => ({
+          resp.items?.map((l: { nativeName?: string; languageCode?: string }) => ({
             label: l.nativeName || '',
             value: l.languageCode || '',
           })) || [],
@@ -213,13 +213,16 @@ const TagEditPage = () => {
   }, []);
 
   useEffect(() => {
-    setLang(initLang);
-    if (isCreateMode) {
-      const draft = loadDraft(initLang);
-      applyFormValues(draft ?? { ...EMPTY_FORM, lang: initLang });
-    } else {
-      fetchTag(initLang);
-    }
+    const timer = setTimeout(() => {
+      setLang(initLang);
+      if (isCreateMode) {
+        const draft = loadDraft(initLang);
+        applyFormValues(draft ?? { ...EMPTY_FORM, lang: initLang });
+      } else {
+        fetchTag(initLang);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initLang, isCreateMode, tagId]);
 
@@ -308,11 +311,11 @@ const TagEditPage = () => {
       };
 
       if (isCreateMode) {
-        await createMutation.mutateAsync({ data: data as any });
+        await createMutation.mutateAsync({ data: data as Parameters<typeof createMutation.mutateAsync>[0]['data'] });
       } else {
         await updateMutation.mutateAsync({
           id: values.id || '0',
-          data: data as any,
+          data: data as Parameters<typeof updateMutation.mutateAsync>[0]['data'],
           // translations 走整体 upsert，其余标量字段进 mask
           excludeMaskKeys: ['translations'],
         });

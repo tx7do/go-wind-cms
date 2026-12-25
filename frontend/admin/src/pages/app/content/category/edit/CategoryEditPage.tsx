@@ -38,7 +38,7 @@ interface CategoryEditProps {
   sortOrder: number;
   status?: string;
   contentModelId?: string;
-  customFields?: Record<string, any>;
+  customFields?: Record<string, unknown>;
 }
 
 interface LanguageOption {
@@ -86,7 +86,7 @@ const CategoryEditPage = () => {
   const [contentModelOptions, setContentModelOptions] = useState<
     { label: string; value: string }[]
   >([]);
-  const [fieldDefinitions, setFieldDefinitions] = useState<any[]>([]);
+  const [fieldDefinitions, setFieldDefinitions] = useState<Array<Record<string, unknown>>>([]);
 
   const translateMutation = useTranslate();
   const createMutation = useCreateCategory();
@@ -151,18 +151,22 @@ const CategoryEditPage = () => {
   const contentModelId = Form.useWatch('contentModelId', form);
   useEffect(() => {
     if (!contentModelId) {
-      setFieldDefinitions([]);
-      return;
+      const timer = setTimeout(() => setFieldDefinitions([]), 0);
+      return () => clearTimeout(timer);
     }
+    let cancelled = false;
     (async () => {
       try {
         const resp = await fetchListFieldDefinitions({ contentModelId });
-        setFieldDefinitions(resp.items ?? []);
+        if (!cancelled) setFieldDefinitions((resp.items ?? []) as Array<Record<string, unknown>>);
       } catch (error) {
         console.error('Failed to load field definitions:', error);
-        setFieldDefinitions([]);
+        if (!cancelled) setFieldDefinitions([]);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [contentModelId]);
 
   const fetchCategory = useCallback(
@@ -225,7 +229,7 @@ const CategoryEditPage = () => {
           new PaginationQuery({ orderBy: ['sortOrder'] }),
         );
         setLanguageOptions(
-          resp.items?.map((l: any) => ({
+          resp.items?.map((l: { nativeName?: string; languageCode?: string }) => ({
             label: l.nativeName || '',
             value: l.languageCode || '',
           })) || [],
@@ -239,9 +243,9 @@ const CategoryEditPage = () => {
           new PaginationQuery({ paging: { page: 1, pageSize: 100 } }),
         );
         setContentModelOptions(
-          models.items?.map((m: any) => ({
+          models.items?.map((m: { id?: string; name?: string; translations?: Array<{ name?: string }> }) => ({
             label: m.translations?.[0]?.name || m.name || `Model #${m.id}`,
-            value: m.id,
+            value: m.id ?? '',
           })) || [],
         );
       } catch (error) {
@@ -252,13 +256,16 @@ const CategoryEditPage = () => {
   }, []);
 
   useEffect(() => {
-    setLang(initLang);
-    if (isCreateMode) {
-      const draft = loadDraft(initLang);
-      applyFormValues(draft ?? { ...EMPTY_FORM, lang: initLang });
-    } else {
-      fetchCategory(initLang);
-    }
+    const timer = setTimeout(() => {
+      setLang(initLang);
+      if (isCreateMode) {
+        const draft = loadDraft(initLang);
+        applyFormValues(draft ?? { ...EMPTY_FORM, lang: initLang });
+      } else {
+        fetchCategory(initLang);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initLang, isCreateMode, categoryId]);
 
@@ -325,7 +332,7 @@ const CategoryEditPage = () => {
 
     setSaving(true);
     try {
-      const data: Record<string, any> = {
+      const data: Record<string, unknown> = {
         parentId: values.parentId,
         icon: values.icon,
         isNav: values.isNav,

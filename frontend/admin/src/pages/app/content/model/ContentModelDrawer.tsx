@@ -42,7 +42,14 @@ interface ModelFormData {
 
 interface ContentModelDrawerProps {
   open: boolean;
-  data?: any;
+  data?: {
+    id?: string;
+    name?: string;
+    code?: string;
+    description?: string;
+    sortOrder?: number;
+    fields?: Array<Record<string, unknown>>;
+  } | null;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -139,47 +146,52 @@ const ContentModelDrawer: React.FC<ContentModelDrawerProps> = ({
 
   useEffect(() => {
     if (!open) return;
-    if (data?.id) {
-      setFormData({
-        id: data.id ?? '0',
-        name: data.name ?? '',
-        code: data.code ?? '',
-        description: data.description ?? '',
-        sortOrder: data.sortOrder ?? 0,
-        fields: (data.fields ?? []).map((f: any) => {
-          fieldCounter += 1;
-          return {
-            clientKey: `field-${fieldCounter}`,
-            name: f.name ?? '',
-            type: f.type ?? 'FIELD_TYPE_TEXT',
-            label: f.label ?? '',
-            description: f.description ?? '',
-            placeholder: f.placeholder ?? '',
-            isRequired: f.isRequired ?? false,
-            validationRegex: f.validationRegex ?? '',
-            sortOrder: f.sortOrder ?? 0,
-            hasRelationConfig: !!f.relationConfig,
-            relationTargetEntityType: f.relationConfig?.targetEntityType ?? '',
-            relationAllowCrossTenant: f.relationConfig?.allowCrossTenant ?? false,
-            relationFilterCategoryId: f.relationConfig?.filterCategoryId ?? '',
-            optionsJson: f.options ? JSON.stringify(f.options) : '{}',
-            hasComponentConfig: !!f.componentConfig,
-            componentCode: f.componentConfig?.componentCode ?? '',
-            componentRepeatable: f.componentConfig?.repeatable ?? false,
-            allowedComponentCodes: f.componentConfig?.allowedComponentCodes ?? [],
-          };
-        }),
-      });
-    } else {
-      setFormData({ id: '0', name: '', code: '', description: '', sortOrder: 0, fields: [] });
-    }
+    const timer = setTimeout(() => {
+      if (data?.id) {
+        setFormData({
+          id: data.id ?? '0',
+          name: data.name ?? '',
+          code: data.code ?? '',
+          description: data.description ?? '',
+          sortOrder: data.sortOrder ?? 0,
+          fields: (data.fields ?? []).map((f) => {
+            fieldCounter += 1;
+            const rel = f.relationConfig as { targetEntityType?: string; allowCrossTenant?: boolean; filterCategoryId?: string } | undefined;
+            const comp = f.componentConfig as { componentCode?: string; repeatable?: boolean; allowedComponentCodes?: string[] } | undefined;
+            return {
+              clientKey: `field-${fieldCounter}`,
+              name: String(f.name ?? ''),
+              type: String(f.type ?? 'FIELD_TYPE_TEXT'),
+              label: String(f.label ?? ''),
+              description: String(f.description ?? ''),
+              placeholder: String(f.placeholder ?? ''),
+              isRequired: Boolean(f.isRequired),
+              validationRegex: String(f.validationRegex ?? ''),
+              sortOrder: Number(f.sortOrder ?? 0),
+              hasRelationConfig: Boolean(rel),
+              relationTargetEntityType: rel?.targetEntityType ?? '',
+              relationAllowCrossTenant: Boolean(rel?.allowCrossTenant),
+              relationFilterCategoryId: rel?.filterCategoryId ?? '',
+              optionsJson: f.options ? JSON.stringify(f.options) : '{}',
+              hasComponentConfig: Boolean(comp),
+              componentCode: comp?.componentCode ?? '',
+              componentRepeatable: Boolean(comp?.repeatable),
+              allowedComponentCodes: comp?.allowedComponentCodes ?? [],
+            };
+          }),
+        });
+      } else {
+        setFormData({ id: '0', name: '', code: '', description: '', sortOrder: 0, fields: [] });
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [open, data]);
 
   const handleSubmit = async () => {
     setSaving(true);
     try {
       const fieldsPayload = formData.fields.map((f) => {
-        const field: Record<string, any> = {
+        const field: Record<string, unknown> = {
           name: f.name,
           type: f.type,
           label: f.label,
@@ -212,7 +224,7 @@ const ContentModelDrawer: React.FC<ContentModelDrawerProps> = ({
         return field;
       });
 
-      const payload: Record<string, any> = {
+      const payload: Record<string, unknown> = {
         name: formData.name,
         code: formData.code,
         description: formData.description,
@@ -227,7 +239,8 @@ const ContentModelDrawer: React.FC<ContentModelDrawerProps> = ({
       }
       onSuccess();
       onClose();
-    } catch {
+    } catch (error) {
+      console.error('save content model failed:', error);
       // 错误消息由 hooks 的 onError 统一提示
     } finally {
       setSaving(false);
@@ -241,8 +254,10 @@ const ContentModelDrawer: React.FC<ContentModelDrawerProps> = ({
   const updateMutation = useUpdateContentModel();
   const createMutationRef = useRef(createMutation);
   const updateMutationRef = useRef(updateMutation);
-  createMutationRef.current = createMutation;
-  updateMutationRef.current = updateMutation;
+  useEffect(() => {
+    createMutationRef.current = createMutation;
+    updateMutationRef.current = updateMutation;
+  }, [createMutation, updateMutation]);
 
   const updateBase = (patch: Partial<ModelFormData>) => {
     setFormData((prev) => ({ ...prev, ...patch }));

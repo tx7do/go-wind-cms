@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { contentservicev1_Page } from '@/api/generated/admin/service/v1';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import PagesTransferButtons from './PagesTransferButtons';
@@ -52,7 +53,7 @@ const PageList = () => {
   const { message, modal } = App.useApp();
 
   // 树形展开受控：数据异步加载后全展开
-  const [expandedKeys, setExpandedKeys] = useState<readonly any[]>([]);
+  const [expandedKeys, setExpandedKeys] = useState<readonly React.Key[]>([]);
 
   // 发布审批：提交审核 / 通过 / 驳回（权限卡点=接口管理把 review 端点绑角色）
   const submitReviewMutation = useSubmitPageReview();
@@ -70,7 +71,7 @@ const PageList = () => {
     },
   });
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<contentservicev1_Page>[] = [
     {
       title: t('slug'),
       dataIndex: 'slug',
@@ -261,7 +262,7 @@ const PageList = () => {
 
   return (
     <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-      <ListTable<any>
+      <ListTable<contentservicev1_Page>
         actionRef={actionRef}
         columns={columns}
         headerTitle={t('pageList')}
@@ -281,10 +282,10 @@ const PageList = () => {
           const response = await fetchListPages(query);
 
           // 树形展开受控：收集所有含 children 的父页面 id
-          const collectParentIds = (items: any[]): any[] =>
+          const collectParentIds = (items: Array<{ id?: React.Key; children?: unknown[] }>): React.Key[] =>
             items.flatMap((item) =>
-              item.children?.length
-                ? [item.id, ...collectParentIds(item.children)]
+              item.children?.length && item.id !== undefined
+                ? [item.id, ...collectParentIds(item.children as Array<{ id?: React.Key; children?: unknown[] }>)]
                 : [],
             );
           setExpandedKeys(collectParentIds(response.items || []));
@@ -339,7 +340,7 @@ const PageList = () => {
         scroll={{ x: 1300, y: tableScrollY }}
         expandable={{
           expandedRowKeys: expandedKeys,
-          onExpandedRowsChange: (keys: readonly any[]) => setExpandedKeys(keys),
+          onExpandedRowsChange: (keys: readonly React.Key[]) => setExpandedKeys(keys),
         }}
       />
     </div>

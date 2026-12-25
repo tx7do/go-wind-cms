@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { contentservicev1_ContentModel } from '@/api/generated/admin/service/v1';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import ListTable from '@/components/common/ListTable';
@@ -30,7 +31,7 @@ const ContentModelList = () => {
   const { message } = App.useApp();
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [editingRow, setEditingRow] = useState<any>(null);
+  const [editingRow, setEditingRow] = useState<contentservicev1_ContentModel | null>(null);
 
   const deleteMutation = useDeleteContentModel({
     onSuccess: () => {
@@ -43,7 +44,7 @@ const ContentModelList = () => {
     },
   });
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<contentservicev1_ContentModel>[] = [
     {
       title: t('name'),
       dataIndex: 'name',
@@ -84,7 +85,7 @@ const ContentModelList = () => {
         { label: t('dateRange.lastMonth'), value: [dayjs().subtract(1, 'month').startOf('month'), dayjs().subtract(1, 'month').endOf('month')] },
       ] },
       search: {
-        transform: (value: any[]) => ({
+        transform: (value: Parameters<typeof dayjs>[0][]) => ({
           created_at__gte: value?.[0]
             ? dayjs(value[0]).format('YYYY-MM-DD HH:mm:ss')
             : undefined,
@@ -132,7 +133,7 @@ const ContentModelList = () => {
   return (
     <>
       <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-        <ListTable<any>
+        <ListTable<contentservicev1_ContentModel>
           actionRef={actionRef}
           columns={columns}
           headerTitle={t('modelList')}

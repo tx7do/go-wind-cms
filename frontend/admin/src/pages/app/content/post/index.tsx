@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { contentservicev1_Post } from '@/api/generated/admin/service/v1';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import PostTransferButtons from './PostTransferButtons';
@@ -143,11 +144,14 @@ const PostList = () => {
     refreshCounts();
     fetchFlattenedCategoryOptions(i18n.language)
       .then(setCategoryOptions)
-      .catch(() => setCategoryOptions([]));
+      .catch((error: unknown) => {
+        console.error('fetch category options failed:', error);
+        setCategoryOptions([]);
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<contentservicev1_Post>[] = [
     {
       title: t('postTitle'),
       dataIndex: 'translations.title',
@@ -173,7 +177,7 @@ const PostList = () => {
         showSearch: true,
         mode: 'multiple',
         allowClear: true,
-        filterOption: (input: string, option: any) =>
+        filterOption: (input: string, option?: { label?: string }) =>
           String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
     },
@@ -343,7 +347,7 @@ const PostList = () => {
 
   return (
     <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-      <ListTable<any>
+      <ListTable<contentservicev1_Post>
         actionRef={actionRef}
         columns={columns}
         headerTitle={
