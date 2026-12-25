@@ -303,10 +303,9 @@ func (s *InternalMessageService) notificationTargetFor(ctx context.Context, uid 
 		QueryBy: &identityV1.GetUserRequest_Id{Id: uid},
 	})
 	if uErr != nil {
-		s.log.Warnf("DBG targetFor: read user [%d] failed: %v", uid, uErr)
+		s.log.Warnf("notification target lookup: read user [%d] failed: %v", uid, uErr)
 		return strconv.FormatInt(int64(uid), 10)
 	}
-	s.log.Infof("DBG targetFor: user [%d] email=%q locale=%q", uid, u.GetEmail(), u.GetLocale())
 	if strings.TrimSpace(u.GetEmail()) != "" {
 		return u.GetEmail()
 	}
