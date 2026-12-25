@@ -61,22 +61,25 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
   const { message, modal } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
-  const [treeData, setTreeData] = useState<any[]>([]);
+  const [treeData, setTreeData] = useState<ReturnType<typeof buildPermissionTree>>([]);
   const [checkedKeys, setCheckedKeys] = useState<string[]>([]);
   const [treeVersion, setTreeVersion] = useState(0);
   const [treeLoading, setTreeLoading] = useState(false);
-  const [unitTreeData, setUnitTreeData] = useState<any[]>([]);
+  const [unitTreeData, setUnitTreeData] = useState<ReturnType<typeof buildOrgUnitTree>>([]);
   const [unitCheckedKeys, setUnitCheckedKeys] = useState<string[]>([]);
   const [unitTreeVersion, setUnitTreeVersion] = useState(0);
   // 字段权限：User 资源上勾选隐藏的字段（json_name）
   const [userHiddenFields, setUserHiddenFields] = useState<string[]>([]);
   // 权限继承：父角色候选树（排除自身及后代防环）、当前选中父角色（'0'=根角色）、
   // 父角色权限上限集（null=无父角色，不收窄）
-  const [roleTreeData, setRoleTreeData] = useState<any[]>([]);
+  const [roleTreeData, setRoleTreeData] = useState<ReturnType<typeof buildRoleTreeOptions>>([]);
   const [selectedParentId, setSelectedParentId] = useState('0');
   const [permCapIds, setPermCapIds] = useState<string[] | null>(null);
   // 权限树全量数据源（groups + permissions），父角色切换时按 cap 过滤重建
-  const treeSourceRef = useRef<{ groups: any[]; permissions: any[] } | null>(null);
+  const treeSourceRef = useRef<{
+    groups: Parameters<typeof filterPermissionsByCap>[0];
+    permissions: Parameters<typeof filterPermissionsByCap>[1];
+  } | null>(null);
 
   // 按父角色上限集重建权限树；返回本次生效的 cap（供调用方做勾选收敛）。
   // 拉取父角色失败时按全量展示，保存仍由后端子集校验兜底。
@@ -87,8 +90,8 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
     if (parentId) {
       try {
         const parent = await fetchGetRole({ id: parentId });
-        cap = ((parent as any)?.permissions || [])
-          .map((v: any) => String(v))
+        cap = (((parent as unknown as { permissions?: unknown[] })?.permissions) || [])
+          .map((v) => String(v))
           .filter(Boolean);
       } catch (error) {
         console.error('加载父角色权限上限失败:', error);
@@ -121,7 +124,9 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
 
   // 加载权限树数据
   useEffect(() => {
-    if (open) {
+    if (!open) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
       setTreeLoading(true);
       Promise.all([
         fetchListPermissionGroups(new PaginationQuery({ formValues: { status: 'ON' } })),
@@ -129,6 +134,7 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
         fetchListRoles(new PaginationQuery({ paging: { page: 1, pageSize: 1000 }, formValues: { status: 'ON' } })),
       ])
         .then(async ([groupRes, permRes, roleRes]) => {
+          if (cancelled) return;
           treeSourceRef.current = {
             groups: groupRes?.items || [],
             permissions: permRes?.items || [],
@@ -139,66 +145,78 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
               collectSelfAndDescendantIds(roleRes?.items || [], data?.id),
             ),
           );
-          await rebuildTree(mode === 'edit' ? String(data?.parentId || '0') : null);
+          await rebuildTree(mode === 'edit' ? String((data as unknown as { parentId?: string | number })?.parentId || '0') : null);
         })
         .catch((error) => {
           console.error('加载权限树数据失败:', error);
-          setTreeData([]);
+          if (!cancelled) setTreeData([]);
         })
-        .finally(() => setTreeLoading(false));
-    }
-  }, [open]);
+        .finally(() => {
+          if (!cancelled) setTreeLoading(false);
+        });
+    }, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, mode, data?.id]);
 
   // 加载组织单元树（SELECTED_UNITS 自定义授权集配置用）
   useEffect(() => {
     if (open) {
       fetchListOrgUnits(new PaginationQuery({ formValues: { status: 'ON' } }))
         .then((res) => {
-          setUnitTreeData(buildOrgUnitTree((res?.items || []) as any[]));
+          setUnitTreeData(buildOrgUnitTree(res?.items || []));
           setUnitTreeVersion((v) => v + 1);
         })
-        .catch(() => setUnitTreeData([]));
+        .catch((error: unknown) => {
+          console.error('加载组织单元树失败:', error);
+          setUnitTreeData([]);
+        });
     }
   }, [open]);
 
   // 编辑模式填充表单
   useEffect(() => {
-    if (open && mode === 'edit' && data) {
-      setTimeout(() => {
-        formRef.current?.setFieldsValue({
-          name: data.name || '',
-          code: data.code || '',
-          sortOrder: (data as any).sortOrder ?? 1,
-          status: data.status || 'ON',
-          dataScope: (data as any).dataScope || 'ALL',
-          // 父角色回填为字符串（'0'=根角色），保证清空选择时提交的是显式 '0' 而非 undefined
-          parentId: String((data as any).parentId || '0'),
-          description: (data as any).description || '',
-        });
-      }, 0);
+    if (!open || mode !== 'edit' || !data) return;
+    const row = data as unknown as Record<string, unknown>;
+    const timer = setTimeout(() => {
+      formRef.current?.setFieldsValue({
+        name: data.name || '',
+        code: data.code || '',
+        sortOrder: row.sortOrder ?? 1,
+        status: data.status || 'ON',
+        dataScope: row.dataScope || 'ALL',
+        // 父角色回填为字符串（'0'=根角色），保证清空选择时提交的是显式 '0' 而非 undefined
+        parentId: String(row.parentId || '0'),
+        description: row.description || '',
+      });
       // 设置已勾选的权限
-      setSelectedParentId(String((data as any).parentId || '0'));
-      const perms = (data as any).permissions;
+      setSelectedParentId(String(row.parentId || '0'));
+      const perms = row.permissions;
       if (Array.isArray(perms)) {
-        setCheckedKeys(perms.filter((v: any) => typeof v === 'string'));
+        setCheckedKeys(perms.filter((v): v is string => typeof v === 'string'));
       }
       // SELECTED_UNITS 时回填已配置的授权单元集
-      if ((data as any).dataScope === 'SELECTED_UNITS') {
-        const units = (data as any).orgUnits;
+      if (row.dataScope === 'SELECTED_UNITS') {
+        const units = row.orgUnits;
         if (Array.isArray(units)) {
-          setUnitCheckedKeys(units.filter((v: any) => typeof v === 'string'));
+          setUnitCheckedKeys(units.filter((v): v is string => typeof v === 'string'));
         }
       }
       // 回填字段权限（User 资源的隐藏字段集）
-      const fpEntry = Array.isArray((data as any).fieldPermissions)
-        ? (data as any).fieldPermissions.find((e: any) => e?.resource === 'User')
+      const fieldPerms = row.fieldPermissions as Array<{ resource?: string; hiddenFields?: unknown[] }> | undefined;
+      const fpEntry = Array.isArray(fieldPerms)
+        ? fieldPerms.find((e) => e?.resource === 'User')
         : undefined;
       setUserHiddenFields(
         Array.isArray(fpEntry?.hiddenFields)
-          ? fpEntry.hiddenFields.filter((v: any) => typeof v === 'string')
+          ? fpEntry.hiddenFields.filter((v): v is string => typeof v === 'string')
           : [],
       );
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [open, mode, data]);
 
   const createMutation = useCreateRole({
@@ -225,13 +243,14 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
     },
   });
 
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     const submittedPerms = extractLeafIds(checkedKeys, treeData);
 
     // 保存收敛确认：存量越权（超出父角色上限）的已勾权限点在收窄后的树上不可见，
     // 提交时会被剥离，先向操作者确认（编辑时校验语义的前端引导；后端亦有校验兜底）。
-    const storedPerms: string[] = Array.isArray((data as any)?.permissions)
-      ? (data as any).permissions.filter((v: any) => typeof v === 'string')
+    const dataPerms = (data as unknown as { permissions?: unknown[] } | undefined)?.permissions;
+    const storedPerms: string[] = Array.isArray(dataPerms)
+      ? dataPerms.filter((v): v is string => typeof v === 'string')
       : [];
     const outOfCap = permCapIds
       ? storedPerms.filter((id) => !permCapIds!.includes(String(id)))
@@ -240,7 +259,7 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
     const doSubmit = async () => {
       setConfirmLoading(true);
       try {
-      const payload = {
+      const payload: Record<string, unknown> = {
         ...values,
         // 用叶子交集剥离权限组父节点 ID（父子联动会自动勾选父节点，
         // 组 ID 混入提交会被后端当作权限 ID，可能越权绑定）。
@@ -262,7 +281,7 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
         : [];
 
       if (mode === 'create') {
-        await createMutation.mutateAsync({ data: payload });
+        await createMutation.mutateAsync({ data: payload as Parameters<typeof createMutation.mutateAsync>[0]['data'] });
       } else if (data?.id) {
         await updateMutation.mutateAsync({ id: data.id, values: payload });
       }
@@ -385,7 +404,7 @@ const RoleDrawer: React.FC<RoleDrawerProps> = ({ open, mode, data, onClose, onSu
           treeNodeFilterProp: 'title',
           allowClear: true,
           treeData: roleTreeData,
-          onChange: (value: any) => {
+          onChange: (value: unknown) => {
             handleParentChange(value == null || value === '' ? '0' : String(value));
           },
         }}

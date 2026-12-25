@@ -114,7 +114,7 @@ const RoleManagement = () => {
       width: 120,
       hideInSearch: true,
       render: (_, record) => {
-        const ds = (record as any).dataScope as keyof typeof dataScopeMap;
+        const ds = ((record as unknown as { dataScope?: string }).dataScope ?? '') as keyof typeof dataScopeMap;
         const config = dataScopeMap[ds] || { text: ds, color: 'default' };
         return <Tag color={config.color}>{config.text}</Tag>;
       },
@@ -175,7 +175,7 @@ const RoleManagement = () => {
           <ListTable<Role>
             actionRef={actionRef}
             columns={columns}
-            request={async (params, _sorter, _filter) => {
+            request={async (params) => {
               const query = new PaginationQuery({
                 paging: {
                   page: params.current || 1,

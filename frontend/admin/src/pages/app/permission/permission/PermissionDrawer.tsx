@@ -29,10 +29,31 @@ import {
   filterIds,
 } from './constants';
 
+interface PermTreeNode {
+  key: React.Key;
+  value?: React.Key;
+  id?: React.Key;
+  title?: React.ReactNode;
+  children?: PermTreeNode[];
+}
+
+const collectAllPermKeys = (tree: PermTreeNode[]): React.Key[] => {
+  const keys: React.Key[] = [];
+  const walk = (nodes: PermTreeNode[]) => {
+    nodes.forEach((n) => {
+      const k = n.key ?? n.value ?? n.id;
+      if (k !== undefined) keys.push(k);
+      if (n.children?.length) walk(n.children);
+    });
+  };
+  walk(tree);
+  return keys;
+};
+
 interface PermissionDrawerProps {
   open: boolean;
   mode: 'create' | 'edit';
-  data?: any;
+  data?: Record<string, unknown> | null;
   groupId: string;
   onClose: () => void;
   onSuccess: () => void;
@@ -42,10 +63,10 @@ interface PermissionDrawerProps {
 // 开抽屉全量重拉（API 全量 payload 数百行，60 秒内复用）；提交成功面走
 // invalidateDirCache 失效，保证下次开抽屉勾选到最新目录。
 const DIR_CACHE_TTL_MS = 60_000;
-const dirCache = new Map<string, { at: number; data: any }>();
-const fetchDirCached = (key: string, fetcher: () => Promise<any>): Promise<any> => {
+const dirCache = new Map<string, { at: number; data: unknown }>();
+const fetchDirCached = <T,>(key: string, fetcher: () => Promise<T>): Promise<T> => {
   const hit = dirCache.get(key);
-  if (hit && Date.now() - hit.at < DIR_CACHE_TTL_MS) return Promise.resolve(hit.data);
+  if (hit && Date.now() - hit.at < DIR_CACHE_TTL_MS) return Promise.resolve(hit.data as T);
   return fetcher().then((data) => {
     dirCache.set(key, { at: Date.now(), data });
     return data;
@@ -77,120 +98,107 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
   const [confirmLoading, setConfirmLoading] = useState(false);
 
   // 分组下拉数据
-  const [groupTreeData, setGroupTreeData] = useState<any[]>([]);
+  const [groupTreeData, setGroupTreeData] = useState<ReturnType<typeof buildTreeSelectData>>([]);
 
   // 菜单树数据 + 勾选 + 展开（key/id 已是 uint64 字符串）
-  const [menuTreeData, setMenuTreeData] = useState<any[]>([]);
+  const [menuTreeData, setMenuTreeData] = useState<PermTreeNode[]>([]);
   const [menuCheckedKeys, setMenuCheckedKeys] = useState<string[]>([]);
   const [menuHalfCheckedKeys, setMenuHalfCheckedKeys] = useState<string[]>([]);
   const [menuExpandedKeys, setMenuExpandedKeys] = useState<React.Key[]>([]);
   const [menuTreeLoading, setMenuTreeLoading] = useState(false);
 
   // API 树数据 + 勾选 + 展开
-  const [apiTreeData, setApiTreeData] = useState<any[]>([]);
+  const [apiTreeData, setApiTreeData] = useState<PermTreeNode[]>([]);
   const [apiCheckedKeys, setApiCheckedKeys] = useState<string[]>([]);
   const [apiExpandedKeys, setApiExpandedKeys] = useState<React.Key[]>([]);
   const [apiTreeLoading, setApiTreeLoading] = useState(false);
 
   // 加载树形数据
   useEffect(() => {
-    if (open) {
+    if (!open) return;
+    let cancelled = false;
+    const timer = setTimeout(() => {
       // 加载分组下拉
       fetchListPermissionGroups(new PaginationQuery({ formValues: { status: 'ON' } }))
         .then((res) => {
-          setGroupTreeData(buildTreeSelectData(res?.items || []));
+          if (!cancelled) setGroupTreeData(buildTreeSelectData(res?.items || []));
         })
-        .catch(() => setGroupTreeData([]));
+        .catch((error: unknown) => {
+          console.error('fetch permission groups failed:', error);
+          if (!cancelled) setGroupTreeData([]);
+        });
 
       // 加载菜单树（60s TTL 缓存）
       setMenuTreeLoading(true);
       fetchDirCached('menus', () => fetchListMenus(new PaginationQuery({ formValues: { status: 'ON' } })))
         .then((res) => {
+          if (cancelled) return;
           const tree = buildMenuTree(res?.items);
           setMenuTreeData(tree);
           // 默认展开全部
-          const keys = collectAllKeys(tree);
-          setMenuExpandedKeys(keys);
+          setMenuExpandedKeys(collectAllPermKeys(tree));
         })
-        .catch(() => setMenuTreeData([]))
-        .finally(() => setMenuTreeLoading(false));
+        .catch((error: unknown) => {
+          console.error('fetch menu tree failed:', error);
+          if (!cancelled) setMenuTreeData([]);
+        })
+        .finally(() => {
+          if (!cancelled) setMenuTreeLoading(false);
+        });
 
       // 加载 API 树（60s TTL 缓存）
       setApiTreeLoading(true);
       fetchDirCached('apis', () => fetchListApis(new PaginationQuery({})))
         .then((res) => {
+          if (cancelled) return;
           const tree = buildApiTree(res?.items, t);
           setApiTreeData(tree);
           // 默认展开全部
-          const keys = collectAllKeys(tree);
-          setApiExpandedKeys(keys);
+          setApiExpandedKeys(collectAllPermKeys(tree));
         })
-        .catch(() => setApiTreeData([]))
-        .finally(() => setApiTreeLoading(false));
-    }
-  }, [open]);
+        .catch((error: unknown) => {
+          console.error('fetch api tree failed:', error);
+          if (!cancelled) setApiTreeData([]);
+        })
+        .finally(() => {
+          if (!cancelled) setApiTreeLoading(false);
+        });
+    }, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [open, t]);
 
-  // 打开时清空上次会话遗留的勾选态（原在 onOpenChange 关闭分支里清理，守卫改道后挪到打开时；
-  // 必须声明在填充 effect 之前，否则编辑回填会被清掉）
+  // 打开时清空上次会话遗留的勾选态，编辑模式再回填
   useEffect(() => {
-    if (open) {
-      setMenuCheckedKeys([]);
-      setMenuHalfCheckedKeys([]);
-      setApiCheckedKeys([]);
-    }
-  }, [open]);
-
-  // 编辑模式下设置表单值 + 勾选状态
-  useEffect(() => {
-    if (open && mode === 'edit' && data) {
-      setTimeout(() => {
+    if (!open) return;
+    const timer = setTimeout(() => {
+      if (mode === 'edit' && data) {
         formRef.current?.setFieldsValue({
           name: data.name || '',
           code: data.code || '',
           groupId: data.groupId || groupId,
           status: data.status || 'ON',
         });
-      }, 0);
-
-      // 设置菜单和 API 的勾选
-      if (Array.isArray(data.menuIds)) {
-        setMenuCheckedKeys(data.menuIds.filter((v: any) => typeof v === 'string'));
+        setMenuCheckedKeys(Array.isArray(data.menuIds) ? data.menuIds.filter((v): v is string => typeof v === 'string') : []);
+        setMenuHalfCheckedKeys([]);
+        setApiCheckedKeys(Array.isArray(data.apiIds) ? data.apiIds.filter((v): v is string => typeof v === 'string') : []);
+      } else {
+        setMenuCheckedKeys([]);
+        setMenuHalfCheckedKeys([]);
+        setApiCheckedKeys([]);
       }
-      if (Array.isArray(data.apiIds)) {
-        setApiCheckedKeys(data.apiIds.filter((v: any) => typeof v === 'string'));
-      }
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [open, mode, data, groupId]);
 
-  // 收集树所有节点的 key
-  const collectAllKeys = (tree: any[]): React.Key[] => {
-    const keys: React.Key[] = [];
-    const walk = (nodes: any[]) => {
-      nodes.forEach((n) => {
-        keys.push(n.key ?? n.value ?? n.id);
-        if (n.children?.length) walk(n.children);
-      });
-    };
-    walk(tree);
-    return keys;
-  };
-
-  // 收集树所有节点 key（含父子，用于全选勾选）
-  const collectAllNodeKeys = (tree: any[]): React.Key[] => {
-    const keys: React.Key[] = [];
-    const walk = (nodes: any[]) => {
-      nodes.forEach((n) => {
-        keys.push(n.key ?? n.value ?? n.id);
-        if (n.children?.length) walk(n.children);
-      });
-    };
-    walk(tree);
-    return keys;
-  };
+  const collectAllKeys = collectAllPermKeys;
+  const collectAllNodeKeys = collectAllPermKeys;
 
   // 树工具栏渲染
   const renderTreeToolbar = (
-    treeData: any[],
+    treeData: PermTreeNode[],
     _expandedKeys: React.Key[],
     _checkedKeys: React.Key[],
     onExpand: (keys: React.Key[]) => void,
@@ -265,7 +273,7 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
 
@@ -284,12 +292,13 @@ const PermissionDrawer: React.FC<PermissionDrawerProps> = ({
       };
 
       if (mode === 'edit' && data?.id) {
-        await updateMutation.mutateAsync({ id: data.id, values: payload });
+        await updateMutation.mutateAsync({ id: String(data.id), values: payload });
       } else {
         await createMutation.mutateAsync({ data: payload });
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error('save permission failed:', error);
       return false;
     } finally {
       setConfirmLoading(false);

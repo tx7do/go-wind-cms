@@ -80,8 +80,8 @@ const MenuDrawer: React.FC<MenuDrawerProps> = ({ open, mode, data, onClose, onSu
   useEffect(() => {
     if (open && mode === 'edit' && data) {
       // 将 meta 内部字段展开到表单顶级
-      const meta = (data as any).meta || {};
-      const formValues: Record<string, any> = {
+      const meta = ((data as unknown as { meta?: Record<string, unknown> }).meta) || {};
+      const formValues: Record<string, unknown> = {
         type: data.type || 'MENU',
         status: data.status || 'ON',
         path: data.path || '',
@@ -104,8 +104,11 @@ const MenuDrawer: React.FC<MenuDrawerProps> = ({ open, mode, data, onClose, onSu
     }
   }, [open, mode, data]);
 
+  type MenuTreeItem = { id?: string | number; parentId?: string | number; path?: string; meta?: { title?: string } };
+  type MenuTreeNode = { title: string; value?: string | number; key?: string | number; children: MenuTreeNode[] };
+
   // 构建菜单树（用于父级菜单选择）
-  const buildMenuTree = (items: any[], parentId: number | string | undefined): any[] => {
+  const buildMenuTree = (items: MenuTreeItem[], parentId: number | string | undefined): MenuTreeNode[] => {
     return items
       .filter((item) => item.parentId === parentId)
       .map((item) => ({
@@ -126,18 +129,19 @@ const MenuDrawer: React.FC<MenuDrawerProps> = ({ open, mode, data, onClose, onSu
       const response = await fetchListMenus(query);
       const items = response.items || [];
       return buildMenuTree(items, undefined);
-    } catch {
+    } catch (error) {
+      console.error('fetch menu tree failed:', error);
       return [];
     }
   };
 
   // 提交表单
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     setConfirmLoading(true);
 
     try {
       // 将 meta 字段重新聚合
-      const payload: Record<string, any> = {
+      const payload: Record<string, unknown> = {
         type: values.type,
         status: values.status,
         path: values.path,
@@ -160,7 +164,7 @@ const MenuDrawer: React.FC<MenuDrawerProps> = ({ open, mode, data, onClose, onSu
       };
 
       if (mode === 'create') {
-        await createMutation.mutateAsync({ data: payload as any });
+        await createMutation.mutateAsync({ data: payload as Parameters<typeof createMutation.mutateAsync>[0]['data'] });
       } else if (data?.id) {
         // updateMask 必须给出 meta.xxx 点路径：后端 menu_repo 只从带 "meta." 前缀的
         // 掩码路径里提取 meta 子字段（metaPaths），裸 "meta" 会把 meta 整体静默不更新

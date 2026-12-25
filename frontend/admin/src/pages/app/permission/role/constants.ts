@@ -2,7 +2,7 @@
  * 角色模块枚举映射常量
  */
 
-type TFn = (key: string, options?: Record<string, any>) => string;
+type TFn = (key: string, options?: Record<string, unknown>) => string;
 
 // ========== 角色状态（与菜单模块一致：ON/OFF） ==========
 
@@ -39,15 +39,18 @@ interface TreeNode {
  * 每个组节点下附加匹配的权限（通过 groupId 关联）。
  * 权限 ID 已是 uint64 字符串，叶子 key 直接用字符串 ID。
  */
+export type PermissionGroupNode = { id?: number | string; title?: string; name?: string; code?: string; children?: PermissionGroupNode[] };
+export type PermissionItem = {
+  id?: number | string;
+  title?: string;
+  name?: string;
+  code?: string;
+  groupId?: number | string;
+};
+
 export function buildPermissionTree(
-  groups: Array<{ id?: number | string; title?: string; name?: string; code?: string; children?: any[] }>,
-  permissions: Array<{
-    id?: number | string;
-    title?: string;
-    name?: string;
-    code?: string;
-    groupId?: number | string;
-  }>,
+  groups: PermissionGroupNode[],
+  permissions: PermissionItem[],
 ): TreeNode[] {
   if (!groups || groups.length === 0) return [];
 
@@ -74,7 +77,7 @@ export function buildPermissionTree(
 /**
  * 从权限树勾选值中提取所有权限 ID（过滤掉权限组 g_xxx 等非 ID key）
  */
-export function filterIds(values: any[]): string[] {
+export function filterIds(values: unknown[]): string[] {
   if (!Array.isArray(values)) return [];
   return values
     .flat(Infinity)
@@ -89,12 +92,12 @@ export function filterIds(values: any[]): string[] {
  * 组/父菜单 ID 会被后端当作权限/菜单 ID 处理，可能造成越权绑定。
  * 这里用叶子集合对 checkedKeys 求交集，只保留真正的叶子 ID。
  */
-export function extractLeafIds(checkedKeys: any[], treeData: any[]): string[] {
+export function extractLeafIds(checkedKeys: unknown[], treeData: TreeNode[]): string[] {
   if (!Array.isArray(checkedKeys) || !Array.isArray(treeData)) return [];
-  const leafIds = new Set<string>();
-  const collect = (nodes: any[]) => {
+  const leafIds = new Set<string | number>();
+  const collect = (nodes: TreeNode[]) => {
     for (const node of nodes) {
-      if (node.children?.length > 0) {
+      if (node.children && node.children.length > 0) {
         collect(node.children);
       } else {
         leafIds.add(node.key);
@@ -105,7 +108,7 @@ export function extractLeafIds(checkedKeys: any[], treeData: any[]): string[] {
   // 只返回权限 ID key，过滤权限组 key（g_xxx）
   return checkedKeys
     .flat(Infinity)
-    .filter((v): v is string => leafIds.has(v) && typeof v === 'string' && !v.startsWith('g_'));
+    .filter((v): v is string => typeof v === 'string' && leafIds.has(v) && !v.startsWith('g_'));
 }
 
 // ========== 权限继承（父子角色） ==========
@@ -116,18 +119,18 @@ export function extractLeafIds(checkedKeys: any[], treeData: any[]): string[] {
  * cap 为 null/undefined/空数组表示无父角色（根角色），原样返回全量。
  */
 export function filterPermissionsByCap(
-  groups: any[],
-  permissions: any[],
+  groups: PermissionGroupNode[],
+  permissions: PermissionItem[],
   capIds: string[] | null | undefined,
-): { groups: any[]; permissions: any[] } {
+): { groups: PermissionGroupNode[]; permissions: PermissionItem[] } {
   if (!capIds || capIds.length === 0) return { groups, permissions };
   const cap = new Set(capIds.map(String));
   const kept = (permissions || []).filter((p) => cap.has(String(p.id)));
-  const filterGroups = (list: any[]): any[] =>
+  const filterGroups = (list: PermissionGroupNode[]): PermissionGroupNode[] =>
     (list || [])
       .map((g) => ({ ...g, children: filterGroups(g.children || []) }))
       .filter(
-        (g) => g.children.length > 0 || kept.some((p) => String(p.groupId) === String(g.id)),
+        (g) => (g.children?.length ?? 0) > 0 || kept.some((p) => String(p.groupId) === String(g.id)),
       );
   return { groups: filterGroups(groups), permissions: kept };
 }
@@ -136,7 +139,10 @@ export function filterPermissionsByCap(
  * 收集自身及其全部后代角色 ID（按 parentId 嵌套关系）。
  * 父角色候选下拉用它排除自身与后代，防止在前端就构造出环（后端另有兜底校验）。
  */
-export function collectSelfAndDescendantIds(items: any[], selfId?: string): string[] {
+export function collectSelfAndDescendantIds(
+  items: Array<{ id?: string | number; parentId?: string | number }>,
+  selfId?: string,
+): string[] {
   if (!selfId) return [];
   const byParent = new Map<string, string[]>();
   for (const it of items || []) {
@@ -162,12 +168,19 @@ export function collectSelfAndDescendantIds(items: any[], selfId?: string): stri
  * 把角色列表按 parentId 嵌套为 TreeSelect 数据（森林，缺父的孤行落为根节点），
  * 排除 excludeIds（自身及后代）。
  */
+export interface RoleTreeOption {
+  value: string;
+  title: string;
+  children?: RoleTreeOption[];
+}
+
 export function buildRoleTreeOptions(
-  items: any[],
+  items: Array<{ id?: string | number; name?: string; code?: string; parentId?: string | number }>,
   excludeIds: string[],
-): { value: string; title: string; children?: any[] }[] {
+): RoleTreeOption[] {
   const excluded = new Set(excludeIds.map(String));
-  const nodes = new Map<string, { value: string; title: string; children?: any[]; pid: string }>();
+  type InternalNode = RoleTreeOption & { pid: string; children?: InternalNode[] };
+  const nodes = new Map<string, InternalNode>();
   for (const it of items || []) {
     const id = String(it.id);
     if (excluded.has(id)) continue;
@@ -177,7 +190,7 @@ export function buildRoleTreeOptions(
       pid: String(it.parentId || '0'),
     });
   }
-  const roots: { value: string; title: string; children?: any[] }[] = [];
+  const roots: InternalNode[] = [];
   for (const node of nodes.values()) {
     const parent = node.pid !== '0' ? nodes.get(node.pid) : undefined;
     if (parent) {
@@ -186,17 +199,15 @@ export function buildRoleTreeOptions(
       roots.push(node);
     }
   }
-  const strip = (list: any[]): any[] =>
+  const strip = (list: InternalNode[]): RoleTreeOption[] =>
     list.map((n) => {
-      const { pid: _pid, ...rest } = n;
-      if (rest.children?.length > 0) {
-        rest.children = strip(rest.children);
-      } else {
-        delete rest.children;
+      const node: RoleTreeOption = { value: n.value, title: n.title };
+      if (n.children && n.children.length > 0) {
+        node.children = strip(n.children);
       }
-      return rest;
+      return node;
     });
-  return strip(roots) as { value: string; title: string; children?: any[] }[];
+  return strip(roots);
 }
 
 // ========== 数据权限范围（角色级，五档） ==========
@@ -255,7 +266,9 @@ interface OrgTreeNode {
  * 把组织单元 API 的嵌套树映射为 antd Tree 数据（key/title）。
  * 空 children 一律省略（children:[] 会渲染无效展开箭头）。
  */
-export function buildOrgUnitTree(items: any[]): OrgTreeNode[] {
+type OrgUnitInput = { id?: string | number; name?: string; children?: OrgUnitInput[] };
+
+export function buildOrgUnitTree(items: OrgUnitInput[]): OrgTreeNode[] {
   const result: OrgTreeNode[] = [];
   for (const item of items || []) {
     const node: OrgTreeNode = {

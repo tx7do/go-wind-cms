@@ -22,7 +22,7 @@ import { getStatusOptions, buildTreeSelectData } from './constants';
 interface PermissionGroupDrawerProps {
   open: boolean;
   mode: 'create' | 'edit';
-  data?: any;
+  data?: Record<string, unknown> | null;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -46,16 +46,19 @@ const PermissionGroupDrawer: React.FC<PermissionGroupDrawerProps> = ({
   const { message } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
-  const [parentTreeData, setParentTreeData] = useState<any[]>([]);
+  const [parentTreeData, setParentTreeData] = useState<ReturnType<typeof buildTreeSelectData>>([]);
 
   // 加载父级分组树
   useEffect(() => {
     if (open) {
       fetchListPermissionGroups(new PaginationQuery({ formValues: { status: 'ON' } }))
         .then((res) => {
-          setParentTreeData(buildTreeSelectData(res?.items || [], data?.id));
+          setParentTreeData(buildTreeSelectData(res?.items || [], data?.id as string | undefined));
         })
-        .catch(() => setParentTreeData([]));
+        .catch((error: unknown) => {
+          console.error('fetch permission group tree failed:', error);
+          setParentTreeData([]);
+        });
     }
   }, [open, data?.id]);
 
@@ -101,16 +104,17 @@ const PermissionGroupDrawer: React.FC<PermissionGroupDrawerProps> = ({
   });
 
   // 提交表单
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
       if (mode === 'edit' && data?.id) {
-        await updateMutation.mutateAsync({ id: data.id, values });
+        await updateMutation.mutateAsync({ id: String(data.id), values });
       } else {
-        await createMutation.mutateAsync({ data: { ...values, children: [] } as any });
+        await createMutation.mutateAsync({ data: { ...values, children: [] } as Parameters<typeof createMutation.mutateAsync>[0]['data'] });
       }
       return true;
-    } catch {
+    } catch (error) {
+      console.error('save permission group failed:', error);
       return false;
     } finally {
       setConfirmLoading(false);

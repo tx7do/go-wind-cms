@@ -34,7 +34,7 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [editingPermission, setEditingPermission] = useState<any>(null);
+  const [editingPermission, setEditingPermission] = useState<Record<string, unknown> | null>(null);
 
   const statusMap = getStatusMap(t);
 
@@ -64,7 +64,7 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
   });
 
   // 列配置
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<Record<string, unknown>>[] = [
     {
       title: t('name'),
       dataIndex: 'name',
@@ -124,7 +124,7 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
                 title: t('deleteConfirmTitle'),
                 description: t('deleteConfirmDesc', { moduleName: t('moduleName') }),
               },
-              onClick: () => record.id && deleteMutation.mutate({ id: record.id }),
+              onClick: () => record.id && deleteMutation.mutate({ id: String(record.id) }),
             },
           ]}
         />
@@ -136,7 +136,7 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId }) => {
     <>
       <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
         {groupId ? (
-          <ListTable<any>
+          <ListTable<Record<string, unknown>>
             actionRef={actionRef}
             columns={columns}
             headerTitle={false}

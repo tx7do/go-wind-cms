@@ -2,7 +2,7 @@
  * 权限点/权限分组模块通用常量
  */
 
-type TFn = (key: string, options?: Record<string, any>) => string;
+type TFn = (key: string, options?: Record<string, unknown>) => string;
 
 // 通用 fallback：在非组件环境下的默认翻译
 const defaultT = (key: string) => key;
@@ -78,13 +78,15 @@ export function buildTreeSelectData(
 /**
  * 将扁平权限分组数据构建为 ProTable 需要的树形结构（children 嵌套）
  */
-export function buildGroupTreeData(items: any[]): any[] {
+type GroupTreeInput = { id?: string | number; parentId?: string | number; children?: GroupTreeInput[]; [key: string]: unknown };
+
+export function buildGroupTreeData(items: GroupTreeInput[]): GroupTreeInput[] {
   if (!items || items.length === 0) return [];
 
-  const map = new Map<string, any>();
-  const roots: any[] = [];
+  const map = new Map<string, GroupTreeInput & { children: GroupTreeInput[] }>();
+  const roots: GroupTreeInput[] = [];
 
-  items.forEach((item: any) => {
+  items.forEach((item) => {
     if (item.id == null) return;
     map.set(String(item.id), { ...item, children: [] });
   });
@@ -99,7 +101,7 @@ export function buildGroupTreeData(items: any[]): any[] {
   });
 
   // 清理空的 children 数组
-  const cleanEmpty = (nodes: any[]) => {
+  const cleanEmpty = (nodes: GroupTreeInput[]) => {
     nodes.forEach((n) => {
       if (n.children && n.children.length === 0) {
         delete n.children;
@@ -182,7 +184,7 @@ export function buildApiTree(
 ): TreeNode[] {
   if (!items || items.length === 0) return [];
 
-  const moduleMap = new Map<string, any[]>();
+  const moduleMap = new Map<string, NonNullable<typeof items>[number][]>();
 
   items.forEach((item) => {
     const mod = item.module || (t || defaultT)('permission-group:moduleOther');
@@ -193,7 +195,7 @@ export function buildApiTree(
   });
 
   return Array.from(moduleMap.entries()).map(([mod, apis]) => ({
-    key: `module_${mod}` as any,
+    key: `module_${mod}`,
     title: mod,
     selectable: false,
     children: apis.map((api) => ({
@@ -208,7 +210,7 @@ export function buildApiTree(
 /**
  * 从勾选值中提取实体 ID 字符串（过滤掉模块分组等非 ID key，如 'module_xxx'）
  */
-export function filterIds(values: any[]): string[] {
+export function filterIds(values: unknown[]): string[] {
   if (!Array.isArray(values)) return [];
   return values
     .flat(Infinity)
@@ -222,10 +224,12 @@ export function filterIds(values: any[]): string[] {
  * 其 key（父菜单 ID）会混入 checkedKeys。filterIds 无法区分 ID 与父节点 key，
  * 这里用叶子集合对 checkedKeys 求交集，只保留真正的叶子菜单 ID。
  */
-export function extractLeafIds(checkedKeys: any[], treeData: any[]): string[] {
+type LeafTreeNode = { key?: string; children?: LeafTreeNode[] };
+
+export function extractLeafIds(checkedKeys: unknown[], treeData: LeafTreeNode[]): string[] {
   if (!Array.isArray(checkedKeys) || !Array.isArray(treeData)) return [];
   const leafIds = new Set<string>();
-  const collect = (nodes: any[]) => {
+  const collect = (nodes: LeafTreeNode[]) => {
     for (const node of nodes) {
       if (node.children && node.children.length > 0) {
         collect(node.children);

@@ -42,22 +42,22 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
-  const [editingGroup, setEditingGroup] = useState<any>(null);
+  const [editingGroup, setEditingGroup] = useState<Record<string, unknown> | null>(null);
 
   // 树形展开控制
-  const [treeData, setTreeData] = useState<any[]>([]);
+  const [treeData, setTreeData] = useState<Array<Record<string, unknown>>>([]);
   const [expandedRowKeys, setExpandedRowKeys] = useState<readonly React.Key[]>([]);
 
   const statusMap = getStatusMap(t);
 
   // 清理 API 返回树形数据中的空 children 数组
-  const cleanEmptyChildren = (nodes: any[]): void => {
+  const cleanEmptyChildren = (nodes: Array<{ children?: unknown[] }>): void => {
     nodes.forEach((n) => {
       if (n.children) {
         if (n.children.length === 0) {
           delete n.children;
         } else {
-          cleanEmptyChildren(n.children);
+          cleanEmptyChildren(n.children as Array<{ children?: unknown[] }>);
         }
       }
     });
@@ -76,15 +76,15 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
   });
 
   // 展开全部
-  const handleExpandAll = (data: any[]) => {
+  const handleExpandAll = (data: Array<Record<string, unknown>>) => {
     const keys: React.Key[] = [];
-    const collectKeys = (items: any[]) => {
+    const collectKeys = (items: Array<{ id?: React.Key; children?: unknown[] }>) => {
       items.forEach((item) => {
-        keys.push(item.id as string);
-        if (item.children?.length) collectKeys(item.children);
+        if (item.id !== undefined) keys.push(item.id);
+        if (item.children?.length) collectKeys(item.children as Array<{ id?: React.Key; children?: unknown[] }>);
       });
     };
-    collectKeys(data);
+    collectKeys(data as Array<{ id?: React.Key; children?: unknown[] }>);
     setExpandedRowKeys(keys);
   };
 
@@ -94,7 +94,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
   };
 
   // 列配置
-  const columns: ProColumns<any>[] = [
+  const columns: ProColumns<Record<string, unknown>>[] = [
     {
       title: t('name'),
       dataIndex: 'name',
@@ -143,7 +143,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
                 title: t('deleteConfirmTitle'),
                 description: t('deleteConfirmDesc', { moduleName: t('moduleName') }),
               },
-              onClick: () => record.id && deleteMutation.mutate({ id: record.id }),
+              onClick: () => record.id && deleteMutation.mutate({ id: String(record.id) }),
             },
           ]}
         />
@@ -154,7 +154,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
   return (
     <>
       <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
-        <ListTable<any>
+        <ListTable<Record<string, unknown>>
           actionRef={actionRef}
           columns={columns}
           headerTitle={false}
@@ -168,25 +168,25 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
             });
 
             const response = await fetchListPermissionGroups(query);
-            const items = (response.items || []) as any[];
+            const items = (response.items || []) as Array<Record<string, unknown>>;
             // API 已返回树形结构，只需清理空 children
-            cleanEmptyChildren(items);
+            cleanEmptyChildren(items as Array<{ children?: unknown[] }>);
             setTreeData(items);
 
             // 默认展开全部
             const keys: React.Key[] = [];
-            const collectKeys = (nodes: any[]) => {
+            const collectKeys = (nodes: Array<{ id?: React.Key; children?: unknown[] }>) => {
               nodes.forEach((n) => {
-                keys.push(n.id as string);
-                if (n.children?.length) collectKeys(n.children);
+                if (n.id !== undefined) keys.push(n.id);
+                if (n.children?.length) collectKeys(n.children as Array<{ id?: React.Key; children?: unknown[] }>);
               });
             };
-            collectKeys(items);
+            collectKeys(items as Array<{ id?: React.Key; children?: unknown[] }>);
             setExpandedRowKeys(keys);
 
             return {
               data: items,
-              total: (response as any).total ?? items.length,
+              total: Number((response as { total?: string | number }).total ?? items.length),
               success: true,
             };
           
@@ -246,7 +246,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
           }}
           onRow={(record) => ({
             onClick: () => {
-              onGroupSelect(record.id);
+              onGroupSelect(String(record.id ?? ''));
             },
             className: record.id === currentGroupId ? 'ant-table-row-selected' : undefined,
             style: {

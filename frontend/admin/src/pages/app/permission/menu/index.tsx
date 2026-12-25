@@ -157,8 +157,9 @@ const MenuManagement = () => {
     const collectKeys = (items: Menu[]) => {
       items.forEach((item) => {
         keys.push(item.id as string);
-        if ((item as any).children?.length) {
-          collectKeys((item as any).children);
+        const children = (item as unknown as { children?: Menu[] }).children;
+        if (children?.length) {
+          collectKeys(children);
         }
       });
     };
@@ -186,11 +187,12 @@ const MenuManagement = () => {
       fixed: 'left',
       hideInSearch: true,
       render: (_, record) => {
-        const meta = (record as any).meta || {};
+        const row = record as unknown as { name?: string; meta?: { title?: string; icon?: string } };
+        const meta = row.meta || {};
         // 译文展示（对齐 vben/ele 的 $t）：库里的 key / 源语言文本翻成当前语言；
         // meta 缺失（如直接 API 创建的菜单）时回退展示 name，避免整列显示 "-"
         const titleText =
-          translateMenuTitle(meta.title) || (record as any).name || '-';
+          translateMenuTitle(meta.title) || row.name || '-';
         // 标题前展示图标：按钮行固定安全图标，其余用 meta.icon（对齐 vben/ele 基准）
         const icon =
           record.type === 'BUTTON'
@@ -231,7 +233,7 @@ const MenuManagement = () => {
       dataIndex: 'meta.authority',
       hideInSearch: true,
       render: (_, record) => {
-        const meta = (record as any).meta || {};
+        const meta = ((record as unknown as { meta?: { authority?: unknown } }).meta) || {};
         const authorities = normalizeAuthority(meta.authority);
         if (authorities.length === 0) return '-';
         return (
@@ -280,7 +282,7 @@ const MenuManagement = () => {
       width: 70,
       hideInSearch: true,
       render: (_, record) => {
-        const meta = (record as any).meta || {};
+        const meta = ((record as unknown as { meta?: { order?: number } }).meta) || {};
         return meta.order ?? '-';
       },
     },
@@ -310,7 +312,7 @@ const MenuManagement = () => {
               confirm: {
                 title: t('deleteConfirmTitle'),
                 description: t('deleteConfirmDesc', {
-                  name: (record as any).meta?.title || record.path || '',
+                  name: ((record as unknown as { meta?: { title?: string } }).meta?.title) || record.path || '',
                 }),
               },
               onClick: () => record.id && deleteMutation.mutate({ id: record.id }),
@@ -328,7 +330,7 @@ const MenuManagement = () => {
           <ListTable<Menu>
             actionRef={actionRef}
             columns={columns}
-            request={async (params, _sorter, _filter) => {
+            request={async (params) => {
               // 标题走前端过滤（见 filterMenusByTitle），服务端只收 status；
               // pageSize 拉满确保全量行都在前端过滤范围内
               const query = new PaginationQuery({
