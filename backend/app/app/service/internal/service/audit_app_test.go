@@ -194,20 +194,26 @@ func TestAppCommentOwnershipAndModerationVisibility(t *testing.T) {
 
 type fakeSeoPostClient struct {
 	contentV1.PostServiceClient
-	items []*contentV1.Post
+	lastReq *paginationV1.PagingRequest
+	items   []*contentV1.Post
+	total   int64
 }
 
-func (f *fakeSeoPostClient) List(context.Context, *paginationV1.PagingRequest, ...grpc.CallOption) (*contentV1.ListPostResponse, error) {
-	return &contentV1.ListPostResponse{Items: f.items}, nil
+func (f *fakeSeoPostClient) List(_ context.Context, req *paginationV1.PagingRequest, _ ...grpc.CallOption) (*contentV1.ListPostResponse, error) {
+	f.lastReq = req
+	return &contentV1.ListPostResponse{Items: f.items, Total: f.total}, nil
 }
 
 type fakeSeoPageClient struct {
 	contentV1.PageServiceClient
-	items []*contentV1.Page
+	lastReq *paginationV1.PagingRequest
+	items   []*contentV1.Page
+	total   int64
 }
 
-func (f *fakeSeoPageClient) List(context.Context, *paginationV1.PagingRequest, ...grpc.CallOption) (*contentV1.ListPageResponse, error) {
-	return &contentV1.ListPageResponse{Items: f.items}, nil
+func (f *fakeSeoPageClient) List(_ context.Context, req *paginationV1.PagingRequest, _ ...grpc.CallOption) (*contentV1.ListPageResponse, error) {
+	f.lastReq = req
+	return &contentV1.ListPageResponse{Items: f.items, Total: f.total}, nil
 }
 
 func TestSeoServiceSitemapAndRobots(t *testing.T) {
@@ -301,4 +307,40 @@ func TestExperimentBucketingAndAssignment(t *testing.T) {
 		t.Fatal("containsFold failed")
 	}
 	_ = httptest.NewRequest(http.MethodGet, "/", nil)
+}
+
+func TestAppPostAndPageListPushDownPublishedFilter(t *testing.T) {
+	postCli := &fakeSeoPostClient{
+		items: []*contentV1.Post{
+			{Id: trans.Ptr(int64(1)), Status: contentV1.Post_POST_STATUS_PUBLISHED.Enum()},
+		},
+		total: 42,
+	}
+	postSvc := &PostService{log: appTestLogger(), postClient: postCli}
+	postResp, err := postSvc.List(context.Background(), &paginationV1.PagingRequest{
+		FilteringType: &paginationV1.PagingRequest_Query{Query: `{"category_id":3}`},
+	})
+	if err != nil || postResp.Total != 42 || len(postResp.Items) != 1 {
+		t.Fatalf("expected post total=42 preserved, got %+v err=%v", postResp, err)
+	}
+	if !strings.Contains(postCli.lastReq.GetQuery(), `"status":"POST_STATUS_PUBLISHED"`) ||
+		!strings.Contains(postCli.lastReq.GetQuery(), `"category_id":3`) {
+		t.Fatalf("post status filter not pushed down: %s", postCli.lastReq.GetQuery())
+	}
+
+	pageCli := &fakeSeoPageClient{
+		items: []*contentV1.Page{
+			{Id: trans.Ptr(int64(2)), Status: contentV1.Page_PAGE_STATUS_PUBLISHED.Enum()},
+			{Id: trans.Ptr(int64(3)), Status: contentV1.Page_PAGE_STATUS_DRAFT.Enum()},
+		},
+		total: 10,
+	}
+	pageSvc := &PageService{log: appTestLogger(), pageServiceClient: pageCli}
+	pageResp, err := pageSvc.List(context.Background(), &paginationV1.PagingRequest{})
+	if err != nil || pageResp.Total != 9 || len(pageResp.Items) != 1 {
+		t.Fatalf("expected draft stripped and total decremented to 9, got total=%d len=%d err=%v", pageResp.Total, len(pageResp.Items), err)
+	}
+	if !strings.Contains(pageCli.lastReq.GetQuery(), `"status":"PAGE_STATUS_PUBLISHED"`) {
+		t.Fatalf("page status filter not pushed down: %s", pageCli.lastReq.GetQuery())
+	}
 }

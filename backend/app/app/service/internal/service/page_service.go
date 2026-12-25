@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"strconv"
 	"time"
 
@@ -52,20 +53,42 @@ func (s *PageService) withTenantMetadata(ctx context.Context) context.Context {
 }
 
 func (s *PageService) List(ctx context.Context, req *paginationV1.PagingRequest) (*contentV1.ListPageResponse, error) {
+	if req == nil {
+		req = &paginationV1.PagingRequest{}
+	}
+	// 下推 status=PAGE_STATUS_PUBLISHED 过滤到服务端，避免内存过滤导致分页与 total 失真
+	query := map[string]any{}
+	if raw := req.GetQuery(); raw != "" {
+		if err := json.Unmarshal([]byte(raw), &query); err != nil {
+			query = map[string]any{}
+		}
+	}
+	query["status"] = contentV1.Page_PAGE_STATUS_PUBLISHED.String()
+	if b, err := json.Marshal(query); err == nil {
+		req.FilteringType = &paginationV1.PagingRequest_Query{Query: string(b)}
+	}
+
 	resp, err := s.pageServiceClient.List(ctx, req)
 	if err != nil {
 		return nil, err
 	}
-	// 公开端点仅返回已发布页面，过滤草稿/归档/私有等状态
+	// 防御性兜底：仅当服务端仍返回非已发布页面时剔除并同步扣减 total
 	if resp != nil {
-		filtered := make([]*contentV1.Page, 0, len(resp.GetItems()))
+		origLen := len(resp.GetItems())
+		filtered := make([]*contentV1.Page, 0, origLen)
 		for _, p := range resp.GetItems() {
 			if p != nil && p.GetStatus() == contentV1.Page_PAGE_STATUS_PUBLISHED {
 				filtered = append(filtered, p)
 			}
 		}
-		resp.Items = filtered
-		resp.Total = int64(len(filtered))
+		if removed := origLen - len(filtered); removed > 0 {
+			resp.Items = filtered
+			if resp.Total >= int64(removed) {
+				resp.Total -= int64(removed)
+			} else {
+				resp.Total = int64(len(filtered))
+			}
+		}
 	}
 	return resp, nil
 }
