@@ -20,7 +20,7 @@ import { apiClient } from '@/api/client';
  */
 const CaptchaField: React.FC<{
   value?: string;
-  onChange?: (...event: any[]) => void;
+  onChange?: React.ChangeEventHandler<HTMLInputElement>;
   label?: string;
   placeholder?: string;
   imageEl?: React.ReactNode;
@@ -215,9 +215,10 @@ const Login: React.FC = () => {
       );
 
       message.success(t('loginSuccess'));
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const err = error as { reason?: string; message?: string };
       // 渐进式验证码：CAPTCHA_REQUIRED 点亮输入与图片；已处于要求态的失败刷新图片。
-      if (error?.reason === 'CAPTCHA_REQUIRED') {
+      if (err?.reason === 'CAPTCHA_REQUIRED') {
         if (!captchaRequired) {
           setCaptchaRequired(true);
           refreshCaptcha();
@@ -228,8 +229,9 @@ const Login: React.FC = () => {
         // 验证码错误/凭据错误等：要求态下的失败刷新图片防试猜
         refreshCaptcha();
       }
+      console.error('login failed:', error);
       // 弹出错误提示（与 CRUD 页面统一模式：优先用后端 message，兜底走 i18n）
-      message.error(error?.message || t('loginFailed'));
+      message.error(err?.message || t('loginFailed'));
     }
   };
 

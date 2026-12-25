@@ -38,8 +38,9 @@ const MfaChallenge: React.FC = () => {
         values.totpCode,
         safeRedirect ? () => { window.location.href = safeRedirect; } : undefined,
       );
-    } catch (error: any) {
-      message.error(error?.message || t('mfaVerifyFailed'));
+    } catch (error: unknown) {
+      console.error('mfa challenge verification failed:', error);
+      message.error(error instanceof Error ? error.message : t('mfaVerifyFailed'));
     } finally {
       setSubmitting(false);
     }
