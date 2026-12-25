@@ -194,9 +194,12 @@ func TestAppCommentOwnershipAndModerationVisibility(t *testing.T) {
 
 type fakeSeoPostClient struct {
 	contentV1.PostServiceClient
-	lastReq *paginationV1.PagingRequest
-	items   []*contentV1.Post
-	total   int64
+	lastReq          *paginationV1.PagingRequest
+	items            []*contentV1.Post
+	total            int64
+	post             *contentV1.Post
+	translation      *contentV1.PostTranslation
+	translationCalls int
 }
 
 func (f *fakeSeoPostClient) List(_ context.Context, req *paginationV1.PagingRequest, _ ...grpc.CallOption) (*contentV1.ListPostResponse, error) {
@@ -204,16 +207,37 @@ func (f *fakeSeoPostClient) List(_ context.Context, req *paginationV1.PagingRequ
 	return &contentV1.ListPostResponse{Items: f.items, Total: f.total}, nil
 }
 
+func (f *fakeSeoPostClient) Get(_ context.Context, _ *contentV1.GetPostRequest, _ ...grpc.CallOption) (*contentV1.Post, error) {
+	return f.post, nil
+}
+
+func (f *fakeSeoPostClient) GetTranslation(_ context.Context, _ *contentV1.GetPostRequest, _ ...grpc.CallOption) (*contentV1.PostTranslation, error) {
+	f.translationCalls++
+	return f.translation, nil
+}
+
 type fakeSeoPageClient struct {
 	contentV1.PageServiceClient
-	lastReq *paginationV1.PagingRequest
-	items   []*contentV1.Page
-	total   int64
+	lastReq          *paginationV1.PagingRequest
+	items            []*contentV1.Page
+	total            int64
+	page             *contentV1.Page
+	translation      *contentV1.PageTranslation
+	translationCalls int
 }
 
 func (f *fakeSeoPageClient) List(_ context.Context, req *paginationV1.PagingRequest, _ ...grpc.CallOption) (*contentV1.ListPageResponse, error) {
 	f.lastReq = req
 	return &contentV1.ListPageResponse{Items: f.items, Total: f.total}, nil
+}
+
+func (f *fakeSeoPageClient) Get(_ context.Context, _ *contentV1.GetPageRequest, _ ...grpc.CallOption) (*contentV1.Page, error) {
+	return f.page, nil
+}
+
+func (f *fakeSeoPageClient) GetTranslation(_ context.Context, _ *contentV1.GetPageRequest, _ ...grpc.CallOption) (*contentV1.PageTranslation, error) {
+	f.translationCalls++
+	return f.translation, nil
 }
 
 func TestSeoServiceSitemapAndRobots(t *testing.T) {
@@ -365,5 +389,53 @@ func TestMediaAssetEtagMatchesAndServeImageBytes(t *testing.T) {
 	serveImageBytes(rec, req, `"img-1-raw"`, "image/png", []byte("png-bytes"))
 	if rec.Code != http.StatusNotModified || rec.Body.Len() != 0 {
 		t.Fatalf("expected 304 empty body, got code=%d len=%d", rec.Code, rec.Body.Len())
+	}
+}
+
+func TestAppGetTranslationEnforcesPublishedGate(t *testing.T) {
+	// Post: nil req rejected
+	postCli := &fakeSeoPostClient{
+		post:        &contentV1.Post{Id: trans.Ptr(int64(10)), Status: contentV1.Post_POST_STATUS_DRAFT.Enum()},
+		translation: &contentV1.PostTranslation{Title: trans.Ptr("secret draft")},
+	}
+	postSvc := &PostService{log: appTestLogger(), postClient: postCli}
+	if _, err := postSvc.GetTranslation(context.Background(), nil); err == nil {
+		t.Fatal("expected error for nil post GetTranslation req")
+	}
+	// Post: draft must be blocked without invoking downstream GetTranslation
+	if _, err := postSvc.GetTranslation(context.Background(), &contentV1.GetPostRequest{QueryBy: &contentV1.GetPostRequest_Id{Id: 10}}); err == nil {
+		t.Fatal("expected not found for draft post GetTranslation")
+	}
+	if postCli.translationCalls != 0 {
+		t.Fatalf("downstream post GetTranslation should not be called for draft, got %d", postCli.translationCalls)
+	}
+	// Post: published allowed
+	postCli.post.Status = contentV1.Post_POST_STATUS_PUBLISHED.Enum()
+	tr, err := postSvc.GetTranslation(context.Background(), &contentV1.GetPostRequest{QueryBy: &contentV1.GetPostRequest_Id{Id: 10}})
+	if err != nil || tr.GetTitle() != "secret draft" || postCli.translationCalls != 1 {
+		t.Fatalf("expected published post translation, got %+v err=%v calls=%d", tr, err, postCli.translationCalls)
+	}
+
+	// Page: nil req rejected
+	pageCli := &fakeSeoPageClient{
+		page:        &contentV1.Page{Id: trans.Ptr(int64(20)), Status: contentV1.Page_PAGE_STATUS_DRAFT.Enum()},
+		translation: &contentV1.PageTranslation{Title: trans.Ptr("secret page")},
+	}
+	pageSvc := &PageService{log: appTestLogger(), pageServiceClient: pageCli}
+	if _, err := pageSvc.GetTranslation(context.Background(), nil); err == nil {
+		t.Fatal("expected error for nil page GetTranslation req")
+	}
+	// Page: draft must be blocked without invoking downstream GetTranslation
+	if _, err := pageSvc.GetTranslation(context.Background(), &contentV1.GetPageRequest{QueryBy: &contentV1.GetPageRequest_Id{Id: 20}}); err == nil {
+		t.Fatal("expected not found for draft page GetTranslation")
+	}
+	if pageCli.translationCalls != 0 {
+		t.Fatalf("downstream page GetTranslation should not be called for draft, got %d", pageCli.translationCalls)
+	}
+	// Page: published allowed
+	pageCli.page.Status = contentV1.Page_PAGE_STATUS_PUBLISHED.Enum()
+	ptr, err := pageSvc.GetTranslation(context.Background(), &contentV1.GetPageRequest{QueryBy: &contentV1.GetPageRequest_Id{Id: 20}})
+	if err != nil || ptr.GetTitle() != "secret page" || pageCli.translationCalls != 1 {
+		t.Fatalf("expected published page translation, got %+v err=%v calls=%d", ptr, err, pageCli.translationCalls)
 	}
 }

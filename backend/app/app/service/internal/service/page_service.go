@@ -177,5 +177,19 @@ func (s *PageService) Delete(_ context.Context, _ *contentV1.DeletePageRequest) 
 }
 
 func (s *PageService) GetTranslation(ctx context.Context, req *contentV1.GetPageRequest) (*contentV1.PageTranslation, error) {
+	if req == nil {
+		return nil, contentV1.ErrorBadRequest("invalid parameter")
+	}
+	// 公开翻译端点必须校验所属页面已发布（或持有效 preview_token），防止越权读取草稿/私有内容
+	checkReq := &contentV1.GetPageRequest{
+		QueryBy: req.GetQueryBy(),
+		Locale:  req.Locale,
+	}
+	if req.GetId() == 0 && req.GetSlug() != "" {
+		checkReq.QueryBy = &contentV1.GetPageRequest_Slug{Slug: req.GetSlug()}
+	}
+	if _, err := s.Get(ctx, checkReq); err != nil {
+		return nil, err
+	}
 	return s.pageServiceClient.GetTranslation(ctx, req)
 }

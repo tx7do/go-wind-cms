@@ -162,6 +162,17 @@ func (s *PostService) Delete(_ context.Context, _ *contentV1.DeletePostRequest) 
 }
 
 func (s *PostService) GetTranslation(ctx context.Context, req *contentV1.GetPostRequest) (*contentV1.PostTranslation, error) {
+	if req == nil {
+		return nil, contentV1.ErrorBadRequest("invalid parameter")
+	}
+	// 公开翻译端点必须校验所属文章已发布（或持有效 preview_token），防止越权读取草稿/私有内容
+	checkReq := &contentV1.GetPostRequest{
+		QueryBy: req.GetQueryBy(),
+		Locale:  req.Locale,
+	}
+	if _, err := s.Get(ctx, checkReq); err != nil {
+		return nil, err
+	}
 	return s.postClient.GetTranslation(ctx, req)
 }
 

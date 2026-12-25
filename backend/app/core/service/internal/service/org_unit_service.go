@@ -74,7 +74,7 @@ func (s *OrgUnitService) fetchRelationInfo(
 
 	users, err := s.userRepo.ListUsersByIds(ctx, userIds)
 	if err != nil {
-		log.Errorf("query users err: %v", err)
+		s.log.Errorf("query users err: %v", err)
 		return err
 	}
 
