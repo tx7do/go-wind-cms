@@ -18,6 +18,10 @@ const PlainTextEditor: React.FC<PlainTextEditorProps> = ({
   onReady,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   const editorHeight = typeof height === 'number' ? `${height}px` : height;
 
@@ -29,7 +33,7 @@ const PlainTextEditor: React.FC<PlainTextEditorProps> = ({
   );
 
   useEffect(() => {
-    onReady?.();
+    onReadyRef.current?.();
   }, []);
 
   return (

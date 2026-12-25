@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { MdEditor } from 'md-editor-rt';
+import { MdEditor, type ToolbarNames } from 'md-editor-rt';
 import 'md-editor-rt/lib/style.css';
 import './markdown-editor.css';
 
@@ -13,7 +13,7 @@ export interface MarkdownEditorProps {
   height?: number | string;
   disabled?: boolean;
   placeholder?: string;
-  options?: Record<string, any>;
+  options?: Record<string, unknown>;
   enableExport?: boolean;
   uploadImage?: (
     file: File,
@@ -34,10 +34,13 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   onChange,
   onReady,
 }) => {
-  const [localValue, setLocalValue] = useState(value);
   const [isDark, setIsDark] = useState(isDarkMode());
   const wrapperRef = useRef<HTMLDivElement>(null);
   const resizeObserverRef = useRef<ResizeObserver | null>(null);
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   const theme = useMemo(() => (isDark ? 'dark' : 'light'), [isDark]);
 
@@ -93,7 +96,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         base.splice(saveIndex + 1, 0, 'exportPdf', 'exportHtml', '-');
       }
     }
-    return base as any[];
+    return base as ToolbarNames[];
   }, [enableExport]);
 
   const editorProps = useMemo(
@@ -110,7 +113,6 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
 
   const handleChange = useCallback(
     (val: string) => {
-      setLocalValue(val);
       onChange?.(val);
     },
     [onChange],
@@ -151,13 +153,6 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     URL.revokeObjectURL(url);
   }, []);
 
-  // Sync external value
-  useEffect(() => {
-    if (value !== localValue) {
-      setLocalValue(value);
-    }
-  }, [value]);
-
   // Dark mode tracking
   useEffect(() => {
     const checkDark = () => setIsDark(isDarkMode());
@@ -173,7 +168,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
 
   // Resize observer
   useEffect(() => {
-    onReady?.();
+    onReadyRef.current?.();
     if (wrapperRef.current) {
       resizeObserverRef.current = new ResizeObserver(() => {
         // Editor will auto-resize due to automaticLayout
@@ -196,7 +191,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   return (
     <div ref={wrapperRef} className="md-editor-wrapper" style={wrapperStyle}>
       <MdEditor
-        value={localValue}
+        value={value}
         onChange={handleChange}
         theme={theme}
         // 代码高亮主题由 md-editor-rt 运行时加载，暗色用深色主题

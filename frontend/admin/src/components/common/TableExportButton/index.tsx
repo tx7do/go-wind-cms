@@ -22,10 +22,17 @@ export interface TableExportServerExport {
   buildQuery: () => PaginationQuery
 }
 
+export interface ExportColumnLike {
+  dataIndex?: unknown;
+  title?: unknown;
+  hideInTable?: boolean;
+  valueType?: unknown;
+}
+
 export interface TableExportButtonProps {
-  fetcher: (query: PaginationQuery) => Promise<{ items?: any[]; total?: string | number }>;
+  fetcher: (query: PaginationQuery) => Promise<{ items?: Record<string, unknown>[]; total?: string | number }>;
   /** ProColumns[]（或 {title, dataIndex}[]），自动过滤出可导出列 */
-  columns: any[];
+  columns: ExportColumnLike[];
   filename?: string;
   maxRows?: number;
   /**
@@ -33,7 +40,7 @@ export interface TableExportButtonProps {
    * 导出走本组件自己的聚合查询、不经过表格 request，页面在闭包里塞的隐式过滤
    * 这里感知不到；不传会把隐私过滤一起丢掉，导出范围越权扩大。
    */
-  params?: Record<string, any>;
+  params?: Record<string, unknown>;
   /** 可选：服务端全量导出锚点与查询构造（不提供则菜单不含该项） */
   serverExport?: TableExportServerExport;
 }
@@ -54,10 +61,10 @@ export default function TableExportButton({
     () =>
       (columns || [])
         .filter(
-          (c: any) =>
-            c.dataIndex && !c.hideInTable && c.valueType !== 'option',
+          (c: ExportColumnLike) =>
+            Boolean(c.dataIndex) && !c.hideInTable && c.valueType !== 'option',
         )
-        .map((c: any) => ({
+        .map((c: ExportColumnLike) => ({
           key: String(c.dataIndex),
           title:
             typeof c.title === 'string' ? c.title : String(c.dataIndex),
@@ -73,8 +80,9 @@ export default function TableExportButton({
         format,
       );
       message.success(t('export.success', { count }));
-    } catch (err: any) {
-      message.error(`${t('export.failed')}：${err?.message ?? ''}`);
+    } catch (err: unknown) {
+      console.error('client export failed:', err);
+      message.error(`${t('export.failed')}：${err instanceof Error ? err.message : ''}`);
     } finally {
       setExporting(false);
     }
@@ -85,8 +93,9 @@ export default function TableExportButton({
     try {
       await serverExportFile(serverExport!.url, serverExport!.buildQuery());
       message.success(t('export.serverSuccess'));
-    } catch (err: any) {
-      message.error(`${t('export.serverFailed')}：${err?.message ?? ''}`);
+    } catch (err: unknown) {
+      console.error('server export failed:', err);
+      message.error(`${t('export.serverFailed')}：${err instanceof Error ? err.message : ''}`);
     } finally {
       setExporting(false);
     }

@@ -344,7 +344,7 @@ const MenuManagement = () => {
               const response = await fetchListMenus(query);
               const items = filterMenusByTitle(
                 (response.items || []) as Menu[],
-                params.menuName,
+                typeof params.menuName === 'string' ? params.menuName : undefined,
                 translateMenuTitle,
               );
               const treeData = buildMenuTree(items);

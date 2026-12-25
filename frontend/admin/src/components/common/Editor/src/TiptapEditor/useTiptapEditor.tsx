@@ -1,3 +1,4 @@
+import type { Editor } from '@tiptap/core';
 import type { Level } from '@tiptap/extension-heading';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Modal } from 'antd';
@@ -22,7 +23,7 @@ interface UseTiptapEditorProps {
     onProgress?: (percent: number) => void,
   ) => Promise<string>;
   onChange?: (value: string) => void;
-  onReady?: (editor: any) => void;
+  onReady?: (editor: Editor) => void;
 }
 
 export const useTiptapEditor = ({
@@ -136,10 +137,10 @@ export const useTiptapEditor = ({
           return true;
         },
       },
-      onCreate: ({ editor: e }: { editor: any }) => {
+      onCreate: ({ editor: e }: { editor: Editor }) => {
         onReady?.(e);
       },
-      onUpdate: ({ editor: e }: { editor: any }) => {
+      onUpdate: ({ editor: e }: { editor: Editor }) => {
         if (isInternalUpdate.current) {
           isInternalUpdate.current = false;
           return;
@@ -149,11 +150,11 @@ export const useTiptapEditor = ({
         onChange?.(html);
       },
     }),
-    [value, disabled, onReady, onChange, uploadImage, uploadAndInsertImages],
+    [value, disabled, onReady, onChange, uploadAndInsertImages],
   );
 
   // Sync external value
-  const syncValue = useCallback((editor: any, newValue: string) => {
+  const syncValue = useCallback((editor: Editor | null, newValue: string) => {
     if (editor && newValue !== contentRef.current) {
       isInternalUpdate.current = true;
       editor.commands.setContent(newValue);
@@ -163,7 +164,7 @@ export const useTiptapEditor = ({
 
   // Toolbar actions
   const createToolbarActions = useCallback(
-    (editor: any) => ({
+    (editor: Editor | null) => ({
       toggleBold: () => editor?.chain().focus().toggleBold().run(),
       toggleItalic: () => editor?.chain().focus().toggleItalic().run(),
       toggleStrike: () => editor?.chain().focus().toggleStrike().run(),
@@ -249,7 +250,7 @@ export const useTiptapEditor = ({
 
   // Image upload handler
   const handleImageUpload = useCallback(
-    async (event: React.ChangeEvent<HTMLInputElement>, editor: any) => {
+    async (event: React.ChangeEvent<HTMLInputElement>, editor: Editor | null) => {
       const file = event.target.files?.[0];
       if (!file) return;
       // 外部注入 uploadImage 优先；未注入时走内置文件上传（publicUrl）
@@ -272,7 +273,7 @@ export const useTiptapEditor = ({
 
   // Markdown import handler
   const handleMarkdownImport = useCallback(
-    async (event: React.ChangeEvent<HTMLInputElement>, editor: any) => {
+    async (event: React.ChangeEvent<HTMLInputElement>, editor: Editor | null) => {
       const file = event.target.files?.[0];
       if (!file) return;
       try {
@@ -292,7 +293,7 @@ export const useTiptapEditor = ({
 
   // Modal handlers
   const handleLinkOk = useCallback(
-    (editor: any) => {
+    (editor: Editor | null) => {
       const url = linkUrl.trim();
       if (url && editor) {
         editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
@@ -304,7 +305,7 @@ export const useTiptapEditor = ({
   );
 
   const handleCodeBlockOk = useCallback(
-    (editor: any) => {
+    (editor: Editor | null) => {
       const code = codeBlockContent.trim();
       if (code && editor) {
         editor
@@ -324,10 +325,13 @@ export const useTiptapEditor = ({
   );
 
   const handleVideoOk = useCallback(
-    (editor: any) => {
+    (editor: Editor | null) => {
       const url = videoUrl.trim();
       if (url && editor) {
-        (editor.chain().focus() as any).setVideo({ src: url, width: videoWidth }).run();
+        const chain = editor.chain().focus() as unknown as {
+          setVideo: (attrs: { src: string; width: string }) => { run: () => boolean };
+        };
+        chain.setVideo({ src: url, width: videoWidth }).run();
       }
       setVideoModalVisible(false);
     },
@@ -335,10 +339,19 @@ export const useTiptapEditor = ({
   );
 
   const handleIframeOk = useCallback(
-    (editor: any) => {
+    (editor: Editor | null) => {
       const url = iframeUrl.trim();
       if (url && editor) {
-        (editor.chain().focus() as any)
+        const chain = editor.chain().focus() as unknown as {
+          setIframe: (attrs: {
+            src: string;
+            width: string;
+            height: string;
+            title?: string;
+            allowfullscreen: boolean;
+          }) => { run: () => boolean };
+        };
+        chain
           .setIframe({
             src: url,
             width: iframeWidth,
@@ -354,7 +367,7 @@ export const useTiptapEditor = ({
   );
 
   // Status info
-  const getStatusInfo = useCallback((editor: any) => {
+  const getStatusInfo = useCallback((editor: Editor | null) => {
     if (!editor) return { chars: 0, words: 0, cursor: '0:0' };
     const text = editor.getText();
     const chars = text.length;
@@ -364,7 +377,7 @@ export const useTiptapEditor = ({
     let col = 1;
     let line = 1;
     let pos = 1;
-    doc.descendants((node: any) => {
+    doc.descendants((node: { isText?: boolean; text?: string }) => {
       if (node.isText) {
         const t = node.text || '';
         for (const ch of t) {

@@ -54,12 +54,7 @@ export const ThemeLoading = ({
         };
     }, [defaultTheme, themeOverride]);
 
-    // 自动隐藏逻辑
-    if (autoHide && progress === 100 && status === 'loading') {
-        return null;
-    }
-
-    // 状态对应的图标/颜色
+    // 状态对应的图标/颜色（必须在任何提前返回前调用 Hook）
     const statusConfig = useMemo(() => {
         switch (status) {
             case 'success':
@@ -90,6 +85,11 @@ export const ThemeLoading = ({
                 };
         }
     }, [status, themeConfig.token, text, t]);
+
+    // 自动隐藏逻辑
+    if (autoHide && progress === 100 && status === 'loading') {
+        return null;
+    }
 
     const content = (
         <ConfigProvider theme={themeConfig}>

@@ -1,3 +1,4 @@
+import type { Editor } from '@tiptap/core';
 import Color from '@tiptap/extension-color';
 import Highlight from '@tiptap/extension-highlight';
 import HorizontalRule from '@tiptap/extension-horizontal-rule';
@@ -105,13 +106,13 @@ export interface TiptapEditorProps {
   height?: number | string;
   disabled?: boolean;
   placeholder?: string;
-  config?: Record<string, any>;
+  config?: Record<string, unknown>;
   showToolbar?: boolean;
   showStatusBar?: boolean;
   uploadImage?: (file: File) => Promise<string>;
   fullHeight?: boolean;
   onChange?: (value: string) => void;
-  onReady?: (editor: any) => void;
+  onReady?: (editor: Editor) => void;
   /** 传入即启用实时协同：多编辑者无冲突合并 + 在线光标；保存仍走页面显式保存 */
   collaboration?: CollaborationOptions | null;
   /** 在线协作者变化（协同启用时回调） */
@@ -364,7 +365,7 @@ const TiptapEditor: React.FC<TiptapEditorProps> = ({
 
   // Toolbar actions
   const isActive = useCallback(
-    (name: string, options?: any) => {
+    (name: string, options?: Record<string, unknown>) => {
       return editor?.isActive(name, options) || false;
     },
     [editor],

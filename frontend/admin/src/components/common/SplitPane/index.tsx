@@ -31,9 +31,7 @@ export interface SplitPanePanelProps {
  * 栏位描述：宽屏时原样交给 antd Splitter.Panel，堆叠时只取 children。
  * 自身不渲染任何东西，装配错误由 SplitPane 抛出。
  */
-function SplitPanePanel(_props: SplitPanePanelProps) {
-  return null;
-}
+const SplitPanePanel: React.FC<SplitPanePanelProps> = () => null;
 
 export interface SplitPaneProps {
   children: ReactNode;

@@ -34,11 +34,11 @@ export interface TableActionConfirm {
   okLoading?: boolean;
 }
 
-export interface TableAction {
+export interface TableAction<T = unknown> {
   key: string;
   label: ReactNode;
   icon?: ReactNode;
-  onClick: (record: any) => void;
+  onClick: (record: T) => void;
   danger?: boolean;
   success?: boolean;
   confirm?: TableActionConfirm;
@@ -49,14 +49,14 @@ export interface TableAction {
   loading?: boolean;
 }
 
-interface TableActionsProps {
-  record: any;
-  actions: TableAction[];
+interface TableActionsProps<T = unknown> {
+  record: T;
+  actions: TableAction<T>[];
   /** 行内最多按钮数，超出收「更多」；默认 3（§4 定式值） */
   maxInline?: number;
 }
 
-export default function TableActions({ record, actions, maxInline = 3 }: TableActionsProps) {
+export default function TableActions<T = unknown>({ record, actions, maxInline = 3 }: TableActionsProps<T>) {
   const { t } = useTranslation('common');
   const { modal } = App.useApp();
 
@@ -64,9 +64,9 @@ export default function TableActions({ record, actions, maxInline = 3 }: TableAc
   const inline = visible.slice(0, maxInline);
   const overflow = visible.slice(maxInline);
 
-  const runItem = (item: TableAction) => item.onClick(record);
+  const runItem = (item: TableAction<T>) => item.onClick(record);
 
-  const confirmInMenu = (item: TableAction) =>
+  const confirmInMenu = (item: TableAction<T>) =>
     modal.confirm({
       title: item.confirm?.title,
       content: item.confirm?.description,
@@ -78,7 +78,7 @@ export default function TableActions({ record, actions, maxInline = 3 }: TableAc
       onOk: () => runItem(item),
     });
 
-  const renderButton = (item: TableAction, onClick?: MouseEventHandler) => (
+  const renderButton = (item: TableAction<T>, onClick?: MouseEventHandler) => (
     <Button
       type="link"
       size="small"

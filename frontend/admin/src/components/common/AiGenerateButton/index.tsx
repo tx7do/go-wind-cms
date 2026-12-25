@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button, Input, Popover, App } from 'antd';
 import { ThunderboltOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
@@ -39,10 +39,13 @@ export default function AiGenerateButton({
   const [topic, setTopic] = useState(defaultTopic ?? '');
   const [open, setOpen] = useState(false);
 
-  // defaultTopic 随源字段（如标题）变化时，若用户未手动输入过则跟随
-  useEffect(() => {
-    if (defaultTopic) setTopic(defaultTopic);
-  }, [defaultTopic]);
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    // 打开面板时若用户未输入过，预填最新 defaultTopic
+    if (nextOpen && !topic && defaultTopic) {
+      setTopic(defaultTopic);
+    }
+  };
 
   const generateMutation = useGenerateContent();
 
@@ -68,7 +71,7 @@ export default function AiGenerateButton({
   return (
     <Popover
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
       trigger="click"
       placement="bottomRight"
       content={

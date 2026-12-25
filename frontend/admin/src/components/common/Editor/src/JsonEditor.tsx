@@ -33,9 +33,11 @@ const JsonEditor: React.FC<JsonEditorProps> = ({
   const { mode = 'text', search = true } = propOptions || {};
 
   const [parseError, setParseError] = useState('');
-  const [jsonData, setJsonData] = useState<any>(null);
-  const localValueRef = useRef(value);
   const containerRef = useRef<HTMLDivElement>(null);
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   // Calculate editor height
   const editorHeight = useMemo(() => {
@@ -56,92 +58,37 @@ const JsonEditor: React.FC<JsonEditorProps> = ({
     return `${Math.max(baseHeight - 40, 200)}px`;
   }, [height]);
 
-  // Validate and format JSON
-  const validateAndFormat = useCallback(
+  // Validate JSON text and update parseError / onError
+  const validateJson = useCallback(
     (val: string) => {
       try {
         if (!val?.trim()) {
           setParseError('');
-          return { parsed: null, formatted: '' };
+          return;
         }
-        const parsed = JSON.parse(String(val));
-        const formatted = JSON.stringify(parsed, null, 2);
+        JSON.parse(String(val));
         setParseError('');
-        return { parsed, formatted };
       } catch (error) {
         const err = error as Error;
         setParseError(i18next.t('editor:jsonParseError', { error: err.message || i18next.t('editor:unknownError') }));
         onError?.(err);
-        return { parsed: null, formatted: val };
       }
     },
     [onError],
   );
 
-  // Initialize data
-  useEffect(() => {
-    const { parsed } = validateAndFormat(value);
-    localValueRef.current = value;
-    if (parsed !== null && typeof parsed === 'object') {
-      setJsonData(parsed);
-    } else if (parsed === null) {
-      setJsonData({});
-    } else {
-      setJsonData({ value: parsed });
-    }
-  }, []);
-
-  // Watch for external value changes
-  useEffect(() => {
-    if (value !== localValueRef.current) {
-      const { parsed } = validateAndFormat(value);
-      localValueRef.current = value;
-      try {
-        setJsonData(parsed || JSON.parse(placeholder));
-      } catch {
-        setJsonData({});
-      }
-    }
-  }, [value, placeholder, validateAndFormat]);
-
   // Handle editor content change
   const handleEditorChange = useCallback(
-    (newValue: any) => {
-      if (typeof newValue === 'string') {
-        localValueRef.current = newValue;
-        onChange?.(newValue);
-        const { parsed } = validateAndFormat(newValue);
-        if (parsed !== null && typeof parsed === 'object') {
-          setJsonData(parsed);
-        }
-        return;
-      }
-      if (Array.isArray(newValue) || (newValue !== null && typeof newValue === 'object')) {
-        try {
-          const serialized = JSON.stringify(newValue, null, 2);
-          if (serialized !== localValueRef.current) {
-            localValueRef.current = serialized;
-            onChange?.(serialized);
-          }
-          setJsonData(newValue);
-          setParseError('');
-        } catch (error) {
-          const err = error as Error;
-          setParseError(
-            i18next.t('editor:jsonSerializeError', {
-              error: err.message || i18next.t('editor:unknownError'),
-            }),
-          );
-          onError?.(err);
-        }
-      }
+    (newValue: string) => {
+      onChange?.(newValue);
+      validateJson(newValue);
     },
-    [onChange, onError, validateAndFormat],
+    [onChange, validateJson],
   );
 
   // Ready event
   useEffect(() => {
-    onReady?.();
+    onReadyRef.current?.();
   }, []);
 
   return (
@@ -154,7 +101,8 @@ const JsonEditor: React.FC<JsonEditorProps> = ({
       >
         {/* json-editor-vue will be rendered here via imperative approach below */}
         <JsonJsonEditorFallback
-          jsonData={jsonData}
+          value={value}
+          placeholder={placeholder}
           mode={mode}
           disabled={disabled}
           search={search}
@@ -171,40 +119,21 @@ const JsonEditor: React.FC<JsonEditorProps> = ({
  * consider using @monaco-editor/react or a dedicated React JSON editor.
  */
 const JsonJsonEditorFallback: React.FC<{
-  jsonData: any;
+  value: string;
+  placeholder?: string;
   mode: string;
   disabled: boolean;
   search: boolean;
-  onChange: (value: any) => void;
-}> = ({ jsonData, disabled, onChange }) => {
-  const [text, setText] = useState(() => {
-    try {
-      return jsonData ? JSON.stringify(jsonData, null, 2) : '';
-    } catch {
-      return '';
-    }
-  });
-
-  useEffect(() => {
-    try {
-      const newText = jsonData ? JSON.stringify(jsonData, null, 2) : '';
-      if (newText !== text) {
-        setText(newText);
-      }
-    } catch {
-      /* ignore */
-    }
-  }, [jsonData]);
-
+  onChange: (value: string) => void;
+}> = ({ value, placeholder, disabled, onChange }) => {
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const val = e.target.value;
-    setText(val);
-    onChange(val);
+    onChange(e.target.value);
   };
 
   return (
     <textarea
-      value={text}
+      value={value}
+      placeholder={placeholder}
       disabled={disabled}
       onChange={handleChange}
       style={{

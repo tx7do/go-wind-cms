@@ -91,14 +91,14 @@ export const CustomCodeBlockLowlight = CodeBlockLowlight.extend({
       return {
         dom,
         contentDOM,
-        update: (updatedNode: any) => {
+        update: (updatedNode: { type: unknown; attrs: { language?: string } }) => {
           if (updatedNode.type !== node.type) {
             return false;
           }
           if (updatedNode.attrs.language !== node.attrs.language) {
-            select.value = updatedNode.attrs.language;
-            dom.dataset.language = updatedNode.attrs.language;
-            dom.className = `language-${updatedNode.attrs.language}`;
+            select.value = updatedNode.attrs.language ?? '';
+            dom.dataset.language = updatedNode.attrs.language ?? '';
+            dom.className = `language-${updatedNode.attrs.language ?? ''}`;
           }
           return true;
         },

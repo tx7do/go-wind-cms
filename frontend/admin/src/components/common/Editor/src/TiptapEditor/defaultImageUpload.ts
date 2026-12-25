@@ -21,7 +21,7 @@ export async function defaultImageUpload(
         onProgress(total > 0 ? Math.floor(((progressEvent.loaded ?? 0) / total) * 100) : -1);
       },
     },
-  )) as any;
+  )) as { publicUrl?: string } | undefined;
   return resp?.publicUrl || '';
 }
 

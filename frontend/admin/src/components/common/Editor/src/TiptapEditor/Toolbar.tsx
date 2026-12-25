@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react';
+import type { Editor } from '@tiptap/core';
 import { useTranslation } from 'react-i18next';
+import type { useTiptapEditor } from './useTiptapEditor';
+
+type ToolbarActions = ReturnType<ReturnType<typeof useTiptapEditor>['createToolbarActions']>;
 
 interface ToolbarProps {
-  editor: any;
-  isActive: (name: string, options?: any) => boolean;
-  actions: any;
+  editor: Editor | null;
+  isActive: (name: string, options?: Record<string, unknown>) => boolean;
+  actions: ToolbarActions;
   isFullscreen?: boolean;
   /** 工具栏右侧扩展槽（margin-left:auto 顶到最右） */
   toolbarExtra?: ReactNode;

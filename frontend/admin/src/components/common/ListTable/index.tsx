@@ -43,8 +43,8 @@ interface ResizeState {
 }
 
 type ListTableProps<
-  RecordType extends Record<string, any>,
-  Params extends Record<string, any> = Record<string, any>,
+  RecordType extends object,
+  Params extends Record<string, unknown> = Record<string, unknown>,
 > = ProTableProps<RecordType, Params>;
 
 type LoadPhase = 'initial' | 'ready' | 'failed';
@@ -63,8 +63,8 @@ type LoadPhase = 'initial' | 'ready' | 'failed';
  * 页面把 `<ProTable>` 换成 `<ListTable>` 即可，request / columns / actionRef 用法不变。
  */
 export function ListTable<
-  RecordType extends Record<string, any>,
-  Params extends Record<string, any> = Record<string, any>,
+  RecordType extends object,
+  Params extends Record<string, unknown> = Record<string, unknown>,
 >(props: ListTableProps<RecordType, Params> & { striped?: boolean }) {
   const {
     request,
@@ -299,7 +299,9 @@ export function ListTable<
   // 页面传进来的 request 是内联箭头函数（每次渲染都是新引用）。走 ref 取值，给 ProTable 的
   // request 才能保持恒定引用，否则包装层自己会变成重新取数的原因。
   const requestRef = useRef(request);
-  requestRef.current = request;
+  useEffect(() => {
+    requestRef.current = request;
+  }, [request]);
 
   // ProTable 只接受一个 actionRef：这里收下它，再把同一个 action 对象转交给页面的 ref。
   // 子组件 effect 先于父组件 effect 运行，所以本页的 actionRef 在页面首次 reload 前就已就位。
@@ -309,7 +311,8 @@ export function ListTable<
       actionRef(ownActionRef.current);
       return;
     }
-    (actionRef as MutableRefObject<ActionType | undefined>).current = ownActionRef.current;
+    // 转发契约：必须把 ProTable 的 ActionType 写入调用方传入的 ref 对象
+    Reflect.set(actionRef as MutableRefObject<ActionType | undefined>, 'current', ownActionRef.current);
   });
 
   // 斑马纹：默认开启，对齐 ele/vben 共享表格的 stripe 默认值（值表见 docs/design-language.md §4 表格条）。

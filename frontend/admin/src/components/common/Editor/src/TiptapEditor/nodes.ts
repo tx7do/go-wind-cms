@@ -1,4 +1,4 @@
-import { mergeAttributes, Node } from '@tiptap/core';
+import { mergeAttributes, Node, type CommandProps, type RawCommands } from '@tiptap/core';
 
 // Custom Video extension
 export const CustomVideo = Node.create({
@@ -22,7 +22,7 @@ export const CustomVideo = Node.create({
   parseHTML() {
     return [{ tag: 'video' }];
   },
-  renderHTML({ HTMLAttributes }: { HTMLAttributes: Record<string, any> }) {
+  renderHTML({ HTMLAttributes }: { HTMLAttributes: Record<string, unknown> }) {
     return [
       'video',
       mergeAttributes(HTMLAttributes, {
@@ -35,9 +35,9 @@ export const CustomVideo = Node.create({
     return {
       setVideo:
         (options: { height?: string; src: string; width?: string }) =>
-        ({ commands }: { commands: any }) =>
+        ({ commands }: CommandProps) =>
           commands.insertContent({ type: this.name, attrs: options }),
-    } as any;
+    } as Partial<RawCommands>;
   },
 });
 
@@ -68,7 +68,7 @@ export const CustomIframe = Node.create({
   parseHTML() {
     return [{ tag: 'iframe' }];
   },
-  renderHTML({ HTMLAttributes }: { HTMLAttributes: Record<string, any> }) {
+  renderHTML({ HTMLAttributes }: { HTMLAttributes: Record<string, unknown> }) {
     return [
       'iframe',
       mergeAttributes(HTMLAttributes, {
@@ -87,8 +87,8 @@ export const CustomIframe = Node.create({
           title?: string;
           width?: string;
         }) =>
-        ({ commands }: { commands: any }) =>
+        ({ commands }: CommandProps) =>
           commands.insertContent({ type: this.name, attrs: options }),
-    } as any;
+    } as Partial<RawCommands>;
   },
 });

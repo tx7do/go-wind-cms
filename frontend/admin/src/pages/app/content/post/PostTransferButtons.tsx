@@ -141,7 +141,7 @@ export default function PostTransferButtons({ onChanged }: PostTransferButtonsPr
   };
 
   /** Excel 行 → create 请求体：分类/标签逗号分隔解析，翻译挂当前语言，状态强制 DRAFT */
-  const createFromXlsxRow = async (values: Record<string, string>) => {
+  const createFromXlsxRow = async (values: Record<string, unknown>) => {
     const lang = i18n.language || 'zh-CN';
     const toIds = (v: unknown): number[] | undefined => {
       const ids = String(v ?? '')
@@ -150,17 +150,18 @@ export default function PostTransferButtons({ onChanged }: PostTransferButtonsPr
         .filter((n) => Number.isInteger(n) && n > 0);
       return ids.length > 0 ? ids : undefined;
     };
+    const asStr = (v: unknown): string => (v == null ? '' : String(v));
     return createMutation.mutateAsync({
-      editorType: values.editorType || 'EDITOR_TYPE_MARKDOWN',
+      editorType: asStr(values.editorType) || 'EDITOR_TYPE_MARKDOWN',
       status: 'POST_STATUS_DRAFT',
       categoryIds: toIds(values.categoryIds),
       tagIds: toIds(values.tagIds),
       translations: [
         {
           languageCode: lang,
-          title: values.title,
-          summary: values.summary || '',
-          content: values.content || '',
+          title: asStr(values.title),
+          summary: asStr(values.summary),
+          content: asStr(values.content),
         },
       ],
     });

@@ -7,7 +7,7 @@ import tsWorker from 'monaco-editor/esm/vs/language/typescript/ts.worker?worker'
 
 // 初始化 Monaco Editor Workers
 export function initMonacoWorkers() {
-  (window as any).MonacoEnvironment = {
+  (window as Window & { MonacoEnvironment?: unknown }).MonacoEnvironment = {
     getWorker(_moduleId: string, label: string) {
       if (label === 'json') {
         // eslint-disable-next-line new-cap
