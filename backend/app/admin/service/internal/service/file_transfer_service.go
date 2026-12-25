@@ -57,6 +57,19 @@ func NewFileTransferService(
 	}
 }
 
+func sanitizeUploadDir(raw string) string {
+	raw = strings.ReplaceAll(strings.TrimSpace(raw), "\\", "/")
+	var parts []string
+	for _, seg := range strings.Split(raw, "/") {
+		seg = strings.TrimSpace(seg)
+		if seg == "" || seg == "." || seg == ".." {
+			continue
+		}
+		parts = append(parts, seg)
+	}
+	return strings.Join(parts, "/")
+}
+
 func parseKey(key string) (folder, filename, ext string) {
 	if key == "" {
 		return "", "", ""
@@ -173,25 +186,23 @@ func (s *FileTransferService) directUploadFile(ctx context.Context, req *storage
 		}
 	}
 
-	if req.StorageObject.BucketName == nil {
-		req.StorageObject.BucketName = trans.Ptr(oss.ContentTypeToBucketName(req.GetMime()))
-	}
-
-	if req.StorageObject.ObjectName == nil {
-		req.StorageObject.ObjectName = trans.Ptr(
-			oss.EnsureObjectName(
-				req.GetStorageObject().GetFileDirectory(),
-				req.GetSourceFileName(),
-				req.GetMime(),
-				oss.GenerateFileNameTypeUUID,
-			),
-		)
-	}
+	// 强制由服务端按 MIME 推导目标桶、按 UUID 生成对象键，禁止调用方指定桶名
+	//（如 backups 备份桶）或任意 ObjectName 覆盖他人对象。
+	bucketName := oss.ContentTypeToBucketName(req.GetMime())
+	safeDir := sanitizeUploadDir(req.GetStorageObject().GetFileDirectory())
+	objectName := oss.EnsureObjectName(
+		safeDir,
+		req.GetSourceFileName(),
+		req.GetMime(),
+		oss.GenerateFileNameTypeUUID,
+	)
+	req.StorageObject.BucketName = trans.Ptr(bucketName)
+	req.StorageObject.ObjectName = trans.Ptr(objectName)
 
 	info, _, downloadUrl, err := s.mc.UploadFile(
 		ctx,
-		req.GetStorageObject().GetBucketName(),
-		req.GetStorageObject().GetObjectName(),
+		bucketName,
+		objectName,
 		req.GetMime(),
 		reader, objectSize,
 	)
