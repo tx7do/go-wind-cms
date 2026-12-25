@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"crypto/subtle"
 	"fmt"
 	"net/http"
 	"os"
@@ -112,9 +113,14 @@ func NewMcpServer(
 // mcpTokenCtxKey Authorization 头的 ctx 注入键。
 type mcpTokenCtxKey struct{}
 
-// authorizeMcp 校验 MCP 调用者的 Bearer Token（与启动时 MCP_TOKEN 比对）。
+// authorizeMcp 校验 MCP 调用者的 Bearer Token（常量时间比对，防时序侧信道）。
 func authorizeMcp(ctx context.Context, token string) error {
-	if v, ok := ctx.Value(mcpTokenCtxKey{}).(string); ok && v == "Bearer "+token {
+	if token == "" {
+		return fmt.Errorf("unauthorized: missing or invalid bearer token")
+	}
+	expected := "Bearer " + token
+	if v, ok := ctx.Value(mcpTokenCtxKey{}).(string); ok &&
+		subtle.ConstantTimeCompare([]byte(v), []byte(expected)) == 1 {
 		return nil
 	}
 	return fmt.Errorf("unauthorized: missing or invalid bearer token")
