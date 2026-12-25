@@ -24,7 +24,7 @@ export class PaginationQuery {
    */
   private static removeNullUndefined<T extends Record<string, unknown>>(obj: T): Partial<T> {
     return Object.fromEntries(
-      Object.entries(obj).filter(([_, v]) => v !== null && v !== undefined && v !== ''),
+      Object.entries(obj).filter(([, v]) => v !== null && v !== undefined && v !== ''),
     ) as Partial<T>;
   }
 
@@ -110,8 +110,10 @@ export class PaginationQuery {
     );
 
     if (needCleanTenant) {
-      // 删除租户相关字段 tenant_id 和 tenantId
-      const { tenant_id, tenantId, ...rest } = fuzzy as Record<string, unknown>;
+      // 删除租户相关字段（含带操作符后缀的 tenant_id__* / tenantId__*）
+      const rest = Object.fromEntries(
+        Object.entries(fuzzy).filter(([k]) => !/^(tenant_id|tenantId)(__|$)/.test(k)),
+      );
 
       // 过滤掉空对象
       if (Object.keys(rest).length === 0) {

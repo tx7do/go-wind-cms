@@ -145,7 +145,7 @@ class RequestClient {
     this.addRequestInterceptor({
       fulfilled: (config) => {
         const requestId = config.headers['X-Request-ID'] || defaultIdGenerator();
-        (config as any)._requestId = requestId;
+        (config as AxiosRequestConfig & { _requestId?: string })._requestId = requestId;
         config.headers['X-Request-ID'] = requestId;
         config.headers['X-Requested-With'] = 'XMLHttpRequest';
         return config as never;
@@ -277,12 +277,11 @@ class RequestClient {
       // 用翻译后的文案覆盖抛出对象的 message，使所有读取 .message 的调用方
       // 都得到本地化文本，同时保留其余字段（如 code/reason）供业务逻辑判断。
       const msg = this.getErrorMsg(error);
-      // error 为 unknown；用 any 访问 response.data 以兼容拦截器解包后的结构
-      const errAny = error as any;
-      const thrown: unknown =
-        errAny && typeof errAny === 'object' && errAny.response
-          ? (errAny.response.data as unknown)
-          : error;
+      const errObj =
+        error && typeof error === 'object'
+          ? (error as { response?: { data?: unknown } })
+          : undefined;
+      const thrown: unknown = errObj?.response ? errObj.response.data : error;
       try {
         if (thrown && typeof thrown === 'object') {
           (thrown as { message?: string }).message = msg;

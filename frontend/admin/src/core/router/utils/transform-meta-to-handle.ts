@@ -7,12 +7,12 @@ import type { AppRouteObject, RouteMeta } from '../types';
 export function transformMetaToHandle(meta?: RouteMeta): RouteHandle | undefined {
   if (!meta) return undefined;
 
+  const { title, icon, authority, ...rest } = meta;
   return {
-    title: meta.title,
-    icon: typeof meta.icon === 'string' ? meta.icon : undefined,
-    authority: meta.authority,
-    // 展开其他自定义字段（排除已明确指定的字段）
-    ...((({ title, icon, authority, ...rest }) => rest)(meta)),
+    title,
+    icon: typeof icon === 'string' ? icon : undefined,
+    authority,
+    ...rest,
   };
 }
 
