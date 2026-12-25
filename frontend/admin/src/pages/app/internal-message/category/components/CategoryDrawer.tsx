@@ -40,12 +40,13 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({ open, mode, data, onClo
   useEffect(() => {
     if (open && mode === 'edit' && data) {
       setTimeout(() => {
+        const row = data as unknown as Record<string, unknown>;
         formRef.current?.setFieldsValue({
           name: data.name || '',
           code: data.code || '',
-          sortOrder: (data as any).sortOrder ?? 1,
+          sortOrder: row.sortOrder ?? 1,
           isEnabled: data.isEnabled ?? true,
-          remark: (data as any).remark || '',
+          remark: row.remark || '',
         });
       }, 0);
     }
@@ -75,16 +76,16 @@ const CategoryDrawer: React.FC<CategoryDrawerProps> = ({ open, mode, data, onClo
     },
   });
 
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     setConfirmLoading(true);
     try {
       // InternalMessageCategory proto 没有 remark 字段，残留会进 updateMask 触发 500
-      const payload: any = { ...values };
+      const payload = { ...values };
       delete payload.remark;
       if (mode === 'create') {
-        await createMutation.mutateAsync({ data: payload });
+        await createMutation.mutateAsync({ data: payload as Parameters<typeof createMutation.mutateAsync>[0]['data'] });
       } else if (data?.id) {
-        await updateMutation.mutateAsync({ id: data.id, values: payload });
+        await updateMutation.mutateAsync({ id: data.id, values: payload as Parameters<typeof updateMutation.mutateAsync>[0]['values'] });
       }
     } finally {
       setConfirmLoading(false);

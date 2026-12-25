@@ -53,7 +53,7 @@ const ApiAuditLog = () => {
   // 详情抽屉当前行（只读，行数据自足不回源 Get）
   const [detailRecord, setDetailRecord] = useState<ApiAuditLog | null>(null);
   // 最近一次列表查询参数：导出 CSV 时沿用当前搜索/排序条件
-  const latestParamsRef = useRef<Record<string, any>>({});
+  const latestParamsRef = useRef<Record<string, unknown>>({});
   const { message } = App.useApp();
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -198,7 +198,7 @@ const ApiAuditLog = () => {
       width: 180,
       hideInSearch: true,
       render: (_, record) => {
-        const info = record.deviceInfo as any;
+        const info = record.deviceInfo as { osName?: string; browserName?: string } | undefined;
         if (!info) return '-';
         return `${info.osName || ''} ${info.browserName || ''}`.trim() || '-';
       },
@@ -209,7 +209,7 @@ const ApiAuditLog = () => {
       width: 150,
       hideInSearch: true,
       render: (_, record) => {
-        const geo = record.geoLocation as any;
+        const geo = record.geoLocation as { province?: string; city?: string } | undefined;
         if (!geo) return '-';
         return `${geo.province || ''} ${geo.city || ''}`.trim() || '-';
       },
@@ -258,9 +258,9 @@ const ApiAuditLog = () => {
         }),
       );
       message.success(t('exportServerSuccess'));
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('server-side audit export failed', error);
-      message.error(error?.message || t('exportServerFailed'));
+      message.error((error instanceof Error ? error.message : '') || t('exportServerFailed'));
     }
   };
 
@@ -278,8 +278,9 @@ const ApiAuditLog = () => {
         columns: exportColumns,
         params: latestParamsRef.current,
       }, format);
-    } catch (error: any) {
-      message.error(error?.message || 'Export failed');
+    } catch (error: unknown) {
+      console.error('audit export failed', error);
+      message.error((error instanceof Error ? error.message : '') || 'Export failed');
     }
   };
   return (

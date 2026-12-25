@@ -39,15 +39,9 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ open, mode, data, onClose
   const { message } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
-  const [categoryTreeData, setCategoryTreeData] = useState<any[]>([]);
+  const [categoryTreeData, setCategoryTreeData] = useState<Array<{ id: string | number; key: string | number; value: string | number; title: string; label: string }>>([]);
   // 发送范围：控制 targetUserIds 选择框的显隐，抽屉每次打开重置回全员
   const [sendScope, setSendScope] = useState<'ALL' | 'USERS'>('ALL');
-
-  useEffect(() => {
-    if (open) {
-      setSendScope('ALL');
-    }
-  }, [open]);
 
   // 加载分类列表
   useEffect(() => {
@@ -59,16 +53,19 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ open, mode, data, onClose
           const items = res?.items || [];
           // 分类是平级列表，转为 select 选项
           setCategoryTreeData(
-            items.map((c: any) => ({
-              id: c.id,
-              key: c.id,
-              value: c.id,
-              title: c.name || String(c.id),
-              label: c.name || String(c.id),
+            items.map((c: { id?: string | number; name?: string }) => ({
+              id: c.id ?? '',
+              key: c.id ?? '',
+              value: c.id ?? '',
+              title: c.name || String(c.id ?? ''),
+              label: c.name || String(c.id ?? ''),
             })),
           );
         })
-        .catch(() => setCategoryTreeData([]));
+        .catch((error: unknown) => {
+          console.error('fetch message categories failed:', error);
+          setCategoryTreeData([]);
+        });
     }
   }, [open]);
 
@@ -76,12 +73,13 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ open, mode, data, onClose
   useEffect(() => {
     if (open && mode === 'edit' && data) {
       setTimeout(() => {
+        const row = data as unknown as Record<string, unknown>;
         formRef.current?.setFieldsValue({
           status: data.status || 'DRAFT',
-          type: (data as any).type || 'NOTIFICATION',
-          categoryId: (data as any).categoryId || undefined,
+          type: row.type || 'NOTIFICATION',
+          categoryId: row.categoryId || undefined,
           title: data.title || '',
-          content: (data as any).content || '',
+          content: row.content || '',
         });
       }, 0);
     }
@@ -111,17 +109,17 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ open, mode, data, onClose
     },
   });
 
-  const handleSubmit = async (values: any) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     setConfirmLoading(true);
     try {
       if (mode === 'create') {
         // sendScope/targetUserIds 是前端选择发送范围的控制字段，不随报文提交
         const { sendScope: scope, targetUserIds, ...rest } = values;
         await sendMessageMutation.mutateAsync(
-          scope === 'USERS' ? { ...rest, targetUserIds } : { ...rest, targetAll: true },
+          (scope === 'USERS' ? { ...rest, targetUserIds } : { ...rest, targetAll: true }) as Parameters<typeof sendMessageMutation.mutateAsync>[0],
         );
       } else if (data?.id) {
-        await updateMutation.mutateAsync({ id: data.id, values });
+        await updateMutation.mutateAsync({ id: data.id, values: values as Parameters<typeof updateMutation.mutateAsync>[0]['values'] });
       }
     } finally {
       setConfirmLoading(false);
@@ -149,6 +147,9 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ open, mode, data, onClose
         },
         resetButtonProps: { onClick: guardClose },
       }}
+      onOpenChange={(nextOpen) => {
+        if (nextOpen) setSendScope('ALL');
+      }}
       drawerProps={{ destroyOnHidden: true, onClose: guardClose, size: 800 }}
       layout="horizontal"
       labelCol={{ flex: '0 0 120px' }}
@@ -162,8 +163,8 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ open, mode, data, onClose
         rules={[{ required: true, message: t('requiredStatus') }]}
         fieldProps={{
           showSearch: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input: string, option?: { label?: string }) =>
+            String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
         }}
       />
 
@@ -175,8 +176,8 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ open, mode, data, onClose
         rules={[{ required: true, message: t('requiredType') }]}
         fieldProps={{
           showSearch: true,
-          filterOption: (input: string, option: any) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+          filterOption: (input: string, option?: { label?: string }) =>
+            String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
         }}
       />
 
@@ -204,16 +205,16 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ open, mode, data, onClose
               mode="multiple"
               request={async () => {
                 const res = await fetchListUsers(new PaginationQuery({}));
-                return (res?.items || []).map((u: any) => ({
-                  label: u.nickname ? `${u.nickname}(${u.username})` : u.username,
+                return (res?.items || []).map((u: { id?: string | number; nickname?: string; username?: string }) => ({
+                  label: u.nickname ? `${u.nickname}(${u.username ?? ''})` : (u.username ?? ''),
                   value: u.id,
                 }));
               }}
               rules={[{ required: true, message: t('requiredTargetUsers') }]}
               fieldProps={{
                 showSearch: true,
-                filterOption: (input: string, option: any) =>
-                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+                filterOption: (input: string, option?: { label?: string }) =>
+                  String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
                 optionFilterProp: 'label',
               }}
             />

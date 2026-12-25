@@ -26,7 +26,7 @@ const PermissionAuditLogPage = () => {
   const { t } = useTranslation('permission-audit-log');
   const actionRef = useRef<ActionType>(null);
   // 最近一次列表查询参数：导出 CSV 时沿用当前搜索/排序条件
-  const latestParamsRef = useRef<Record<string, any>>({});
+  const latestParamsRef = useRef<Record<string, unknown>>({});
   const { message } = App.useApp();
   const [detailRecord, setDetailRecord] = useState<PermissionAuditLog | null>(null);
 
@@ -201,9 +201,9 @@ const PermissionAuditLogPage = () => {
         }),
       );
       message.success(t('exportServerSuccess'));
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('server-side audit export failed', error);
-      message.error(error?.message || t('exportServerFailed'));
+      message.error((error instanceof Error ? error.message : '') || t('exportServerFailed'));
     }
   };
 
@@ -221,8 +221,9 @@ const PermissionAuditLogPage = () => {
         columns: exportColumns,
         params: latestParamsRef.current,
       }, format);
-    } catch (error: any) {
-      message.error(error?.message || 'Export failed');
+    } catch (error: unknown) {
+      console.error('audit export failed', error);
+      message.error((error instanceof Error ? error.message : '') || 'Export failed');
     }
   };
 

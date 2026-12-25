@@ -84,7 +84,7 @@ const InternalMessageList = () => {
         options: getTypeOptions(t),
       },
       render: (_, record) => {
-        const type = (record as any).type as keyof typeof typeMap;
+        const type = String((record as unknown as { type?: string }).type ?? '') as keyof typeof typeMap;
         const config = typeMap[type] || { text: type, color: 'default' };
         return <Tag color={config.color}>{config.text}</Tag>;
       },
@@ -143,8 +143,8 @@ const InternalMessageList = () => {
           <ListTable<InternalMessage>
             actionRef={actionRef}
             columns={columns}
-            request={async (params, _sorter, _filter) => {
-              const formValues: Record<string, any> = {};
+            request={async (params) => {
+              const formValues: Record<string, unknown> = {};
               // 过滤搜索参数
               Object.entries(params).forEach(([key, value]) => {
                 if (!['current', 'pageSize'].includes(key) && value !== undefined) {
