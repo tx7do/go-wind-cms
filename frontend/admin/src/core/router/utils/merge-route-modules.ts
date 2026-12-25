@@ -51,7 +51,7 @@ export function mergeRouteModules(
                     if (!route.meta) {
                         route.meta = {} as RouteMeta;
                     }
-                    (route.meta as any).__modulePath = modulePath;
+                    (route.meta as RouteMeta & { __modulePath?: string }).__modulePath = modulePath;
                 });
             }
 

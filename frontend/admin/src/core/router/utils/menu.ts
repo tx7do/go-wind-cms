@@ -3,10 +3,19 @@ import type { AppRouteObject } from '@/core/router/types';
 
 type MenuRoute = AppRouteObject;
 
+interface SortableMenuItem {
+  path?: string;
+  name?: unknown;
+  icon?: unknown;
+  order?: number;
+  children?: SortableMenuItem[];
+  [key: string]: unknown;
+}
+
 /**
  * 递归排序菜单树（按 order 字段）
  */
-const sortMenuTree = (menuList: any[]): any[] => {
+const sortMenuTree = (menuList: SortableMenuItem[]): SortableMenuItem[] => {
   return menuList
     .map((menu) => ({
       ...menu,
@@ -46,7 +55,7 @@ export const transformRoutesToMenu = (
         ? route.path
         : `${parentPath}/${route.path}`.replace(/\/+/g, '/');
 
-      const menuItem: any = {
+      const menuItem: SortableMenuItem = {
         path: fullPath, // 使用完整路径作为 key
         name: route.label || route.meta?.title,
         icon: route.meta?.icon,
@@ -54,7 +63,7 @@ export const transformRoutesToMenu = (
       };
 
       if (route.children) {
-        menuItem.children = transformRoutesToMenu(route.children, permissions, fullPath);
+        menuItem.children = transformRoutesToMenu(route.children, permissions, fullPath) as SortableMenuItem[];
       }
 
       return menuItem;
@@ -62,5 +71,5 @@ export const transformRoutesToMenu = (
     .filter(Boolean);
 
   // 排序菜单树
-  return sortMenuTree(menus);
+  return sortMenuTree(menus) as NonNullable<ProLayoutProps['route']>['routes'];
 };
