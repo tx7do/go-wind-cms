@@ -83,26 +83,29 @@ function SearchPageContent() {
             return () => clearTimeout(clear);
         }
         let cancelled = false;
-        setLoading(true);
-        fetchSearchPosts({query, pageSize: 20})
-            .then((res) => {
-                if (cancelled) return;
-                const data = res as unknown as SearchResponse;
-                setHits(data?.items ?? []);
-                // total 为 uint64，proto3 JSON 下是字符串；计数语义保持 number
-                setTotal(Number(data?.total) || 0);
-            })
-            .catch((err) => {
-                console.error('Search failed:', err);
-                if (cancelled) return;
-                setHits([]);
-                setTotal(0);
-            })
-            .finally(() => {
-                if (!cancelled) setLoading(false);
-            });
+        const timer = setTimeout(() => {
+            setLoading(true);
+            fetchSearchPosts({query, pageSize: 20})
+                .then((res) => {
+                    if (cancelled) return;
+                    const data = res as unknown as SearchResponse;
+                    setHits(data?.items ?? []);
+                    // total 为 uint64，proto3 JSON 下是字符串；计数语义保持 number
+                    setTotal(Number(data?.total) || 0);
+                })
+                .catch((err) => {
+                    console.error('Search failed:', err);
+                    if (cancelled) return;
+                    setHits([]);
+                    setTotal(0);
+                })
+                .finally(() => {
+                    if (!cancelled) setLoading(false);
+                });
+        }, 0);
         return () => {
             cancelled = true;
+            clearTimeout(timer);
         };
     }, [query]);
 

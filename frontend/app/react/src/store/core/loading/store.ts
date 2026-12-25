@@ -1,5 +1,5 @@
 import {create, type StoreApi, useStore} from 'zustand';
-import {createContext, useContext, type Context, useRef} from 'react';
+import {createContext, useContext, type Context, useMemo} from 'react';
 
 // ==============================
 // 类型定义
@@ -105,9 +105,9 @@ export function useLoadingApi(): StoreApi<LoadingStore> {
  */
 export function useLoadingActions() {
     const api = useLoadingApi();
-    return useRef({
+    return useMemo(() => ({
         startLoading: () => api.getState().start(),
         finishLoading: () => api.getState().finish(),
         loadingError: () => api.getState().error_(),
-    }).current;
+    }), [api]);
 }

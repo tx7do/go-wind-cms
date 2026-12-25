@@ -58,7 +58,8 @@ export default function AccountRegisterPage() {
                 }),
             });
             router.push('/login');
-        } catch (e: any) {
+        } catch (e: unknown) {
+            console.error('register failed:', e);
             setErrorMsg(resolveApiError(e));
         } finally {
             setLoading(false);

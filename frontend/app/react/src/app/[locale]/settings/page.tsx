@@ -102,7 +102,8 @@ export default function SettingsPage() {
             setOldPassword('');
             setNewPassword('');
             setConfirmPassword('');
-        } catch (e: any) {
+        } catch (e: unknown) {
+            console.error('change password failed:', e);
             setPwdError(resolveApiError(e));
         } finally {
             setPwdLoading(false);

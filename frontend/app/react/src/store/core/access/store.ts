@@ -211,7 +211,7 @@ export function useAccessStore<T = AccessStore>(selector?: (state: AccessStore) 
 export function useIsLogin(): boolean {
     const access = useAccessStore((state) => state);
     if (!access.accessToken || access.loginExpired) return false;
-    if (access.accessToken.expiresAt && access.accessToken.expiresAt < Date.now()) return false;
+    if (access.accessToken.expiresAt && access.accessToken.expiresAt < new Date().getTime()) return false;
     return true;
 }
 

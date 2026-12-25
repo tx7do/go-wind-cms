@@ -20,7 +20,7 @@ export function useCurrentLocaleLanguageCode(): string {
 export function currentLocaleLanguageCode(): string {
     if (typeof window !== 'undefined') {
         // 优先从 window.__NEXT_LOCALE__ 获取
-        let locale = (window as any).__NEXT_LOCALE__;
+        let locale = (window as Window & { __NEXT_LOCALE__?: unknown }).__NEXT_LOCALE__;
         // 如果没有，则尝试从 URL 路径获取
         if (!locale) {
             const match = window.location.pathname.match(/^\/(zh-CN|en-US)/);

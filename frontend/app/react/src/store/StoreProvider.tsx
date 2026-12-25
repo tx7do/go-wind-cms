@@ -68,11 +68,12 @@ export default function StoreProvider({children}: { children: ReactNode }) {
                     const resp = await apiRefreshToken(refreshTokenValue);
                     const newToken = resp.access_token || '';
 
+                    const now = new Date().getTime();
                     accessStore.getState().setAccessToken({
                         value: newToken,
                         // expires_in 为 int64，proto3 JSON 下是字符串（秒数）
                         expiresAt: resp.expires_in && resp.expires_in !== '0'
-                            ? Date.now() + Number(resp.expires_in) * 1000
+                            ? now + Number(resp.expires_in) * 1000
                             : undefined,
                     });
 
@@ -81,13 +82,14 @@ export default function StoreProvider({children}: { children: ReactNode }) {
                         accessStore.getState().setRefreshToken({
                             value: resp.refresh_token,
                             expiresAt: resp.refresh_expires_in && resp.refresh_expires_in !== '0'
-                                ? Date.now() + Number(resp.refresh_expires_in) * 1000
+                                ? now + Number(resp.refresh_expires_in) * 1000
                                 : undefined,
                         });
                     }
 
                     return newToken;
-                } catch {
+                } catch (error) {
+                    console.error('refresh token failed:', error);
                     // 刷新失败，执行重新认证
                     accessStore.getState().setLoginExpired(true);
                     return '';
@@ -106,7 +108,7 @@ export default function StoreProvider({children}: { children: ReactNode }) {
                     const loginPath = hasLocalePrefix
                         ? `${currentPath.split('/').slice(0, 2).join('/')}/login?redirect=${encodeURIComponent(currentPath)}`
                         : `/${locale}/login?redirect=${encodeURIComponent(currentPath)}`;
-                    window.location.href = loginPath;
+                    window.location.assign(loginPath);
                 }
             },
 

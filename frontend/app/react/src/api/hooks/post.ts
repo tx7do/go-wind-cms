@@ -205,7 +205,7 @@ export async function fetchPostPreview(id: string, token: string) {
 // 搜索文章 Hook
 // ==============================
 export function useSearchPosts(
-  options?: UseMutationOptions<any, Error, { query: string; page?: number; pageSize?: number }>,
+  options?: UseMutationOptions<unknown, Error, { query: string; page?: number; pageSize?: number }>,
 ) {
   return useMutation({
     mutationFn: (params) => searchPostsRaw(params),

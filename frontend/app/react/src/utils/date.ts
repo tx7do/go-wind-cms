@@ -4,11 +4,11 @@ export function formatDate(dateString: string | undefined) {
 }
 
 // 格式化日期时间
-export const formatDateTime = (timestamp?: any) => {
+export const formatDateTime = (timestamp?: string | { seconds?: number } | null) => {
     if (!timestamp) return '-';
     try {
         let date: Date;
-        if (timestamp.seconds) {
+        if (typeof timestamp === 'object' && timestamp.seconds) {
             date = new Date(timestamp.seconds * 1000);
         } else if (typeof timestamp === 'string') {
             date = new Date(timestamp);

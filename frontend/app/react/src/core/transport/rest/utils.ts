@@ -35,14 +35,15 @@ export function extractApiError(error: unknown): {
   reason?: string;
 } {
   if (!error || typeof error !== 'object') return {};
-  const source = error as Record<string, any>;
+  const source = error as { response?: { data?: unknown }; code?: number | string; reason?: string };
   const data = source.response?.data ?? source;
   if (!data || typeof data !== 'object') return {};
+  const errData = data as { code?: number | string; reason?: string };
   return {
-    code: data.code,
+    code: errData.code,
     reason:
-      typeof data.reason === 'string' && data.reason !== ''
-        ? data.reason
+      typeof errData.reason === 'string' && errData.reason !== ''
+        ? errData.reason
         : undefined,
   };
 }
@@ -69,7 +70,7 @@ export function resolveApiErrorMsg(
     error &&
     typeof error === 'object' &&
     'message' in error &&
-    String((error as Record<string, any>).message).includes('timeout')
+    String((error as { message?: unknown }).message).includes('timeout')
   ) {
     return dict?.TIMEOUT ?? 'Request Timeout';
   }
