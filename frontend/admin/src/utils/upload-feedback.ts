@@ -26,7 +26,7 @@ export function hideUploadProgress() {
 }
 
 export function notifyUploadError(error: unknown) {
-  let text = '';
+  let text: string;
   if (typeof error === 'string') {
     text = error;
   } else if (error instanceof Error) {

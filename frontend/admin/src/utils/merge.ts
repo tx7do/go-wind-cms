@@ -4,16 +4,17 @@
  * @param source - 源对象
  * @returns 合并后的新对象
  */
-export function merge<T extends Record<string, any>, U extends Record<string, any>>(
+export function merge<T extends object, U extends object>(
     target: T,
     source: U
 ): T & U {
-    const result: any = {...target};
+    const result: Record<string, unknown> = {...(target as Record<string, unknown>)};
+    const src = source as Record<string, unknown>;
 
-    for (const key in source) {
-        if (Object.prototype.hasOwnProperty.call(source, key)) {
-            const sourceValue = source[key];
-            const targetValue = target[key as keyof T];
+    for (const key in src) {
+        if (Object.prototype.hasOwnProperty.call(src, key)) {
+            const sourceValue = src[key];
+            const targetValue = result[key];
 
             // 如果两个值都是普通对象，则递归合并
             if (
@@ -21,18 +22,17 @@ export function merge<T extends Record<string, any>, U extends Record<string, an
                 isPlainObject(sourceValue)
             ) {
                 result[key] = merge(
-                    targetValue as Record<string, any>,
-                    sourceValue as Record<string, any>
+                    targetValue,
+                    sourceValue
                 );
-            }
-            // 否则直接使用源值覆盖
-            else {
+            } else {
+                // 否则直接使用源值覆盖
                 result[key] = sourceValue;
             }
         }
     }
 
-    return result;
+    return result as T & U;
 }
 
 /**
@@ -42,21 +42,22 @@ export function merge<T extends Record<string, any>, U extends Record<string, an
  */
 export function createMerge(
     customizer?: (
-        obj: Record<string, any>,
+        obj: Record<string, unknown>,
         key: string,
-        value: any
+        value: unknown
     ) => boolean | void
 ) {
-    return function <T extends Record<string, any>, U extends Record<string, any>>(
+    return function <T extends object, U extends object>(
         target: T,
         source: U
     ): T & U {
-        const result: any = {...target};
+        const result: Record<string, unknown> = {...(target as Record<string, unknown>)};
+        const src = source as Record<string, unknown>;
 
-        for (const key in source) {
-            if (Object.prototype.hasOwnProperty.call(source, key)) {
-                const sourceValue = source[key];
-                const targetValue = target[key as keyof T];
+        for (const key in src) {
+            if (Object.prototype.hasOwnProperty.call(src, key)) {
+                const sourceValue = src[key];
+                const targetValue = result[key];
 
                 // 如果有自定义处理函数，先尝试调用
                 if (customizer) {
@@ -72,18 +73,17 @@ export function createMerge(
                     isPlainObject(sourceValue)
                 ) {
                     result[key] = createMerge(customizer)(
-                        targetValue as Record<string, any>,
-                        sourceValue as Record<string, any>
+                        targetValue,
+                        sourceValue
                     );
-                }
-                // 否则直接使用源值覆盖
-                else {
+                } else {
+                    // 否则直接使用源值覆盖
                     result[key] = sourceValue;
                 }
             }
         }
 
-        return result;
+        return result as T & U;
     };
 }
 
@@ -103,7 +103,7 @@ export const mergeWithArrayOverride = createMerge((obj, key, value) => {
  * @param value - 要判断的值
  * @returns 是否为普通对象
  */
-function isPlainObject(value: any): value is Record<string, any> {
+function isPlainObject(value: unknown): value is Record<string, unknown> {
     return (
         value !== null &&
         typeof value === 'object' &&

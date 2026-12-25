@@ -14,11 +14,11 @@ export interface ExportColumn {
 }
 
 export interface ExportAuditOptions {
-  fetcher: (query: PaginationQuery) => Promise<{ items?: any[]; total?: string | number }>;
+  fetcher: (query: PaginationQuery) => Promise<{ items?: Record<string, unknown>[]; total?: string | number }>;
   filename: string;
   columns: ExportColumn[];
   /** 当前 ProTable 搜索参数（不含分页字段） */
-  params?: Record<string, any>;
+  params?: Record<string, unknown>;
   maxRows?: number;
 }
 
@@ -33,6 +33,11 @@ function escapeCsvCell(value: unknown): string {
   if (value instanceof Date) str = value.toISOString();
   else if (typeof value === 'object') str = JSON.stringify(value);
   else str = String(value);
+
+  // 防御 CSV 公式注入（Excel/Calc 会执行以 =/+/-/@/\t/\r 开头的单元格）
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
 
   // 值含逗号/引号/换行时包双引号，内部引号翻倍（RFC 4180）
   if (/[",\n\r]/.test(str)) {
@@ -86,7 +91,9 @@ async function fetchAllRows(options: ExportAuditOptions): Promise<Record<string,
   if (columns.length === 0) return [];
 
   // 剔除 ProTable 分页字段，保留搜索/排序条件
-  const { current: _c, pageSize: _p, ...filters } = params as Record<string, any>;
+  const { current, pageSize, ...filters } = params;
+  void current;
+  void pageSize;
 
   const allRows: Record<string, unknown>[] = [];
   let page = 1;
@@ -150,7 +157,9 @@ export async function handleAuditExport(
   try {
     const count = await exportAuditLogsToCsv(options);
     successHint?.(count);
-  } catch (error: any) {
-    message.error(error?.message || `导出失败：${error}`);
+  } catch (error: unknown) {
+    console.error('审计日志导出失败', error);
+    const msg = error instanceof Error && error.message ? error.message : String(error);
+    message.error(msg || `导出失败：${error}`);
   }
 }
