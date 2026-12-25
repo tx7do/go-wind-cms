@@ -765,3 +765,31 @@ func TestNotificationChannelDeleteValidation(t *testing.T) {
 		t.Fatal("Delete(nil) should fail with 400")
 	}
 }
+
+func TestSearchServiceFailClosedAndReindexGuards(t *testing.T) {
+	svc := &SearchService{log: testLogger()}
+
+	// No viewer & no metadata -> fail-closed empty result (does not touch searchRepo)
+	res, err := svc.Search(context.Background(), "hello", "zh-CN", "POST_STATUS_PUBLISHED", 1, 10)
+	if err != nil || len(res.Hits) != 0 || res.Total != 0 {
+		t.Fatalf("expected fail-closed empty search result, got %+v err=%v", res, err)
+	}
+	titles, err := svc.SearchPostsSuggest(context.Background(), "he", "zh-CN", 5)
+	if err != nil || len(titles) != 0 {
+		t.Fatalf("expected fail-closed empty suggest result, got %v err=%v", titles, err)
+	}
+	if tid := tenantIDFromGlobalMetadata(context.Background()); tid != 0 {
+		t.Fatalf("expected 0 tenant id without metadata, got %d", tid)
+	}
+
+	// ReindexPost guards: nil payload, unsupported entity, unknown op
+	if err := svc.ReindexPost("search.reindex", nil); err != nil {
+		t.Fatalf("nil payload should return nil, got %v", err)
+	}
+	if err := svc.ReindexPost("search.reindex", &task.SearchReindexPayload{Entity: "page", ID: 1}); err != nil {
+		t.Fatalf("unsupported entity should return nil, got %v", err)
+	}
+	if err := svc.ReindexPost("search.reindex", &task.SearchReindexPayload{Entity: "post", ID: 1, Op: "noop"}); err != nil {
+		t.Fatalf("unknown op should return nil, got %v", err)
+	}
+}
