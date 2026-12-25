@@ -38,7 +38,13 @@ func (s *AiConversationService) List(ctx context.Context, req *paginationV1.Pagi
 
 // Get 会话详情；归属校验失败一律 NotFound。
 func (s *AiConversationService) Get(ctx context.Context, req *aiV1.GetAiConversationRequest) (*aiV1.AiConversation, error) {
-	userId, _ := viewerUserIDFromContext(ctx)
+	if req == nil || req.GetId() == 0 {
+		return nil, aiV1.ErrorBadRequest("invalid parameter")
+	}
+	userId, ok := viewerUserIDFromContext(ctx)
+	if !ok || userId == 0 {
+		return nil, aiV1.ErrorNotFound("ai conversation not found")
+	}
 
 	dto, err := s.repo.Get(ctx, req)
 	if err != nil {
@@ -54,7 +60,10 @@ func (s *AiConversationService) Update(ctx context.Context, req *aiV1.UpdateAiCo
 	if req == nil || req.Data == nil || req.GetId() == 0 {
 		return nil, aiV1.ErrorBadRequest("invalid parameter")
 	}
-	userId, _ := viewerUserIDFromContext(ctx)
+	userId, ok := viewerUserIDFromContext(ctx)
+	if !ok || userId == 0 {
+		return nil, aiV1.ErrorNotFound("ai conversation not found")
+	}
 
 	// 归属校验：非本人按 NotFound 拒绝
 	existing, err := s.repo.GetEntityByID(ctx, req.GetId())
@@ -72,7 +81,13 @@ func (s *AiConversationService) Update(ctx context.Context, req *aiV1.UpdateAiCo
 }
 
 func (s *AiConversationService) Delete(ctx context.Context, req *aiV1.DeleteAiConversationRequest) (*emptypb.Empty, error) {
-	userId, _ := viewerUserIDFromContext(ctx)
+	if req == nil || req.GetId() == 0 {
+		return nil, aiV1.ErrorBadRequest("invalid parameter")
+	}
+	userId, ok := viewerUserIDFromContext(ctx)
+	if !ok || userId == 0 {
+		return nil, aiV1.ErrorNotFound("ai conversation not found")
+	}
 
 	existing, err := s.repo.GetEntityByID(ctx, req.GetId())
 	if err != nil {

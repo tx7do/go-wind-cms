@@ -1,10 +1,13 @@
 package service
 
 import (
+	"context"
 	"fmt"
 	"regexp"
 	"strings"
 	"testing"
+
+	aiV1 "go-wind-cms/api/gen/go/ai/service/v1"
 )
 
 func TestSanitizeSQLForGuardrails(t *testing.T) {
@@ -59,5 +62,40 @@ func TestSanitizeSQLForGuardrails(t *testing.T) {
 	}
 	if !strings.Contains(got, "LIMIT 10") {
 		t.Fatalf("expected LIMIT 10 preserved, got %q", got)
+	}
+}
+
+func TestAiConversationServiceGuards(t *testing.T) {
+	svc := &AiConversationService{log: testLogger()}
+	ctx := context.Background()
+
+	// Get: nil / zero id / missing viewer
+	if _, err := svc.Get(ctx, nil); err == nil {
+		t.Fatal("expected error for nil Get req")
+	}
+	if _, err := svc.Get(ctx, &aiV1.GetAiConversationRequest{}); err == nil {
+		t.Fatal("expected error for zero id Get req")
+	}
+	if _, err := svc.Get(ctx, &aiV1.GetAiConversationRequest{QueryBy: &aiV1.GetAiConversationRequest_Id{Id: 1}}); err == nil {
+		t.Fatal("expected NotFound when viewer is missing in Get")
+	}
+
+	// Update: nil / zero id / missing viewer
+	if _, err := svc.Update(ctx, nil); err == nil {
+		t.Fatal("expected error for nil Update req")
+	}
+	if _, err := svc.Update(ctx, &aiV1.UpdateAiConversationRequest{Id: 1, Data: &aiV1.AiConversation{}}); err == nil {
+		t.Fatal("expected NotFound when viewer is missing in Update")
+	}
+
+	// Delete: nil / zero id / missing viewer
+	if _, err := svc.Delete(ctx, nil); err == nil {
+		t.Fatal("expected error for nil Delete req")
+	}
+	if _, err := svc.Delete(ctx, &aiV1.DeleteAiConversationRequest{}); err == nil {
+		t.Fatal("expected error for zero id Delete req")
+	}
+	if _, err := svc.Delete(ctx, &aiV1.DeleteAiConversationRequest{QueryBy: &aiV1.DeleteAiConversationRequest_Id{Id: 1}}); err == nil {
+		t.Fatal("expected NotFound when viewer is missing in Delete")
 	}
 }
