@@ -57,7 +57,7 @@ export default function AgentRunsDrawer({
     return <Tag color="processing">{t('runs.running')}</Tag>;
   };
 
-  const parseTrace = (raw?: string): Array<Record<string, any>> => {
+  const parseTrace = (raw?: string): Array<Record<string, unknown>> => {
     if (!raw) return [];
     try {
       const parsed = JSON.parse(raw);
@@ -172,11 +172,11 @@ export default function AgentRunsDrawer({
             {trace.length > 0 && (
               <Timeline
                 style={{ marginTop: 10 }}
-                items={trace.map((s: any) => ({
+                items={trace.map((s) => ({
                   color: s.status === 'ok' ? 'green' : 'red',
                   children: (
                     <div style={{ fontSize: 12 }}>
-                      <code>{s.nodeId}</code> <Tag>{s.type}</Tag> {Number(s.ms)}ms
+                      <code>{String(s.nodeId ?? '')}</code> <Tag>{String(s.type ?? '')}</Tag> {Number(s.ms)}ms
                     </div>
                   ),
                 }))}

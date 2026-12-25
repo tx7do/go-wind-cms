@@ -56,7 +56,7 @@ const NODE_META: Record<AgentNodeType, { color: string; icon: string }> = {
 type CanvasNodeData = {
   nodeType: AgentNodeType;
   label: string;
-  config: Record<string, any>;
+  config: Record<string, unknown>;
 };
 
 /** 轨迹回放当前高亮的节点 id（空串=无）。经 Context 下发避免逐节点回写 data。 */
@@ -92,23 +92,23 @@ function AgentFlowNode({ data, selected }: NodeProps) {
   );
 }
 
-function configSummary(nodeType: AgentNodeType, config: Record<string, any> | undefined): string {
+function configSummary(nodeType: AgentNodeType, config: Record<string, unknown> | undefined): string {
   if (!config) return '';
   switch (nodeType) {
     case 'start':
-      return (config.inputVars ?? []).map((v: any) => v.name).join(', ');
+      return ((config.inputVars as Array<{ name?: string }> | undefined) ?? []).map((v) => v.name ?? '').join(', ');
     case 'knowledge':
-      return config.baseId ? `kb#${config.baseId} topK=${config.topK ?? 4}` : '';
+      return config.baseId ? `kb#${String(config.baseId)} topK=${String(config.topK ?? 4)}` : '';
     case 'llm':
-      return config.model || (config.providerId ? `provider#${config.providerId}` : '');
+      return String(config.model || (config.providerId ? `provider#${String(config.providerId)}` : ''));
     case 'condition':
-      return config.expression || '';
+      return String(config.expression || '');
     case 'http':
       return [config.method || 'POST', config.url].filter(Boolean).join(' ');
     case 'loop':
       return config.items ? String(config.items).slice(0, 40) : '';
     case 'approval':
-      return config.label || String(config.description || '').slice(0, 30);
+      return String(config.label || String(config.description || '').slice(0, 30));
     case 'end':
       return config.output ? String(config.output).slice(0, 40) : '';
     default:
@@ -124,7 +124,7 @@ function graphToFlow(graphJson: string): { nodes: Node[]; edges: Edge[] } {
   try {
     const g = JSON.parse(graphJson);
     return {
-      nodes: (g.nodes ?? []).map((n: any) => ({
+      nodes: ((g.nodes ?? []) as Array<{ id: string; type: AgentNodeType; position?: { x: number; y: number }; data?: Record<string, unknown> }>).map((n) => ({
         id: n.id,
         type: 'agent',
         position: n.position ?? { x: 0, y: 0 },
@@ -134,7 +134,7 @@ function graphToFlow(graphJson: string): { nodes: Node[]; edges: Edge[] } {
           config: n.data ?? {},
         } satisfies CanvasNodeData,
       })),
-      edges: (g.edges ?? []).map((e: any, i: number) => ({
+      edges: ((g.edges ?? []) as Array<{ id?: string; source: string; target: string; branch?: string }>).map((e, i: number) => ({
         id: e.id ?? `edge_${i}`,
         source: e.source,
         target: e.target,
@@ -227,12 +227,14 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
   }, [stopReplay, onClose]);
 
   useEffect(() => {
-    if (open && app) {
+    if (!open || !app) return;
+    const timer = setTimeout(() => {
       const { nodes: n, edges: e } = graphToFlow(app.graph ?? '');
       setNodes(n);
       setEdges(e);
       setSelectedId(undefined);
-    }
+    }, 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, app?.id]);
 
@@ -310,7 +312,7 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
   );
 
   const updateSelectedConfig = useCallback(
-    (config: Record<string, any>) => {
+    (config: Record<string, unknown>) => {
       if (!selectedId) return;
       setNodes((ns) =>
         ns.map((n) =>
@@ -336,16 +338,19 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
         updateMask: 'graph',
       });
       message.success(t('canvas.saveSuccess'));
-    } catch (error: any) {
+    } catch (error: unknown) {
+      console.error('save ai agent graph failed:', error);
       // 后端强校验的报错原文在这里最有用（唯一 start/可达性……），直接透出
-      message.error(error?.message || t('canvas.saveFailed'));
+      message.error((error instanceof Error ? error.message : '') || t('canvas.saveFailed'));
     } finally {
       setSaving(false);
     }
   };
 
   const startNode = nodes.find((n) => (n.data as CanvasNodeData).nodeType === 'start');
-  const inputVars: any[] = startNode ? ((startNode.data as CanvasNodeData).config.inputVars ?? []) : [];
+  const inputVars: Array<{ name?: string; label?: string; required?: boolean }> = startNode
+    ? ((startNode.data as CanvasNodeData).config.inputVars as Array<{ name?: string; label?: string; required?: boolean }> | undefined ?? [])
+    : [];
 
   return (
     <Drawer
@@ -431,7 +436,7 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
   );
 }
 
-function defaultConfig(nodeType: AgentNodeType): Record<string, any> {
+function defaultConfig(nodeType: AgentNodeType): Record<string, unknown> {
   switch (nodeType) {
     case 'start':
       return { inputVars: [{ name: 'question', label: 'question', required: true }] };
@@ -466,7 +471,7 @@ function NodeConfigDrawer({
   node: Node | undefined;
   open: boolean;
   onClose: () => void;
-  onConfigChange: (config: Record<string, any>) => void;
+  onConfigChange: (config: Record<string, unknown>) => void;
   onDelete: () => void;
 }) {
   const { t } = useTranslation('ai-agent');
@@ -520,7 +525,7 @@ function NodeConfigDrawer({
         onValuesChange={handleValuesChange}
       >
         {nodeType === 'start' && (
-          <Form.List name="inputVars" initialValue={config.inputVars ?? []}>
+          <Form.List name="inputVars" initialValue={(config.inputVars as unknown[] | undefined) ?? []}>
             {(fields, { add, remove }) => (
               <>
                 {fields.map((field) => (
@@ -552,7 +557,7 @@ function NodeConfigDrawer({
           <>
             <Form.Item name="baseId" label={t('canvas.knowledgeBase')} rules={[{ required: true, message: t('canvas.requiredKnowledgeBase') }]}>
               <Select
-                options={(knowledgeQuery.data?.items ?? []).map((k: any) => ({ value: k.id, label: k.name }))}
+                options={(knowledgeQuery.data?.items ?? []).map((k: { id?: string; name?: string }) => ({ value: k.id, label: k.name }))}
                 allowClear
               />
             </Form.Item>
@@ -626,7 +631,7 @@ function NodeConfigDrawer({
           <>
             <Form.Item name="providerId" label={t('canvas.provider')} tooltip={t('canvas.providerHint')}>
               <Select
-                options={(providerQuery.data?.items ?? []).map((p: any) => ({ value: p.id, label: p.name }))}
+                options={(providerQuery.data?.items ?? []).map((p: { id?: string; name?: string }) => ({ value: p.id, label: p.name }))}
                 allowClear
               />
             </Form.Item>
@@ -690,7 +695,7 @@ function TestRunDrawer({
 }: {
   open: boolean;
   appId: string | undefined;
-  inputVars: any[];
+  inputVars: Array<{ name?: string; label?: string; required?: boolean }>;
   onClose: () => void;
   runMutation: ReturnType<typeof useRunAiAgentApp>;
   /** 全量 trace 解析完成（同步响应到达）：把节点序列交给画布做轨迹回放 */
@@ -701,12 +706,11 @@ function TestRunDrawer({
   const [result, setResult] = useState<RunResult | undefined>();
   // SSE 实时轨迹帧（ai_agent_run）：Run 同步响应到达前先逐节点呈现，
   // 响应到达后以 result.trace 全量覆盖（尽力而为丢帧可容忍）
-  const [liveSteps, setLiveSteps] = useState<Array<Record<string, any>>>([]);
+  const [liveSteps, setLiveSteps] = useState<Array<Record<string, unknown>>>([]);
 
-  // useAgentRunStream 以 appId 过滤帧；仅抽屉打开时订阅
-  useEffect(() => {
-    if (!open || !appId) return;
-    return useAgentRunStream(appId, (frame) => {
+  // useAgentRunStream 是 React Hook，必须在组件顶层调用（此前误写在 useEffect 回调内导致运行时崩溃）
+  const handleRunFrame = useCallback(
+    (frame: { phase: string; nodeId?: string; status?: string; summary?: string }) => {
       if (frame.phase === 'node_end') {
         setLiveSteps((prev) => [
           ...prev,
@@ -718,19 +722,16 @@ function TestRunDrawer({
           { nodeId: '', type: '', status: 'error', ms: 0, error: frame.summary },
         ]);
       }
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, appId]);
-
-  // 打开新一次试运行时清空上一次的实时帧
-  useEffect(() => {
-    if (open) setLiveSteps([]);
-  }, [open]);
+    },
+    [],
+  );
+  useAgentRunStream(appId, handleRunFrame, open);
 
   const handleRun = async () => {
     if (!appId) return;
     const values = await form.validateFields().catch(() => null);
     if (values === null) return;
+    setLiveSteps([]);
     try {
       const run = await runMutation.mutateAsync({ id: appId, input: values });
       setResult(run as RunResult);
@@ -742,21 +743,22 @@ function TestRunDrawer({
             .map((step) => String((step as { nodeId?: unknown }).nodeId || ''))
             .filter(Boolean);
           if (ids.length > 0) onTraceParsed(ids);
-        } catch {
-          // trace 非法 JSON 不阻断结果展示（面板照常渲染）
+        } catch (parseErr) {
+          console.warn('parse agent run trace failed:', parseErr);
         }
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
+      console.error('run ai agent app failed:', error);
       // 图校验/配额类错误原文直接给到面板
-      setResult({ status: 'FAILED', error: error?.message || String(error) });
+      setResult({ status: 'FAILED', error: error instanceof Error ? error.message : String(error) });
     }
   };
 
   // 响应未到达时先用 SSE 实时帧呈现；响应到达后以全量 trace 覆盖
-  let traceSteps: any[] = result?.trace ? [] : liveSteps;
+  let traceSteps: Array<Record<string, unknown>> = result?.trace ? [] : liveSteps;
   if (result?.trace) {
     try {
-      traceSteps = JSON.parse(result.trace);
+      traceSteps = JSON.parse(result.trace) as Array<Record<string, unknown>>;
     } catch {
       traceSteps = liveSteps;
     }
@@ -768,6 +770,7 @@ function TestRunDrawer({
       open={open}
       onClose={() => {
         setResult(undefined);
+        setLiveSteps([]);
         onClose();
       }}
       width={480}
@@ -775,7 +778,7 @@ function TestRunDrawer({
       destroyOnHidden
     >
       <Form form={form} layout="vertical">
-        {inputVars.map((v: any, i: number) => (
+        {inputVars.map((v, i: number) => (
           <Form.Item
             key={`${v.name}_${i}`}
             name={v.name}
@@ -825,19 +828,19 @@ function TestRunDrawer({
             <>
               <div style={{ fontWeight: 600, margin: '8px 0' }}>{t('test.trace')}</div>
               <Timeline
-                items={traceSteps.map((step: any) => ({
+                items={traceSteps.map((step) => ({
                   color: step.status === 'ok' ? 'green' : 'red',
                   children: (
                     <div style={{ fontSize: 12 }}>
                       <div>
-                        <code>{step.nodeId}</code> <Tag>{step.type}</Tag> {step.ms}ms
+                        <code>{String(step.nodeId ?? '')}</code> <Tag>{String(step.type ?? '')}</Tag> {Number(step.ms ?? 0)}ms
                       </div>
-                      {step.summary && (
+                      {Boolean(step.summary) && (
                         <div style={{ whiteSpace: 'pre-wrap', color: 'var(--ant-color-text-secondary, #888)' }}>
                           {String(step.summary).slice(0, 200)}
                         </div>
                       )}
-                      {step.error && <div style={{ color: 'var(--ant-color-error, #cf1322)' }}>{step.error}</div>}
+                      {Boolean(step.error) && <div style={{ color: 'var(--ant-color-error, #cf1322)' }}>{String(step.error)}</div>}
                     </div>
                   ),
                 }))}

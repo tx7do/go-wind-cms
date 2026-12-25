@@ -72,15 +72,15 @@ export default function AiProviderDrawer({ open, mode, data, onClose, onSuccess 
     return () => clearTimeout(timer);
   }, [open, mode, data]);
 
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       if (mode === 'create') {
-        await createMutation.mutateAsync({ data: values as any });
+        await createMutation.mutateAsync({ data: values as Parameters<typeof createMutation.mutateAsync>[0]['data'] });
         message.success(t('createSuccess'));
       } else {
         // api_key 未填则不进 values（useUpdateAiProvider 会按传入键构建 updateMask），
         // 避免空值经 FieldMask 被当成"显式清空"把已存的 Key 抹掉
-        const payload: Record<string, any> = { ...values };
+        const payload: Record<string, unknown> = { ...values };
         if (!payload.apiKey) {
           delete payload.apiKey;
         }

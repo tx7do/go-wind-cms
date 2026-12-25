@@ -63,10 +63,10 @@ export default function KnowledgeDrawer({ open, mode, data, onClose, onSuccess }
     return () => clearTimeout(timer);
   }, [open, mode, data]);
 
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       if (mode === 'create') {
-        await createMutation.mutateAsync({ data: values as any });
+        await createMutation.mutateAsync({ data: values as Parameters<typeof createMutation.mutateAsync>[0]['data'] });
         message.success(t('createSuccess'));
       } else {
         await updateMutation.mutateAsync({ id: data!.id!, values });

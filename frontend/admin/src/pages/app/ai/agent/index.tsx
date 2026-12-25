@@ -73,14 +73,14 @@ const AiAgentAppManagement = () => {
       await deleteMutation.mutateAsync({ id: record.id });
       message.success(t('deleteSuccess'));
       refresh();
-    } catch (error: any) {
+    } catch (error: unknown) {
       // 原始错误必须留在控制台：用户可见的那句翻译不包含服务端的原因
       console.error('delete ai agent app failed', error);
       message.error(errMessage(error, t('deleteFailed')));
     }
   };
 
-  const handleSubmit = async (values: Record<string, any>) => {
+  const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       if (!editing?.id) {
         await createMutation.mutateAsync({ data: values as AiAgentApp });
@@ -96,7 +96,7 @@ const AiAgentAppManagement = () => {
       setFormOpen(false);
       refresh();
       return true;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('save ai agent app failed', error);
       message.error(errMessage(error, t('saveFailed')));
       return false;

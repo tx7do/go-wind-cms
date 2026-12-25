@@ -51,13 +51,16 @@ export default function DocsDrawer({ open, data, onClose }: DocsDrawerProps) {
   };
 
   useEffect(() => {
-    if (open && data?.id) {
-      loadDocs(data.id);
-    }
-    if (!open) {
-      setName('');
-      setContent('');
-    }
+    const timer = setTimeout(() => {
+      if (open && data?.id) {
+        loadDocs(data.id);
+      }
+      if (!open) {
+        setName('');
+        setContent('');
+      }
+    }, 0);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, data?.id]);
 
