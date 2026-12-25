@@ -14,6 +14,7 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 
 	aiV1 "go-wind-cms/api/gen/go/ai/service/v1"
+	authenticationV1 "go-wind-cms/api/gen/go/authentication/service/v1"
 	contentV1 "go-wind-cms/api/gen/go/content/service/v1"
 	identityV1 "go-wind-cms/api/gen/go/identity/service/v1"
 	appViewer "go-wind-cms/pkg/entgo/viewer"
@@ -24,6 +25,7 @@ import (
 	"go-wind-cms/app/core/service/internal/data/ent/contentmodel"
 	"go-wind-cms/app/core/service/internal/data/ent/enttest"
 	"go-wind-cms/app/core/service/internal/data/ent/fielddefinition"
+	"go-wind-cms/app/core/service/internal/data/ent/usercredential"
 
 	_ "github.com/xiaoqidun/entps"
 )
@@ -178,6 +180,61 @@ func TestTenantWriteIsolationContentModel(t *testing.T) {
 	fdCount, err = db.FieldDefinition.Query().Where(fielddefinition.ContentModelIDEQ(m1.ID)).Count(sysCtx)
 	require.NoError(t, err)
 	require.Equal(t, 0, fdCount, "本租户级联字段定义应已被删除")
+}
+
+// TestTenantWriteIsolationUserCredential 钉住用户凭证写路径的跨租户隔离：
+// Update/Delete/DeleteByUserId 是 ent 变更路径，TenantPrivacy 不覆盖，必须显式加租户谓词。
+func TestTenantWriteIsolationUserCredential(t *testing.T) {
+	drv, err := entCrud.CreateDriver(
+		"sqlite3",
+		"file:ent_"+strings.ReplaceAll(t.Name(), "/", "_")+"?mode=memory&cache=shared&_fk=1&_time_format=sqlite",
+		false, false,
+	)
+	require.NoError(t, err)
+
+	db := enttest.NewClient(t, enttest.WithOptions(
+		ent.Driver(drv),
+		ent.Log(func(a ...any) { t.Log(a...) }),
+	))
+	client.ApplyTimeDefaultHooks(db)
+
+	wrapped := entCrud.NewEntClient(db, drv)
+	bctx := bootstrap.NewContextWithParam(context.Background(), &conf.AppInfo{}, &conf.Bootstrap{}, log.DefaultLogger)
+	credRepo := NewUserCredentialRepo(bctx, wrapped, nil, nil)
+	sysCtx := systemViewerContext()
+
+	c1, err := db.UserCredential.Create().
+		SetUserID(101).SetTenantID(1).SetIdentityType(usercredential.IdentityTypeUsername).
+		SetIdentifier("u1").SetCredentialType(usercredential.CredentialTypePasswordHash).
+		SetCredential("hash1").Save(sysCtx)
+	require.NoError(t, err)
+	c2, err := db.UserCredential.Create().
+		SetUserID(202).SetTenantID(2).SetIdentityType(usercredential.IdentityTypeUsername).
+		SetIdentifier("u2").SetCredentialType(usercredential.CredentialTypePasswordHash).
+		SetCredential("hash2").Save(sysCtx)
+	require.NoError(t, err)
+
+	ctx := tenantViewerContext(1)
+
+	// 跨租户 Update 不得改动他人凭证
+	_ = credRepo.Update(ctx, &authenticationV1.UpdateUserCredentialRequest{
+		Id:   c2.ID,
+		Data: &authenticationV1.UserCredential{Identifier: ptrString("pwned")},
+	})
+	after2, err := db.UserCredential.Query().Where(usercredential.IDEQ(c2.ID)).Only(sysCtx)
+	require.NoError(t, err)
+	require.Equal(t, "u2", *after2.Identifier, "跨租户 Update 不得改动他人凭证")
+
+	// 跨租户 Delete / DeleteByUserId 必须 NotFound 且保留原行
+	require.Error(t, credRepo.Delete(ctx, c2.ID), "跨租户 Delete 必须 NotFound")
+	require.Error(t, credRepo.DeleteByUserId(ctx, 202), "跨租户 DeleteByUserId 必须 NotFound")
+	_, err = db.UserCredential.Query().Where(usercredential.IDEQ(c2.ID)).Only(sysCtx)
+	require.NoError(t, err, "跨租户删除后他人凭证必须仍存在")
+
+	// 正向对照：本租户 Delete 成功
+	require.NoError(t, credRepo.Delete(ctx, c1.ID), "本租户 Delete 必须成功")
+	_, err = db.UserCredential.Query().Where(usercredential.IDEQ(c1.ID)).Only(sysCtx)
+	require.Error(t, err, "本租户凭证应已被删除")
 }
 
 func ptrString(s string) *string { return &s }
