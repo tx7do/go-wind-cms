@@ -2,7 +2,7 @@
 
 感谢你对 GoWind Content Hub（go-wind-cms）的关注！本文档说明如何向本项目提交代码、文档与问题反馈。在开始之前，请先阅读 [README.md](./README.md) 了解项目定位与技术栈。
 
-参与本项目即代表你同意在讨论、Issue 与 PR 中保持友善与专业。
+参与本项目即代表你同意遵守[行为准则](./.github/CODE_OF_CONDUCT.md)。请在讨论、Issue 与 PR 中保持友善与专业。
 
 ## 快速上手
 
