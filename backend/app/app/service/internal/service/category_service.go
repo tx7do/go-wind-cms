@@ -71,5 +71,8 @@ func (s *CategoryService) Delete(_ context.Context, _ *contentV1.DeleteCategoryR
 }
 
 func (s *CategoryService) GetTranslation(ctx context.Context, req *contentV1.GetCategoryRequest) (*contentV1.CategoryTranslation, error) {
+	if _, err := s.Get(ctx, req); err != nil {
+		return nil, err
+	}
 	return s.categoryClient.GetTranslation(ctx, req)
 }
