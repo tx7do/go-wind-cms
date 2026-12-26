@@ -19,3 +19,18 @@ func TestSanitizeUploadDir(t *testing.T) {
 		}
 	}
 }
+
+func TestJoinStorageObjectKey(t *testing.T) {
+	cases := []struct {
+		dir, name, want string
+	}{
+		{"", "a.png", "a.png"},
+		{"2026/01", "a.png", "2026/01/a.png"},
+		{"/2026/01/", "/a.png", "2026/01/a.png"},
+	}
+	for _, tc := range cases {
+		if got := joinStorageObjectKey(tc.dir, tc.name); got != tc.want {
+			t.Fatalf("joinStorageObjectKey(%q, %q) = %q, want %q", tc.dir, tc.name, got, tc.want)
+		}
+	}
+}

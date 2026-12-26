@@ -208,6 +208,14 @@ func (s *FileTransferService) UploadFile(ctx context.Context, req *storageV1.Upl
 	}
 }
 
+func joinStorageObjectKey(dir, saveFileName string) string {
+	dir = strings.Trim(strings.TrimSpace(dir), "/")
+	if dir == "" {
+		return saveFileName
+	}
+	return dir + "/" + strings.TrimLeft(saveFileName, "/")
+}
+
 func sanitizeUploadDir(raw string) string {
 	raw = strings.ReplaceAll(strings.TrimSpace(raw), "\\", "/")
 	var parts []string
@@ -282,7 +290,7 @@ func (s *FileTransferService) DownloadFile(ctx context.Context, req *storageV1.D
 		req.Selector = &storageV1.DownloadFileRequest_StorageObject{
 			StorageObject: &storageV1.StorageObject{
 				BucketName: resp.BucketName,
-				ObjectName: trans.Ptr(resp.GetFileDirectory() + resp.GetSaveFileName()),
+				ObjectName: trans.Ptr(joinStorageObjectKey(resp.GetFileDirectory(), resp.GetSaveFileName())),
 			},
 		}
 

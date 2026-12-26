@@ -57,6 +57,14 @@ func NewFileTransferService(
 	}
 }
 
+func joinStorageObjectKey(dir, saveFileName string) string {
+	dir = strings.Trim(strings.TrimSpace(dir), "/")
+	if dir == "" {
+		return saveFileName
+	}
+	return dir + "/" + strings.TrimLeft(saveFileName, "/")
+}
+
 func sanitizeUploadDir(raw string) string {
 	raw = strings.ReplaceAll(strings.TrimSpace(raw), "\\", "/")
 	var parts []string
@@ -322,7 +330,7 @@ func (s *FileTransferService) DownloadFile(ctx context.Context, req *storageV1.D
 		req.Selector = &storageV1.DownloadFileRequest_StorageObject{
 			StorageObject: &storageV1.StorageObject{
 				BucketName: resp.BucketName,
-				ObjectName: trans.Ptr(resp.GetFileDirectory() + resp.GetSaveFileName()),
+				ObjectName: trans.Ptr(joinStorageObjectKey(resp.GetFileDirectory(), resp.GetSaveFileName())),
 			},
 		}
 
@@ -439,6 +447,10 @@ func (s *FileTransferService) isArchiveMimeType(mimeType string) bool {
 }
 
 func (s *FileTransferService) UploadMediaAsset(ctx context.Context, req *storageV1.UploadMediaAssetRequest) (*storageV1.UploadFileResponse, error) {
+	if req == nil {
+		return nil, storageV1.ErrorUploadFailed("invalid request")
+	}
+
 	// 流式上传：reader 由 handler 通过 context 注入，不再从 proto 的 []byte 字段取。
 	reader, objectSize := oss.UploadReaderFromContext(ctx)
 	if reader == nil || objectSize <= 0 {
@@ -449,6 +461,17 @@ func (s *FileTransferService) UploadMediaAsset(ctx context.Context, req *storage
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
+	}
+
+	// STORAGE 配额闸门：与 directUploadFile 同口径，防止经媒体上传接口绕过租户存储上限。
+	if s.tenantQuotaClient != nil && operator.GetTenantId() != 0 {
+		if _, err = s.tenantQuotaClient.CheckQuota(ctx, &identityV1.CheckQuotaRequest{
+			TenantId:   operator.GetTenantId(),
+			QuotaType:  identityV1.TenantQuota_STORAGE,
+			Additional: trans.Ptr(uint64(objectSize)),
+		}); err != nil {
+			return nil, err
+		}
 	}
 
 	req.TenantId = trans.Ptr(operator.GetTenantId())
