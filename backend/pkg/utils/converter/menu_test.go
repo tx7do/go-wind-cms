@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/jinzhu/inflection"
+	"github.com/tx7do/go-utils/trans"
 
 	permissionV1 "go-wind-cms/api/gen/go/permission/service/v1"
 )
@@ -55,14 +56,14 @@ func TestMenuPermissionConverter_ConvertCode(t *testing.T) {
 			fullPath: "/admin/settings",
 			title:    "",
 			typ:      permissionV1.Menu_LINK,
-			want:     "setting:jump",
+			want:     "admin:setting:jump",
 		},
 		{
 			name:     "button default act",
 			fullPath: "admin/button",
 			title:    "",
 			typ:      permissionV1.Menu_BUTTON,
-			want:     "button:act",
+			want:     "admin:button:act",
 		},
 		{
 			name:     "button create (中文)",
@@ -83,7 +84,35 @@ func TestMenuPermissionConverter_ConvertCode(t *testing.T) {
 			fullPath: "/admin/inner",
 			title:    "",
 			typ:      permissionV1.Menu_MENU,
-			want:     "inner:view",
+			want:     "admin:inner:view",
+		},
+		{
+			name:     "sys namespace preserved",
+			fullPath: "/sys/users",
+			title:    "",
+			typ:      permissionV1.Menu_MENU,
+			want:     "sys:user:view",
+		},
+		{
+			name:     "plural module namespace not singularized",
+			fullPath: "/fots/orders",
+			title:    "",
+			typ:      permissionV1.Menu_MENU,
+			want:     "fots:order:view",
+		},
+		{
+			name:     "param segment filtered before count",
+			fullPath: "/users/:id",
+			title:    "",
+			typ:      permissionV1.Menu_MENU,
+			want:     "user:view",
+		},
+		{
+			name:     "all param segments returns bare action",
+			fullPath: "/:b",
+			title:    "",
+			typ:      permissionV1.Menu_MENU,
+			want:     "view",
 		},
 	}
 
@@ -139,4 +168,21 @@ func TestMenuPermissionConverter_typeToAction(t *testing.T) {
 func TestMenuPermissionConverte1(t *testing.T) {
 	c := NewMenuPermissionConverter()
 	t.Log(c.ConvertCode("/opa/users/:id", "", permissionV1.Menu_MENU))
+}
+
+func TestComposeMenuPaths_RelativeAndAbsoluteReroot(t *testing.T) {
+	c := NewMenuPermissionConverter()
+	menus := []*permissionV1.Menu{
+		{Id: trans.Ptr(int64(1)), ParentId: trans.Ptr(int64(0)), Path: trans.Ptr("/notification")},
+		{Id: trans.Ptr(int64(2)), ParentId: trans.Ptr(int64(1)), Path: trans.Ptr("/notification/channels")},
+		{Id: trans.Ptr(int64(3)), ParentId: trans.Ptr(int64(1)), Path: trans.Ptr("templates")},
+	}
+	c.ComposeMenuPaths(menus)
+
+	if got := menus[1].GetPath(); got != "/notification/channels" {
+		t.Fatalf("absolute child path should re-root, got %q", got)
+	}
+	if got := menus[2].GetPath(); got != "/notification/templates" {
+		t.Fatalf("relative child path should append to parent, got %q", got)
+	}
 }

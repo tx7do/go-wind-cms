@@ -18,7 +18,12 @@ func NewMenuPermissionConverter() *MenuPermissionConverter {
 	return &MenuPermissionConverter{}
 }
 
-// ConvertCode 将菜单的完整路径和类型转换为权限代码
+// ConvertCode 将菜单的完整路径和类型转换为权限代码。
+//
+// 路径的每个段都保留为权限主体（首段即模块命名空间），参数段（`:` 前缀）
+// 过滤，其余段单数化后用 `:` 连接，末尾按菜单类型追加动作后缀。单数化规则：
+// 多段路径的首段是模块命名空间——专有名词，豁免单数化（`fots` 不得被咬成
+// `fot`）；单段路径首段即资源、照旧单数化（`/users` → `user:view`）。
 func (c *MenuPermissionConverter) ConvertCode(path, title string, typ permissionV1.Menu_Type) string {
 	path = strings.TrimSpace(path)
 	if path == "" {
@@ -31,39 +36,49 @@ func (c *MenuPermissionConverter) ConvertCode(path, title string, typ permission
 		return ""
 	}
 
-	paths := strings.Split(path, "/")
-	if len(paths) == 0 {
-		return ""
-	}
-
-	if len(paths) > 1 {
-		paths = paths[1:]
-	}
-
-	newPaths := paths[:0]
-	for _, p := range paths {
+	// 先过滤（参数段丢弃、空白段归一），再决定单数化——首段豁免要看过滤后
+	// 的段数（/users/:id 过滤后单段，首段即资源）
+	var kept []string
+	for _, p := range strings.Split(path, "/") {
 		p = strings.TrimSpace(p)
-		p = inflection.Singular(p)
-		if p == "" {
+		if p == "" || strings.HasPrefix(p, ":") {
 			continue
 		}
-		if strings.HasPrefix(p, ":") {
-			continue
-		}
-		newPaths = append(newPaths, p)
+		kept = append(kept, p)
 	}
-	paths = newPaths
+
+	newPaths := make([]string, len(kept))
+	for i, p := range kept {
+		if i == 0 && len(kept) >= 2 {
+			newPaths[i] = p
+			continue
+		}
+		newPaths[i] = singularizeSegment(p)
+	}
 
 	// 将路径段用 ':' 连接，作为权限主体
-	permBase := strings.Join(paths, ":")
+	permBase := strings.Join(newPaths, ":")
 
 	// 根据菜单类型，决定是否添加动作后缀
 	action := c.typeToAction(title, typ)
 	if action == "" {
 		return permBase
 	}
+	if permBase == "" {
+		// 全参数路径（如 /:b）：主体为空，返回裸动作
+		return action
+	}
 
 	return permBase + ":" + action
+}
+
+// singularizeSegment 段单数化，但把 `sys` 钉成已经单数的命名空间：
+// inflection 会把尾部的 s 当成复数剥掉变成 `sy`，而种子/文档/角色模板一致写成 `sys:user:view`。
+func singularizeSegment(segment string) string {
+	if segment == "sys" {
+		return segment
+	}
+	return inflection.Singular(segment)
 }
 
 // ComposeMenuPaths 递归拼接 menus 中每个菜单的 path 并写回菜单的 Path 字段（*string）。
@@ -124,7 +139,18 @@ func (c *MenuPermissionConverter) ComposeMenuPaths(menus []*permissionV1.Menu) {
 		case part == "":
 			fullPath = parentFull
 		default:
-			fullPath = parentFull + "/" + part
+			// 规范拼接：相对子路径带分隔符追加；绝对子路径重根。种子的
+			// 子菜单路径多为绝对形态（/notification 的子是
+			// /notification/channels），直接 parentFull + "/" + part 会
+			// 双拼出冗余段（/notification//notification/channels）。
+			trimmed := strings.Trim(strings.TrimSpace(part), "/")
+			if trimmed == "" {
+				fullPath = parentFull
+			} else if strings.HasPrefix(strings.TrimSpace(part), "/") {
+				fullPath = "/" + trimmed
+			} else {
+				fullPath = strings.TrimSuffix(parentFull, "/") + "/" + trimmed
+			}
 		}
 		memo[id] = fullPath
 		return fullPath
