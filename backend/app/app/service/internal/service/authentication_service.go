@@ -22,6 +22,7 @@ import (
 
 	"go-wind-cms/app/app/service/internal/data"
 	"go-wind-cms/pkg/middleware/auth"
+	"go-wind-cms/pkg/middleware/logging"
 	"go-wind-cms/pkg/netutil"
 )
 
@@ -103,6 +104,12 @@ func (s *AuthenticationService) Login(ctx context.Context, req *authenticationV1
 
 		req.Jti = operator.Jti
 		req.UserId = trans.Ptr(operator.GetUserId())
+	}
+
+	// 强制以 HTTP 层真实客户端 IP 覆盖请求体中的 clientIp，防止未鉴权调用方
+	// 伪造 clientIp 绕过登录限流与渐进式验证码闸门。
+	if hr, ok := khttp.RequestFromServerContext(ctx); ok && hr != nil {
+		req.ClientIp = trans.Ptr(logging.ClientRealIP(hr))
 	}
 
 	if req.GetGrantType() == authenticationV1.GrantType_password {

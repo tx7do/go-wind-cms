@@ -70,6 +70,9 @@ func (s *UserProfileService) GetUser(ctx context.Context, _ *emptypb.Empty) (*id
 }
 
 func (s *UserProfileService) UpdateUser(ctx context.Context, req *identityV1.UpdateUserRequest) (*emptypb.Empty, error) {
+	if req == nil || req.Data == nil {
+		return nil, adminV1.ErrorBadRequest("invalid parameter")
+	}
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
@@ -77,6 +80,22 @@ func (s *UserProfileService) UpdateUser(ctx context.Context, req *identityV1.Upd
 
 	req.Data.Id = trans.Ptr(operator.UserId)
 	req.Id = operator.UserId
+	req.Data.UpdatedBy = trans.Ptr(operator.UserId)
+
+	// 无论是否传入 UpdateMask，一律清空租户/角色/状态/用户名/组织/密码等敏感字段，
+	// 防止省略 update_mask 绕过白名单实现提权或篡改归属。
+	req.Password = nil
+	req.Data.TenantId = nil
+	req.Data.Username = nil
+	req.Data.Status = nil
+	req.Data.RoleId = nil
+	req.Data.RoleIds = nil
+	req.Data.Roles = nil
+	req.Data.OrgUnitId = nil
+	req.Data.OrgUnitIds = nil
+	req.Data.PositionId = nil
+	req.Data.PositionIds = nil
+	req.Data.CreatedBy = nil
 
 	// 自服务更新仅允许修改个人资料字段，排除租户/身份/权限/审计等敏感字段，
 	// 防止自服务用户越权改租户、改用户名、改角色绑定等。

@@ -70,6 +70,9 @@ func (s *UserProfileService) GetUser(ctx context.Context, _ *emptypb.Empty) (*id
 }
 
 func (s *UserProfileService) UpdateUser(ctx context.Context, req *identityV1.UpdateUserRequest) (*emptypb.Empty, error) {
+	if req == nil || req.Data == nil {
+		return nil, appV1.ErrorBadRequest("invalid parameter")
+	}
 	operator, err := auth.FromContext(ctx)
 	if err != nil {
 		return nil, err
@@ -77,6 +80,44 @@ func (s *UserProfileService) UpdateUser(ctx context.Context, req *identityV1.Upd
 
 	req.Data.Id = trans.Ptr(operator.UserId)
 	req.Id = operator.UserId
+	req.Data.UpdatedBy = trans.Ptr(operator.UserId)
+
+	// 自服务更新仅允许修改个人资料字段：无论是否传入 UpdateMask，一律清空
+	// 租户/角色/状态/用户名/组织/密码等敏感字段，防止 C 端用户越权提权或改归属。
+	req.Password = nil
+	req.Data.TenantId = nil
+	req.Data.Username = nil
+	req.Data.Status = nil
+	req.Data.RoleId = nil
+	req.Data.RoleIds = nil
+	req.Data.Roles = nil
+	req.Data.OrgUnitId = nil
+	req.Data.OrgUnitIds = nil
+	req.Data.PositionId = nil
+	req.Data.PositionIds = nil
+	req.Data.CreatedBy = nil
+
+	if req.UpdateMask != nil && len(req.UpdateMask.Paths) > 0 {
+		allowed := map[string]struct{}{
+			"nickname": {},
+			"avatar":   {},
+			"realname": {},
+			"mobile":   {},
+			"email":    {},
+			"remark":   {},
+			"gender":   {},
+			"region":   {},
+			"address":  {},
+			"locale":   {},
+		}
+		filtered := req.UpdateMask.Paths[:0]
+		for _, p := range req.UpdateMask.Paths {
+			if _, ok := allowed[p]; ok {
+				filtered = append(filtered, p)
+			}
+		}
+		req.UpdateMask.Paths = filtered
+	}
 
 	return s.userServiceClient.Update(ctx, req)
 }
