@@ -718,6 +718,112 @@ html[data-theme='dark'] .ant-modal .ant-table-placeholder {
   padding: 0 !important;
 }
 
+/* ========== 暗黑模式：Alert 层次与对比度优化 ========== */
+html[data-theme='dark'] .ant-alert-info {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+  border-color: rgba(96, 165, 250, 0.3) !important;
+}
+html[data-theme='dark'] .ant-alert-info .ant-alert-icon {
+  color: var(--gowind-primary-text, #60a5fa) !important;
+}
+html[data-theme='dark'] .ant-alert-warning {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(251, 191, 36, 0.3) !important;
+}
+html[data-theme='dark'] .ant-alert-warning .ant-alert-icon {
+  color: var(--gowind-warning-text, #fbbf24) !important;
+}
+html[data-theme='dark'] .ant-alert-success {
+  background-color: rgba(34, 197, 94, 0.12) !important;
+  border-color: rgba(74, 222, 128, 0.3) !important;
+}
+html[data-theme='dark'] .ant-alert-success .ant-alert-icon {
+  color: var(--gowind-success-text, #4ade80) !important;
+}
+html[data-theme='dark'] .ant-alert-error {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(248, 113, 113, 0.3) !important;
+}
+html[data-theme='dark'] .ant-alert-error .ant-alert-icon {
+  color: var(--gowind-danger-text, #f87171) !important;
+}
+
+/* ========== 暗黑模式：Segmented 层次与选中态优化 ========== */
+html[data-theme='dark'] .ant-segmented {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 2px !important;
+}
+html[data-theme='dark'] .ant-segmented .ant-segmented-item {
+  color: rgba(248, 250, 252, 0.65) !important;
+}
+html[data-theme='dark'] .ant-segmented .ant-segmented-item:hover:not(.ant-segmented-item-selected):not(.ant-segmented-item-disabled) {
+  color: #f8fafc !important;
+}
+html[data-theme='dark'] .ant-segmented .ant-segmented-item-selected,
+html[data-theme='dark'] .ant-segmented .ant-segmented-thumb {
+  background-color: color-mix(in srgb, var(--app-color-primary, #006be6) 22%, transparent) !important;
+  color: #f8fafc !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--app-color-primary, #006be6) 42%, transparent) !important;
+}
+
+/* ========== 暗黑模式：Tag 预设色层次与描边优化 ========== */
+html[data-theme='dark'] .ant-tag-default,
+html[data-theme='dark'] .ant-tag:not([class*='ant-tag-']):not([style*='background']) {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: rgba(248, 250, 252, 0.88) !important;
+}
+html[data-theme='dark'] .ant-tag-blue,
+html[data-theme='dark'] .ant-tag-processing {
+  background-color: color-mix(in srgb, var(--app-color-primary, #006be6) 16%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--app-color-primary, #006be6) 36%, transparent) !important;
+  color: var(--gowind-primary-text, #60a5fa) !important;
+}
+html[data-theme='dark'] .ant-tag-success {
+  background-color: color-mix(in srgb, var(--app-color-success, #57d188) 16%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--app-color-success, #57d188) 36%, transparent) !important;
+  color: var(--gowind-success-text, #4ade80) !important;
+}
+html[data-theme='dark'] .ant-tag-green {
+  background-color: rgba(34, 197, 94, 0.16) !important;
+  border: 1px solid rgba(74, 222, 128, 0.35) !important;
+  color: #86efac !important;
+}
+html[data-theme='dark'] .ant-tag-warning {
+  background-color: color-mix(in srgb, var(--app-color-warning, #efbd48) 16%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--app-color-warning, #efbd48) 36%, transparent) !important;
+  color: var(--gowind-warning-text, #fbbf24) !important;
+}
+html[data-theme='dark'] .ant-tag-gold,
+html[data-theme='dark'] .ant-tag-orange {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+  border: 1px solid rgba(251, 191, 36, 0.35) !important;
+  color: #fcd34d !important;
+}
+html[data-theme='dark'] .ant-tag-error {
+  background-color: color-mix(in srgb, var(--app-color-destructive, #ff3860) 16%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--app-color-destructive, #ff3860) 36%, transparent) !important;
+  color: var(--gowind-danger-text, #f87171) !important;
+}
+html[data-theme='dark'] .ant-tag-red,
+html[data-theme='dark'] .ant-tag-volcano {
+  background-color: rgba(239, 68, 68, 0.16) !important;
+  border: 1px solid rgba(248, 113, 113, 0.35) !important;
+  color: #fca5a5 !important;
+}
+html[data-theme='dark'] .ant-tag-cyan {
+  background-color: rgba(6, 182, 212, 0.16) !important;
+  border: 1px solid rgba(34, 211, 238, 0.35) !important;
+  color: #67e8f9 !important;
+}
+html[data-theme='dark'] .ant-tag-purple,
+html[data-theme='dark'] .ant-tag-geekblue {
+  background-color: rgba(139, 92, 246, 0.16) !important;
+  border: 1px solid rgba(167, 139, 250, 0.35) !important;
+  color: #c4b5fd !important;
+}
+
 /* ========== 暗黑模式：权限树/包裹区域背景 ========== */
 [data-theme='dark'] .ant-tree {
   background: transparent !important;

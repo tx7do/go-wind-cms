@@ -177,6 +177,9 @@ export const Index = ({
     >
       {/* Logo 区域 */}
       <div
+        role="button"
+        tabIndex={0}
+        aria-label={preferences.app.name || 'Home'}
         style={{
           height: 56,
           display: 'flex',
@@ -191,6 +194,12 @@ export const Index = ({
           transition: siderPaddingMotion,
         }}
         onClick={() => navigate('/')}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            navigate('/');
+          }
+        }}
       >
         {preferences.logo.enable && (
           <img

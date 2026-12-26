@@ -12,7 +12,12 @@
 /* ========== Chrome 风格 ========== */
 /* 类似 Chrome 浏览器标签页 */
 .tabsbar-chrome {
+  .ant-tabs {
+    height: 100%;
+  }
+
   .ant-tabs-nav {
+    margin-top: auto;
     margin-bottom: 0;
     
     .ant-tabs-tab {
@@ -157,8 +162,10 @@
       padding: 0;
     }
     
-    .ant-tabs-tab-btn {
-      outline: none;
+    .ant-tabs-tab-btn:focus-visible {
+      outline: 2px solid var(--ant-color-primary);
+      outline-offset: 2px;
+      border-radius: 4px;
     }
     
     .ant-tabs-tab-remove {

@@ -47,9 +47,12 @@ const BaseSetting = () => {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
+      const profileValues = { ...values };
+      delete profileValues.email;
+      delete profileValues.mobile;
       if (!user?.id) return;
       setSaving(true);
-      await updateMutation.mutateAsync({ id: user.id, values });
+      await updateMutation.mutateAsync({ id: user.id, values: profileValues });
     } catch {
       // 表单校验失败，Antd 已就地标红字段
     } finally {
@@ -88,10 +91,10 @@ const BaseSetting = () => {
               <Input placeholder={t('field.realname')} />
             </Form.Item>
             <Form.Item name="email" label={t('field.email')}>
-              <Input placeholder={t('field.email')} />
+              <Input disabled placeholder={t('field.email')} />
             </Form.Item>
             <Form.Item name="mobile" label={t('field.mobile')}>
-              <Input placeholder={t('field.mobile')} />
+              <Input disabled placeholder={t('field.mobile')} />
             </Form.Item>
             <Form.Item name="telephone" label={t('field.telephone')}>
               <Input placeholder={t('field.telephone')} />
