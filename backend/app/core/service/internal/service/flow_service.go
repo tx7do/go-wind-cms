@@ -167,9 +167,15 @@ func (s *FlowService) validateActions(actionsJSON string) error {
 			if a.URL == "" {
 				return errors.BadRequest("FLOW_RULE", fmt.Sprintf("actions[%d] webhook url is required", i))
 			}
+			if _, err := netutil.ValidateURL(a.URL); err != nil {
+				return errors.BadRequest("FLOW_RULE", fmt.Sprintf("actions[%d] webhook url invalid: %s", i, err.Error()))
+			}
 		case "http":
 			if a.URL == "" {
 				return errors.BadRequest("FLOW_RULE", fmt.Sprintf("actions[%d] http url is required", i))
+			}
+			if _, err := netutil.ValidateURL(a.URL); err != nil {
+				return errors.BadRequest("FLOW_RULE", fmt.Sprintf("actions[%d] http url invalid: %s", i, err.Error()))
 			}
 			if m := strings.ToUpper(strings.TrimSpace(a.Method)); m != "" && m != "GET" && m != "POST" {
 				return errors.BadRequest("FLOW_RULE", fmt.Sprintf("actions[%d] http method must be GET or POST", i))
