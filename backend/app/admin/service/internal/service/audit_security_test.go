@@ -29,6 +29,49 @@ func (f *fakeAccessKeyClient) IssueToken(_ context.Context, req *accesskeyV1.Iss
 	return &accesskeyV1.IssueTokenResponse{AccessToken: "tok"}, nil
 }
 
+type fakeAdminAuthLoginClient struct {
+	authenticationV1.AuthenticationServiceClient
+	lastLoginReq *authenticationV1.LoginRequest
+}
+
+func (f *fakeAdminAuthLoginClient) Login(_ context.Context, req *authenticationV1.LoginRequest, _ ...grpc.CallOption) (*authenticationV1.LoginResponse, error) {
+	f.lastLoginReq = req
+	return &authenticationV1.LoginResponse{AccessToken: "jwt"}, nil
+}
+
+func TestAdminLoginOverwritesSpoofedClientIP(t *testing.T) {
+	cli := &fakeAdminAuthLoginClient{}
+	svc := &AuthenticationService{
+		log:                         log.NewHelper(log.NewStdLogger(io.Discard)),
+		authenticationServiceClient: cli,
+	}
+
+	srv := khttp.NewServer()
+	var capturedIP string
+	srv.Route("/").POST("/login", func(c khttp.Context) error {
+		req := &authenticationV1.LoginRequest{
+			GrantType: authenticationV1.GrantType_password,
+			ClientIp:  trans.Ptr("10.0.0.1"), // attacker-supplied spoofed IP
+		}
+		if _, err := svc.Login(c, req); err != nil {
+			return err
+		}
+		capturedIP = cli.lastLoginReq.GetClientIp()
+		return c.String(http.StatusOK, "ok")
+	})
+	httpReq := httptest.NewRequest(http.MethodPost, "/login", nil)
+	httpReq.RemoteAddr = "198.51.100.23:54321"
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, httpReq)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d body=%s", rec.Code, rec.Body.String())
+	}
+	if capturedIP != "198.51.100.23" {
+		t.Fatalf("spoofed clientIp must be overwritten by real remote IP 198.51.100.23, got %q", capturedIP)
+	}
+}
+
 type fakeAiChatPublisher struct {
 	events []sse.StreamID
 }

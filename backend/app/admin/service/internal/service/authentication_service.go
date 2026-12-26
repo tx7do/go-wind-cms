@@ -304,17 +304,13 @@ func (s *AuthenticationService) Login(ctx context.Context, req *authenticationV1
 
 	req.ClientType = trans.Ptr(authenticationV1.ClientType_admin)
 
-	// 会话元数据：登录/刷新的客户端信息由 BFF 从 HTTP 请求注入
-	//（core 无法感知 HTTP 层；在线会话列表的 IP/UA 即来源于此）。
+	// 会话元数据与风控 IP：强制从 HTTP 层覆盖，禁止未鉴权调用方在请求体伪造
+	// clientIp/userAgent 绕过登录限流、渐进式验证码或 LoginPolicy IP/地区策略。
 	if tr, ok := ktransport.FromServerContext(ctx); ok {
 		if htr, hok := tr.(*khttp.Transport); hok && htr.Request() != nil {
 			httpReq := htr.Request()
-			if req.ClientIp == nil {
-				req.ClientIp = trans.Ptr(logging.ClientRealIP(httpReq))
-			}
-			if req.UserAgent == nil {
-				req.UserAgent = trans.Ptr(httpReq.UserAgent())
-			}
+			req.ClientIp = trans.Ptr(logging.ClientRealIP(httpReq))
+			req.UserAgent = trans.Ptr(httpReq.UserAgent())
 		}
 	}
 
@@ -433,6 +429,13 @@ func (s *AuthenticationService) RefreshToken(ctx context.Context, req *authentic
 	}
 
 	req.ClientType = trans.Ptr(authenticationV1.ClientType_admin)
+	if tr, ok := ktransport.FromServerContext(ctx); ok {
+		if htr, hok := tr.(*khttp.Transport); hok && htr.Request() != nil {
+			httpReq := htr.Request()
+			req.ClientIp = trans.Ptr(logging.ClientRealIP(httpReq))
+			req.UserAgent = trans.Ptr(httpReq.UserAgent())
+		}
+	}
 
 	resp, err := s.authenticationServiceClient.RefreshToken(ctx, req)
 	if err != nil {
