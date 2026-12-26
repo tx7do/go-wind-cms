@@ -243,8 +243,8 @@ func (f *fakeSeoPageClient) GetTranslation(_ context.Context, _ *contentV1.GetPa
 func TestSeoServiceSitemapAndRobots(t *testing.T) {
 	svc := &SeoService{
 		log:        appTestLogger(),
-		postClient: &fakeSeoPostClient{items: []*contentV1.Post{{Id: trans.Ptr(int64(1)), UpdatedAt: timestamppb.New(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)), Translations: []*contentV1.PostTranslation{{LanguageCode: trans.Ptr("zh-CN"), Slug: trans.Ptr("hello")}}}}},
-		pageClient: &fakeSeoPageClient{items: []*contentV1.Page{{Id: trans.Ptr(int64(2)), Slug: trans.Ptr("about"), Translations: []*contentV1.PageTranslation{{LanguageCode: trans.Ptr("en-US")}}}}},
+		postClient: &fakeSeoPostClient{items: []*contentV1.Post{{Id: trans.Ptr(int64(1)), Status: trans.Ptr(contentV1.Post_POST_STATUS_PUBLISHED), UpdatedAt: timestamppb.New(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)), Translations: []*contentV1.PostTranslation{{LanguageCode: trans.Ptr("zh-CN"), Slug: trans.Ptr("hello")}}}}},
+		pageClient: &fakeSeoPageClient{items: []*contentV1.Page{{Id: trans.Ptr(int64(2)), Status: trans.Ptr(contentV1.Page_PAGE_STATUS_PUBLISHED), Slug: trans.Ptr("about"), Translations: []*contentV1.PageTranslation{{LanguageCode: trans.Ptr("en-US")}}}}},
 	}
 
 	t.Setenv("SITE_BASE_URL", "")

@@ -77,16 +77,21 @@ func (s *SeoService) Sitemap(ctx context.Context) (string, error) {
 	postPath := envPath("SEO_POST_PATH", "/{locale}/post/detail?id={id}")
 	pagePath := envPath("SEO_PAGE_PATH", "/{locale}/page/detail?slug={slug}")
 
-	// 帖子：已发布（app List 已过滤），带翻译行生成多语言 URL
+	// 帖子：仅拉取已发布（本服务直连 core gRPC 客户端，须显式下推 status 过滤并兜底校验，
+	// 防止未发布草稿/归档内容泄露到公开 sitemap.xml）。
 	posts, err := s.postClient.List(ctx, &paginationV1.PagingRequest{
-		Page:      trans.Ptr(uint32(1)),
-		PageSize:  trans.Ptr(uint32(1000)),
-		FieldMask: pathMask("id", "updated_at", "translations.language_code", "translations.slug"),
+		Page:          trans.Ptr(uint32(1)),
+		PageSize:      trans.Ptr(uint32(1000)),
+		FilteringType: &paginationV1.PagingRequest_Query{Query: `{"status":"` + contentV1.Post_POST_STATUS_PUBLISHED.String() + `"}`},
+		FieldMask:     pathMask("id", "status", "updated_at", "translations.language_code", "translations.slug"),
 	})
 	if err != nil {
 		s.log.Errorf("sitemap: list posts failed: %v", err)
 	} else {
 		for _, p := range posts.GetItems() {
+			if p == nil || p.GetStatus() != contentV1.Post_POST_STATUS_PUBLISHED {
+				continue
+			}
 			lastMod := w3cDate(p.GetUpdatedAt())
 			for _, tr := range p.GetTranslations() {
 				loc := base + renderPath(postPath, map[string]string{
@@ -100,16 +105,20 @@ func (s *SeoService) Sitemap(ctx context.Context) (string, error) {
 		}
 	}
 
-	// 页面：已发布（app List 已过滤）
+	// 页面：仅拉取已发布（同上，防止草稿页面泄露进公开 sitemap.xml）。
 	pages, err := s.pageClient.List(ctx, &paginationV1.PagingRequest{
-		Page:      trans.Ptr(uint32(1)),
-		PageSize:  trans.Ptr(uint32(1000)),
-		FieldMask: pathMask("id", "updated_at", "slug", "translations.language_code", "translations.slug"),
+		Page:          trans.Ptr(uint32(1)),
+		PageSize:      trans.Ptr(uint32(1000)),
+		FilteringType: &paginationV1.PagingRequest_Query{Query: `{"status":"` + contentV1.Page_PAGE_STATUS_PUBLISHED.String() + `"}`},
+		FieldMask:     pathMask("id", "status", "updated_at", "slug", "translations.language_code", "translations.slug"),
 	})
 	if err != nil {
 		s.log.Errorf("sitemap: list pages failed: %v", err)
 	} else {
 		for _, pg := range pages.GetItems() {
+			if pg == nil || pg.GetStatus() != contentV1.Page_PAGE_STATUS_PUBLISHED {
+				continue
+			}
 			lastMod := w3cDate(pg.GetUpdatedAt())
 			for _, tr := range pg.GetTranslations() {
 				loc := base + renderPath(pagePath, map[string]string{
