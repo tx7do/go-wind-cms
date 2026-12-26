@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"strings"
 
 	"github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/log"
@@ -11,6 +12,7 @@ import (
 
 	contentV1 "go-wind-cms/api/gen/go/content/service/v1"
 	"go-wind-cms/app/core/service/internal/data"
+	"go-wind-cms/pkg/netutil"
 )
 
 // RedirectService URL 重定向管理。
@@ -43,9 +45,38 @@ func (s *RedirectService) Get(ctx context.Context, req *contentV1.GetRedirectReq
 	return s.redirectRepo.Get(ctx, req.GetId())
 }
 
+// validateRedirectTarget 校验重定向目标 URL：
+// 拒绝 CR/LF（防响应头注入）、协议相对路径 //evil.com 以及 javascript:/data: 等危险协议；
+// 仅允许站内绝对路径（以单个 / 开头）或合法的 http(s) URL。
+func validateRedirectTarget(toURL string) error {
+	trimmed := strings.TrimSpace(toURL)
+	if trimmed == "" {
+		return errors.New(400, "INVALID_PARAMETER", "to_url is required")
+	}
+	if strings.ContainsAny(trimmed, "\r\n") {
+		return errors.New(400, "INVALID_PARAMETER", "to_url must not contain CR/LF")
+	}
+	if strings.HasPrefix(trimmed, "/") {
+		if strings.HasPrefix(trimmed, "//") || strings.HasPrefix(trimmed, `/\`) {
+			return errors.New(400, "INVALID_PARAMETER", "protocol-relative redirect url is not allowed")
+		}
+		return nil
+	}
+	if _, err := netutil.ValidateURL(trimmed); err != nil {
+		return errors.New(400, "INVALID_PARAMETER", "to_url must be a relative path or http(s) url: "+err.Error())
+	}
+	return nil
+}
+
 func (s *RedirectService) Create(ctx context.Context, req *contentV1.CreateRedirectRequest) (*contentV1.Redirect, error) {
 	if req == nil || req.Data == nil || req.Data.GetFromPath() == "" || req.Data.GetToUrl() == "" {
 		return nil, errors.New(400, "INVALID_PARAMETER", "from_path and to_url are required")
+	}
+	if strings.ContainsAny(req.Data.GetFromPath(), "\r\n") {
+		return nil, errors.New(400, "INVALID_PARAMETER", "from_path must not contain CR/LF")
+	}
+	if err := validateRedirectTarget(req.Data.GetToUrl()); err != nil {
+		return nil, err
 	}
 	return s.redirectRepo.Create(ctx, req.Data)
 }
@@ -53,6 +84,14 @@ func (s *RedirectService) Create(ctx context.Context, req *contentV1.CreateRedir
 func (s *RedirectService) Update(ctx context.Context, req *contentV1.UpdateRedirectRequest) (*contentV1.Redirect, error) {
 	if req == nil || req.Data == nil || req.GetId() == 0 {
 		return nil, errors.New(400, "INVALID_PARAMETER", "invalid parameter")
+	}
+	if strings.ContainsAny(req.Data.GetFromPath(), "\r\n") {
+		return nil, errors.New(400, "INVALID_PARAMETER", "from_path must not contain CR/LF")
+	}
+	if req.Data.GetToUrl() != "" {
+		if err := validateRedirectTarget(req.Data.GetToUrl()); err != nil {
+			return nil, err
+		}
 	}
 	return s.redirectRepo.Update(ctx, req.GetId(), req.Data)
 }

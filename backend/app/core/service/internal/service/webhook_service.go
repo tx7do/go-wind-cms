@@ -75,9 +75,8 @@ func (s *WebhookService) Create(ctx context.Context, req *webhookV1.CreateWebhoo
 	if req == nil || req.Data == nil || req.Data.GetUrl() == "" {
 		return nil, errors.New(http.StatusBadRequest, "INVALID_PARAMETER", "url is required")
 	}
-	// URL 仅接受 http/https，防 file:/gopher: 等协议被 Worker 端发起
-	if u := req.Data.GetUrl(); !bytes.HasPrefix([]byte(u), []byte("http://")) && !bytes.HasPrefix([]byte(u), []byte("https://")) {
-		return nil, errors.New(http.StatusBadRequest, "INVALID_PARAMETER", "url must start with http:// or https://")
+	if _, err := netutil.ValidateURL(req.Data.GetUrl()); err != nil {
+		return nil, errors.New(http.StatusBadRequest, "INVALID_PARAMETER", "invalid webhook url: "+err.Error())
 	}
 	return s.webhookRepo.Create(ctx, req.Data)
 }
@@ -86,8 +85,10 @@ func (s *WebhookService) Update(ctx context.Context, req *webhookV1.UpdateWebhoo
 	if req == nil || req.Data == nil || req.GetId() == 0 {
 		return nil, errors.New(http.StatusBadRequest, "INVALID_PARAMETER", "invalid parameter")
 	}
-	if u := req.Data.GetUrl(); u != "" && !bytes.HasPrefix([]byte(u), []byte("http://")) && !bytes.HasPrefix([]byte(u), []byte("https://")) {
-		return nil, errors.New(http.StatusBadRequest, "INVALID_PARAMETER", "url must start with http:// or https://")
+	if u := req.Data.GetUrl(); u != "" {
+		if _, err := netutil.ValidateURL(u); err != nil {
+			return nil, errors.New(http.StatusBadRequest, "INVALID_PARAMETER", "invalid webhook url: "+err.Error())
+		}
 	}
 	return s.webhookRepo.Update(ctx, req.GetId(), req.Data)
 }
