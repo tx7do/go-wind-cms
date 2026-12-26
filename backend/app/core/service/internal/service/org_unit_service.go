@@ -171,9 +171,33 @@ func (s *OrgUnitService) Create(ctx context.Context, req *identityV1.CreateOrgUn
 	return &emptypb.Empty{}, nil
 }
 
+// ensureNoOrgUnitCycle 沿候选父部门上溯检测层级环（Update 改父时调用，同步上游 d85a6e4b）。
+func (s *OrgUnitService) ensureNoOrgUnitCycle(ctx context.Context, unitID, parentID int64) error {
+	const maxDepth = 32
+	current := parentID
+	for depth := 0; current != 0 && depth < maxDepth; depth++ {
+		if current == unitID {
+			return identityV1.ErrorForbidden("circular org unit hierarchy detected")
+		}
+		parent, err := s.orgUnitRepo.Get(ctx, &identityV1.GetOrgUnitRequest{
+			QueryBy: &identityV1.GetOrgUnitRequest_Id{Id: current},
+		})
+		if err != nil {
+			return nil
+		}
+		current = parent.GetParentId()
+	}
+	return nil
+}
+
 func (s *OrgUnitService) Update(ctx context.Context, req *identityV1.UpdateOrgUnitRequest) (*emptypb.Empty, error) {
 	if req == nil || req.Data == nil {
 		return nil, identityV1.ErrorBadRequest("invalid parameter")
+	}
+	if req.GetId() != 0 && req.Data.GetParentId() != 0 {
+		if err := s.ensureNoOrgUnitCycle(ctx, req.GetId(), req.Data.GetParentId()); err != nil {
+			return nil, err
+		}
 	}
 
 	if err := s.orgUnitRepo.Update(ctx, req); err != nil {
