@@ -427,8 +427,17 @@ func (s *AiKnowledgeService) operator(ctx context.Context) (int64, int64) {
 }
 
 // ReindexDocs 重索引 RPC：入队 asynq 任务（baseId=0 全量），立即返回。
-// 平台维护操作；实际重算在 worker 内异步执行。
+// baseId=0 为平台级全量维护操作；指定 baseId 时先校验租户归属再入队。
 func (s *AiKnowledgeService) ReindexDocs(ctx context.Context, req *aiV1.ReindexDocsRequest) (*emptypb.Empty, error) {
+	if req.GetBaseId() == 0 {
+		if err := requireNotificationPlatformContext(ctx, "global knowledge base reindex"); err != nil {
+			return nil, err
+		}
+	} else {
+		if _, err := s.repo.GetEntityByID(ctx, req.GetBaseId()); err != nil {
+			return nil, err
+		}
+	}
 	if s.taskService == nil {
 		return nil, aiV1.ErrorInternalServerError("task scheduler not available")
 	}

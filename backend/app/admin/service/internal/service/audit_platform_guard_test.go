@@ -12,6 +12,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/types/known/emptypb"
 
+	aiV1 "go-wind-cms/api/gen/go/ai/service/v1"
 	authenticationV1 "go-wind-cms/api/gen/go/authentication/service/v1"
 	identityV1 "go-wind-cms/api/gen/go/identity/service/v1"
 	monitorAlertV1 "go-wind-cms/api/gen/go/monitor_alert/service/v1"
@@ -161,4 +162,9 @@ func TestAdminPlatformGuardsBlockTenantOperators(t *testing.T) {
 	if _, err = mfaSvc.DisableMFA(ctx, nil); err == nil {
 		t.Fatal("MFAService.DisableMFA(nil): expected error, got nil")
 	}
+
+	// 7. AiKnowledgeService.ReindexDocs(baseId=0) global platform reindex blocked for tenant operators
+	kbSvc := &AiKnowledgeService{log: discardLog}
+	_, err = kbSvc.ReindexDocs(ctx, &aiV1.ReindexDocsRequest{})
+	assertForbidden(t, "AiKnowledgeService.ReindexDocs(global)", err)
 }

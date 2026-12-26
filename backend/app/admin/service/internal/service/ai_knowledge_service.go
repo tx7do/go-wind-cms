@@ -69,5 +69,12 @@ func (s *AiKnowledgeService) Search(ctx context.Context, req *aiV1.SearchAiKnowl
 }
 
 func (s *AiKnowledgeService) ReindexDocs(ctx context.Context, req *aiV1.ReindexDocsRequest) (*emptypb.Empty, error) {
+	// baseId == 0 为全平台全租户全量重索引，仅平台管理员可触发；
+	// 指定 baseId 时由 core 侧校验租户归属后再入队。
+	if req.GetBaseId() == 0 {
+		if err := requirePlatformAdmin(ctx, s.log, "global knowledge base reindex"); err != nil {
+			return nil, err
+		}
+	}
 	return s.aiKnowledgeBaseServiceClient.ReindexDocs(ctx, req)
 }
