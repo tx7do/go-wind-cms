@@ -60,6 +60,14 @@ func (s *FileService) Create(ctx context.Context, req *storageV1.CreateFileReque
 		return nil, storageV1.ErrorBadRequest("invalid parameter")
 	}
 
+	// 存储定位字段只能由上传流程写入，与 Update 同规：否则登记一条指向任意桶/键的记录，再按 file_id 下载或删除，即可读写任意 OSS 对象。
+	req.Data.Id = nil
+	req.Data.Provider = nil
+	req.Data.BucketName = nil
+	req.Data.FileDirectory = nil
+	req.Data.SaveFileName = nil
+	req.Data.LinkUrl = nil
+	req.Data.TenantId = nil
 	return s.fileRepo.Create(ctx, req)
 }
 
@@ -67,6 +75,14 @@ func (s *FileService) Update(ctx context.Context, req *storageV1.UpdateFileReque
 	if req == nil || req.Data == nil {
 		return nil, storageV1.ErrorBadRequest("invalid parameter")
 	}
+	// 禁止修改不可变的存储定位字段，防止"先改桶/路径再删除"导致跨桶/跨租户删除任意 OSS 对象。
+	req.Data.BucketName = nil
+	req.Data.FileDirectory = nil
+	req.Data.SaveFileName = nil
+	req.Data.Provider = nil
+	req.Data.Size = nil
+	req.Data.ContentHash = nil
+	req.Data.TenantId = nil
 
 	if err := s.fileRepo.Update(ctx, req); err != nil {
 		return nil, err
@@ -87,11 +103,14 @@ func (s *FileService) Delete(ctx context.Context, req *storageV1.DeleteFileReque
 		return nil, err
 	}
 
-	if err = s.mc.DeleteFile(ctx,
-		f.GetBucketName(),
-		f.GetFileDirectory()+"/"+f.GetSaveFileName(),
-	); err != nil {
-		return nil, err
+	// 没有存储定位的记录（经 Create 登记的纯元数据）没有对象可删。
+	if f.GetBucketName() != "" {
+		if err = s.mc.DeleteFile(ctx,
+			f.GetBucketName(),
+			f.GetFileDirectory()+"/"+f.GetSaveFileName(),
+		); err != nil {
+			return nil, err
+		}
 	}
 
 	return &emptypb.Empty{}, nil
