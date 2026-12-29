@@ -10,7 +10,6 @@ import dayjs from 'dayjs';
 
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import { useDeleteSocialAccount, fetchListSocialAccounts } from '@/api/hooks/social';
 import type { socialservicev1_SocialAccount } from '@/api/generated/admin/service/v1';
 import { getPlatformColor, getPlatformLabel, platformOptions } from './constants';
@@ -22,8 +21,6 @@ import SocialAccountDrawer from './SocialAccountDrawer';
 const SocialAccountList = () => {
   const { t } = useTranslation('social');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -141,7 +138,7 @@ const SocialAccountList = () => {
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         <ListTable<socialservicev1_SocialAccount>
           actionRef={actionRef}
           columns={columns}
@@ -199,7 +196,7 @@ const SocialAccountList = () => {
           size="small"
           bordered
           cardBordered={false}
-          scroll={{ x: 1050, y: tableScrollY }}
+          scroll={{ x: 1050 }}
         />
       </div>
 

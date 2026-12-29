@@ -1,6 +1,8 @@
 {
   "pageTitle": "Position Management",
   "moduleName": "Position",
+  "sectionBasic": "Basic Info",
+  "sectionDescRemark": "Description & Remarks",
   "name": "Position Name",
   "namePlaceholder": "Enter position name",
   "requiredName": "Please enter position name",

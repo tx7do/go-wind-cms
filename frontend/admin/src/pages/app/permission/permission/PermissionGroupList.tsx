@@ -15,7 +15,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { PaginationQuery } from '@/core';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import { fetchListPermissionGroups, useDeletePermissionGroup } from '@/api/hooks/permission-group';
 import { getStatusMap, getStatusOptions } from './constants';
 import PermissionGroupDrawer from './PermissionGroupDrawer';
@@ -23,7 +22,7 @@ import { searchOptionRender } from '@/components/common/searchSubmitter';
 
 interface PermissionGroupListProps {
   currentGroupId: string | null;
-  onGroupSelect: (groupId: string) => void;
+  onGroupSelect: (groupId: string, group?: Record<string, unknown>) => void;
 }
 
 /**
@@ -35,8 +34,6 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
 }) => {
   const { t } = useTranslation('permission-group');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -98,14 +95,28 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
     {
       title: t('name'),
       dataIndex: 'name',
+      width: 180,
+      ellipsis: true,
+      render: (_, record) => <span className="font-medium">{(record.name as string) || '-'}</span>,
     },
     {
       title: t('module'),
       dataIndex: 'module',
+      width: 150,
+      ellipsis: true,
+      render: (_, record) =>
+        record.module ? (
+          <span className="inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300">
+            {record.module as string}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('status'),
       dataIndex: 'status',
+      width: 84,
       valueType: 'select',
       fieldProps: {
         options: getStatusOptions(t),
@@ -113,13 +124,18 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
       render: (_, record) => {
         const status = record.status as keyof typeof statusMap;
         const config = statusMap[status] || { text: status, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        return status ? (
+          <Tag color={config.color}>{config.text}</Tag>
+        ) : (
+          <span className="text-slate-400">-</span>
+        );
       },
     },
     {
       title: t('action'),
       valueType: 'option',
-      width: 150,
+      fixed: 'right',
+      width: 136,
       render: (_, record) => (
         <TableActions
           record={record}
@@ -153,7 +169,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         <ListTable<Record<string, unknown>>
           actionRef={actionRef}
           columns={columns}
@@ -194,8 +210,8 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
           rowKey="id"
           search={{ optionRender: searchOptionRender,
             labelWidth: 'auto',
-            defaultCollapsed: true,
-            span: 12,
+            defaultCollapsed: false, collapseRender: false,
+            span: 8,
           }}
           pagination={false}
           toolBarRender={() => [
@@ -218,8 +234,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
             </Button>,
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setEditingGroup(null);
@@ -239,14 +254,13 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
           size="small"
           bordered
           cardBordered={false}
-          scroll={{ y: tableScrollY }}
           expandable={{
             expandedRowKeys,
             onExpandedRowsChange: (keys) => setExpandedRowKeys(keys),
           }}
           onRow={(record) => ({
             onClick: () => {
-              onGroupSelect(String(record.id ?? ''));
+              onGroupSelect(String(record.id ?? ''), record);
             },
             className: record.id === currentGroupId ? 'ant-table-row-selected' : undefined,
             style: {

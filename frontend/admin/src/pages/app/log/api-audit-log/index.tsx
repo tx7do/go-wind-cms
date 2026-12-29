@@ -12,7 +12,6 @@ import { TABLE, METHOD_LIST } from '@/config/constants';
 import { fetchListApiAuditLogs } from '@/api/hooks/api-audit-log';
 import { exportAuditLogsServer } from '@/api/hooks/audit-export';
 import { exportAuditLogs, type AuditExportFormat } from '@/utils/csv';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import ApiAuditLogDetailDrawer from './DetailDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
@@ -55,9 +54,6 @@ const ApiAuditLog = () => {
   // 最近一次列表查询参数：导出 CSV 时沿用当前搜索/排序条件
   const latestParamsRef = useRef<Record<string, unknown>>({});
   const { message } = App.useApp();
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const columns: ProColumns<ApiAuditLog>[] = [
     {
@@ -223,6 +219,7 @@ const ApiAuditLog = () => {
       title: t('action'),
       valueType: 'option',
       width: 110,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
@@ -286,7 +283,7 @@ const ApiAuditLog = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<ApiAuditLog>
             actionRef={actionRef}
             columns={columns}
@@ -361,7 +358,6 @@ const ApiAuditLog = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
               x: 1400,
             }}
           />

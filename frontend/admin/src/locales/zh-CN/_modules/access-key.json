@@ -29,7 +29,10 @@
   "secretDialogHint": "密钥仅此一次明文展示，服务端只保存 SHA-256 摘要，关闭后无法再查看。",
   "secretCopied": "密钥已复制",
   "resetSecret": "重置密钥",
+  "resetConfirm": "确认重置该凭证的密钥？重置后旧密钥立即失效",
   "resetSuccess": "密钥已重置",
   "resetFailed": "重置失败",
-  "resetSecretFor": "重置对象"
+  "resetSecretFor": "重置对象",
+  "expired": "已过期",
+  "copy": "复制"
 }

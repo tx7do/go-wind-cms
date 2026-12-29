@@ -11,15 +11,21 @@ import PermissionList from './PermissionList';
  */
 const PermissionPointManagement = () => {
   const [currentGroupId, setCurrentGroupId] = useState<string | null>(null);
+  const [currentGroup, setCurrentGroup] = useState<Record<string, unknown> | null>(null);
+
+  const handleGroupSelect = (groupId: string, group?: Record<string, unknown>) => {
+    setCurrentGroupId(groupId);
+    setCurrentGroup(group ?? null);
+  };
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
       <SplitPane>
-        <SplitPane.Panel collapsible defaultSize="40%" min="25%" max="55%" style={{ display: 'flex', flexDirection: 'column' }}>
-          <PermissionGroupList currentGroupId={currentGroupId} onGroupSelect={setCurrentGroupId} />
+        <SplitPane.Panel collapsible defaultSize="42%" min="28%" max="58%" style={{ display: 'flex', flexDirection: 'column' }}>
+          <PermissionGroupList currentGroupId={currentGroupId} onGroupSelect={handleGroupSelect} />
         </SplitPane.Panel>
         <SplitPane.Panel style={{ display: 'flex', flexDirection: 'column' }}>
-          <PermissionList groupId={currentGroupId} />
+          <PermissionList groupId={currentGroupId} group={currentGroup} />
         </SplitPane.Panel>
       </SplitPane>
     </ContentContainer>

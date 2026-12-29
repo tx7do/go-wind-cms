@@ -46,6 +46,10 @@
     "logoutConfirmMessage": "退出后将返回登录页，未保存的内容可能会丢失。"
   },
   "refresh": "刷新",
+  "widgets": {
+    "checkUpdatesTitle": "新版本可用",
+    "checkUpdatesDescription": "点击刷新以获取最新版本"
+  },
   "iframe": {
     "noUrlTitle": "未配置嵌入页面地址",
     "noUrlDesc": "请在路由配置中提供 iframe URL（通过 state.url 或 query 参数 url）",
@@ -151,11 +155,9 @@
       "BAD_GATEWAY": "网关错误",
       "BAD_REQUEST": "请求参数错误",
       "CONFLICT": "数据冲突，请刷新后重试",
-      "DEFAULT": "操作失败，请稍后重试",
       "DELETE_FAILED": "删除失败",
       "DEPARTMENT_NOT_FOUND": "部门不存在",
       "DOWNLOAD_FAILED": "下载失败",
-      "DUPLICATE_ENTRY": "数据已存在",
       "EXPECTATION_FAILED": "请求期望无法满足",
       "FAILED_DEPENDENCY": "依赖操作失败",
       "FILE_NOT_FOUND": "文件不存在",
@@ -169,7 +171,6 @@
       "INCORRECT_APP_SECRET": "应用密钥错误",
       "INCORRECT_REFRESH_TOKEN": "刷新令牌错误",
       "INSUFFICIENT_STORAGE": "存储空间不足",
-      "INTERNAL_ERROR": "服务器内部错误",
       "INTERNAL_SERVER_ERROR": "服务器内部错误",
       "INVALID_GRANT_TYPE": "授权类型无效",
       "INVALID_PASSWORD": "用户名或密码错误",
@@ -185,7 +186,6 @@
       "MISDIRECTED_REQUEST": "请求被错误转发",
       "NETWORK_AUTHENTICATION_REQUIRED": "需要网络认证",
       "NETWORK_CONNECT_TIMEOUT_ERROR": "网络连接超时",
-      "NETWORK_ERROR": "网络异常，请检查网络连接",
       "NETWORK_READ_TIMEOUT_ERROR": "网络读取超时",
       "NOT_ACCEPTABLE": "不可接受的请求",
       "NOT_EXTENDED": "需要扩展",
@@ -205,7 +205,6 @@
       "ROLE_NOT_FOUND": "角色不存在",
       "SERVICE_UNAVAILABLE": "服务暂时不可用",
       "TENANT_NOT_FOUND": "租户不存在",
-      "TIMEOUT": "请求超时，请稍后重试",
       "TOKEN_EXPIRED": "登录已过期，请重新登录",
       "TOKEN_NOT_EXIST": "令牌不存在",
       "TOO_EARLY": "请求过早",
@@ -217,11 +216,8 @@
       "UPGRADE_REQUIRED": "需要升级后使用",
       "UPLOAD_FAILED": "上传失败",
       "URI_TOO_LONG": "请求地址过长",
-      "USER_DISABLED": "用户已被禁用",
       "USER_FREEZE": "账号已被冻结",
-      "USER_LOCKED": "用户已被锁定",
       "USER_NOT_FOUND": "用户不存在",
-      "VALIDATION_FAILED": "数据校验失败",
       "PLATFORM_UNSUPPORTED": "暂不支持该社交平台",
       "CREDENTIALS_INVALID": "平台凭据无效，请检查账号与密码",
       "CREDENTIALS_MISSING": "平台凭据缺失",
@@ -230,7 +226,8 @@
       "NOT_PUBLISHABLE": "当前状态不可发布",
       "CONTENT_TOO_LONG": "文案超出平台长度限制",
       "PLATFORM_ERROR": "社交平台返回错误",
-      "STATS_UNSUPPORTED": "该平台不提供互动统计"
+      "STATS_UNSUPPORTED": "该平台不提供互动统计",
+      "VARIANT_ALSO_NEGOTIATES": "「变体亦可协商」HTTP 506"
     },
     "status": {
       "400": "请求参数错误",

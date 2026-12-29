@@ -2,6 +2,11 @@
   "pageTitle": "Task Management",
   "moduleName": "Task",
   "serial": "#",
+  "name": "Task Name",
+  "namePlaceholder": "Enter task name",
+  "formatJson": "Format JSON",
+  "invalidJsonWarning": "The payload is not valid JSON",
+  "payloadPreview": "Preview",
   "type": "Task Type",
   "typePlaceholder": "Select task type",
   "typeName": "Type Name",
@@ -86,5 +91,26 @@
   "sysTaskRetried": "Tried/Max",
   "sysTaskNoFailures": "No failures recorded.",
   "sysTaskLoading": "Loading…",
-  "sysTaskLoadFailed": "Load failed"
+  "sysTaskLoadFailed": "Load failed",
+  "sysTaskRefresh": "Refresh",
+  "cronDow": {
+    "0": "Sunday",
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "cronDesc": {
+    "everyMinute": "Every minute",
+    "everyNMinutes": "Every {{n}} minutes",
+    "hourlyAtMin": "Hourly at :{{min}}",
+    "everyNHours": "Every {{n}} hours (on the hour)",
+    "everyNHoursAtMin": "Every {{n}} hours at :{{min}}",
+    "dailyAt": "Daily at {{time}}",
+    "weeklyAt": "Every {{dow}} at {{time}}",
+    "monthlyAt": "Monthly on day {{dom}} at {{time}}"
+  }
 }

@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/stores';
 import type { PaginationQuery } from '@/core';
+import { newRequestId } from '@/utils/request-id';
 
 /**
  * 审计日志服务端导出：走 /admin/v1/audit-logs:export（XLSX，突破客户端
@@ -23,7 +24,12 @@ export async function exportAuditLogsServer(
   const res = await fetch(
     `${apiBase}/admin/v1/audit-logs:export?${params.toString()}`,
     {
-    headers: token ? { authorization: `Bearer ${token}` } : undefined,
+    headers: {
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+      // 裸 fetch 绕过了 transport 的 X-Request-ID 拦截器，手动补齐：
+      // 缺失时后端审计行按调用各自生成 id，同一请求跨表对不上。
+      'X-Request-ID': newRequestId(),
+    },
   });
   if (!res.ok) {
     throw new Error(`export failed (${res.status})`);

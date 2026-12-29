@@ -16,5 +16,10 @@
   "slowlogArgs": "Command",
   "slowlogClient": "Client",
   "disclaimer": "Data comes from read-only Redis commands (INFO / DBSIZE / SLOWLOG) and refreshes every 10 seconds. For operational reference only.",
-  "slowlogClientName": "Client name"
+  "slowlogClientName": "Client name",
+  "createdAt": "Occurred At",
+  "durationUsec": "Duration (μs)",
+  "clientAddr": "Client Address",
+  "clientName": "Client Name",
+  "args": "Command Arguments"
 }

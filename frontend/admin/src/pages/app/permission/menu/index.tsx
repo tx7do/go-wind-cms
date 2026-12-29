@@ -3,7 +3,7 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import TableActions from '@/components/common/TableActions';
 import ListTable from '@/components/common/ListTable';
-import { Button, Tag, App, Space } from 'antd';
+import { Button, Tag, Typography, App, Space } from 'antd';
 import {
   EditOutlined,
   DeleteOutlined,
@@ -16,14 +16,13 @@ import { useTranslation } from 'react-i18next';
 import type { permissionservicev1_Menu as Menu } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@/core';
 import { fetchListMenus, useDeleteMenu } from '@/api/hooks/menu';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getIconFromName } from '@/layouts/MainLayout/utils/iconResolver';
 import { getRandomColor } from '@/utils/color';
 import {
   getMenuTypeMap,
+  getMenuTypeOptions,
   getStatusMap,
-  MENU_TYPE_STATUS,
   STATUS_TYPE_STATUS,
   normalizeAuthority,
 } from './constants';
@@ -39,20 +38,26 @@ import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
  * 译文 + 库里原文 + 路由名三路 contains；命中行连同祖先链一起保留，
  * 才能还原完整树形。
  */
-function filterMenusByTitle(
+function filterMenus(
   items: Menu[],
-  keyword: string | undefined,
+  filters: { keyword?: string; type?: string; path?: string },
   translate: (title: string) => string,
 ): Menu[] {
-  const kw = (keyword ?? '').trim().toLowerCase();
-  if (!kw) return items;
-  const byId = new Map<string, Menu>(items.map((item) => [item.id as string, item]));
+  const kw = (filters.keyword ?? '').trim().toLowerCase();
+  const type = (filters.type ?? '').trim();
+  const pathKw = (filters.path ?? '').trim().toLowerCase();
+  if (!kw && !type && !pathKw) return items;
+
+  const byId = new Map<string, Menu>(items.map((item) => [item.id ?? '', item]));
   const keep = new Set<string>();
   for (const item of items) {
     const title = (item.meta?.title as string) ?? '';
-    const haystack = [translate(title), title, item.name ?? ''].join('\n').toLowerCase();
-    if (!haystack.includes(kw)) continue;
-    keep.add(item.id as string);
+    const matchTitle =
+      !kw || [translate(title), title, item.name ?? ''].join('\n').toLowerCase().includes(kw);
+    const matchType = !type || item.type === type;
+    const matchPath = !pathKw || (item.path ?? '').toLowerCase().includes(pathKw);
+    if (!matchTitle || !matchType || !matchPath) continue;
+    keep.add(item.id ?? '');
     let parentId = item.parentId;
     while (parentId != null && parentId !== '' && !keep.has(parentId)) {
       keep.add(parentId);
@@ -75,9 +80,6 @@ const MenuManagement = () => {
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -134,17 +136,22 @@ const MenuManagement = () => {
       }
     });
 
-    // 清理叶子节点的空 children，避免 ProTable 显示无效展开箭头
-    const cleanEmpty = (nodes: (Menu & { children?: Menu[] })[]) => {
+    // 按 meta.order 升序递归排序（同值按 id 稳定排序），并清理叶子节点的空 children
+    const sortAndClean = (nodes: (Menu & { children?: Menu[] })[]) => {
+      nodes.sort((a, b) => {
+        const orderDiff = (a.meta?.order ?? 0) - (b.meta?.order ?? 0);
+        if (orderDiff !== 0) return orderDiff;
+        return Number(a.id ?? 0) - Number(b.id ?? 0);
+      });
       nodes.forEach((n) => {
         if (n.children && n.children.length === 0) {
           delete n.children;
         } else if (n.children) {
-          cleanEmpty(n.children);
+          sortAndClean(n.children);
         }
       });
     };
-    cleanEmpty(roots);
+    sortAndClean(roots);
 
     return roots;
   };
@@ -205,7 +212,7 @@ const MenuManagement = () => {
                 {icon}
               </span>
             )}
-            <span>{titleText}</span>
+            <span className="font-medium">{titleText}</span>
           </Space>
         );
       },
@@ -214,14 +221,11 @@ const MenuManagement = () => {
       title: t('type'),
       dataIndex: 'type',
       width: 95,
-      hideInSearch: true,
       valueType: 'select',
-      valueEnum: Object.fromEntries(
-        Object.entries(MENU_TYPE_STATUS).map(([key, status]) => [
-          key,
-          { text: menuTypeMap[key as keyof typeof menuTypeMap]?.text || key, status },
-        ]),
-      ),
+      fieldProps: {
+        options: getMenuTypeOptions(t),
+        allowClear: true,
+      },
       render: (_, record) => {
         const type = record.type as keyof typeof menuTypeMap;
         const config = menuTypeMap[type] || { text: type, color: 'default' };
@@ -235,11 +239,11 @@ const MenuManagement = () => {
       render: (_, record) => {
         const meta = ((record as unknown as { meta?: { authority?: unknown } }).meta) || {};
         const authorities = normalizeAuthority(meta.authority);
-        if (authorities.length === 0) return '-';
+        if (authorities.length === 0) return <span className="text-slate-400">-</span>;
         return (
           <Space wrap size={[4, 4]}>
             {authorities.map((auth) => (
-              <Tag key={auth} color={getRandomColor(auth)}>
+              <Tag key={auth} color={getRandomColor(auth)} className="!m-0 font-mono text-[11px]">
                 {auth}
               </Tag>
             ))}
@@ -250,14 +254,34 @@ const MenuManagement = () => {
     {
       title: t('path'),
       dataIndex: 'path',
-      hideInSearch: true,
+      width: 220,
       ellipsis: true,
+      render: (_, record) =>
+        record.path ? (
+          <Typography.Text
+            copyable={{ text: record.path }}
+            className="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+          >
+            {record.path}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('component'),
       dataIndex: 'component',
+      width: 220,
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) =>
+        record.component ? (
+          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+            {record.component}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('status'),
@@ -279,16 +303,22 @@ const MenuManagement = () => {
     {
       title: t('sortOrder'),
       dataIndex: 'meta.order',
-      width: 70,
+      width: 72,
+      align: 'right',
       hideInSearch: true,
       render: (_, record) => {
         const meta = ((record as unknown as { meta?: { order?: number } }).meta) || {};
-        return meta.order ?? '-';
+        return meta.order !== undefined && meta.order !== null ? (
+          <span className="font-mono text-xs tabular-nums">{meta.order}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        );
       },
     },
     {
       title: t('action'),
       valueType: 'option',
+      fixed: 'right',
       width: 150,
       render: (_, record) => (
         <TableActions
@@ -326,12 +356,12 @@ const MenuManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Menu>
             actionRef={actionRef}
             columns={columns}
             request={async (params) => {
-              // 标题走前端过滤（见 filterMenusByTitle），服务端只收 status；
+              // 标题/类型/路径走前端过滤（见 filterMenus），服务端只收 status；
               // pageSize 拉满确保全量行都在前端过滤范围内
               const query = new PaginationQuery({
                 paging: {
@@ -344,9 +374,13 @@ const MenuManagement = () => {
               });
 
               const response = await fetchListMenus(query);
-              const items = filterMenusByTitle(
+              const items = filterMenus(
                 (response.items || []) as Menu[],
-                typeof params.menuName === 'string' ? params.menuName : undefined,
+                {
+                  keyword: typeof params.menuName === 'string' ? params.menuName : undefined,
+                  type: typeof params.type === 'string' ? params.type : undefined,
+                  path: typeof params.path === 'string' ? params.path : undefined,
+                },
                 translateMenuTitle,
               );
               const treeData = buildMenuTree(items);
@@ -362,7 +396,7 @@ const MenuManagement = () => {
             rowKey="id"
             search={{ optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: true,
+              defaultCollapsed: false, collapseRender: false,
             }}
             pagination={false}
             toolBarRender={() => [
@@ -383,8 +417,7 @@ const MenuManagement = () => {
               </Button>,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');
@@ -405,7 +438,6 @@ const MenuManagement = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
               x: 1100,
             }}
             expandable={{

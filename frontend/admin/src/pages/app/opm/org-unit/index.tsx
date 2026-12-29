@@ -4,7 +4,8 @@ import TableExportButton from '@/components/common/TableExportButton';
 import TableActions from '@/components/common/TableActions';
 import ListTable from '@/components/common/ListTable';
 import SplitPane from '@/components/common/SplitPane';
-import { Button, Tag, App } from 'antd';
+import { Button, Tag, Typography, App } from 'antd';
+import dayjs from 'dayjs';
 import {
   EditOutlined,
   DeleteOutlined,
@@ -48,15 +49,20 @@ const OrgUnitManagement = () => {
   // 树数据
   const [treeData, setTreeData] = useState<OrgUnit[]>([]);
 
-  // 左树选中（issue #5）：undefined = 全部。回显键与 OrgList 树键同构（node.key）；
-  // 右表按 parentId 精确过滤（Id$ 后缀键走 EQ 不带 __contains）。
+  // 租户与左树选中态（uint64 字符串；undefined = 全部）。
+  // 回显键与 OrgList 树键同构（node.key）；右表按 parentId 精确过滤（走 params，
+  // params 变化自动重跑 request，无需手动 reload）。
+  const [currentTenantId, setCurrentTenantId] = useState<string | undefined>(undefined);
   const [selectedOrgNode, setSelectedOrgNode] = useState<{ key?: React.Key; id?: string | number } | null>(null);
   const selectedOrgKey: React.Key | undefined = selectedOrgNode
     ? selectedOrgNode.key
     : undefined;
+  const handleTenantSelect = (tenantId: string | undefined) => {
+    setCurrentTenantId(tenantId);
+    setSelectedOrgNode(null);
+  };
   const handleOrgNodeSelect = (node: { key?: React.Key; id?: string | number } | null) => {
     setSelectedOrgNode(node);
-    actionRef.current?.reload();
   };
 
   const statusMap = getStatusMap(t);
@@ -116,11 +122,23 @@ const OrgUnitManagement = () => {
       dataIndex: 'name',
       width: 220,
       fixed: 'left',
+      render: (_, record) => <span className="font-medium">{record.name || '-'}</span>,
     },
     {
       title: t('code'),
       dataIndex: 'code',
-      width: 140,
+      width: 170,
+      render: (_, record) =>
+        record.code ? (
+          <Typography.Text
+            copyable={{ text: record.code }}
+            className="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+          >
+            {record.code}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('type'),
@@ -133,25 +151,38 @@ const OrgUnitManagement = () => {
       render: (_, record) => {
         const type = record.type as keyof typeof orgTypeMap;
         const config = orgTypeMap[type] || { text: type, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        return type ? <Tag color={config.color}>{config.text}</Tag> : <span className="text-slate-400">-</span>;
       },
     },
     {
       title: t('description'),
       dataIndex: 'description',
+      width: 220,
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) =>
+        record.description ? (
+          <span>{record.description}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('leaderName'),
       dataIndex: 'leaderName',
-      width: 100,
+      width: 110,
       hideInSearch: true,
+      render: (_, record) =>
+        record.leaderName ? (
+          <span className="font-mono text-xs">{record.leaderName}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('status'),
       dataIndex: 'status',
-      width: 95,
+      width: 90,
       valueType: 'select',
       fieldProps: {
         options: getStatusOptions(t),
@@ -159,31 +190,50 @@ const OrgUnitManagement = () => {
       render: (_, record) => {
         const status = record.status as keyof typeof statusMap;
         const config = statusMap[status] || { text: status, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        return status ? <Tag color={config.color}>{config.text}</Tag> : <span className="text-slate-400">-</span>;
       },
     },
     {
       title: t('sortOrder'),
       dataIndex: 'sortOrder',
-      width: 70,
+      width: 72,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{record.sortOrder ?? 0}</span>
+      ),
     },
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
-      width: 180,
+      width: 168,
       valueType: 'dateTime',
       hideInSearch: true,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('remark'),
       dataIndex: 'remark',
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) =>
+        record.remark ? (
+          <span>{record.remark}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('action'),
       valueType: 'option',
+      fixed: 'right',
       width: 150,
       render: (_, record) => (
         <TableActions
@@ -220,11 +270,11 @@ const OrgUnitManagement = () => {
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
         <SplitPane>
-          <SplitPane.Panel defaultSize="25%" min="15%" max="40%">
+          <SplitPane.Panel defaultSize="24%" min="16%" max="38%">
             <OrgList
               currentOrgUnitId={undefined}
-              currentTenantId={undefined}
-              onTenantSelect={() => {}}
+              currentTenantId={currentTenantId}
+              onTenantSelect={handleTenantSelect}
               onOrgSelect={() => {}}
               externalSelectedKey={selectedOrgKey}
               onOrgSelectNode={handleOrgNodeSelect}
@@ -238,14 +288,17 @@ const OrgUnitManagement = () => {
           <ListTable<OrgUnit>
             actionRef={actionRef}
             columns={columns}
+            params={{
+              tenant_id: currentTenantId,
+              parentId: selectedOrgNode?.id ? String(selectedOrgNode.id) : undefined,
+            }}
             request={async (params) => {
               const formEntries = Object.entries(params).filter(
-                ([key]) => !['current', 'pageSize'].includes(key),
+                ([key, value]) =>
+                  !['current', 'pageSize'].includes(key) &&
+                  value !== undefined &&
+                  value !== '',
               );
-              // 左树选中注入 parentId（Id$ 后缀键走精确匹配）
-              if (selectedOrgNode?.id) {
-                formEntries.push(['parentId', String(selectedOrgNode.id)]);
-              }
               const query = new PaginationQuery({
                 formValues: Object.fromEntries(formEntries),
               });
@@ -261,12 +314,13 @@ const OrgUnitManagement = () => {
                 total: Number((response as { total?: string | number }).total ?? items.length),
                 success: true,
               };
-
-}}
+            }}
             rowKey="id"
-            search={{ optionRender: searchOptionRender,
+            search={{
+              optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: true,
+              defaultCollapsed: false,
+              collapseRender: false,
             }}
             pagination={false}
             toolBarRender={() => [
@@ -283,8 +337,7 @@ const OrgUnitManagement = () => {
               </Button>,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');

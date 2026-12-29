@@ -13,7 +13,7 @@ import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 
 interface ApiLogPageProps {
-  userId: number | undefined;
+  userId: string | number | undefined;
 }
 
 /**
@@ -245,10 +245,11 @@ const ApiLogPage: React.FC<ApiLogPageProps> = ({ userId }) => {
             total: Number(response.total ?? 0),
             success: true,
           };
-        
-}}
+        }}
         rowKey="id"
-        search={{ optionRender: searchOptionRender,
+        form={{ colon: false }}
+        search={{
+          optionRender: searchOptionRender,
           labelWidth: 'auto',
           defaultCollapsed: true,
         }}
@@ -265,7 +266,7 @@ const ApiLogPage: React.FC<ApiLogPageProps> = ({ userId }) => {
         }}
         size="middle"
         bordered
-        cardBordered={false}
+        cardBordered
         scroll={{ y: tableScrollY }}
       />
     </div>

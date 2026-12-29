@@ -1,6 +1,9 @@
 {
   "pageTitle": "User Management",
   "moduleName": "User",
+  "sectionAccount": "Account Info",
+  "sectionOwnership": "Ownership & Roles",
+  "sectionOther": "Other Info",
   "username": "Username",
   "usernamePlaceholder": "Enter username",
   "requiredUsername": "Please enter username",

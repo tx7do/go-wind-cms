@@ -3,9 +3,17 @@
   "title": "用户详情",
   "tab": {
     "basicInfo": "基本信息",
+    "loginLog": "登录日志",
     "apiAuditLog": "API审计日志",
     "internalMessage": "站内信"
   },
+  "section": {
+    "account": "账号与联系方式",
+    "org": "组织与权限",
+    "time": "登录与时间",
+    "remark": "备注说明"
+  },
+  "noRemark": "暂无备注",
   "desc": {
     "username": "用户名",
     "realname": "真实姓名",
@@ -25,12 +33,17 @@
   },
   "button": {
     "banAccount": "禁用账户",
+    "unbanAccount": "启用账户",
     "editPassword": "修改密码"
   },
   "banConfirmTitle": "确认禁用",
   "banConfirmDesc": "确定要禁用该用户吗？",
   "banSuccess": "已禁用该账户",
   "banFailed": "禁用账户失败",
+  "unbanConfirmTitle": "确认启用",
+  "unbanConfirmDesc": "启用后该用户可恢复正常登录。",
+  "unbanSuccess": "已启用该账户",
+  "unbanFailed": "启用账户失败",
   "editPasswordTitle": "修改密码",
   "newPassword": "新密码",
   "newPasswordPlaceholder": "请输入新密码",

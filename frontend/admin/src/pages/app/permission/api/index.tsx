@@ -3,15 +3,15 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import TableActions from '@/components/common/TableActions';
 import ListTable from '@/components/common/ListTable';
-import { Button, Popconfirm, Tag, App } from 'antd';
+import { Button, Popconfirm, Tag, Typography, App } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined, SyncOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import dayjs from 'dayjs';
 import type { permissionservicev1_Api as Api } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@/core';
 import { TABLE, METHOD_LIST } from '@/config/constants';
 import { fetchListApis, useSyncApisApi, useDeleteApi } from '@/api/hooks/api';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getMethodColor } from './constants';
 import ApiDrawer from './components/ApiDrawer';
@@ -27,9 +27,6 @@ const ApiManagement = () => {
   const queryClient = useQueryClient();
 
   const { message } = App.useApp();
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -68,60 +65,101 @@ const ApiManagement = () => {
   // 列配置
   const columns: ProColumns<Api>[] = [
     {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 60,
-      hideInSearch: true,
-      render: (_, record, index) => {
-        const pagination = record.id !== undefined ? actionRef.current?.pageInfo : undefined;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || 10;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
-    {
       title: t('description'),
       dataIndex: 'description',
+      width: 240,
+      ellipsis: true,
       formItemProps: {
         rules: [{ max: 200, message: t('maxChars', { max: 200 }) }],
       },
+      render: (_, record) =>
+        record.description ? (
+          <span>{record.description}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('path'),
       dataIndex: 'path',
+      width: 300,
+      ellipsis: true,
+      render: (_, record) =>
+        record.path ? (
+          <Typography.Text
+            copyable={{ text: record.path }}
+            className="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+          >
+            {record.path}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('method'),
       dataIndex: 'method',
+      width: 96,
       valueType: 'select',
       valueEnum: Object.fromEntries(
         METHOD_LIST.map((item) => [item.value, { text: item.label, status: 'Default' }]),
       ),
-      render: (_, record) => {
-        // Tag 预设色名不能当 CSS color 用：'success' 这类不是 <color>，整条声明被浏览器丢弃
-        return <Tag color={getMethodColor(record.method)}>{record.method}</Tag>;
-      },
+      render: (_, record) =>
+        record.method ? (
+          // Tag 预设色名不能当 CSS color 用：'success' 这类不是 <color>，整条声明被浏览器丢弃
+          <Tag color={getMethodColor(record.method)} className="!m-0 font-mono text-[11px]">
+            {record.method}
+          </Tag>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('module'),
       dataIndex: 'module',
+      width: 190,
+      ellipsis: true,
+      render: (_, record) =>
+        record.module ? (
+          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+            {record.module}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('moduleDescription'),
       dataIndex: 'moduleDescription',
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) =>
+        record.moduleDescription ? (
+          <span>{record.moduleDescription}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
+      width: 168,
       valueType: 'dateTime',
       hideInSearch: true,
       sorter: true,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('action'),
       valueType: 'option',
+      fixed: 'right',
       width: 150,
       render: (_, record) => (
         <TableActions
@@ -157,7 +195,7 @@ const ApiManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Api>
             actionRef={actionRef}
             columns={columns}
@@ -193,7 +231,7 @@ const ApiManagement = () => {
             rowKey="id"
             search={{ optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: true,
+              defaultCollapsed: false, collapseRender: false,
             }}
             pagination={{
               defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -237,9 +275,6 @@ const ApiManagement = () => {
             size="middle"
             bordered
             cardBordered={false}
-            scroll={{
-              y: tableScrollY,
-            }}
           />
         </div>
       </ContentContainer>

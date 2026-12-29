@@ -12,6 +12,8 @@
   "idleConnections": "Idle Connections",
   "goRuntime": "Go Runtime",
   "goVersion": "Go Version",
+  "startedAt": "Started At",
+  "refresh": "Refresh",
   "numGoroutine": "Goroutines",
   "memAlloc": "Heap Allocated",
   "memSys": "System Memory",

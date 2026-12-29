@@ -3,7 +3,7 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import TableActions from '@/components/common/TableActions';
 import ListTable from '@/components/common/ListTable';
-import { Button, Tag, App } from 'antd';
+import { Button, Tag, App, Typography } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +11,6 @@ import type { authenticationservicev1_LoginPolicy as LoginPolicy } from '@/api/g
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
 import { fetchListLoginPolicies, useDeleteLoginPolicy } from '@/api/hooks/login-policy';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getPolicyTypeMap, getPolicyMethodMap, getPolicyMethodOptions } from './constants';
 import LoginPolicyDrawer from './components/LoginPolicyDrawer';
@@ -26,9 +25,6 @@ const LoginPolicyManagement = () => {
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -53,21 +49,16 @@ const LoginPolicyManagement = () => {
   // 列配置
   const columns: ProColumns<LoginPolicy>[] = [
     {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 80,
-      hideInSearch: true,
-      render: (_, record, index) => {
-        const pagination = record.id !== undefined ? actionRef.current?.pageInfo : undefined;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || 10;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
-    {
       title: t('targetId'),
       dataIndex: 'targetId',
+      width: 110,
       hideInSearch: true,
+      render: (_, record) =>
+        record.targetId ? (
+          <span className="font-mono text-xs tabular-nums">{record.targetId}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('type'),
@@ -91,8 +82,6 @@ const LoginPolicyManagement = () => {
       dataIndex: 'method',
       width: 120,
       valueType: 'select',
-      // 与抽屉同源的过滤选项：MAC 不可选（HTTP 请求上下文拿不到，选了也永不命中），
-      // 完整映射 policyMethodMap 仅用于存量 MAC 行的标签渲染
       valueEnum: Object.fromEntries(
         getPolicyMethodOptions(t).map(({ label, value }) => [
           value,
@@ -108,7 +97,19 @@ const LoginPolicyManagement = () => {
     {
       title: t('value'),
       dataIndex: 'value',
-      hideInSearch: true,
+      width: 220,
+      render: (_, record) =>
+        record.value ? (
+          <Typography.Text
+            className="font-mono text-xs"
+            copyable={{ text: record.value }}
+            ellipsis={{ tooltip: record.value }}
+          >
+            {record.value}
+          </Typography.Text>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('reason'),
@@ -128,6 +129,7 @@ const LoginPolicyManagement = () => {
       title: t('action'),
       valueType: 'option',
       width: 150,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
@@ -162,7 +164,7 @@ const LoginPolicyManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<LoginPolicy>
             actionRef={actionRef}
             columns={columns}
@@ -197,7 +199,7 @@ const LoginPolicyManagement = () => {
             rowKey="id"
             search={{ optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: true,
+              defaultCollapsed: false, collapseRender: false,
             }}
             pagination={{
               defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -208,8 +210,7 @@ const LoginPolicyManagement = () => {
               <TableExportButton key="export" fetcher={fetchListLoginPolicies} columns={columns} filename="login-policies" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');
@@ -230,7 +231,6 @@ const LoginPolicyManagement = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
               x: 1000,
             }}
           />

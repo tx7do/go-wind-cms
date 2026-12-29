@@ -42,6 +42,10 @@
     "ON": "Enabled",
     "OFF": "Disabled"
   },
-  "localEndpoint": "Local Endpoint",
-  "cloudEndpoint": "Cloud Endpoint"
+  "yes": "Yes",
+  "no": "No",
+  "endpoint": "Endpoint",
+  "sectionBasic": "Basic Info",
+  "sectionAuth": "Auth & Advanced",
+  "sectionStatus": "Status & Notes"
 }

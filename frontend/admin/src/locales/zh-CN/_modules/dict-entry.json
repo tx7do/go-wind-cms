@@ -34,6 +34,8 @@
   "languageCode": "语言编码",
   "languageName": "语言名称",
   "i18nTitle": "国际化",
+  "i18nFilledCount": "已填 {{filled}}/{{total}}",
+  "notFilled": "未填写",
   "statusMap": {
     "true": "启用",
     "false": "禁用"

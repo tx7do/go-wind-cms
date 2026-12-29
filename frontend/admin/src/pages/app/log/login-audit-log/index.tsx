@@ -12,7 +12,6 @@ import { TABLE } from '@/config/constants';
 import { fetchListLoginAuditLogs } from '@/api/hooks/login-audit-log';
 import { exportAuditLogs, type AuditExportFormat } from '@/utils/csv';
 import { exportAuditLogsServer } from '@/api/hooks/audit-export';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import {
   getStatusMap,
@@ -35,9 +34,6 @@ const LoginAuditLogPage = () => {
   // 最近一次列表查询参数：导出 CSV 时沿用当前搜索/排序条件
   const latestParamsRef = useRef<Record<string, unknown>>({});
   const { message } = App.useApp();
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const statusMap = getStatusMap(t);
   const actionTypeMap = getActionTypeMap(t);
@@ -199,6 +195,7 @@ const LoginAuditLogPage = () => {
       title: t('action'),
       valueType: 'option',
       width: 110,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
@@ -263,7 +260,7 @@ const LoginAuditLogPage = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<LoginAuditLog>
             actionRef={actionRef}
             columns={columns}
@@ -338,7 +335,6 @@ const LoginAuditLogPage = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
               x: 1300,
             }}
           />

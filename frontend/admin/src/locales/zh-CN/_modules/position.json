@@ -1,6 +1,8 @@
 {
   "pageTitle": "职位管理",
   "moduleName": "职位",
+  "sectionBasic": "基础信息",
+  "sectionDescRemark": "描述与备注",
   "name": "职位名称",
   "namePlaceholder": "请输入职位名称",
   "requiredName": "请输入职位名称",

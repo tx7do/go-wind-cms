@@ -34,6 +34,8 @@
   "languageCode": "Language Code",
   "languageName": "Language Name",
   "i18nTitle": "Internationalization",
+  "i18nFilledCount": "Filled {{filled}}/{{total}}",
+  "notFilled": "Not filled",
   "statusMap": {
     "true": "Active",
     "false": "Inactive"

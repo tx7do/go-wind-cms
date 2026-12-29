@@ -3,7 +3,8 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import TableActions from '@/components/common/TableActions';
 import ListTable from '@/components/common/ListTable';
-import { Tag, Button, App } from 'antd';
+import { Tag, Button, Typography, App } from 'antd';
+import dayjs from 'dayjs';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +12,6 @@ import type { identityservicev1_Tenant } from '@/api/generated/admin/service/v1'
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
 import { fetchListTenants, useDeleteTenant } from '@/api/hooks/tenant';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import {
   getTenantTypeMap,
@@ -34,9 +34,6 @@ const TenantList = () => {
   const queryClient = useQueryClient();
 
   const { message } = App.useApp();
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -62,21 +59,10 @@ const TenantList = () => {
   // 列配置（ProColumns 提供更丰富的 valueType）
   const columns: ProColumns<identityservicev1_Tenant>[] = [
     {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 60,
-      hideInSearch: true,
-      render: (_, record, index) => {
-        // ProTable 自动传递 pagination 信息
-        const pagination = record.id !== undefined ? actionRef.current?.pageInfo : undefined;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || 10;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
-    {
       title: t('name'),
       dataIndex: 'name',
+      width: 190,
+      ellipsis: true,
       formItemProps: {
         rules: [{ max: 50, message: t('maxChars', { max: 50 }) }],
       },
@@ -84,11 +70,30 @@ const TenantList = () => {
     {
       title: t('code'),
       dataIndex: 'code',
+      width: 180,
+      render: (_, record) =>
+        record.code ? (
+          <Typography.Text
+            copyable={{ text: record.code }}
+            className="inline-flex max-w-[155px] items-center rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200"
+          >
+            {record.code}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('adminUsername'),
       dataIndex: 'adminUserName',
+      width: 150,
       hideInSearch: true,
+      render: (_, record) =>
+        record.adminUserName ? (
+          <span className="font-mono text-xs">{record.adminUserName}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('tenantType'),
@@ -124,12 +129,20 @@ const TenantList = () => {
       ),
       render: (_, record) => {
         const status = record.auditStatus as keyof typeof auditStatusMap;
-        // 未送审（auditStatus 为空/未指定）的租户显示 "-" 而非 "未知"
-        const config = auditStatusMap[status] || {
-          text: status ? t('auditUnknown') : '-',
-          color: 'default',
-        };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        const config = auditStatusMap[status];
+        if (!config) {
+          // 未送审（auditStatus 为空/未指定）的租户显示 "-" 而非 "未知"
+          return status ? (
+            <Tag className="m-0">{t('auditUnknown')}</Tag>
+          ) : (
+            <span className="text-slate-400">-</span>
+          );
+        }
+        return (
+          <Tag color={config.color} className="m-0">
+            {config.text}
+          </Tag>
+        );
       },
     },
     {
@@ -154,25 +167,41 @@ const TenantList = () => {
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
+      width: 170,
       valueType: 'dateTime',
       hideInSearch: true,
       sorter: true,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('memberCount'),
       dataIndex: 'memberCount',
+      width: 96,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{record.memberCount ?? 0}</span>
+      ),
     },
     {
       title: t('remark'),
       dataIndex: 'remark',
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) => record.remark || <span className="text-slate-400">-</span>,
     },
     {
       title: t('action'),
       valueType: 'option',
-      width: 150,
+      width: 160,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
@@ -207,7 +236,7 @@ const TenantList = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<identityservicev1_Tenant>
             actionRef={actionRef}
             columns={columns}
@@ -257,8 +286,7 @@ const TenantList = () => {
               <TableExportButton key="export" fetcher={fetchListTenants} columns={columns} filename="tenants" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');
@@ -278,9 +306,6 @@ const TenantList = () => {
             size="middle"
             bordered
             cardBordered={false}
-            scroll={{
-              y: tableScrollY,
-            }}
           />
         </div>
       </ContentContainer>

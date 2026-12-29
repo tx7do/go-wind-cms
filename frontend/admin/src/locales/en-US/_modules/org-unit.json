@@ -1,6 +1,9 @@
 {
   "pageTitle": "Organization Management",
   "moduleName": "Organization",
+  "sectionBasic": "Basic Info",
+  "sectionBusiness": "Business Registration",
+  "sectionDescRemark": "Description & Remarks",
   "name": "Org Name",
   "namePlaceholder": "Enter organization name",
   "requiredName": "Please enter organization name",

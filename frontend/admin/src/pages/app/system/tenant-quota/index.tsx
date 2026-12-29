@@ -22,7 +22,6 @@ import {
   useApplyQuotaPlan,
 } from '@/api/hooks/tenant-quota';
 import { fetchListTenants } from '@/api/hooks/tenant';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import TenantQuotaDrawer from './components/TenantQuotaDrawer';
 
@@ -50,8 +49,6 @@ export default function TenantQuotaPage() {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
@@ -225,13 +222,12 @@ export default function TenantQuotaPage() {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<TenantQuota>
           actionRef={actionRef}
           columns={columns}
           rowKey="id"
           search={{ labelWidth: 'auto', defaultCollapsed: true }}
-          scroll={{ y: tableScrollY }}
           pagination={{
             defaultPageSize: 20,
             showSizeChanger: true,

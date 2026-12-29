@@ -10,16 +10,23 @@ import DictEntryList from './DictEntryList';
  * 使用 Splitter 实现左右分栏布局：左侧字典类型，右侧字典条目
  */
 const DictManagement = () => {
-  const [currentTypeId, setCurrentTypeId] = useState<number | null>(null);
+  const [selectedType, setSelectedType] = useState<{
+    id?: string;
+    typeName?: string;
+    [key: string]: unknown;
+  } | null>(null);
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
       <SplitPane>
         <SplitPane.Panel collapsible defaultSize="45%" min="25%" max="75%" style={{ display: 'flex', flexDirection: 'column' }}>
-          <DictTypeList currentTypeId={currentTypeId} onTypeSelect={setCurrentTypeId} />
+          <DictTypeList
+            currentTypeId={selectedType?.id ?? null}
+            onTypeSelect={setSelectedType}
+          />
         </SplitPane.Panel>
         <SplitPane.Panel style={{ display: 'flex', flexDirection: 'column' }}>
-          <DictEntryList typeId={currentTypeId} />
+          <DictEntryList typeId={selectedType?.id ?? null} typeInfo={selectedType} />
         </SplitPane.Panel>
       </SplitPane>
     </ContentContainer>

@@ -12,7 +12,6 @@ import { TABLE } from '@/config/constants';
 import { fetchListOperationAuditLogs } from '@/api/hooks/operation-audit-log';
 import { exportAuditLogs, type AuditExportFormat } from '@/utils/csv';
 import { exportAuditLogsServer } from '@/api/hooks/audit-export';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import {
   getActionMap,
@@ -35,9 +34,6 @@ const OperationAuditLogPage = () => {
   const latestParamsRef = useRef<Record<string, unknown>>({});
   const { message } = App.useApp();
   const [detailRecord, setDetailRecord] = useState<OperationAuditLog | null>(null);
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const actionMap = getActionMap(t);
   const actionOptions = getActionOptions(t);
@@ -193,6 +189,7 @@ const OperationAuditLogPage = () => {
       title: t('rowActions'),
       valueType: 'option',
       width: 110,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
@@ -257,7 +254,7 @@ const OperationAuditLogPage = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<OperationAuditLog>
             actionRef={actionRef}
             columns={columns}
@@ -330,7 +327,6 @@ const OperationAuditLogPage = () => {
             bordered
             cardBordered={false}
             scroll={{
-              y: tableScrollY,
               x: 1500,
             }}
           />

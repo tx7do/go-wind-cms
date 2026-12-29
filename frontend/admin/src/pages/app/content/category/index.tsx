@@ -14,7 +14,6 @@ import dayjs from 'dayjs';
 
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import { fetchListCategories, useDeleteCategory } from '@/api/hooks/category';
 import {
   getCategoryStatusColor,
@@ -34,8 +33,6 @@ const LIST_FIELD_MASK =
 const CategoryList = () => {
   const { t, i18n } = useTranslation('category');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { message } = App.useApp();
@@ -175,7 +172,7 @@ const CategoryList = () => {
   ];
 
   return (
-    <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+    <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
       <ListTable<contentservicev1_Category>
         actionRef={actionRef}
         columns={columns}
@@ -248,7 +245,7 @@ const CategoryList = () => {
         size="small"
         bordered
         cardBordered={false}
-        scroll={{ x: 1200, y: tableScrollY }}
+        scroll={{ x: 1200 }}
         expandable={{
           expandedRowKeys: expandedKeys,
           onExpandedRowsChange: (keys: readonly React.Key[]) => setExpandedKeys(keys),

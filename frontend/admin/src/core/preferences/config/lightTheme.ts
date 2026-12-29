@@ -3,19 +3,20 @@ import type { ThemeConfig } from 'antd';
 /**
  * 浅色模式扩展色板 —— docs/design-language.md §2.2 的落地值
  *
- *   canvas #F1F3F6  页面画布（卡片在其上"浮起"）
+ *   canvas #F7F9FC  页面画布（卡片在其上"浮起"；2026-12-08 去灰提亮为清透瓷白）
  *   surface #FFFFFF 卡片 / 表格容器 / 顶栏 / 侧栏
- *   border  #E4E4E7 通用边框（≈ zinc-200）
+ *   border  #E5EAF2 通用边框（冷调浅蓝灰）
  *
  * 沿革：本文件 2026-10-16 之前不存在——react 端此前只有 darkTheme.ts 一套覆盖，浅色全部
  * 走 antd defaultAlgorithm 派生值（实测画布 #F5F5F5、卡片边框 #F0F0F0、卡片投影 none），
  * 白卡压在 #F5F5F5 上分离度只有 1.049、边框对白底 1.045，等于"没有层级系统"。
  * §2.2 开头那条"react 半 ✓ … 要严格对齐需新增一套 light tokens，未做，属新工作"记录的就是这里。
+ * 2026-12-29 随上游去灰提亮（e820360b4）由 #F1F3F6/#E4E4E7 提到 #F7F9FC/#E5EAF2。
  */
 export const LIGHT_PALETTE = {
-  bgLayout: '#F1F3F6',
+  bgLayout: '#F7F9FC',
   bgSurface: '#FFFFFF',
-  borderCard: '#E4E4E7',
+  borderCard: '#E5EAF2',
 } as const;
 
 /**
@@ -32,7 +33,7 @@ export const LIGHT_PALETTE = {
  * 钉成 #9CA3AF 会把暗色那轮刚压下去的问题在浅色侧重犯一遍。
  */
 export const lightThemeTokens: ThemeConfig['token'] = {
-  // 画布：§2.2 的 #F1F3F6（冷调微蓝），替代 antd 派生的中性 #F5F5F5
+  // 画布：§2.2 的 #F7F9FC（清透瓷白），替代 antd 派生的中性 #F5F5F5
   colorBgLayout: LIGHT_PALETTE.bgLayout,
   colorBgContainer: LIGHT_PALETTE.bgSurface,
   // 边框：antd 默认 colorBorderSecondary 是 #F0F0F0，在白底上 1.045 倍、几乎隐形，

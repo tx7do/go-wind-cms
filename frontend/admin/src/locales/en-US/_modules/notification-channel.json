@@ -40,6 +40,8 @@
   "enabled": "Enabled",
   "enabledOn": "Enabled",
   "enabledOff": "Disabled",
+  "configSummary": "Config Summary",
+  "credential": "Credential",
   "remark": "Remark",
   "actions": "Actions",
   "create": "New channel",

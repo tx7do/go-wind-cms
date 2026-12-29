@@ -17,7 +17,7 @@ import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 
 interface InternalMessagePageProps {
-  userId: number | undefined;
+  userId: string | number | undefined;
 }
 
 /**
@@ -159,12 +159,13 @@ const InternalMessagePage: React.FC<InternalMessagePageProps> = ({ userId }) => 
             total: Number(response.total ?? 0),
             success: true,
           };
-        
-}}
+        }}
         rowKey="id"
-        search={{ optionRender: searchOptionRender,
+        form={{ colon: false }}
+        search={{
+          optionRender: searchOptionRender,
           labelWidth: 'auto',
-          defaultCollapsed: true,
+          defaultCollapsed: false, collapseRender: false,
         }}
         pagination={{
           defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -179,7 +180,7 @@ const InternalMessagePage: React.FC<InternalMessagePageProps> = ({ userId }) => 
         }}
         size="middle"
         bordered
-        cardBordered={false}
+        cardBordered
         scroll={{ y: tableScrollY }}
       />
     </div>

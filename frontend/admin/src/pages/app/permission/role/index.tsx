@@ -3,16 +3,16 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import TableActions from '@/components/common/TableActions';
 import ListTable from '@/components/common/ListTable';
-import { Button, Tag, App } from 'antd';
+import { Button, Tag, Typography, App } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import dayjs from 'dayjs';
 import { useUserStore } from '@/stores/user';
 import { isFieldHidden } from '@/core/access/field-permission';
 import type { permissionservicev1_Role as Role } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@/core';
 import { fetchListRoles, useDeleteRole } from '@/api/hooks/role';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { getStatusMap, getStatusOptions, getDataScopeMap } from './constants';
 import RoleDrawer from './components/RoleDrawer';
@@ -28,9 +28,6 @@ const RoleManagement = () => {
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -59,45 +56,57 @@ const RoleManagement = () => {
   // 列配置
   const columns: ProColumns<Role>[] = [
     {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 60,
-      hideInSearch: true,
-      render: (_, _record, index) => {
-        const pagination = actionRef.current?.pageInfo;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || TABLE.DEFAULT_PAGE_SIZE;
-        return (page - 1) * pageSize + index + 1;
-      },
-    },
-    {
       title: t('name'),
       dataIndex: 'name',
-      width: 150,
+      width: 170,
       hideInTable: roleFieldHidden('name'),
+      render: (_, record) => <span className="font-medium">{record.name || '-'}</span>,
     },
     {
       title: t('code'),
       dataIndex: 'code',
       hideInTable: roleFieldHidden('code'),
-      width: 150,
+      width: 220,
+      render: (_, record) =>
+        record.code ? (
+          <Typography.Text
+            copyable={{ text: record.code }}
+            className="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+          >
+            {record.code}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('parentName'),
       dataIndex: 'parentName',
       width: 130,
       hideInSearch: true,
+      render: (_, record) =>
+        record.parentName ? (
+          <span>{record.parentName}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('tenantName'),
       dataIndex: 'tenantName',
       width: 150,
       hideInSearch: true,
+      render: (_, record) =>
+        record.tenantName ? (
+          <span>{record.tenantName}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('status'),
       dataIndex: 'status',
-      width: 95,
+      width: 90,
       valueType: 'select',
       fieldProps: {
         options: getStatusOptions(t),
@@ -105,7 +114,11 @@ const RoleManagement = () => {
       render: (_, record) => {
         const status = record.status as keyof typeof statusMap;
         const config = statusMap[status] || { text: status, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        return status ? (
+          <Tag color={config.color}>{config.text}</Tag>
+        ) : (
+          <span className="text-slate-400">-</span>
+        );
       },
     },
     {
@@ -114,28 +127,52 @@ const RoleManagement = () => {
       width: 120,
       hideInSearch: true,
       render: (_, record) => {
-        const ds = ((record as unknown as { dataScope?: string }).dataScope ?? '') as keyof typeof dataScopeMap;
-        const config = dataScopeMap[ds] || { text: ds, color: 'default' };
-        return <Tag color={config.color}>{config.text}</Tag>;
+        // CMS 后端 Role proto 暂无 dataScope 字段：走安全读取，恒显 "-"
+        const ds = ((record as unknown as { dataScope?: string }).dataScope ?? '') as string;
+        if (!ds || ds === 'UNSPECIFIED' || ds === 'DATA_SCOPE_UNSPECIFIED') {
+          return <span className="text-slate-400">-</span>;
+        }
+        const config = dataScopeMap[ds];
+        return config ? (
+          <Tag color={config.color}>{config.text}</Tag>
+        ) : (
+          <Tag color="default">{ds}</Tag>
+        );
       },
     },
     {
       title: t('description'),
       dataIndex: 'description',
+      width: 260,
       hideInSearch: true,
       hideInTable: roleFieldHidden('description'),
       ellipsis: true,
+      render: (_, record) =>
+        record.description ? (
+          <span>{record.description}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
-      width: 180,
+      width: 168,
       valueType: 'dateTime',
       hideInSearch: true,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('action'),
       valueType: 'option',
+      fixed: 'right',
       width: 150,
       render: (_, record) => (
         <TableActions
@@ -171,7 +208,7 @@ const RoleManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Role>
             actionRef={actionRef}
             columns={columns}
@@ -200,7 +237,7 @@ const RoleManagement = () => {
             rowKey="id"
             search={{ optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: true,
+              defaultCollapsed: false, collapseRender: false,
             }}
             pagination={{
               defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -211,8 +248,7 @@ const RoleManagement = () => {
               <TableExportButton key="export" fetcher={fetchListRoles} columns={columns} filename="roles" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');
@@ -232,7 +268,6 @@ const RoleManagement = () => {
             size="middle"
             bordered
             cardBordered={false}
-            scroll={{ y: tableScrollY }}
           />
         </div>
       </ContentContainer>

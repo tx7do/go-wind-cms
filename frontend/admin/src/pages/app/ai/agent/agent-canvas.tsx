@@ -25,6 +25,7 @@ import { useListAiProviders } from '@/api/hooks/ai-provider';
 import { useRunAiAgentApp, useUpdateAiAgentApp } from '@/api/hooks/ai-agent';
 import { useAgentRunStream } from './agent-runs-drawer';
 import { PaginationQuery } from '@/core';
+import { usePreferencesStore } from '@/core/preferences/store';
 
 /**
  * Agent 画布编辑器（M1）：
@@ -143,6 +144,7 @@ function graphToFlow(graphJson: string): { nodes: Node[]; edges: Edge[] } {
       })),
     };
   } catch {
+    // 画布 JSON 解析失败时兜底为空画布
     return { nodes: [], edges: [] };
   }
 }
@@ -173,6 +175,12 @@ export interface AgentCanvasProps {
 export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
   const { t } = useTranslation('ai-agent');
   const { message } = App.useApp();
+
+  // 暗色主题：preferences.theme.mode（auto 跟系统）——驱动 ReactFlow 的 colorMode
+  const themeMode = usePreferencesStore((s) => s.preferences.theme.mode);
+  const isDark =
+    themeMode === 'dark' ||
+    (themeMode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -399,6 +407,7 @@ export default function AgentCanvas({ open, app, onClose }: AgentCanvasProps) {
             nodeTypes={nodeTypes}
             onNodeClick={(_, node) => setSelectedId(node.id)}
             onPaneClick={() => setSelectedId(undefined)}
+            colorMode={isDark ? 'dark' : 'light'}
             fitView
           >
             <Background />
@@ -760,6 +769,7 @@ function TestRunDrawer({
     try {
       traceSteps = JSON.parse(result.trace) as Array<Record<string, unknown>>;
     } catch {
+      // 响应 trace 非合法 JSON 时保留 SSE 实时帧
       traceSteps = liveSteps;
     }
   }
@@ -830,7 +840,7 @@ function TestRunDrawer({
               <Timeline
                 items={traceSteps.map((step) => ({
                   color: step.status === 'ok' ? 'green' : 'red',
-                  children: (
+                  content: (
                     <div style={{ fontSize: 12 }}>
                       <div>
                         <code>{String(step.nodeId ?? '')}</code> <Tag>{String(step.type ?? '')}</Tag> {Number(step.ms ?? 0)}ms

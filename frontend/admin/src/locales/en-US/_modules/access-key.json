@@ -29,7 +29,10 @@
   "secretDialogHint": "The secret is shown only once; the server stores only its SHA-256 digest.",
   "secretCopied": "Secret copied",
   "resetSecret": "Reset Secret",
+  "resetConfirm": "Reset the secret of this credential? The old secret will be invalidated immediately",
   "resetSuccess": "Secret reset",
   "resetFailed": "Reset failed",
-  "resetSecretFor": "Reset Target"
+  "resetSecretFor": "Reset Target",
+  "expired": "Expired",
+  "copy": "Copy"
 }

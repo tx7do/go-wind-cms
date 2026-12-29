@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { DrawerForm, ProFormText, ProFormSelect } from '@ant-design/pro-components';
 import { App } from 'antd';
@@ -31,6 +31,23 @@ const ApiDrawer: React.FC<ApiDrawerProps> = ({ open, mode, data, onClose, onSucc
   const { message } = App.useApp();
 
   const [confirmLoading, setConfirmLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setTimeout(() => {
+      if (mode === 'edit' && data) {
+        formRef.current?.setFieldsValue({
+          method: data.method,
+          path: data.path,
+          description: data.description,
+          module: data.module,
+          moduleDescription: data.moduleDescription,
+        });
+      } else {
+        formRef.current?.resetFields();
+      }
+    }, 0);
+  }, [open, mode, data]);
 
   // 创建 API
   const createMutation = useCreateApi({
@@ -79,12 +96,11 @@ const ApiDrawer: React.FC<ApiDrawerProps> = ({ open, mode, data, onClose, onSucc
       open={open}
       onValuesChange={handleValuesChange}
       title={mode === 'create' ? t('create') : t('edit')}
-      initialValues={mode === 'edit' ? data : undefined}
       onFinish={handleSubmit}
       submitter={{
         searchConfig: {
           submitText: t('common:button.submit'),
-          resetText: t('common:button.reset'),
+          resetText: t('common:button.cancel'),
         },
         submitButtonProps: {
           loading: confirmLoading || createMutation.isPending || updateMutation.isPending,
@@ -96,55 +112,75 @@ const ApiDrawer: React.FC<ApiDrawerProps> = ({ open, mode, data, onClose, onSucc
       drawerProps={{
         destroyOnHidden: true,
         onClose: guardClose,
-        size: 600,
+        size: 560,
       }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      layout="vertical"
     >
-      <ProFormText
-        name="description"
-        label={t('description')}
-        placeholder={t('descriptionPlaceholder')}
-        rules={[{ required: false }, { max: 200, message: t('maxChars', { max: 200 }) }]}
-      />
+      <div className="space-y-4">
+        {/* 卡片 1：接口定义 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
+            接口定义
+          </div>
 
-      <ProFormText
-        name="module"
-        label={t('module')}
-        placeholder={t('modulePlaceholder')}
-        rules={[{ required: false }, { max: 100, message: t('maxChars', { max: 100 }) }]}
-      />
+          <ProFormSelect
+            name="method"
+            label={t('method')}
+            placeholder={t('methodPlaceholder')}
+            options={METHOD_LIST}
+            rules={[{ required: true, message: t('requiredMethod') }]}
+            fieldProps={{
+              showSearch: true,
+              filterOption: (input, option) =>
+                (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
+            }}
+          />
 
-      <ProFormText
-        name="moduleDescription"
-        label={t('moduleDescription')}
-        placeholder={t('moduleDescriptionPlaceholder')}
-        rules={[{ required: false }, { max: 200, message: t('maxChars', { max: 200 }) }]}
-      />
+          <ProFormText
+            name="path"
+            label={t('path')}
+            placeholder={t('pathPlaceholder')}
+            rules={[
+              { required: true, message: t('requiredPath') },
+              { max: 500, message: t('maxChars', { max: 500 }) },
+            ]}
+            fieldProps={{ allowClear: true, className: 'font-mono' }}
+          />
 
-      <ProFormText
-        name="path"
-        label={t('path')}
-        placeholder={t('pathPlaceholder')}
-        rules={[
-          { required: true, message: t('requiredPath') },
-          { max: 500, message: t('maxChars', { max: 500 }) },
-        ]}
-      />
+          <ProFormText
+            name="description"
+            label={t('description')}
+            placeholder={t('descriptionPlaceholder')}
+            rules={[{ required: false }, { max: 200, message: t('maxChars', { max: 200 }) }]}
+            fieldProps={{ allowClear: true }}
+            formItemProps={{ className: '!mb-0' }}
+          />
+        </div>
 
-      <ProFormSelect
-        name="method"
-        label={t('method')}
-        placeholder={t('methodPlaceholder')}
-        options={METHOD_LIST}
-        rules={[{ required: true, message: t('requiredMethod') }]}
-        fieldProps={{
-          showSearch: true,
-          filterOption: (input, option) =>
-            (option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
-        }}
-      />
+        {/* 卡片 2：所属模块 */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 border-b border-slate-200 pb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-[#243247] dark:text-slate-400">
+            所属模块
+          </div>
+
+          <ProFormText
+            name="module"
+            label={t('module')}
+            placeholder={t('modulePlaceholder')}
+            rules={[{ required: false }, { max: 100, message: t('maxChars', { max: 100 }) }]}
+            fieldProps={{ allowClear: true, className: 'font-mono' }}
+          />
+
+          <ProFormText
+            name="moduleDescription"
+            label={t('moduleDescription')}
+            placeholder={t('moduleDescriptionPlaceholder')}
+            rules={[{ required: false }, { max: 200, message: t('maxChars', { max: 200 }) }]}
+            fieldProps={{ allowClear: true }}
+            formItemProps={{ className: '!mb-0' }}
+          />
+        </div>
+      </div>
     </DrawerForm>
   );
 };

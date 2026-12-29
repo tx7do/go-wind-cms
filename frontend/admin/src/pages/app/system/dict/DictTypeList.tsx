@@ -10,15 +10,14 @@ import { useTranslation } from 'react-i18next';
 
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import { fetchListDictTypes, useDeleteDictType } from '@/api/hooks/dict';
 import { enableBoolOptions, getEnableColor, getEnableLabel } from './constants';
 import DictTypeDrawer from './DictTypeDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 
 interface DictTypeListProps {
-  currentTypeId: number | null;
-  onTypeSelect: (typeId: number) => void;
+  currentTypeId?: number | string | null;
+  onTypeSelect: (type: any) => void;
 }
 
 /**
@@ -27,8 +26,6 @@ interface DictTypeListProps {
 const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect }) => {
   const { t } = useTranslation('dict-type');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -69,6 +66,9 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
     {
       title: t('typeCode'),
       dataIndex: 'typeCode',
+      render: (_, record) => (
+        <span className="font-mono text-xs">{record.typeCode || '-'}</span>
+      ),
     },
     {
       title: t('status'),
@@ -120,7 +120,7 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         <ListTable<{
           id?: string;
           typeName?: string;
@@ -156,8 +156,8 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
           rowKey="id"
           search={{ optionRender: searchOptionRender,
             labelWidth: 'auto',
-            defaultCollapsed: true,
-            span: 12,
+            defaultCollapsed: false, collapseRender: false,
+            span: 6,
           }}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -168,8 +168,7 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
             <TableExportButton key="export" fetcher={fetchListDictTypes} columns={columns} filename="dict-types" />,
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setEditingType(null);
@@ -189,15 +188,11 @@ const DictTypeList: React.FC<DictTypeListProps> = ({ currentTypeId, onTypeSelect
           size="small"
           bordered
           cardBordered={false}
-          scroll={{ y: tableScrollY }}
           onRow={(record) => ({
             onClick: () => {
-              const idNum = Number(record.id);
-              if (Number.isFinite(idNum) && idNum > 0) {
-                onTypeSelect(idNum);
-              }
+              onTypeSelect(record);
             },
-            className: currentTypeId !== null && Number(record.id) === currentTypeId ? 'ant-table-row-selected' : undefined,
+            className: record.id === currentTypeId ? 'ant-table-row-selected' : undefined,
             style: {
               cursor: 'pointer',
             },

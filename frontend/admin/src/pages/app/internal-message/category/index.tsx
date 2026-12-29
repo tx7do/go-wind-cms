@@ -3,14 +3,14 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import TableActions from '@/components/common/TableActions';
 import ListTable from '@/components/common/ListTable';
-import { Button, Tag, App } from 'antd';
+import { Button, Tag, Typography, App } from 'antd';
+import dayjs from 'dayjs';
 import { EditOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { internal_messageservicev1_InternalMessageCategory as Category } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@/core';
 import { fetchListMessageCategories, useDeleteMessageCategory } from '@/api/hooks/internal-message';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { enableBoolToColor, getEnableBoolMap } from './constants';
 import CategoryDrawer from './components/CategoryDrawer';
@@ -25,9 +25,6 @@ const InternalMessageCategoryManagement = () => {
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -52,22 +49,47 @@ const InternalMessageCategoryManagement = () => {
     {
       title: t('name'),
       dataIndex: 'name',
+      width: 180,
+      render: (_, record) => <span className="font-medium">{record.name || '-'}</span>,
     },
     {
       title: t('code'),
       dataIndex: 'code',
+      width: 220,
+      render: (_, record) =>
+        record.code ? (
+          <Typography.Text
+            copyable={{ text: record.code }}
+            className="!mb-0 inline-flex items-center rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:border-[#2a394f] dark:bg-[#131c2e] dark:text-slate-300"
+          >
+            {record.code}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('sortOrder'),
       dataIndex: 'sortOrder',
-      width: 70,
+      width: 72,
+      align: 'right',
       hideInSearch: true,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{record.sortOrder ?? 0}</span>
+      ),
     },
     {
       title: t('isEnabled'),
       dataIndex: 'isEnabled',
-      width: 95,
-      hideInSearch: true,
+      width: 90,
+      valueType: 'select',
+      fieldProps: {
+        allowClear: true,
+        options: [
+          { label: enableBoolMap.true?.text || '启用', value: true },
+          { label: enableBoolMap.false?.text || '禁用', value: false },
+        ],
+      },
       render: (_, record) => {
         const boolValue = !!record.isEnabled;
         const enabled = String(boolValue) as keyof typeof enableBoolMap;
@@ -78,19 +100,34 @@ const InternalMessageCategoryManagement = () => {
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
-      width: 180,
+      width: 168,
       valueType: 'dateTime',
       hideInSearch: true,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('remark'),
       dataIndex: 'remark',
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) =>
+        (record as unknown as { remark?: string }).remark ? (
+          <span>{(record as unknown as { remark?: string }).remark}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('action'),
       valueType: 'option',
+      fixed: 'right',
       width: 150,
       render: (_, record) => (
         <TableActions
@@ -126,7 +163,7 @@ const InternalMessageCategoryManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Category>
             actionRef={actionRef}
             columns={columns}
@@ -151,15 +188,14 @@ const InternalMessageCategoryManagement = () => {
             rowKey="id"
             search={{ optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: true,
+              defaultCollapsed: false, collapseRender: false,
             }}
             pagination={false}
             toolBarRender={() => [
               <TableExportButton key="export" fetcher={fetchListMessageCategories} columns={columns} filename="im-categories" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');
@@ -179,7 +215,6 @@ const InternalMessageCategoryManagement = () => {
             size="middle"
             bordered
             cardBordered={false}
-            scroll={{ y: tableScrollY }}
           />
         </div>
       </ContentContainer>

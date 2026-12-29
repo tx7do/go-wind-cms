@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { App, Button, Divider } from 'antd';
+import { App, Button } from 'antd';
 import { DrawerForm, ProFormText, ProFormSelect, ProFormTextArea, ProFormDateTimePicker } from '@ant-design/pro-components';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import { useQueryClient } from '@tanstack/react-query';
@@ -174,88 +174,109 @@ const TenantDrawer: React.FC<TenantDrawerProps> = ({
       drawerProps={{
         destroyOnHidden: true,
         onClose: guardClose,
-        size: 600,
+        size: 620,
       }}
-      layout="horizontal"
-      labelCol={{ flex: '0 0 120px' }}
-      wrapperCol={{ flex: 'auto' }}
+      layout="vertical"
     >
-      <ProFormText
-        name="name"
-        label={t('name')}
-        placeholder={t('namePlaceholder')}
-        rules={[
-          { required: true, message: t('requiredName') },
-          { max: 50, message: t('maxChars', { max: 50 }) },
-        ]}
-        fieldProps={{
-          allowClear: true,
-        }}
-      />
+      {/* 分组 1：基本信息 */}
+      <div className="mb-5">
+        <div
+          className="mb-3 pb-2 text-xs font-semibold tracking-wider uppercase"
+          style={{
+            color: 'var(--gowind-secondary-text)',
+            borderBottom: '1px solid var(--ant-color-border-secondary)',
+          }}
+        >
+          {t('name')} &amp; {t('status')}
+        </div>
 
-      <ProFormText
-        name="code"
-        label={t('code')}
-        placeholder={t('codePlaceholder')}
-        rules={[
-          { required: true, message: t('requiredCode') },
-          { max: 50, message: t('maxChars', { max: 50 }) },
-        ]}
-        fieldProps={{
-          allowClear: true,
-        }}
-      />
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ProFormText
+            name="name"
+            label={t('name')}
+            placeholder={t('namePlaceholder')}
+            rules={[
+              { required: true, message: t('requiredName') },
+              { max: 50, message: t('maxChars', { max: 50 }) },
+            ]}
+            fieldProps={{ allowClear: true }}
+          />
 
-      <ProFormSelect
-        name="tenantType"
-        label={t('tenantType')}
-        placeholder={t('tenantTypePlaceholder')}
-        options={getTenantTypeOptions(t)}
-        rules={[{ required: true, message: t('requiredType') }]}
-        fieldProps={SELECT_FILTER_PROPS}
-      />
+          <ProFormText
+            name="code"
+            label={t('code')}
+            placeholder={t('codePlaceholder')}
+            rules={[
+              { required: true, message: t('requiredCode') },
+              { max: 50, message: t('maxChars', { max: 50 }) },
+            ]}
+            fieldProps={{ allowClear: true }}
+          />
+        </div>
 
-      <ProFormSelect
-        name="auditStatus"
-        label={t('auditStatus')}
-        placeholder={t('auditStatusPlaceholder')}
-        options={getAuditStatusOptions(t)}
-        rules={[{ required: true, message: t('requiredAuditStatus') }]}
-        fieldProps={SELECT_FILTER_PROPS}
-      />
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
+          <ProFormSelect
+            name="tenantType"
+            label={t('tenantType')}
+            placeholder={t('tenantTypePlaceholder')}
+            options={getTenantTypeOptions(t)}
+            rules={[{ required: true, message: t('requiredType') }]}
+            fieldProps={SELECT_FILTER_PROPS}
+          />
 
-      <ProFormSelect
-        name="status"
-        label={t('status')}
-        placeholder={t('statusPlaceholder')}
-        options={getTenantStatusOptions(t)}
-        rules={[{ required: true, message: t('requiredStatus') }]}
-        fieldProps={SELECT_FILTER_PROPS}
-      />
+          <ProFormSelect
+            name="auditStatus"
+            label={t('auditStatus')}
+            placeholder={t('auditStatusPlaceholder')}
+            options={getAuditStatusOptions(t)}
+            rules={[{ required: true, message: t('requiredAuditStatus') }]}
+            fieldProps={SELECT_FILTER_PROPS}
+          />
 
-      <ProFormDateTimePicker
-        name="expiredAt"
-        label={t('expiredAt')}
-        placeholder={t('expiredAtPlaceholder')}
-        fieldProps={{ allowClear: true, showTime: true, style: { width: '100%' } }}
-      />
+          <ProFormSelect
+            name="status"
+            label={t('status')}
+            placeholder={t('statusPlaceholder')}
+            options={getTenantStatusOptions(t)}
+            rules={[{ required: true, message: t('requiredStatus') }]}
+            fieldProps={SELECT_FILTER_PROPS}
+          />
+        </div>
 
-      <ProFormTextArea
-        name="remark"
-        label={t('remark')}
-        placeholder={t('remarkPlaceholder')}
-        fieldProps={{
-          rows: 4,
-          allowClear: true,
-          maxLength: 500,
-          showCount: true,
-        }}
-      />
+        <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+          <ProFormDateTimePicker
+            name="expiredAt"
+            label={t('expiredAt')}
+            placeholder={t('expiredAtPlaceholder')}
+            fieldProps={{ allowClear: true, showTime: true, style: { width: '100%' } }}
+          />
+        </div>
 
-      {/* 创建模式下显示管理员账号配置 */}
+        <ProFormTextArea
+          name="remark"
+          label={t('remark')}
+          placeholder={t('remarkPlaceholder')}
+          fieldProps={{
+            rows: 2,
+            allowClear: true,
+            maxLength: 500,
+            showCount: true,
+          }}
+        />
+      </div>
+
+      {/* 分组 2：管理员账号配置（创建模式） */}
       {mode === 'create' && (
-        <>
-          <Divider style={{ margin: '24px 0 16px' }}>{t('adminSection')}</Divider>
+        <div>
+          <div
+            className="mb-3 pb-2 text-xs font-semibold tracking-wider uppercase"
+            style={{
+              color: 'var(--gowind-secondary-text)',
+              borderBottom: '1px solid var(--ant-color-border-secondary)',
+            }}
+          >
+            {t('adminSection')}
+          </div>
 
           <ProFormText
             name="username"
@@ -265,72 +286,66 @@ const TenantDrawer: React.FC<TenantDrawerProps> = ({
               { required: true, message: t('requiredAdminUsername') },
               { max: 50, message: t('maxChars', { max: 50 }) },
             ]}
-            fieldProps={{
-              allowClear: true,
-            }}
+            fieldProps={{ allowClear: true }}
           />
 
-          <ProFormText.Password
-            name="password"
-            label={t('password')}
-            placeholder={t('passwordPlaceholder')}
-            rules={[
-              { required: true, message: t('requiredPassword') },
-              { min: 6, message: t('passwordMin', { min: 6 }) },
-            ]}
-            fieldProps={{
-              allowClear: true,
-            }}
-          />
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ProFormText.Password
+              name="password"
+              label={t('password')}
+              placeholder={t('passwordPlaceholder')}
+              rules={[
+                { required: true, message: t('requiredPassword') },
+                { min: 6, message: t('passwordMin', { min: 6 }) },
+              ]}
+              fieldProps={{ allowClear: true }}
+            />
 
-          <ProFormText.Password
-            name="passwordConfirm"
-            label={t('passwordConfirm')}
-            placeholder={t('passwordConfirmPlaceholder')}
-            rules={[
-              { required: true, message: t('requiredPasswordConfirm') },
-              { min: 6, message: t('passwordMin', { min: 6 }) },
-              {
-                validator: async (_, value) => {
-                  const password = formRef.current?.getFieldValue('password');
-                  if (value && password !== value) {
-                    return Promise.reject(new Error(t('passwordMismatch')));
-                  }
-                  return Promise.resolve();
+            <ProFormText.Password
+              name="passwordConfirm"
+              label={t('passwordConfirm')}
+              placeholder={t('passwordConfirmPlaceholder')}
+              rules={[
+                { required: true, message: t('requiredPasswordConfirm') },
+                { min: 6, message: t('passwordMin', { min: 6 }) },
+                {
+                  validator: async (_, value) => {
+                    const password = formRef.current?.getFieldValue('password');
+                    if (value && password !== value) {
+                      return Promise.reject(new Error(t('passwordMismatch')));
+                    }
+                    return Promise.resolve();
+                  },
                 },
-              },
-            ]}
-            fieldProps={{
-              allowClear: true,
-            }}
-          />
+              ]}
+              fieldProps={{ allowClear: true }}
+            />
+          </div>
 
-          <ProFormText
-            name="mobile"
-            label={t('mobile')}
-            placeholder={t('mobilePlaceholder')}
-            rules={[
-              { required: true, message: t('requiredMobile') },
-              { pattern: /^1[3-9]\d{9}$/, message: t('mobileInvalid') },
-            ]}
-            fieldProps={{
-              allowClear: true,
-            }}
-          />
+          <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+            <ProFormText
+              name="mobile"
+              label={t('mobile')}
+              placeholder={t('mobilePlaceholder')}
+              rules={[
+                { required: true, message: t('requiredMobile') },
+                { pattern: /^1[3-9]\d{9}$/, message: t('mobileInvalid') },
+              ]}
+              fieldProps={{ allowClear: true }}
+            />
 
-          <ProFormText
-            name="email"
-            label={t('email')}
-            placeholder={t('emailPlaceholder')}
-            rules={[
-              { required: true, message: t('requiredEmail') },
-              { type: 'email', message: t('emailInvalid') },
-            ]}
-            fieldProps={{
-              allowClear: true,
-            }}
-          />
-        </>
+            <ProFormText
+              name="email"
+              label={t('email')}
+              placeholder={t('emailPlaceholder')}
+              rules={[
+                { required: true, message: t('requiredEmail') },
+                { type: 'email', message: t('emailInvalid') },
+              ]}
+              fieldProps={{ allowClear: true }}
+            />
+          </div>
+        </div>
       )}
     </DrawerForm>
   );

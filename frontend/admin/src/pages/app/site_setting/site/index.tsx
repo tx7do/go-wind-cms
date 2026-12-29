@@ -11,7 +11,6 @@ import { useTranslation } from 'react-i18next';
 
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import { fetchListSites, useDeleteSite } from '@/api/hooks/site';
 import { getStatusColor, getStatusLabel, statusOptions, getBoolLabel } from './constants';
 import SiteDrawer from './SiteDrawer';
@@ -22,8 +21,6 @@ import SiteDrawer from './SiteDrawer';
 const SiteList = () => {
   const { t } = useTranslation('site');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -123,7 +120,7 @@ const SiteList = () => {
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         <ListTable<siteservicev1_Site>
           actionRef={actionRef}
           columns={columns}
@@ -187,7 +184,6 @@ const SiteList = () => {
           size="small"
           bordered
           cardBordered={false}
-          scroll={{ y: tableScrollY }}
         />
       </div>
 

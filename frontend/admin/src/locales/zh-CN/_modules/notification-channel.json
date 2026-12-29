@@ -40,6 +40,8 @@
   "enabled": "启用",
   "enabledOn": "已启用",
   "enabledOff": "已停用",
+  "configSummary": "配置摘要",
+  "credential": "凭证",
   "remark": "备注",
   "actions": "操作",
   "create": "新建渠道",

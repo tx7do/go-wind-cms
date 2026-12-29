@@ -1,7 +1,7 @@
 import React from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { ConfigProvider, Button, Tooltip } from 'antd';
-import { GlobalOutlined, MoonOutlined, SunOutlined } from '@ant-design/icons';
+import { GlobalOutlined, MoonOutlined, SunOutlined, SafetyCertificateOutlined, ClusterOutlined, RobotOutlined, AuditOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthStore } from '@/stores';
@@ -10,7 +10,7 @@ import { useThemeConfig } from '@/core/preferences/hooks/useThemeConfig';
 import { useLocale } from '@/core/preferences/hooks/useLocale';
 import { startThemeViewTransition } from '@/core/preferences/theme-transition';
 
-import SloganIcon from '@/components/bussiness/AuthLayout/icons/SloganIcon';
+import SloganIcon from './components/SloganIcon';
 
 import './UserLayout.style.less';
 
@@ -23,7 +23,7 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
   const mfaOperationId = useAuthStore((s) => s.mfaOperationId);
   const location = useLocation();
   const preferences = usePreferencesStore((state) => state.preferences);
-  const themeConfig = useThemeConfig();
+  const baseThemeConfig = useThemeConfig();
   const { locale, toggleLocale } = useLocale();
   const { t } = useTranslation('auth');
 
@@ -34,6 +34,22 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
     }
     return preferences.theme.mode === 'light';
   }, [preferences.theme.mode]);
+
+  // 覆盖浅色画布与轻描边为 2026-12-08 去灰提亮规范值 #F7F9FC / #E5EAF2
+  const themeConfig = React.useMemo(
+    () =>
+      !isLightMode
+        ? baseThemeConfig
+        : {
+            ...baseThemeConfig,
+            token: {
+              ...baseThemeConfig.token,
+              colorBgLayout: '#F7F9FC',
+              colorBorderSecondary: '#E5EAF2',
+            },
+          },
+    [baseThemeConfig, isLightMode],
+  );
 
   // 监听系统主题变化
   React.useEffect(() => {
@@ -67,7 +83,7 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
   }
 
   return (
-    <ConfigProvider {...themeConfig}>
+    <ConfigProvider theme={themeConfig}>
       <div
         className={`user-layout-wrapper${isLightMode ? ' light-mode' : ''}`}
         style={{
@@ -90,13 +106,13 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
             </Button>
           </Tooltip>
           <Tooltip
-            title={preferences.theme.mode === 'light' ? t('switchToDarkMode') : t('switchToLightMode')}
+            title={isLightMode ? t('switchToDarkMode') : t('switchToLightMode')}
           >
             <Button
               type="text"
-              icon={preferences.theme.mode === 'light' ? <MoonOutlined /> : <SunOutlined />}
+              icon={isLightMode ? <MoonOutlined /> : <SunOutlined />}
               onClick={(event) => {
-                const nextMode = preferences.theme.mode === 'light' ? 'dark' : 'light';
+                const nextMode = isLightMode ? 'dark' : 'light';
                 startThemeViewTransition({
                   origin: { x: event.clientX, y: event.clientY },
                   update: () => {
@@ -115,20 +131,47 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
 
         {/* 左侧品牌展示区 */}
         <div className="user-brand-section">
-          {/* 背景装饰 - 多层渐变 */}
+          {/* 背景装饰 - 网格与多层渐变 */}
+          <div className="user-brand-grid" />
           <div className="user-brand-overlay" />
 
-          {/* 装饰圆形 */}
-          <div className="user-brand-circle circle-1" />
-          <div className="user-brand-circle circle-2" />
+          {/* 品牌主视觉内容 */}
+          <div className="user-brand-body">
+            <div className="user-brand-icon">
+              <SloganIcon />
+            </div>
 
-          {/* 品牌图标 */}
-          <div className="user-brand-icon">
-            <SloganIcon />
+            <div className="user-brand-wordmark">GOWIND</div>
+            <h2 className="user-brand-title">{t('systemTitle')}</h2>
+            <p className="user-brand-description">{t('systemDescription')}</p>
+
+            {/* 核心特性标签（2x2 对称胶囊） */}
+            <div className="user-brand-features">
+              <span className="user-brand-feature-pill">
+                <ClusterOutlined />
+                <span>{t('brandFeatureTenant')}</span>
+              </span>
+              <span className="user-brand-feature-pill">
+                <SafetyCertificateOutlined />
+                <span>{t('brandFeatureRbac')}</span>
+              </span>
+              <span className="user-brand-feature-pill">
+                <RobotOutlined />
+                <span>{t('brandFeatureAi')}</span>
+              </span>
+              <span className="user-brand-feature-pill">
+                <AuditOutlined />
+                <span>{t('brandFeatureAudit')}</span>
+              </span>
+            </div>
           </div>
 
-          <h2 className="user-brand-title">{t('systemTitle')}</h2>
-          <p className="user-brand-description">{t('systemDescription')}</p>
+          {/* 桌面端版权信息置于品牌区底部，右侧专注表单 */}
+          {preferences.copyright.enable && (
+            <div className="user-brand-copyright">
+              Copyright © {preferences.copyright.date} {preferences.copyright.companyName}
+            </div>
+          )}
         </div>
 
         {/* 右侧表单区 */}
@@ -138,9 +181,9 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
             <Outlet />
           </div>
 
-          {/* 底部版权信息 */}
+          {/* 窄屏（品牌区隐藏时）保留版权信息 */}
           {preferences.copyright.enable && (
-            <div className="user-copyright text-[color:var(--gowind-secondary-text)]">
+            <div className="user-copyright user-copyright-mobile text-[color:var(--gowind-secondary-text)]">
               Copyright © {preferences.copyright.date} {preferences.copyright.companyName}
             </div>
           )}

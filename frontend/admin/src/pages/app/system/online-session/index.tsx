@@ -1,9 +1,8 @@
-import { useRef } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import ListTable from '@/components/common/ListTable';
 import TableActions from '@/components/common/TableActions';
-import { App, Tag, Tooltip } from 'antd';
-import { DeleteOutlined } from '@ant-design/icons';
+import { App, Tag, Tooltip, Typography } from 'antd';
+import { LogoutOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type {
   online_sessionservicev1_OnlineSession as OnlineSession,
@@ -14,10 +13,34 @@ import {
 } from '@/api/hooks/online-session';
 import TableExportButton from '@/components/common/TableExportButton';
 import { TABLE } from '@/config/constants';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
+import { useRef } from 'react';
+
+/** 轻量解析 User-Agent 为可读摘要（如 Chrome 159 · Windows 10） */
+const parseUserAgent = (ua?: string): string => {
+  if (!ua) return '-';
+  let browser = '';
+  const edge = ua.match(/Edg\/(\d+)/);
+  const chrome = ua.match(/Chrome\/(\d+)/);
+  const firefox = ua.match(/Firefox\/(\d+)/);
+  const safari = ua.match(/Version\/(\d+).*Safari/);
+  if (edge) browser = `Edge ${edge[1]}`;
+  else if (chrome) browser = `Chrome ${chrome[1]}`;
+  else if (firefox) browser = `Firefox ${firefox[1]}`;
+  else if (safari) browser = `Safari ${safari[1]}`;
+
+  let os = '';
+  if (/Windows NT 10\.0/.test(ua)) os = 'Windows';
+  else if (/Windows NT/.test(ua)) os = 'Windows';
+  else if (/Mac OS X/.test(ua)) os = /iPhone|iPad/.test(ua) ? 'iOS' : 'macOS';
+  else if (/Android/.test(ua)) os = 'Android';
+  else if (/Linux/.test(ua)) os = 'Linux';
+
+  if (browser && os) return `${browser} · ${os}`;
+  return browser || os || ua;
+};
 
 // 从未知错误对象取本地化 message（request-client 拦截器已把 reason 译文写进 message）
 const errMessage = (error: unknown, fallback: string): string => {
@@ -37,8 +60,6 @@ const OnlineSessionPage = () => {
   const { t } = useTranslation('online-session');
   const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const forceLogoutMutation = useForceLogoutSession({
     onSuccess: () => {
@@ -68,9 +89,15 @@ const OnlineSessionPage = () => {
     {
       title: t('username'),
       dataIndex: 'username',
-      width: 130,
+      width: 150,
       ellipsis: true,
       hideInSearch: true, // 后端仅支持 keyword 聚合过滤（用户名/IP），单独的 username 搜索不生效
+      render: (_, record) => (
+        <span className="inline-flex items-center gap-2 font-medium">
+          <span className="inline-block size-2 shrink-0 rounded-full bg-emerald-500" />
+          <span className="truncate">{record.username || record.userId || '-'}</span>
+        </span>
+      ),
     },
     {
       title: t('tenant'),
@@ -78,10 +105,10 @@ const OnlineSessionPage = () => {
       width: 90,
       hideInSearch: true,
       render: (_, record) =>
-        (record.tenantId ?? 0) === 0 ? (
+        Number(record.tenantId ?? 0) === 0 ? (
           <Tag>{t('platform')}</Tag>
         ) : (
-          `#${record.tenantId}`
+          <span className="font-mono text-xs tabular-nums">#{record.tenantId}</span>
         ),
     },
     {
@@ -99,9 +126,20 @@ const OnlineSessionPage = () => {
     {
       title: t('ipAddress'),
       dataIndex: 'ipAddress',
-      width: 140,
+      width: 150,
       ellipsis: true,
       hideInSearch: true, // 同上，IP 过滤并入 keyword
+      render: (_, record) =>
+        record.ipAddress ? (
+          <Typography.Text
+            className="font-mono text-xs"
+            copyable={{ text: record.ipAddress }}
+          >
+            {record.ipAddress}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('userAgent'),
@@ -109,8 +147,12 @@ const OnlineSessionPage = () => {
       hideInSearch: true,
       ellipsis: { showTitle: false },
       render: (_, record) => (
-        <Tooltip title={record.userAgent || '-'} placement="topLeft">
-          <span style={{ color: 'inherit' }}>{record.userAgent || '-'}</span>
+        <Tooltip
+          styles={{ container: { maxWidth: 420 } }}
+          title={record.userAgent || '-'}
+          placement="topLeft"
+        >
+          <span className="text-xs">{parseUserAgent(record.userAgent)}</span>
         </Tooltip>
       ),
     },
@@ -142,7 +184,7 @@ const OnlineSessionPage = () => {
             {
               key: 'force-logout',
               label: t('forceLogout'),
-              icon: <DeleteOutlined />,
+              icon: <LogoutOutlined />,
               danger: true,
               confirm: {
                 title: t('forceLogoutConfirm'),
@@ -161,7 +203,7 @@ const OnlineSessionPage = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<OnlineSession>
           actionRef={actionRef}
           columns={columns}
@@ -194,7 +236,7 @@ const OnlineSessionPage = () => {
           rowKey={(record) => `${record.clientType}-${record.userId}-${record.jti}`}
           search={{ optionRender: searchOptionRender,
             labelWidth: 'auto',
-            defaultCollapsed: true,
+            defaultCollapsed: false, collapseRender: false,
           }}
           polling={30}
           pagination={{
@@ -212,8 +254,7 @@ const OnlineSessionPage = () => {
           bordered
           cardBordered={false}
           scroll={{
-            y: tableScrollY,
-            x: 1100,
+            x: 1200,
           }}
         />
       </div>

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import ListTable from '@/components/common/ListTable';
 import TableExportButton from '@/components/common/TableExportButton';
@@ -9,8 +9,9 @@ import {
   ProFormTextArea,
   ProFormSwitch,
 } from '@ant-design/pro-components';
-import { Button, Tag, App } from 'antd';
+import { Button, Tag, App, Form } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined, ApartmentOutlined, HistoryOutlined } from '@ant-design/icons';
+import dayjs from 'dayjs';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { aiservicev1_AiAgentApp as AiAgentApp } from '@/api/generated/admin/service/v1';
@@ -22,7 +23,6 @@ import {
   useCreateAiAgentApp,
   useUpdateAiAgentApp,
 } from '@/api/hooks/ai-agent';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import AgentRunsDrawer from './agent-runs-drawer';
 import AgentCanvas from './agent-canvas';
@@ -48,15 +48,28 @@ const AiAgentAppManagement = () => {
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const [formOpen, setFormOpen] = useState(false);
+  const [drawerForm] = Form.useForm();
   // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
   const { guardClose, handleValuesChange } = useDrawerCloseGuard(formOpen, () => setFormOpen(false));
   const [editing, setEditing] = useState<AiAgentApp | undefined>();
   const [runsApp, setRunsApp] = useState<AiAgentApp | undefined>();
   const [canvasApp, setCanvasApp] = useState<AiAgentApp | undefined>();
+
+  useEffect(() => {
+    if (!formOpen) return;
+    drawerForm.resetFields();
+    if (editing) {
+      drawerForm.setFieldsValue({
+        name: editing.name,
+        description: editing.description,
+        enabled: !!editing.enabled,
+      });
+    } else {
+      drawerForm.setFieldsValue({ enabled: true });
+    }
+  }, [formOpen, editing, drawerForm]);
 
   const refresh = () => {
     actionRef.current?.reload();
@@ -107,26 +120,50 @@ const AiAgentAppManagement = () => {
     {
       title: t('name'),
       dataIndex: 'name',
-      width: 200,
+      width: 220,
       ellipsis: true,
     },
     {
       title: t('description'),
       dataIndex: 'description',
       ellipsis: true,
-      render: (_, record) => record.description || '-',
+      fieldProps: { allowClear: true },
+      render: (_, record) => record.description || <span className="text-slate-400">-</span>,
     },
     {
       title: t('enabled'),
       dataIndex: 'enabled',
       width: 100,
+      valueType: 'select',
+      fieldProps: {
+        allowClear: true,
+        options: [
+          { label: t('enabledOn'), value: true },
+          { label: t('enabledOff'), value: false },
+        ],
+      },
       render: (_, record) =>
-        record.enabled ? <Tag color="success">{t('enabledOn')}</Tag> : <Tag>{t('enabledOff')}</Tag>,
+        record.enabled ? (
+          <Tag color="success" className="m-0">
+            {t('enabledOn')}
+          </Tag>
+        ) : (
+          <Tag className="m-0">{t('enabledOff')}</Tag>
+        ),
     },
     {
       title: t('updatedAt'),
       dataIndex: 'updatedAt',
       width: 170,
+      hideInSearch: true,
+      render: (_, record) =>
+        record.updatedAt ? (
+          <span className="font-mono text-xs tabular-nums">
+            {dayjs(record.updatedAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('actions'),
@@ -146,7 +183,7 @@ const AiAgentAppManagement = () => {
             },
             {
               key: 'edit',
-              label: t('edit'),
+              label: t('shortEdit'),
               icon: <EditOutlined />,
               onClick: () => {
                 setEditing(record);
@@ -175,7 +212,7 @@ const AiAgentAppManagement = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<AiAgentApp>
           actionRef={actionRef}
           columns={columns}
@@ -190,15 +227,14 @@ const AiAgentAppManagement = () => {
             return { data: response.items || [], total: Number(response.total || 0), success: true };
           }}
           rowKey="id"
-          search={false}
+          search={{ labelWidth: 'auto', span: 6, defaultCollapsed: false }}
           pagination={{ defaultPageSize: TABLE.DEFAULT_PAGE_SIZE, showSizeChanger: true }}
           options={{ density: true, fullScreen: true, setting: { settingIcon: <ColumnSlidersIcon /> }, reload: true }}
           toolBarRender={() => [
             <TableExportButton key="export" fetcher={fetchListAiAgentApps} columns={columns} filename="ai-agent-apps" />,
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setEditing(undefined);
@@ -210,11 +246,11 @@ const AiAgentAppManagement = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ y: tableScrollY }}
         />
       </div>
 
       <DrawerForm
+        form={drawerForm}
         title={editing ? t('common:modal.update', { moduleName: t('moduleName') }) : t('common:modal.create', { moduleName: t('moduleName') })}
         open={formOpen}
         onOpenChange={(v) => {
@@ -222,24 +258,32 @@ const AiAgentAppManagement = () => {
           if (v) setFormOpen(true);
         }}
         onValuesChange={handleValuesChange}
-        drawerProps={{ destroyOnHidden: true, size: 600, onClose: guardClose }}
+        drawerProps={{ destroyOnHidden: true, size: 640, onClose: guardClose }}
         onFinish={handleSubmit}
-        initialValues={editing ?? { enabled: true }}
-        layout="horizontal"
-        labelCol={{ flex: '0 0 120px' }}
-        wrapperCol={{ flex: 'auto' }}
+        layout="vertical"
       >
-        <ProFormText
-          name="name"
-          label={t('name')}
-          rules={[{ required: true, message: t('requiredName') }]}
-        />
-        <ProFormTextArea
-          name="description"
-          label={t('description')}
-          fieldProps={{ rows: 2 }}
-        />
-        <ProFormSwitch name="enabled" label={t('enabled')} />
+        <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t('sectionBasic')}
+          </div>
+          <ProFormText
+            name="name"
+            label={t('name')}
+            rules={[{ required: true, message: t('requiredName') }]}
+          />
+          <ProFormTextArea
+            name="description"
+            label={t('description')}
+            fieldProps={{ autoSize: { minRows: 2, maxRows: 5 }, style: { resize: 'none' } }}
+          />
+        </div>
+
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 pb-1 dark:border-[#243247] dark:bg-[#0f172a]/55">
+          <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t('sectionStatus')}
+          </div>
+          <ProFormSwitch name="enabled" label={t('enabled')} />
+        </div>
       </DrawerForm>
 
       <AgentCanvas open={!!canvasApp} app={canvasApp} onClose={() => { setCanvasApp(undefined); refresh(); }} />

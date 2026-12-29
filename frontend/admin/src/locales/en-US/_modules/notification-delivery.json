@@ -33,5 +33,11 @@
     "SKIPPED": "Channel not configured"
   },
   "receiptProviderId": "Provider Msg ID",
-  "receiptProviderIdHint": "Provider-side message/request ID for cross-system reconciliation"
+  "receiptProviderIdHint": "Provider-side message/request ID for cross-system reconciliation",
+  "actions": "Actions",
+  "detail": "Detail",
+  "detailTitle": "Delivery Detail",
+  "sectionSummary": "Delivery Summary",
+  "sectionMeta": "Related Metadata",
+  "sectionError": "Failure Reason"
 }

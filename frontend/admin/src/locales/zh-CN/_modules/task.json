@@ -2,6 +2,11 @@
   "pageTitle": "任务管理",
   "moduleName": "任务",
   "serial": "序号",
+  "name": "任务名称",
+  "namePlaceholder": "请输入任务名称",
+  "formatJson": "格式化 JSON",
+  "invalidJsonWarning": "当前载荷不是合法的 JSON",
+  "payloadPreview": "预览",
   "type": "任务类型",
   "typePlaceholder": "请选择任务类型",
   "typeName": "类型名称",
@@ -86,5 +91,26 @@
   "sysTaskRetried": "已试/上限",
   "sysTaskNoFailures": "没有失败记录。",
   "sysTaskLoading": "读取中…",
-  "sysTaskLoadFailed": "读取失败"
+  "sysTaskLoadFailed": "读取失败",
+  "sysTaskRefresh": "刷新",
+  "cronDow": {
+    "0": "周日",
+    "1": "周一",
+    "2": "周二",
+    "3": "周三",
+    "4": "周四",
+    "5": "周五",
+    "6": "周六",
+    "7": "周日"
+  },
+  "cronDesc": {
+    "everyMinute": "每分钟",
+    "everyNMinutes": "每 {{n}} 分钟",
+    "hourlyAtMin": "每小时 {{min}} 分",
+    "everyNHours": "每 {{n}} 小时整点",
+    "everyNHoursAtMin": "每 {{n}} 小时第 {{min}} 分",
+    "dailyAt": "每天 {{time}}",
+    "weeklyAt": "每{{dow}} {{time}}",
+    "monthlyAt": "每月 {{dom}} 日 {{time}}"
+  }
 }

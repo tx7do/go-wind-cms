@@ -12,7 +12,6 @@ import dayjs from 'dayjs';
 
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import {
   fetchListContentModels,
   useDeleteContentModel,
@@ -25,8 +24,6 @@ import ContentModelDrawer from './ContentModelDrawer';
 const ContentModelList = () => {
   const { t } = useTranslation('content-model');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -132,7 +129,7 @@ const ContentModelList = () => {
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         <ListTable<contentservicev1_ContentModel>
           actionRef={actionRef}
           columns={columns}
@@ -200,7 +197,6 @@ const ContentModelList = () => {
           size="small"
           bordered
           cardBordered={false}
-          scroll={{ y: tableScrollY }}
         />
       </div>
 

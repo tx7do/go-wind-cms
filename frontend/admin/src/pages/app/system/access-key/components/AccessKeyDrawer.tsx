@@ -6,12 +6,14 @@ import {
   ProFormRadio,
   ProFormText,
 } from '@ant-design/pro-components';
-import { App, Modal, Typography } from 'antd';
+import { Alert, App, Button, Modal } from 'antd';
+import { CopyOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { access_keyservicev1_AccessKey as AccessKey } from '@/api/generated/admin/service/v1';
 import { useCreateAccessKey, useUpdateAccessKey } from '@/api/hooks/access-key';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
+import { toProtoTimestamp } from '@/utils/datetime';
 
 // 从未知错误对象取本地化 message（request-client 拦截器已把 reason 译文写进 message）
 const errMessage = (error: unknown, fallback: string): string => {
@@ -87,7 +89,7 @@ export default function AccessKeyDrawer({
         const resp = await createMutation.mutateAsync({
           data: {
             name: values.name,
-            expiresAt: values.expiresAt ?? undefined,
+            expiresAt: toProtoTimestamp(values.expiresAt as string | undefined),
           },
         } as Parameters<typeof createMutation.mutateAsync>[0]);
         queryClient.invalidateQueries({ queryKey: ['listAccessKeys'] });
@@ -100,7 +102,7 @@ export default function AccessKeyDrawer({
         values: {
           name: values.name,
           status: values.status,
-          expiresAt: values.expiresAt ?? undefined,
+          expiresAt: toProtoTimestamp(values.expiresAt as string | undefined),
         },
       });
       message.success(t('updateSuccess'));
@@ -126,38 +128,41 @@ export default function AccessKeyDrawer({
         formRef={formRef}
         drawerProps={{
           onClose: guardClose,
-          destroyOnClose: true,
+          destroyOnHidden: true,
           // antd6 Drawer width 已废弃：size 直接收数字
-          size: 480,
+          size: 560,
         }}
         onFinish={handleSubmit}
         submitter={{ submitButtonProps: { loading: confirmLoading } }}
-        layout="horizontal"
-        labelCol={{ flex: '0 0 120px' }}
-        wrapperCol={{ flex: 'auto' }}
+        layout="vertical"
       >
-        <ProFormText
-          name="name"
-          label={t('name')}
-          placeholder={t('namePlaceholder')}
-          rules={[{ required: true, message: t('requiredName') }]}
-        />
-        {mode === 'edit' && (
-          <ProFormRadio.Group
-            name="status"
-            label={t('status')}
-            options={[
-              { label: t('statusMap.ON'), value: 'ON' },
-              { label: t('statusMap.OFF'), value: 'OFF' },
-            ]}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-[#263349] dark:bg-[#161f30]/60">
+          <ProFormText
+            name="name"
+            label={t('name')}
+            placeholder={t('namePlaceholder')}
+            rules={[{ required: true, message: t('requiredName') }]}
+            fieldProps={{ allowClear: true }}
           />
-        )}
-        <ProFormDatePicker
-          name="expiresAt"
-          label={t('expiresAt')}
-          fieldProps={{ showTime: true, style: { width: '100%' } }}
-          extra={t('expiresAtHint')}
-        />
+          {mode === 'edit' && (
+            <ProFormRadio.Group
+              name="status"
+              label={t('status')}
+              options={[
+                { label: t('statusMap.ON'), value: 'ON' },
+                { label: t('statusMap.OFF'), value: 'OFF' },
+              ]}
+              fieldProps={{ optionType: 'button', buttonStyle: 'solid' }}
+            />
+          )}
+          <ProFormDatePicker
+            name="expiresAt"
+            label={t('expiresAt')}
+            fieldProps={{ showTime: true, style: { width: '100%' } }}
+            extra={t('expiresAtHint')}
+            formItemProps={{ className: '!mb-0' }}
+          />
+        </div>
       </DrawerForm>
 
       <Modal
@@ -166,16 +171,30 @@ export default function AccessKeyDrawer({
         onOk={handleSecretClose}
         onCancel={handleSecretClose}
         cancelButtonProps={{ style: { display: 'none' } }}
-        width={560}
+        width={660}
       >
-        <Typography.Paragraph type="warning">
-          {t('secretDialogHint')}
-        </Typography.Paragraph>
-        <Typography.Paragraph copyable={{ text: createdSecret ?? '' }}>
-          <Typography.Text code style={{ wordBreak: 'break-all' }}>
-            {createdSecret}
-          </Typography.Text>
-        </Typography.Paragraph>
+        <div className="space-y-3">
+          <Alert type="warning" showIcon title={t('secretDialogHint')} />
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-[#263349] dark:bg-[#161f30]">
+            <code className="min-w-0 flex-1 select-all overflow-x-auto whitespace-nowrap font-mono text-xs text-slate-800 dark:text-slate-100">
+              {createdSecret}
+            </code>
+            <Button
+              size="small"
+              icon={<CopyOutlined />}
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(createdSecret ?? '');
+                  message.success(t('secretCopied'));
+                } catch (error) {
+                  console.error('copy secret failed', error);
+                }
+              }}
+            >
+              {t('copy')}
+            </Button>
+          </div>
+        </div>
       </Modal>
     </>
   );

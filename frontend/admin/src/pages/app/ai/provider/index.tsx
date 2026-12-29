@@ -3,14 +3,13 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import ListTable from '@/components/common/ListTable';
 import TableExportButton from '@/components/common/TableExportButton';
 import TableActions from '@/components/common/TableActions';
-import { Button, Tag, Tooltip, App } from 'antd';
+import { Button, Tag, Tooltip, Typography, App } from 'antd';
 import { EditOutlined, DeleteOutlined, PlusOutlined, CloudOutlined, LaptopOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { aiservicev1_AiProvider as AiProvider } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@/core';
 import { fetchListAiProviders, useDeleteAiProvider } from '@/api/hooks/ai-provider';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { TABLE } from '@/config/constants';
 import AiProviderDrawer from './components/AiProviderDrawer';
@@ -21,8 +20,6 @@ export default function AiProviderPage() {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [selected, setSelected] = useState<AiProvider | undefined>(undefined);
@@ -62,6 +59,14 @@ export default function AiProviderPage() {
       title: t('modelType'),
       dataIndex: 'modelType',
       width: 110,
+      // 搜索区用下拉；值保持字符串，PaginationQuery 会转成 modelType__contains（枚举列 LIKE 等价匹配）
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('modelTypeCloud'), value: 'CLOUD' },
+          { label: t('modelTypeLocal'), value: 'LOCAL' },
+        ],
+      },
       render: (_, record) =>
         record.modelType === 'CLOUD' ? (
           <Tag color="blue">{t('modelTypeCloud')}</Tag>
@@ -69,11 +74,34 @@ export default function AiProviderPage() {
           <Tag color="green">{t('modelTypeLocal')}</Tag>
         ),
     },
-    { title: t('modelName'), dataIndex: 'modelName', ellipsis: true },
+    {
+      title: t('modelName'),
+      dataIndex: 'modelName',
+      width: 200,
+      ellipsis: true,
+      fieldProps: { allowClear: true },
+      render: (_, record) =>
+        record.modelName ? (
+          <span className="inline-block max-w-full truncate rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:text-slate-200">
+            {record.modelName}
+          </span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
+    },
     {
       title: t('isEnabled'),
       dataIndex: 'isEnabled',
       width: 90,
+      // 布尔值必须保持 boolean（不能走 valueEnum 的字符串键）：PaginationQuery
+      // 只对字符串追加 __contains，布尔保持 EQ——对 bool 列做 LIKE 在 PostgreSQL 会 500
+      valueType: 'select',
+      fieldProps: {
+        options: [
+          { label: t('statusMap.ON'), value: true },
+          { label: t('statusMap.OFF'), value: false },
+        ],
+      },
       render: (_, record) =>
         record.isEnabled ? (
           <Tag color="success">{t('statusMap.ON')}</Tag>
@@ -82,15 +110,36 @@ export default function AiProviderPage() {
         ),
     },
     {
-      title: 'Endpoint',
+      title: t('endpoint'),
       dataIndex: 'baseUrl',
+      width: 260,
       ellipsis: true,
-      render: (_, record) =>
-        record.modelType === 'CLOUD'
-          ? record.baseUrl || '-'
-          : `${record.localHost || 'localhost'}:${record.localPort ?? 11434}`,
+      hideInSearch: true,
+      render: (_, record) => {
+        const ep =
+          record.modelType === 'CLOUD'
+            ? record.baseUrl || ''
+            : `${record.localHost || 'localhost'}:${record.localPort ?? 11434}`;
+        return ep ? (
+          <Typography.Text
+            copyable={{ text: ep }}
+            ellipsis={{ tooltip: ep }}
+            className="max-w-[230px] font-mono text-xs"
+          >
+            {ep}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        );
+      },
     },
-    { title: t('remark'), dataIndex: 'remark', ellipsis: true },
+    {
+      title: t('remark'),
+      dataIndex: 'remark',
+      ellipsis: true,
+      hideInSearch: true,
+      render: (_, record) => record.remark || <span className="text-slate-400">-</span>,
+    },
     {
       title: t('action'),
       valueType: 'option',
@@ -129,12 +178,12 @@ export default function AiProviderPage() {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
       <ListTable<AiProvider>
         actionRef={actionRef}
         rowKey="id"
-        search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
-        scroll={{ y: tableScrollY, x: 1000 }}
+        search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: false, collapseRender: false }}
+        scroll={{ x: 1000 }}
         request={async (params) => {
           const { current, pageSize, ...rest } = params;
           const query = new PaginationQuery({
@@ -149,8 +198,7 @@ export default function AiProviderPage() {
           <Tooltip key="create-tip" title={t('isDefaultTooltip')}>
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setSelected(undefined);

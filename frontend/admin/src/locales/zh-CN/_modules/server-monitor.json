@@ -12,6 +12,8 @@
   "idleConnections": "空闲连接",
   "goRuntime": "Go 运行时",
   "goVersion": "Go 版本",
+  "startedAt": "启动时间",
+  "refresh": "刷新",
   "numGoroutine": "Goroutine 数",
   "memAlloc": "堆内存分配",
   "memSys": "系统内存占用",

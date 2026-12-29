@@ -234,6 +234,7 @@ const OrgList: React.FC<OrgListProps> = ({
 
   return (
     <div
+      className="shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -248,42 +249,48 @@ const OrgList: React.FC<OrgListProps> = ({
       <div
         style={{
           flex: '0 0 auto',
-          padding: '10px 12px 8px',
+          padding: '12px 12px 10px',
           borderBottom: `1px solid ${token.colorBorderSecondary}`,
         }}
       >
-        <div style={{
-          fontSize: 14,
-          fontWeight: 600,
-          color: token.colorTextHeading,
-          marginBottom: 8,
-        }}>
-          {t('searchOrg')}
-        </div>
-
-        {/* 当前选择回显（issue #4）：三段式第一段 */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 6,
-            fontSize: 13,
-            marginBottom: 8,
-            minWidth: 0,
+            justifyContent: 'space-between',
+            marginBottom: 10,
           }}
-          title={selectedTitle}
         >
-          <span style={{ color: token.colorTextSecondary, whiteSpace: 'nowrap' }}>
-            {t('currentSelection')}:
-          </span>
           <span
             style={{
+              fontSize: 14,
+              fontWeight: 600,
               color: token.colorTextHeading,
-              fontWeight: 500,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
             }}
+          >
+            {t('searchOrg')}
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Button type="text" size="small" icon={<ExpandOutlined />} onClick={handleExpandAll} title={t('expandAll')} />
+            <Button type="text" size="small" icon={<ShrinkOutlined />} onClick={handleCollapseAll} title={t('collapseAll')} />
+            <Button type="text" size="small" icon={<CloseCircleOutlined />} onClick={handleClearSelect} title={t('clearSelect')} />
+          </div>
+        </div>
+
+        {/* 当前选择回显 */}
+        <div
+          className="mb-2.5 flex items-center justify-between gap-2 rounded-md border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-xs dark:border-[#243247] dark:bg-[#0f172a]/55"
+          title={selectedTitle || t('allUnits')}
+        >
+          <span className="shrink-0 text-slate-500 dark:text-slate-400">
+            {t('currentSelection')}
+          </span>
+          <span
+            className={
+              selectedTitle
+                ? 'truncate font-medium text-blue-600 dark:text-blue-300'
+                : 'truncate font-medium text-slate-600 dark:text-slate-300'
+            }
           >
             {selectedTitle || t('allUnits')}
           </span>
@@ -302,20 +309,15 @@ const OrgList: React.FC<OrgListProps> = ({
           />
         )}
 
-        {/* 搜索栏 + 工具按钮 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <Input
-            allowClear
-            prefix={<SearchOutlined style={{ color: token.colorTextQuaternary }} />}
-            style={{ flex: 1 }}
-            placeholder={t('searchOrg')}
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-          />
-          <Button type="text" size="small" icon={<ExpandOutlined />} onClick={handleExpandAll} title={t('expandAll')} />
-          <Button type="text" size="small" icon={<ShrinkOutlined />} onClick={handleCollapseAll} title={t('collapseAll')} />
-          <Button type="text" size="small" icon={<CloseCircleOutlined />} onClick={handleClearSelect} title={t('clearSelect')} />
-        </div>
+        {/* 搜索栏（撑满整行） */}
+        <Input
+          allowClear
+          prefix={<SearchOutlined style={{ color: token.colorTextQuaternary }} />}
+          style={{ width: '100%' }}
+          placeholder={t('searchOrg')}
+          value={searchValue}
+          onChange={(e) => setSearchValue(e.target.value)}
+        />
       </div>
 
       {/* 组织树 */}
@@ -347,7 +349,9 @@ const OrgList: React.FC<OrgListProps> = ({
               return (
                 <span>
                   {title.substring(0, idx)}
-                  <span style={{ color: token.colorPrimary }}>{title.substring(idx, idx + q.length)}</span>
+                  <span style={{ color: 'var(--gowind-primary-text)', fontWeight: 600 }}>
+                    {title.substring(idx, idx + q.length)}
+                  </span>
                   {title.substring(idx + q.length)}
                 </span>
               );

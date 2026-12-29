@@ -26,7 +26,6 @@ import dayjs from 'dayjs';
 
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import { fetchListPages, useDeletePage } from '@/api/hooks/page';
 import {
   getBoolLabel,
@@ -46,8 +45,6 @@ import {
 const PageList = () => {
   const { t, i18n } = useTranslation('page');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { message, modal } = App.useApp();
@@ -261,7 +258,7 @@ const PageList = () => {
   ];
 
   return (
-    <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+    <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
       <ListTable<contentservicev1_Page>
         actionRef={actionRef}
         columns={columns}
@@ -337,7 +334,7 @@ const PageList = () => {
         size="small"
         bordered
         cardBordered={false}
-        scroll={{ x: 1300, y: tableScrollY }}
+        scroll={{ x: 1300 }}
         expandable={{
           expandedRowKeys: expandedKeys,
           onExpandedRowsChange: (keys: readonly React.Key[]) => setExpandedKeys(keys),

@@ -26,7 +26,6 @@ import {
   useTestDispatchNotification,
   useUpdateNotificationRule,
 } from '@/api/hooks/notification-rule';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
@@ -77,8 +76,6 @@ const NotificationRulePage = () => {
   const { t } = useTranslation('notification-rule');
   const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   const [formOpen, setFormOpen] = useState(false);
   // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
@@ -174,10 +171,16 @@ const NotificationRulePage = () => {
       dataIndex: 'channel',
       width: 110,
       valueType: 'select',
-      fieldProps: { options: channelOptions(t) },
+      fieldProps: {
+        allowClear: true,
+        showSearch: true,
+        options: channelOptions(t),
+      },
       render: (_, record) =>
         record.channel ? (
-          <Tag color={CHANNEL_COLORS[record.channel]}>{t(`channelMap.${record.channel}`)}</Tag>
+          <Tag color={CHANNEL_COLORS[record.channel]} className="m-0">
+            {t(`channelMap.${record.channel}`)}
+          </Tag>
         ) : (
           '-'
         ),
@@ -185,13 +188,21 @@ const NotificationRulePage = () => {
     {
       title: t('isAsync'),
       dataIndex: 'isAsync',
-      width: 110,
+      width: 100,
       tooltip: t('isAsyncHint'),
+      valueType: 'select',
+      fieldProps: {
+        allowClear: true,
+        options: [
+          { label: t('isAsyncOn'), value: true },
+          { label: t('isAsyncOff'), value: false },
+        ],
+      },
       render: (_, record) =>
         record.isAsync ? (
-          <Tag color="geekblue">{t('isAsyncOn')}</Tag>
+          <Tag color="geekblue" className="m-0">{t('isAsyncOn')}</Tag>
         ) : (
-          <Tag>{t('isAsyncOff')}</Tag>
+          <Tag className="m-0">{t('isAsyncOff')}</Tag>
         ),
     },
     {
@@ -199,11 +210,19 @@ const NotificationRulePage = () => {
       dataIndex: 'isEnabled',
       width: 100,
       tooltip: t('isEnabledHint'),
+      valueType: 'select',
+      fieldProps: {
+        allowClear: true,
+        options: [
+          { label: t('enabledOn'), value: true },
+          { label: t('enabledOff'), value: false },
+        ],
+      },
       render: (_, record) =>
         record.isEnabled ? (
-          <Tag color="success">{t('enabledOn')}</Tag>
+          <Tag color="success" className="m-0">{t('enabledOn')}</Tag>
         ) : (
-          <Tag>{t('enabledOff')}</Tag>
+          <Tag className="m-0">{t('enabledOff')}</Tag>
         ),
     },
     {
@@ -211,6 +230,7 @@ const NotificationRulePage = () => {
       dataIndex: 'remark',
       width: 260,
       ellipsis: true,
+      hideInSearch: true,
       render: (_, record) => record.remark || '-',
     },
     {
@@ -265,7 +285,7 @@ const NotificationRulePage = () => {
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<NotificationRule>
           actionRef={actionRef}
           columns={columns}
@@ -280,7 +300,7 @@ const NotificationRulePage = () => {
             return { data: response.items || [], total: Number(response.total) || 0, success: true };
           }}
           rowKey="id"
-          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: true }}
+          search={{ optionRender: searchOptionRender, labelWidth: 'auto', defaultCollapsed: false, collapseRender: false }}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
             showSizeChanger: true,
@@ -303,7 +323,7 @@ const NotificationRulePage = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ y: tableScrollY, x: 1100 }}
+          scroll={{ x: 1100 }}
         />
       </div>
 

@@ -117,9 +117,20 @@ export function buildGroupTreeData(items: GroupTreeInput[]): GroupTreeInput[] {
 
 // ========== Tree 组件数据构建（用于 Drawer 的勾选树） ==========
 
+interface ApiNodeMeta {
+  isModule?: boolean;
+  module?: string;
+  count?: number;
+  method?: string;
+  path?: string;
+  description?: string;
+}
+
 interface TreeNode {
   key: string;
   title: string;
+  selectable?: boolean;
+  apiMeta?: ApiNodeMeta;
   children?: TreeNode[];
 }
 
@@ -133,8 +144,27 @@ export function buildMenuTree(
     parentId?: number | string | null;
     meta?: { title?: string };
   }> | null,
+  t?: TFn,
 ): TreeNode[] {
   if (!items || items.length === 0) return [];
+
+  const translate = t || defaultT;
+  // 裸 key 带上 routes: 命名空间（'menu.system' / 'system' / 'routes:system' 均能落到 routes 命名空间）
+  // meta.title 可能是 i18n key（如 `menu.profile.settings`），库里没有译文，
+  // 节点必须渲染译文而不是裸 key（issue #19）。
+  const resolve = (raw: string): string => {
+    if (!raw) return '';
+    const candidates = raw.startsWith('menu:')
+      ? [raw, `routes:${raw.slice('menu:'.length)}`]
+      : raw.startsWith('routes:')
+        ? [raw]
+        : [raw, `routes:${raw}`];
+    for (const key of candidates) {
+      const out = translate(key, { defaultValue: '' });
+      if (out) return out;
+    }
+    return raw;
+  };
 
   const map = new Map<number | string, TreeNode & { parentId?: number | string | null }>();
 
@@ -142,7 +172,7 @@ export function buildMenuTree(
     if (item.id === undefined || item.id === null) return;
     map.set(item.id, {
       key: String(item.id),
-      title: item.meta?.title || item.name || '',
+      title: resolve(item.meta?.title || item.name || ''),
       children: [],
       parentId: item.parentId,
     });
@@ -198,9 +228,15 @@ export function buildApiTree(
     key: `module_${mod}`,
     title: mod,
     selectable: false,
+    apiMeta: { isModule: true, module: mod, count: apis.length },
     children: apis.map((api) => ({
       key: String(api.id),
-      title: `${api.method || ''} ${api.path || ''} - ${api.description || api.name}`,
+      title: `${api.method || ''} ${api.path || ''} - ${api.description || api.name || ''}`,
+      apiMeta: {
+        method: String(api.method || '').toUpperCase(),
+        path: String(api.path || ''),
+        description: String(api.description || api.name || ''),
+      },
     })),
   }));
 }

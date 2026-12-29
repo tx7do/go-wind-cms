@@ -46,6 +46,10 @@
   },
   "refresh": "Refresh",
   "home": "Home",
+  "widgets": {
+    "checkUpdatesTitle": "New Version Available",
+    "checkUpdatesDescription": "Click to refresh and get the latest version"
+  },
   "iframe": {
     "noUrlTitle": "No Embedded Page URL Configured",
     "noUrlDesc": "Please provide an iframe URL in the route config (via state.url or query parameter url)",
@@ -151,11 +155,9 @@
       "BAD_GATEWAY": "Bad gateway",
       "BAD_REQUEST": "Invalid request",
       "CONFLICT": "Data conflict. Please refresh and try again",
-      "DEFAULT": "Operation failed. Please try again later.",
       "DELETE_FAILED": "Failed to delete",
       "DEPARTMENT_NOT_FOUND": "Department not found",
       "DOWNLOAD_FAILED": "Failed to download",
-      "DUPLICATE_ENTRY": "Data already exists",
       "EXPECTATION_FAILED": "Expectation failed",
       "FAILED_DEPENDENCY": "Dependent operation failed",
       "FILE_NOT_FOUND": "File not found",
@@ -169,7 +171,6 @@
       "INCORRECT_APP_SECRET": "Incorrect app secret",
       "INCORRECT_REFRESH_TOKEN": "Incorrect refresh token",
       "INSUFFICIENT_STORAGE": "Insufficient storage",
-      "INTERNAL_ERROR": "Internal server error",
       "INTERNAL_SERVER_ERROR": "Internal server error",
       "INVALID_GRANT_TYPE": "Unsupported authorization type",
       "INVALID_PASSWORD": "Incorrect username or password",
@@ -185,7 +186,6 @@
       "MISDIRECTED_REQUEST": "Misdirected request",
       "NETWORK_AUTHENTICATION_REQUIRED": "Network authentication required",
       "NETWORK_CONNECT_TIMEOUT_ERROR": "Network connection timed out",
-      "NETWORK_ERROR": "Network error. Please check your connection.",
       "NETWORK_READ_TIMEOUT_ERROR": "Network read timed out",
       "NOT_ACCEPTABLE": "Request not acceptable",
       "NOT_EXTENDED": "Further extensions required",
@@ -205,7 +205,6 @@
       "ROLE_NOT_FOUND": "Role not found",
       "SERVICE_UNAVAILABLE": "Service temporarily unavailable",
       "TENANT_NOT_FOUND": "Tenant not found",
-      "TIMEOUT": "Request timed out. Please try again later.",
       "TOKEN_EXPIRED": "Session expired. Please sign in again",
       "TOKEN_NOT_EXIST": "Token does not exist",
       "TOO_EARLY": "Request sent too early",
@@ -217,11 +216,8 @@
       "UPGRADE_REQUIRED": "Upgrade required",
       "UPLOAD_FAILED": "Failed to upload",
       "URI_TOO_LONG": "Request URI too long",
-      "USER_DISABLED": "User has been disabled",
       "USER_FREEZE": "This account has been suspended",
-      "USER_LOCKED": "User has been locked",
       "USER_NOT_FOUND": "User not found",
-      "VALIDATION_FAILED": "Validation failed",
       "PLATFORM_UNSUPPORTED": "Social platform not supported yet",
       "CREDENTIALS_INVALID": "Platform rejected the credentials",
       "CREDENTIALS_MISSING": "Platform credentials missing",
@@ -230,7 +226,8 @@
       "NOT_PUBLISHABLE": "Not in a publishable state",
       "CONTENT_TOO_LONG": "Content exceeds platform length limit",
       "PLATFORM_ERROR": "Social platform error",
-      "STATS_UNSUPPORTED": "This platform does not provide engagement stats"
+      "STATS_UNSUPPORTED": "This platform does not provide engagement stats",
+      "VARIANT_ALSO_NEGOTIATES": "Variant Also Negotiates (HTTP 506)"
     },
     "status": {
       "400": "Bad request",

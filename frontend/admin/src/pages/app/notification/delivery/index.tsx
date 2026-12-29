@@ -1,7 +1,8 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import ListTable from '@/components/common/ListTable';
-import { Tag, Tooltip } from 'antd';
+import { Button, Drawer, Tag, Tooltip, Typography } from 'antd';
+import { EyeOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type {
   notifyservicev1_Channel,
@@ -11,7 +12,6 @@ import type {
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
 import { fetchListNotificationDeliveries } from '@/api/hooks/notification-delivery';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
@@ -50,10 +50,10 @@ const statusOptions = (t: (key: string) => string) =>
     label: t(`statusMap.${value}`),
   }));
 
-const eventTypeOptions = (t: (key: string) => string) =>
+const eventTypeOptions = (t: (key: string, opts?: Record<string, unknown>) => string) =>
   (['INTERNAL_MESSAGE', 'CHANNEL_TEST_EMAIL'] as const).map((value) => ({
     value,
-    label: t(`eventTypeMap.${value}`),
+    label: t(`eventTypeMap.${value}`, { defaultValue: value }),
   }));
 
 // 可筛渠道 = 有 Sender 实现、因此真能写出台账行的渠道。路由现在是数据库表
@@ -68,35 +68,53 @@ const toSnakeCase = (key: string) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerC
 const NotificationDeliveryPage = () => {
   const { t } = useTranslation('notification-delivery');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
+  const [detailRecord, setDetailRecord] = useState<NotificationDelivery | undefined>();
+
+  const formatEventType = (eventType?: string) =>
+    eventType ? t(`eventTypeMap.${eventType}`, { defaultValue: eventType }) : '-';
 
   const columns: ProColumns<NotificationDelivery>[] = [
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
-      width: 170,
+      width: 168,
       valueType: 'dateTime',
       hideInSearch: true,
       sorter: true,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span className="font-mono text-xs tabular-nums">{record.createdAt}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('eventType'),
       dataIndex: 'eventType',
-      width: 130,
+      width: 132,
       valueType: 'select',
-      fieldProps: { options: eventTypeOptions(t) },
-      render: (_, record) => (record.eventType ? t(`eventTypeMap.${record.eventType}`) : '-'),
+      fieldProps: {
+        allowClear: true,
+        showSearch: true,
+        options: eventTypeOptions(t),
+      },
+      render: (_, record) => formatEventType(record.eventType),
     },
     {
       title: t('channel'),
       dataIndex: 'channel',
-      width: 100,
+      width: 96,
       valueType: 'select',
-      fieldProps: { options: channelOptions(t) },
+      fieldProps: {
+        allowClear: true,
+        showSearch: true,
+        options: channelOptions(t),
+      },
       render: (_, record) =>
         record.channel ? (
-          <Tag color={CHANNEL_COLORS[record.channel]}>{t(`channelMap.${record.channel}`)}</Tag>
+          <Tag color={CHANNEL_COLORS[record.channel]} className="m-0">
+            {t(`channelMap.${record.channel}`)}
+          </Tag>
         ) : (
           '-'
         ),
@@ -104,20 +122,32 @@ const NotificationDeliveryPage = () => {
     {
       title: t('target'),
       dataIndex: 'target',
-      width: 180,
+      width: 190,
       ellipsis: true,
       // 台账里存的就是脱敏串，搜索框输入完整地址同样只会命中这一形态
       tooltip: t('targetMaskedHint'),
+      fieldProps: { allowClear: true },
+      render: (_, record) =>
+        record.target ? (
+          <span className="font-mono text-xs">{record.target}</span>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
     },
     {
       title: t('status'),
       dataIndex: 'status',
-      width: 110,
+      width: 108,
       valueType: 'select',
-      fieldProps: { options: statusOptions(t) },
+      fieldProps: {
+        allowClear: true,
+        options: statusOptions(t),
+      },
       render: (_, record) =>
         record.status ? (
-          <Tag color={STATUS_COLORS[record.status]}>{t(`statusMap.${record.status}`)}</Tag>
+          <Tag color={STATUS_COLORS[record.status]} className="m-0">
+            {t(`statusMap.${record.status}`)}
+          </Tag>
         ) : (
           '-'
         ),
@@ -125,16 +155,57 @@ const NotificationDeliveryPage = () => {
     {
       title: t('attempts'),
       dataIndex: 'attempts',
-      width: 90,
+      width: 96,
+      align: 'right',
       hideInSearch: true,
       tooltip: t('attemptsHint'),
-      render: (_, record) => record.attempts ?? 0,
+      render: (_, record) => (
+        <span className="font-mono text-xs tabular-nums">{record.attempts ?? 0}</span>
+      ),
     },
+    {
+      title: t('requestId'),
+      dataIndex: 'requestId',
+      width: 185,
+      ellipsis: { showTitle: false },
+      tooltip: t('requestIdHint'),
+      fieldProps: { allowClear: true },
+      render: (_, record) =>
+        record.requestId ? (
+          <Typography.Text
+            copyable={{ text: record.requestId }}
+            ellipsis={{ tooltip: record.requestId }}
+            className="max-w-[155px] font-mono text-xs"
+          >
+            {record.requestId}
+          </Typography.Text>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
+    },
+    {
+      title: t('lastError'),
+      dataIndex: 'lastError',
+      hideInSearch: true,
+      ellipsis: { showTitle: false },
+      render: (_, record) =>
+        record.lastError ? (
+          <Tooltip title={record.lastError} placement="topLeft">
+            <span className="block truncate font-mono text-xs text-rose-500 dark:text-rose-400">
+              {record.lastError}
+            </span>
+          </Tooltip>
+        ) : (
+          <span className="text-slate-400">-</span>
+        ),
+    },
+    // 以下次要字段移入详情抽屉，保留 hideInTable 以便导出/列设置按需勾选
     {
       title: t('recipientUserId'),
       dataIndex: 'recipientUserId',
       width: 110,
       hideInSearch: true,
+      hideInTable: true,
       render: (_, record) => record.recipientUserId ?? '-',
     },
     {
@@ -142,6 +213,7 @@ const NotificationDeliveryPage = () => {
       dataIndex: 'channelId',
       width: 100,
       hideInSearch: true,
+      hideInTable: true,
       render: (_, record) => record.channelId ?? '-',
     },
     {
@@ -150,30 +222,16 @@ const NotificationDeliveryPage = () => {
       dataIndex: 'relatedId',
       width: 100,
       hideInSearch: true,
+      hideInTable: true,
       tooltip: t('relatedIdHint'),
       render: (_, record) => record.relatedId ?? '-',
-    },
-    {
-      title: t('requestId'),
-      dataIndex: 'requestId',
-      width: 150,
-      hideInSearch: true,
-      ellipsis: { showTitle: false },
-      tooltip: t('requestIdHint'),
-      render: (_, record) =>
-        record.requestId ? (
-          <Tooltip title={record.requestId} placement="topLeft">
-            <span>{record.requestId}</span>
-          </Tooltip>
-        ) : (
-          '-'
-        ),
     },
     {
       title: t('receiptProviderId'),
       dataIndex: 'receiptProviderId',
       width: 150,
       hideInSearch: true,
+      hideInTable: true,
       ellipsis: { showTitle: false },
       tooltip: t('receiptProviderIdHint'),
       render: (_, record) =>
@@ -182,36 +240,38 @@ const NotificationDeliveryPage = () => {
             <span>{record.receiptProviderId}</span>
           </Tooltip>
         ) : (
-        '-'
+          '-'
         ),
     },
     {
       title: t('sentAt'),
       dataIndex: 'sentAt',
-      width: 170,
+      width: 168,
       valueType: 'dateTime',
       hideInSearch: true,
+      hideInTable: true,
     },
     {
-      title: t('lastError'),
-      dataIndex: 'lastError',
-      width: 260,
-      hideInSearch: true,
-      ellipsis: { showTitle: false },
-      render: (_, record) =>
-        record.lastError ? (
-          <Tooltip title={record.lastError} placement="topLeft">
-            <span style={{ color: 'inherit' }}>{record.lastError}</span>
-          </Tooltip>
-        ) : (
-          '-'
-        ),
+      title: t('actions'),
+      valueType: 'option',
+      width: 88,
+      fixed: 'right',
+      render: (_, record) => (
+        <Button
+          type="link"
+          size="small"
+          icon={<EyeOutlined />}
+          onClick={() => setDetailRecord(record)}
+        >
+          {t('detail')}
+        </Button>
+      ),
     },
   ];
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-      <div ref={containerRef} className="page-container-content">
+      <div className="page-container-content flex flex-col">
         <ListTable<NotificationDelivery>
           actionRef={actionRef}
           columns={columns}
@@ -242,9 +302,11 @@ const NotificationDeliveryPage = () => {
             };
           }}
           rowKey="id"
-          search={{ optionRender: searchOptionRender,
+          search={{
+            optionRender: searchOptionRender,
             labelWidth: 'auto',
-            defaultCollapsed: true,
+            defaultCollapsed: false,
+            collapseRender: false,
           }}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -260,12 +322,131 @@ const NotificationDeliveryPage = () => {
           size="middle"
           bordered
           cardBordered={false}
-          scroll={{
-            y: tableScrollY,
-            x: 1570,
-          }}
         />
       </div>
+
+      <Drawer
+        title={t('detailTitle')}
+        open={!!detailRecord}
+        size={560}
+        onClose={() => setDetailRecord(undefined)}
+        destroyOnHidden
+      >
+        {detailRecord ? (
+          <div className="flex flex-col gap-4">
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+              <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {t('sectionSummary')}
+              </div>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                <div>
+                  <div className="mb-1 text-xs text-slate-500 dark:text-slate-400">
+                    {t('eventType')}
+                  </div>
+                  <div className="font-medium">{formatEventType(detailRecord.eventType)}</div>
+                </div>
+                <div>
+                  <div className="mb-1 text-xs text-slate-500 dark:text-slate-400">
+                    {t('status')}
+                  </div>
+                  <div>
+                    {detailRecord.status ? (
+                      <Tag color={STATUS_COLORS[detailRecord.status]} className="m-0">
+                        {t(`statusMap.${detailRecord.status}`)}
+                      </Tag>
+                    ) : (
+                      '-'
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <div className="mb-1 text-xs text-slate-500 dark:text-slate-400">
+                    {t('channel')}
+                  </div>
+                  <div>
+                    {detailRecord.channel ? (
+                      <Tag color={CHANNEL_COLORS[detailRecord.channel]} className="m-0">
+                        {t(`channelMap.${detailRecord.channel}`)}
+                      </Tag>
+                    ) : (
+                      '-'
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <div className="mb-1 text-xs text-slate-500 dark:text-slate-400">
+                    {t('attempts')}
+                  </div>
+                  <div className="font-mono tabular-nums">{detailRecord.attempts ?? 0}</div>
+                </div>
+                <div className="col-span-2">
+                  <div className="mb-1 text-xs text-slate-500 dark:text-slate-400">
+                    {t('target')}
+                  </div>
+                  <div className="break-all font-mono text-xs">{detailRecord.target || '-'}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-[#243247] dark:bg-[#0f172a]/55">
+              <div className="mb-3 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {t('sectionMeta')}
+              </div>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+                <div>
+                  <div className="mb-1 text-slate-500 dark:text-slate-400">{t('createdAt')}</div>
+                  <div className="font-mono tabular-nums">{detailRecord.createdAt || '-'}</div>
+                </div>
+                <div>
+                  <div className="mb-1 text-slate-500 dark:text-slate-400">{t('sentAt')}</div>
+                  <div className="font-mono tabular-nums">{detailRecord.sentAt || '-'}</div>
+                </div>
+                <div>
+                  <div className="mb-1 text-slate-500 dark:text-slate-400">
+                    {t('recipientUserId')}
+                  </div>
+                  <div className="font-mono">{detailRecord.recipientUserId ?? '-'}</div>
+                </div>
+                <div>
+                  <div className="mb-1 text-slate-500 dark:text-slate-400">{t('channelId')}</div>
+                  <div className="font-mono">{detailRecord.channelId ?? '-'}</div>
+                </div>
+                <div>
+                  <div className="mb-1 text-slate-500 dark:text-slate-400">{t('relatedId')}</div>
+                  <div className="font-mono">{detailRecord.relatedId ?? '-'}</div>
+                </div>
+                <div>
+                  <div className="mb-1 text-slate-500 dark:text-slate-400">
+                    {t('receiptProviderId')}
+                  </div>
+                  <div className="font-mono break-all">{detailRecord.receiptProviderId ?? '-'}</div>
+                </div>
+                <div className="col-span-2">
+                  <div className="mb-1 text-slate-500 dark:text-slate-400">{t('requestId')}</div>
+                  {detailRecord.requestId ? (
+                    <Typography.Text copyable className="break-all font-mono text-xs">
+                      {detailRecord.requestId}
+                    </Typography.Text>
+                  ) : (
+                    '-'
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {detailRecord.lastError ? (
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4">
+                <div className="mb-2 text-xs font-medium uppercase tracking-wider text-rose-500 dark:text-rose-400">
+                  {t('sectionError')}
+                </div>
+                <pre className="m-0 whitespace-pre-wrap break-all font-mono text-xs text-rose-600 dark:text-rose-300">
+                  {detailRecord.lastError}
+                </pre>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </Drawer>
     </ContentContainer>
   );
 };

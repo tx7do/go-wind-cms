@@ -27,7 +27,6 @@ import dayjs from 'dayjs';
 
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import { useDeletePost, fetchListPosts } from '@/api/hooks/post';
 import { fetchFlattenedCategoryOptions } from '@/api/hooks/category';
 import {
@@ -55,8 +54,6 @@ const LIST_FIELD_MASK =
 const PostList = () => {
   const { t, i18n } = useTranslation('post');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { message, modal } = App.useApp();
@@ -346,7 +343,7 @@ const PostList = () => {
   ];
 
   return (
-    <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+    <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
       <ListTable<contentservicev1_Post>
         actionRef={actionRef}
         columns={columns}
@@ -460,7 +457,7 @@ const PostList = () => {
         size="small"
         bordered
         cardBordered={false}
-        scroll={{ x: 1300, y: tableScrollY }}
+        scroll={{ x: 1300 }}
       />
     </div>
   );

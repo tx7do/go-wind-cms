@@ -118,7 +118,7 @@ export default function TenantQuotaDrawer({
           formRef.current?.resetFields();
           onClose();
         },
-        destroyOnClose: true,
+        destroyOnHidden: true,
         // antd6 Drawer width 已废弃：size 直接收数字
         size: 480,
       }}

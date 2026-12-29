@@ -55,6 +55,7 @@ declare global {
   const IframeModal: typeof import('../src/components/common/Editor/src/TiptapEditor/modals').IframeModal
   const ImportModal: typeof import('../src/components/common/ImportModal/index').default
   const JsonEditor: typeof import('../src/components/common/Editor/src/JsonEditor').default
+  const JsonHighlight: typeof import('../src/components/common/JsonHighlight').default
   const Link: typeof import('react-router-dom').Link
   const LinkModal: typeof import('../src/components/common/Editor/src/TiptapEditor/index').LinkModal
   const ListTable: typeof import('../src/components/common/ListTable/index').default
@@ -93,6 +94,7 @@ declare global {
   const TiptapEditor: typeof import('../src/components/common/Editor/src/TiptapEditor').default
   const Toolbar: typeof import('../src/components/common/Editor/src/TiptapEditor/index').Toolbar
   const UpdateBtn: typeof import('../src/components/Buttons/index').UpdateBtn
+  const UserAvatar: typeof import('../src/components/common/UserAvatar').default
   const VersionHistoryDrawer: typeof import('../src/components/version/VersionHistoryDrawer').default
   const VideoModal: typeof import('../src/components/common/Editor/src/TiptapEditor/modals').VideoModal
   const VirtualWrapper: typeof import('../src/components/Table/components/VirtualWrapper').default
@@ -206,6 +208,6 @@ declare global {
 // for type re-export
 declare global {
   // @ts-ignore
-  export type { SplitPanePanelProps, SplitPaneProps, ResizableCellProps, TableActionConfirm, TableAction, FC, ECOption, AuthLayoutProps, EditorProps, CodeEditorProps, JsonEditorProps, MarkdownEditorProps, PlainTextEditorProps, CollaborationOptions, TiptapEditorProps, CodeBlockModalProps, VideoModalProps, IframeModalProps, ImportModalProps, TableSkeletonProps, ThemeLoadingProps, TableExportServerExport, TableExportButtonProps, VersionHistoryDrawerProps, DiffLineType, DiffLine, TokenPayload, AuthState, UserState, TabItem } from './autoImports.d'
+  export type { ExportColumnLike, UserAvatarSubject, UserAvatarProps, SplitPanePanelProps, SplitPaneProps, ResizableCellProps, TableActionConfirm, TableAction, FC, ECOption, AuthLayoutProps, EditorProps, CodeEditorProps, JsonEditorProps, MarkdownEditorProps, PlainTextEditorProps, CollaborationOptions, TiptapEditorProps, CodeBlockModalProps, VideoModalProps, IframeModalProps, ImportModalProps, TableSkeletonProps, ThemeLoadingProps, TableExportServerExport, TableExportButtonProps, VersionHistoryDrawerProps, DiffLineType, DiffLine, TokenPayload, AuthState, UserState, TabItem } from './autoImports.d'
   import('./autoImports.d')
 }

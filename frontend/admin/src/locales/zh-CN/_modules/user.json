@@ -1,6 +1,9 @@
 {
   "pageTitle": "用户管理",
   "moduleName": "用户",
+  "sectionAccount": "账号信息",
+  "sectionOwnership": "归属与权限",
+  "sectionOther": "其他信息",
   "username": "用户名",
   "usernamePlaceholder": "请输入用户名",
   "requiredUsername": "请输入用户名",

@@ -11,7 +11,6 @@ import { useTranslation } from 'react-i18next';
 
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import { fetchListSiteSettings, useDeleteSiteSetting } from '@/api/hooks/site-setting';
 import { getTypeColor, getTypeLabel, typeOptions } from './constants';
 import SiteSettingDrawer from './SiteSettingDrawer';
@@ -22,8 +21,6 @@ import SiteSettingDrawer from './SiteSettingDrawer';
 const SiteSettingList = () => {
   const { t } = useTranslation('site-setting');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -113,7 +110,7 @@ const SiteSettingList = () => {
 
   return (
     <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
         <ListTable<siteservicev1_SiteSetting>
           actionRef={actionRef}
           columns={columns}
@@ -182,7 +179,6 @@ const SiteSettingList = () => {
           size="small"
           bordered
           cardBordered={false}
-          scroll={{ y: tableScrollY }}
         />
       </div>
 

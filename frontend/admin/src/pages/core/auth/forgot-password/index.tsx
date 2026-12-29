@@ -26,13 +26,13 @@ const ForgotPassword = () => {
   const navigate = useNavigate();
   const { message } = App.useApp();
   const [form] = Form.useForm();
+  const [resetForm] = Form.useForm();
   const [step, setStep] = useState<1 | 2>(1);
   const [identifier, setIdentifier] = useState('');
   const [sending, setSending] = useState(false);
   const [resetting, setResetting] = useState(false);
 
-  const sendCode = async () => {
-    const values = await form.validateFields(['identifier']);
+  const sendCode = async (values: { identifier: string }) => {
     setSending(true);
     try {
       await apiClient.authenticationService.ForgotPassword({
@@ -79,7 +79,7 @@ const ForgotPassword = () => {
       }}
     >
       {step === 1 ? (
-        <Form form={form} layout="vertical" onFinish={sendCode}>
+        <Form form={form} layout="vertical" requiredMark={false} onFinish={sendCode}>
           <Form.Item
             name="identifier"
             label={t('identifier')}
@@ -90,12 +90,12 @@ const ForgotPassword = () => {
           >
             <Input placeholder={t('identifierPlaceholder')} size="large" />
           </Form.Item>
-          <Button type="primary" size="large" block loading={sending} onClick={sendCode}>
+          <Button type="primary" size="large" block htmlType="submit" loading={sending}>
             {t('sendCode')}
           </Button>
         </Form>
       ) : (
-        <Form layout="vertical" onFinish={resetByCode}>
+        <Form form={resetForm} layout="vertical" requiredMark={false} onFinish={resetByCode}>
           <Form.Item
             name="code"
             label={t('code')}
@@ -110,7 +110,7 @@ const ForgotPassword = () => {
           >
             <Input.Password placeholder={t('newPasswordPlaceholder')} size="large" />
           </Form.Item>
-          <Button type="primary" size="large" block loading={resetting} onClick={() => form.submit()}>
+          <Button type="primary" size="large" block htmlType="submit" loading={resetting}>
             {t('reset')}
           </Button>
         </Form>

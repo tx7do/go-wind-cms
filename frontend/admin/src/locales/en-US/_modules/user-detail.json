@@ -3,9 +3,17 @@
   "title": "User Detail",
   "tab": {
     "basicInfo": "Basic Info",
+    "loginLog": "Login Logs",
     "apiAuditLog": "API Audit Log",
     "internalMessage": "Internal Messages"
   },
+  "section": {
+    "account": "Account & Contact",
+    "org": "Organization & Roles",
+    "time": "Login & Time",
+    "remark": "Remarks"
+  },
+  "noRemark": "No remarks",
   "desc": {
     "username": "Username",
     "realname": "Real Name",
@@ -25,12 +33,17 @@
   },
   "button": {
     "banAccount": "Disable Account",
+    "unbanAccount": "Enable Account",
     "editPassword": "Change Password"
   },
   "banConfirmTitle": "Confirm Disable",
   "banConfirmDesc": "Are you sure you want to disable this user?",
   "banSuccess": "Account disabled successfully",
   "banFailed": "Failed to disable account",
+  "unbanConfirmTitle": "Confirm Enable",
+  "unbanConfirmDesc": "The user will be able to sign in normally again.",
+  "unbanSuccess": "Account enabled successfully",
+  "unbanFailed": "Failed to enable account",
   "editPasswordTitle": "Change Password",
   "newPassword": "New Password",
   "newPasswordPlaceholder": "Enter new password",

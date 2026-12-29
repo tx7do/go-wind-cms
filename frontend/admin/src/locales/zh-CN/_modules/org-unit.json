@@ -1,6 +1,9 @@
 {
   "pageTitle": "组织架构管理",
   "moduleName": "组织",
+  "sectionBasic": "基础信息",
+  "sectionBusiness": "工商信息",
+  "sectionDescRemark": "描述与备注",
   "name": "组织名称",
   "namePlaceholder": "请输入组织名称",
   "requiredName": "请输入组织名称",

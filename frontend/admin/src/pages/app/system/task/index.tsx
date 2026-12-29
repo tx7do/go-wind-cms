@@ -3,7 +3,7 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import TableActions from '@/components/common/TableActions';
 import ListTable from '@/components/common/ListTable';
-import { Button, Popconfirm, Tag, Switch, App } from 'antd';
+import { Button, Divider, Popconfirm, Tag, Switch, App, Tooltip } from 'antd';
 import {
   EditOutlined,
   CloudServerOutlined,
@@ -26,13 +26,18 @@ import {
   useStopAllTasks,
   useRestartAllTasks,
 } from '@/api/hooks/task';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
-import { getTaskTypeMap, getTaskTypeOptions } from './constants';
+import {
+  describeCronSpec,
+  getEnableOptions,
+  getTaskTypeMap,
+  getTaskTypeOptions,
+} from './constants';
 import TaskDrawer from './components/TaskDrawer';
 import SystemTasksModal from './components/SystemTasksModal';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
+import JsonHighlight from '@/components/common/JsonHighlight';
 
 /**
  * 任务管理页面
@@ -42,9 +47,6 @@ const TaskManagement = () => {
   const actionRef = useRef<ActionType>(null);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
-
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
 
   // Drawer 状态管理
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -131,7 +133,8 @@ const TaskManagement = () => {
       });
       message.success(t('updateStatusSuccess'));
       actionRef.current?.reload();
-    } catch {
+    } catch (error) {
+      console.error('Failed to update task status:', error);
       message.error(t('updateStatusFailed'));
     } finally {
       setLoadingTaskId(undefined);
@@ -141,16 +144,13 @@ const TaskManagement = () => {
   // 列配置
   const columns: ProColumns<Task>[] = [
     {
-      title: t('serial'),
-      dataIndex: 'id',
-      width: 60,
-      hideInSearch: true,
-      render: (_, record, index) => {
-        const pagination = record.id !== undefined ? actionRef.current?.pageInfo : undefined;
-        const page = pagination?.current || 1;
-        const pageSize = pagination?.pageSize || 10;
-        return (page - 1) * pageSize + index + 1;
-      },
+      title: t('typeName'),
+      dataIndex: 'typeName',
+      width: 190,
+      ellipsis: true,
+      render: (_, record) => (
+        <span className="font-mono text-xs">{record.typeName || '-'}</span>
+      ),
     },
     {
       title: t('type'),
@@ -167,27 +167,61 @@ const TaskManagement = () => {
       },
     },
     {
-      title: t('typeName'),
-      dataIndex: 'typeName',
-      hideInSearch: true,
-    },
-    {
       title: t('taskPayload'),
       dataIndex: 'taskPayload',
       hideInSearch: true,
       ellipsis: true,
+      render: (_, record) =>
+        record.taskPayload ? (
+          <Tooltip
+            styles={{ container: { maxWidth: 420 } }}
+            title={
+              <JsonHighlight
+                value={record.taskPayload}
+                className="m-0 max-h-60 overflow-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed"
+              />
+            }
+          >
+            <div className="truncate font-mono text-xs">
+              <JsonHighlight
+                value={record.taskPayload}
+                format={false}
+                className="m-0 inline whitespace-nowrap font-mono text-xs"
+              />
+            </div>
+          </Tooltip>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('cronSpec'),
       dataIndex: 'cronSpec',
       hideInSearch: true,
-      width: 140,
+      width: 160,
+      render: (_, record) => {
+        if (!record.cronSpec) return '-';
+        const desc = describeCronSpec(record.cronSpec, t);
+        return (
+          <div className="flex flex-col items-start gap-0.5 leading-tight">
+            <span className="rounded bg-slate-500/10 px-1.5 py-0.5 font-mono text-xs">
+              {record.cronSpec}
+            </span>
+            {desc ? (
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">{desc}</span>
+            ) : null}
+          </div>
+        );
+      },
     },
     {
       title: t('enable'),
       dataIndex: 'enable',
       width: 100,
-      hideInSearch: true,
+      valueType: 'select',
+      fieldProps: {
+        options: getEnableOptions(t),
+      },
       render: (_, record) => (
         <Switch
           checked={record.enable as boolean}
@@ -215,6 +249,7 @@ const TaskManagement = () => {
       // 行内 3 钮（编辑/启动/停止）+ 图标「更多」实测需 241px；310 是按全量四钮给
       // 的，第 4 钮收进下拉后列内 dead space ~70px，按钮视觉上偏在一边
       width: 250,
+      fixed: 'right',
       render: (_, record) => (
         <TableActions
           record={record}
@@ -289,7 +324,7 @@ const TaskManagement = () => {
   return (
     <>
       <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
-        <div ref={containerRef} className="page-container-content">
+        <div className="page-container-content flex flex-col">
           <ListTable<Task>
             actionRef={actionRef}
             columns={columns}
@@ -318,7 +353,7 @@ const TaskManagement = () => {
             rowKey="id"
             search={{ optionRender: searchOptionRender,
               labelWidth: 'auto',
-              defaultCollapsed: true,
+              defaultCollapsed: false, collapseRender: false,
             }}
             pagination={false}
             toolBarRender={() => [
@@ -329,6 +364,7 @@ const TaskManagement = () => {
               >
                 {t('sysTasksButton')}
               </Button>,
+              <Divider key="div-1" orientation="vertical" className="!mx-0" />,
               <Popconfirm
                 key="startAll"
                 title={t('startAllConfirmTitle')}
@@ -365,10 +401,10 @@ const TaskManagement = () => {
                   {t('restartAll')}
                 </Button>
               </Popconfirm>,
+              <Divider key="div-2" orientation="vertical" className="!mx-0" />,
               <Button
                 key="create"
-                color="primary"
-                variant="outlined"
+                type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => {
                   setDrawerMode('create');
@@ -389,7 +425,6 @@ const TaskManagement = () => {
             size="middle"
             bordered
             cardBordered={false}
-            scroll={{ y: tableScrollY }}
           />
         </div>
       </ContentContainer>

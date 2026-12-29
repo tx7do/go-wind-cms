@@ -14,7 +14,6 @@ import dayjs from 'dayjs';
 
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import { useDeleteTag, fetchListTags } from '@/api/hooks/tag';
 import {
   getBoolLabel,
@@ -31,8 +30,6 @@ import {
 const TagList = () => {
   const { t, i18n } = useTranslation('tag');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { message } = App.useApp();
@@ -166,7 +163,7 @@ const TagList = () => {
   ];
 
   return (
-    <div ref={containerRef} className="page-container-content" style={{ padding: '0 8px', height: '100%' }}>
+    <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
       <ListTable<contentservicev1_Tag>
         actionRef={actionRef}
         columns={columns}
@@ -230,7 +227,6 @@ const TagList = () => {
         size="small"
         bordered
         cardBordered={false}
-        scroll={{ y: tableScrollY }}
       />
     </div>
   );

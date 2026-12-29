@@ -9,6 +9,7 @@ import SiderMenu from './components/SiderMenu';
 import TabsBar from './components/TabsBar';
 import AppFooter from './components/Footer';
 import { LockScreen } from './components/LockScreen';
+import { CheckUpdates } from './components/CheckUpdates';
 import { PageContainer } from '@/layouts/components/PageContainer';
 
 // Hooks
@@ -266,6 +267,8 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
           height: '100vh',
           display: 'flex',
           background: 'var(--ant-color-bg-layout)',
+          // 给 expandOnHover 的绝对定位侧栏提供锚点（否则退到初始包含块）
+          position: 'relative',
         }}
       >
         {/* ===== 左侧：侧边栏 ===== */}
@@ -285,6 +288,13 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
+            marginLeft:
+              !isMobile &&
+              (preferences.sidebar?.enable ?? true) &&
+              !sidebarHidden &&
+              (preferences.sidebar?.expandOnHover ?? false)
+                ? 48
+                : 0,
           }}
         >
           {/* 顶部栏 */}
@@ -292,7 +302,7 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
             style={{
               height: 50,
               backgroundColor: 'var(--app-bg-nav, var(--ant-color-bg-container))',
-              borderBottom: '1px solid var(--ant-color-border)',
+              borderBottom: '1px solid var(--ant-color-border-secondary)',
               padding: '0 12px',
               flexShrink: 0,
               zIndex: 100,
@@ -376,6 +386,9 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
           void logout();
         }}
       />
+
+      {/* 热更新检测：部署新版本后按偏好轮询 BASE_URL 指纹并提示刷新 */}
+      <CheckUpdates />
     </ConfigProvider>
   );
 };
