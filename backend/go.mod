@@ -93,6 +93,8 @@ require (
 	google.golang.org/protobuf v1.36.12
 )
 
+require github.com/tx7do/go-utils/sqlutil v0.1.0
+
 require (
 	ariga.io/atlas v1.3.0 // indirect
 	buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20260825204119-511051f7f437.1 // indirect

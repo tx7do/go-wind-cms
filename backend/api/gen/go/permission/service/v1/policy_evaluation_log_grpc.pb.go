@@ -21,9 +21,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	PolicyEvaluationLogService_List_FullMethodName   = "/permission.service.v1.PolicyEvaluationLogService/List"
-	PolicyEvaluationLogService_Get_FullMethodName    = "/permission.service.v1.PolicyEvaluationLogService/Get"
-	PolicyEvaluationLogService_Create_FullMethodName = "/permission.service.v1.PolicyEvaluationLogService/Create"
+	PolicyEvaluationLogService_List_FullMethodName                           = "/permission.service.v1.PolicyEvaluationLogService/List"
+	PolicyEvaluationLogService_Get_FullMethodName                            = "/permission.service.v1.PolicyEvaluationLogService/Get"
+	PolicyEvaluationLogService_Create_FullMethodName                         = "/permission.service.v1.PolicyEvaluationLogService/Create"
+	PolicyEvaluationLogService_ResolvePermissionPolicyByRoute_FullMethodName = "/permission.service.v1.PolicyEvaluationLogService/ResolvePermissionPolicyByRoute"
 )
 
 // PolicyEvaluationLogServiceClient is the client API for PolicyEvaluationLogService service.
@@ -38,6 +39,11 @@ type PolicyEvaluationLogServiceClient interface {
 	Get(ctx context.Context, in *GetPolicyEvaluationLogRequest, opts ...grpc.CallOption) (*PolicyEvaluationLog, error)
 	// 创建策略评估日志
 	Create(ctx context.Context, in *CreatePolicyEvaluationLogRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// 按路由反查权限点与策略：角色码 + 路径 + 方法 → sys_permission_apis（路径方法
+	// 快照）→ 校验角色经 sys_role_permissions 持有该权限 → sys_permission_policies
+	// 首条（eval_order 升序）。仅供策略评估日志的权限/策略 enrichment（评估埋点），
+	// gRPC-only 无 HTTP 路由；未命中返回 0/0。
+	ResolvePermissionPolicyByRoute(ctx context.Context, in *ResolvePermissionPolicyByRouteRequest, opts ...grpc.CallOption) (*ResolvePermissionPolicyByRouteResponse, error)
 }
 
 type policyEvaluationLogServiceClient struct {
@@ -78,6 +84,16 @@ func (c *policyEvaluationLogServiceClient) Create(ctx context.Context, in *Creat
 	return out, nil
 }
 
+func (c *policyEvaluationLogServiceClient) ResolvePermissionPolicyByRoute(ctx context.Context, in *ResolvePermissionPolicyByRouteRequest, opts ...grpc.CallOption) (*ResolvePermissionPolicyByRouteResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ResolvePermissionPolicyByRouteResponse)
+	err := c.cc.Invoke(ctx, PolicyEvaluationLogService_ResolvePermissionPolicyByRoute_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PolicyEvaluationLogServiceServer is the server API for PolicyEvaluationLogService service.
 // All implementations must embed UnimplementedPolicyEvaluationLogServiceServer
 // for forward compatibility.
@@ -90,6 +106,11 @@ type PolicyEvaluationLogServiceServer interface {
 	Get(context.Context, *GetPolicyEvaluationLogRequest) (*PolicyEvaluationLog, error)
 	// 创建策略评估日志
 	Create(context.Context, *CreatePolicyEvaluationLogRequest) (*emptypb.Empty, error)
+	// 按路由反查权限点与策略：角色码 + 路径 + 方法 → sys_permission_apis（路径方法
+	// 快照）→ 校验角色经 sys_role_permissions 持有该权限 → sys_permission_policies
+	// 首条（eval_order 升序）。仅供策略评估日志的权限/策略 enrichment（评估埋点），
+	// gRPC-only 无 HTTP 路由；未命中返回 0/0。
+	ResolvePermissionPolicyByRoute(context.Context, *ResolvePermissionPolicyByRouteRequest) (*ResolvePermissionPolicyByRouteResponse, error)
 	mustEmbedUnimplementedPolicyEvaluationLogServiceServer()
 }
 
@@ -108,6 +129,9 @@ func (UnimplementedPolicyEvaluationLogServiceServer) Get(context.Context, *GetPo
 }
 func (UnimplementedPolicyEvaluationLogServiceServer) Create(context.Context, *CreatePolicyEvaluationLogRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method Create not implemented")
+}
+func (UnimplementedPolicyEvaluationLogServiceServer) ResolvePermissionPolicyByRoute(context.Context, *ResolvePermissionPolicyByRouteRequest) (*ResolvePermissionPolicyByRouteResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResolvePermissionPolicyByRoute not implemented")
 }
 func (UnimplementedPolicyEvaluationLogServiceServer) mustEmbedUnimplementedPolicyEvaluationLogServiceServer() {
 }
@@ -185,6 +209,24 @@ func _PolicyEvaluationLogService_Create_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PolicyEvaluationLogService_ResolvePermissionPolicyByRoute_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolvePermissionPolicyByRouteRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PolicyEvaluationLogServiceServer).ResolvePermissionPolicyByRoute(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PolicyEvaluationLogService_ResolvePermissionPolicyByRoute_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PolicyEvaluationLogServiceServer).ResolvePermissionPolicyByRoute(ctx, req.(*ResolvePermissionPolicyByRouteRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PolicyEvaluationLogService_ServiceDesc is the grpc.ServiceDesc for PolicyEvaluationLogService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -203,6 +245,10 @@ var PolicyEvaluationLogService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Create",
 			Handler:    _PolicyEvaluationLogService_Create_Handler,
+		},
+		{
+			MethodName: "ResolvePermissionPolicyByRoute",
+			Handler:    _PolicyEvaluationLogService_ResolvePermissionPolicyByRoute_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

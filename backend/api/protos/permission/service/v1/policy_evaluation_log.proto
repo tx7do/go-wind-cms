@@ -24,6 +24,25 @@ service PolicyEvaluationLogService {
 
   // 创建策略评估日志
   rpc Create (CreatePolicyEvaluationLogRequest) returns (google.protobuf.Empty) {}
+
+  // 按路由反查权限点与策略：角色码 + 路径 + 方法 → sys_permission_apis（路径方法
+  // 快照）→ 校验角色经 sys_role_permissions 持有该权限 → sys_permission_policies
+  // 首条（eval_order 升序）。仅供策略评估日志的权限/策略 enrichment（评估埋点），
+  // gRPC-only 无 HTTP 路由；未命中返回 0/0。
+  rpc ResolvePermissionPolicyByRoute (ResolvePermissionPolicyByRouteRequest) returns (ResolvePermissionPolicyByRouteResponse) {}
+}
+
+// 按路由反查权限点与策略 - 请求
+message ResolvePermissionPolicyByRouteRequest {
+  string role_code = 1 [json_name = "roleCode"]; // 角色编码（评估 subject）
+  string path = 2 [json_name = "path"];          // 请求路径（路径模板）
+  string method = 3 [json_name = "method"];      // HTTP 方法
+}
+
+// 按路由反查权限点与策略 - 回应（未命中字段为 0）
+message ResolvePermissionPolicyByRouteResponse {
+  int64 permission_id = 1 [json_name = "permissionId"]; // 权限点ID（0=未命中）
+  int64 policy_id = 2 [json_name = "policyId"];         // 策略ID（0=该权限无策略）
 }
 
 // 策略评估日志

@@ -60,3 +60,17 @@ func (s *PolicyEvaluationLogService) Create(ctx context.Context, req *permission
 
 	return &emptypb.Empty{}, nil
 }
+
+// ResolvePermissionPolicyByRoute 按路由反查权限点与策略（策略评估日志的
+// permission/policy enrichment）。评估埋点专属，gRPC-only（无 HTTP 路由、
+// 不进接口管理）；repo 侧全程 best-effort 未命中 0/0。
+func (s *PolicyEvaluationLogService) ResolvePermissionPolicyByRoute(ctx context.Context, req *permissionV1.ResolvePermissionPolicyByRouteRequest) (*permissionV1.ResolvePermissionPolicyByRouteResponse, error) {
+	if req == nil {
+		return nil, permissionV1.ErrorBadRequest("invalid parameter")
+	}
+	pid, pol := s.policyEvaluationLogRepo.ResolvePermissionPolicyByRoute(ctx, req.GetRoleCode(), req.GetPath(), req.GetMethod())
+	return &permissionV1.ResolvePermissionPolicyByRouteResponse{
+		PermissionId: pid,
+		PolicyId:     pol,
+	}, nil
+}

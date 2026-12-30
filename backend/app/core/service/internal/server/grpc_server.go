@@ -37,12 +37,22 @@ import (
 	webhookV1 "go-wind-cms/api/gen/go/webhook/service/v1"
 
 	"go-wind-cms/pkg/middleware/ent"
+
+	"go-wind-cms/app/core/service/internal/data"
 )
 
-func NewGrpcMiddleware(ctx *bootstrap.Context) []middleware.Middleware {
+func NewGrpcMiddleware(
+	ctx *bootstrap.Context,
+	dataAccessAuditLogRepo *data.DataAccessAuditLogRepo,
+) []middleware.Middleware {
 	var ms []middleware.Middleware
 	ms = append(ms, logging.Server(ctx.GetLogger()))
 	ms = append(ms, ent.Server())
+	// 数据访问审计：pre-handler 种累加器、post-handler 落库。须在 ent.Server 之后
+	//（操作者 viewer 由其注入）；中间件在 handler 外层，SQL 全部发生在其 handler
+	// 阶段，累加器覆盖完整。
+	auditAccumulator := NewAuditAccumulatorMiddleware(dataAccessAuditLogRepo)
+	ms = append(ms, auditAccumulator.Middleware())
 	return ms
 }
 

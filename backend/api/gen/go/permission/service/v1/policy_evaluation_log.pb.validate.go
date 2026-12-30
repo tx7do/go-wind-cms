@@ -35,6 +35,227 @@ var (
 	_ = sort.Sort
 )
 
+// Validate checks the field values on ResolvePermissionPolicyByRouteRequest
+// with the rules defined in the proto definition for this message. If any
+// rules are violated, the first error encountered is returned, or nil if
+// there are no violations.
+func (m *ResolvePermissionPolicyByRouteRequest) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on ResolvePermissionPolicyByRouteRequest
+// with the rules defined in the proto definition for this message. If any
+// rules are violated, the result is a list of violation errors wrapped in
+// ResolvePermissionPolicyByRouteRequestMultiError, or nil if none found.
+func (m *ResolvePermissionPolicyByRouteRequest) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ResolvePermissionPolicyByRouteRequest) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for RoleCode
+
+	// no validation rules for Path
+
+	// no validation rules for Method
+
+	if len(errors) > 0 {
+		return ResolvePermissionPolicyByRouteRequestMultiError(errors)
+	}
+
+	return nil
+}
+
+// ResolvePermissionPolicyByRouteRequestMultiError is an error wrapping
+// multiple validation errors returned by
+// ResolvePermissionPolicyByRouteRequest.ValidateAll() if the designated
+// constraints aren't met.
+type ResolvePermissionPolicyByRouteRequestMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ResolvePermissionPolicyByRouteRequestMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ResolvePermissionPolicyByRouteRequestMultiError) AllErrors() []error { return m }
+
+// ResolvePermissionPolicyByRouteRequestValidationError is the validation error
+// returned by ResolvePermissionPolicyByRouteRequest.Validate if the
+// designated constraints aren't met.
+type ResolvePermissionPolicyByRouteRequestValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ResolvePermissionPolicyByRouteRequestValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ResolvePermissionPolicyByRouteRequestValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ResolvePermissionPolicyByRouteRequestValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ResolvePermissionPolicyByRouteRequestValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ResolvePermissionPolicyByRouteRequestValidationError) ErrorName() string {
+	return "ResolvePermissionPolicyByRouteRequestValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ResolvePermissionPolicyByRouteRequestValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sResolvePermissionPolicyByRouteRequest.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ResolvePermissionPolicyByRouteRequestValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ResolvePermissionPolicyByRouteRequestValidationError{}
+
+// Validate checks the field values on ResolvePermissionPolicyByRouteResponse
+// with the rules defined in the proto definition for this message. If any
+// rules are violated, the first error encountered is returned, or nil if
+// there are no violations.
+func (m *ResolvePermissionPolicyByRouteResponse) Validate() error {
+	return m.validate(false)
+}
+
+// ValidateAll checks the field values on
+// ResolvePermissionPolicyByRouteResponse with the rules defined in the proto
+// definition for this message. If any rules are violated, the result is a
+// list of violation errors wrapped in
+// ResolvePermissionPolicyByRouteResponseMultiError, or nil if none found.
+func (m *ResolvePermissionPolicyByRouteResponse) ValidateAll() error {
+	return m.validate(true)
+}
+
+func (m *ResolvePermissionPolicyByRouteResponse) validate(all bool) error {
+	if m == nil {
+		return nil
+	}
+
+	var errors []error
+
+	// no validation rules for PermissionId
+
+	// no validation rules for PolicyId
+
+	if len(errors) > 0 {
+		return ResolvePermissionPolicyByRouteResponseMultiError(errors)
+	}
+
+	return nil
+}
+
+// ResolvePermissionPolicyByRouteResponseMultiError is an error wrapping
+// multiple validation errors returned by
+// ResolvePermissionPolicyByRouteResponse.ValidateAll() if the designated
+// constraints aren't met.
+type ResolvePermissionPolicyByRouteResponseMultiError []error
+
+// Error returns a concatenation of all the error messages it wraps.
+func (m ResolvePermissionPolicyByRouteResponseMultiError) Error() string {
+	msgs := make([]string, 0, len(m))
+	for _, err := range m {
+		msgs = append(msgs, err.Error())
+	}
+	return strings.Join(msgs, "; ")
+}
+
+// AllErrors returns a list of validation violation errors.
+func (m ResolvePermissionPolicyByRouteResponseMultiError) AllErrors() []error { return m }
+
+// ResolvePermissionPolicyByRouteResponseValidationError is the validation
+// error returned by ResolvePermissionPolicyByRouteResponse.Validate if the
+// designated constraints aren't met.
+type ResolvePermissionPolicyByRouteResponseValidationError struct {
+	field  string
+	reason string
+	cause  error
+	key    bool
+}
+
+// Field function returns field value.
+func (e ResolvePermissionPolicyByRouteResponseValidationError) Field() string { return e.field }
+
+// Reason function returns reason value.
+func (e ResolvePermissionPolicyByRouteResponseValidationError) Reason() string { return e.reason }
+
+// Cause function returns cause value.
+func (e ResolvePermissionPolicyByRouteResponseValidationError) Cause() error { return e.cause }
+
+// Key function returns key value.
+func (e ResolvePermissionPolicyByRouteResponseValidationError) Key() bool { return e.key }
+
+// ErrorName returns error name.
+func (e ResolvePermissionPolicyByRouteResponseValidationError) ErrorName() string {
+	return "ResolvePermissionPolicyByRouteResponseValidationError"
+}
+
+// Error satisfies the builtin error interface
+func (e ResolvePermissionPolicyByRouteResponseValidationError) Error() string {
+	cause := ""
+	if e.cause != nil {
+		cause = fmt.Sprintf(" | caused by: %v", e.cause)
+	}
+
+	key := ""
+	if e.key {
+		key = "key for "
+	}
+
+	return fmt.Sprintf(
+		"invalid %sResolvePermissionPolicyByRouteResponse.%s: %s%s",
+		key,
+		e.field,
+		e.reason,
+		cause)
+}
+
+var _ error = ResolvePermissionPolicyByRouteResponseValidationError{}
+
+var _ interface {
+	Field() string
+	Reason() string
+	Key() bool
+	Cause() error
+	ErrorName() string
+} = ResolvePermissionPolicyByRouteResponseValidationError{}
+
 // Validate checks the field values on PolicyEvaluationLog with the rules
 // defined in the proto definition for this message. If any rules are
 // violated, the first error encountered is returned, or nil if there are no violations.

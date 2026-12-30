@@ -145,8 +145,10 @@ func (r *PermissionAuditLogRepo) Create(ctx context.Context, req *auditV1.Create
 	builder := r.entClient.Client().PermissionAuditLog.Create().
 		SetNillableTenantID(req.Data.TenantId).
 		SetNillableOperatorID(req.Data.OperatorId).
+		SetNillableOperatorName(req.Data.OperatorName).
 		SetNillableTargetID(req.Data.TargetId).
 		SetNillableTargetType(req.Data.TargetType).
+		SetNillableTargetName(req.Data.TargetName).
 		SetNillableAction(r.actionTypeConverter.ToEntity(req.Data.Action)).
 		SetNillableOldValue(req.Data.OldValue).
 		SetNillableNewValue(req.Data.NewValue).

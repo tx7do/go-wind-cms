@@ -386,7 +386,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	// ═══════════════════════ 四、传输层(internal/server) ═══════════════════════
 
-	grpcMiddlewares := server.NewGrpcMiddleware(ctx)
+	grpcMiddlewares := server.NewGrpcMiddleware(ctx, dataAccessAuditLogRepo)
 
 	grpcServer, err := server.NewGrpcServer(ctx, grpcMiddlewares,
 		authenticationService, mfaService, backupArchiveService, searchSynonymService, reviewLogService, loginPolicyService, userCredentialService,

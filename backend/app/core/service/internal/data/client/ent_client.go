@@ -17,6 +17,8 @@ import (
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	entBootstrap "github.com/tx7do/kratos-bootstrap/database/ent"
 
+	"go-wind-cms/pkg/audit"
+
 	"go-wind-cms/app/core/service/internal/data/ent"
 	"go-wind-cms/app/core/service/internal/data/ent/migrate"
 	_ "go-wind-cms/app/core/service/internal/data/ent/runtime"
@@ -34,7 +36,10 @@ func NewEntClient(ctx *bootstrap.Context) (*entCrud.EntClient[*ent.Client], func
 
 	cli, err := entBootstrap.NewEntClient(cfg, func(drv *sql.Driver) *ent.Client {
 		client := ent.NewClient(
-			ent.Driver(drv),
+			// 包装审计驱动：每条 SQL 采集进 ctx 累加器（pkg/audit），由
+			// server/audit_accumulator.go 的 gRPC 中间件 post-handler 落库。
+			// 注意：迁移期 Schema.Create 的 ctx 无累加器，wrapper 静默跳过。
+			ent.Driver(audit.NewDriver(drv)),
 			ent.Log(func(a ...any) {
 				l.Debug(a...)
 			}),

@@ -22,6 +22,7 @@ import (
 	adminV1 "go-wind-cms/api/gen/go/admin/service/v1"
 	auditV1 "go-wind-cms/api/gen/go/audit/service/v1"
 	identityV1 "go-wind-cms/api/gen/go/identity/service/v1"
+	permissionV1 "go-wind-cms/api/gen/go/permission/service/v1"
 
 	"go-wind-cms/pkg/metadata"
 	"go-wind-cms/pkg/middleware/auth"
@@ -39,9 +40,15 @@ func NewRestMiddleware(
 	apiAuditLogServiceClient auditV1.ApiAuditLogServiceClient,
 	loginAuditLogServiceClient auditV1.LoginAuditLogServiceClient,
 	operationAuditLogServiceClient auditV1.OperationAuditLogServiceClient,
+	permissionAuditLogServiceClient auditV1.PermissionAuditLogServiceClient,
+	policyEvaluationLogServiceClient permissionV1.PolicyEvaluationLogServiceClient,
 ) []middleware.Middleware {
 	var ms []middleware.Middleware
 	ms = append(ms, logging.Server(ctx.GetLogger()))
+
+	// 策略评估日志：包装鉴权引擎，每次 IsAuthorized 评估判定落
+	// sys_policy_evaluation_logs（CMS 现状引擎为 noop，effect_details 如实记录）
+	var wrappedAuthorizer authzEngine.Authorizer = newEvalLoggingEngine(authorizer, policyEvaluationLogServiceClient)
 
 	// add white list for authentication.
 	// GenerateCaptcha 和 VerifyCaptcha 必须在白名单中，因为登录需要验证码，
@@ -90,6 +97,11 @@ func NewRestMiddleware(
 			_, err := operationAuditLogServiceClient.Create(ctx, &auditV1.CreateOperationAuditLogRequest{Data: data})
 			return err
 		}),
+		applogging.WithWritePermissionAuditLogFunc(func(ctx context.Context, data *auditV1.PermissionAuditLog) error {
+			ctx, _ = metadata.NewContext(ctx, metadata.NewUserOperator(0, 0, 0, identityV1.DataScope_ALL))
+			_, err := permissionAuditLogServiceClient.Create(ctx, &auditV1.CreatePermissionAuditLogRequest{Data: data})
+			return err
+		}),
 	))
 
 	// 鉴权必须在 ent.Server() 之前执行：auth.Server 对非白名单请求注入
@@ -103,7 +115,7 @@ func NewRestMiddleware(
 			auth.WithInjectMetadata(true),
 			auth.WithInjectEnt(true),
 		),
-		authz.Server(authorizer),
+		authz.Server(wrappedAuthorizer),
 		tenantgate.Server(tenantQuotaChecker),
 	).Match(rpc.NewRestWhiteListMatcher()).Build())
 

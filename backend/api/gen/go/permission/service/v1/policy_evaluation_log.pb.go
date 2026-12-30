@@ -28,6 +28,120 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// 按路由反查权限点与策略 - 请求
+type ResolvePermissionPolicyByRouteRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RoleCode      string                 `protobuf:"bytes,1,opt,name=role_code,json=roleCode,proto3" json:"role_code,omitempty"` // 角色编码（评估 subject）
+	Path          string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`                         // 请求路径（路径模板）
+	Method        string                 `protobuf:"bytes,3,opt,name=method,proto3" json:"method,omitempty"`                     // HTTP 方法
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolvePermissionPolicyByRouteRequest) Reset() {
+	*x = ResolvePermissionPolicyByRouteRequest{}
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolvePermissionPolicyByRouteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolvePermissionPolicyByRouteRequest) ProtoMessage() {}
+
+func (x *ResolvePermissionPolicyByRouteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolvePermissionPolicyByRouteRequest.ProtoReflect.Descriptor instead.
+func (*ResolvePermissionPolicyByRouteRequest) Descriptor() ([]byte, []int) {
+	return file_permission_service_v1_policy_evaluation_log_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *ResolvePermissionPolicyByRouteRequest) GetRoleCode() string {
+	if x != nil {
+		return x.RoleCode
+	}
+	return ""
+}
+
+func (x *ResolvePermissionPolicyByRouteRequest) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *ResolvePermissionPolicyByRouteRequest) GetMethod() string {
+	if x != nil {
+		return x.Method
+	}
+	return ""
+}
+
+// 按路由反查权限点与策略 - 回应（未命中字段为 0）
+type ResolvePermissionPolicyByRouteResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PermissionId  int64                  `protobuf:"varint,1,opt,name=permission_id,json=permissionId,proto3" json:"permission_id,omitempty"` // 权限点ID（0=未命中）
+	PolicyId      int64                  `protobuf:"varint,2,opt,name=policy_id,json=policyId,proto3" json:"policy_id,omitempty"`             // 策略ID（0=该权限无策略）
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResolvePermissionPolicyByRouteResponse) Reset() {
+	*x = ResolvePermissionPolicyByRouteResponse{}
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResolvePermissionPolicyByRouteResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResolvePermissionPolicyByRouteResponse) ProtoMessage() {}
+
+func (x *ResolvePermissionPolicyByRouteResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResolvePermissionPolicyByRouteResponse.ProtoReflect.Descriptor instead.
+func (*ResolvePermissionPolicyByRouteResponse) Descriptor() ([]byte, []int) {
+	return file_permission_service_v1_policy_evaluation_log_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ResolvePermissionPolicyByRouteResponse) GetPermissionId() int64 {
+	if x != nil {
+		return x.PermissionId
+	}
+	return 0
+}
+
+func (x *ResolvePermissionPolicyByRouteResponse) GetPolicyId() int64 {
+	if x != nil {
+		return x.PolicyId
+	}
+	return 0
+}
+
 // 策略评估日志
 type PolicyEvaluationLog struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
@@ -54,7 +168,7 @@ type PolicyEvaluationLog struct {
 
 func (x *PolicyEvaluationLog) Reset() {
 	*x = PolicyEvaluationLog{}
-	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[0]
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -66,7 +180,7 @@ func (x *PolicyEvaluationLog) String() string {
 func (*PolicyEvaluationLog) ProtoMessage() {}
 
 func (x *PolicyEvaluationLog) ProtoReflect() protoreflect.Message {
-	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[0]
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -79,7 +193,7 @@ func (x *PolicyEvaluationLog) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PolicyEvaluationLog.ProtoReflect.Descriptor instead.
 func (*PolicyEvaluationLog) Descriptor() ([]byte, []int) {
-	return file_permission_service_v1_policy_evaluation_log_proto_rawDescGZIP(), []int{0}
+	return file_permission_service_v1_policy_evaluation_log_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *PolicyEvaluationLog) GetId() int64 {
@@ -212,7 +326,7 @@ type ListPolicyEvaluationLogResponse struct {
 
 func (x *ListPolicyEvaluationLogResponse) Reset() {
 	*x = ListPolicyEvaluationLogResponse{}
-	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[1]
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -224,7 +338,7 @@ func (x *ListPolicyEvaluationLogResponse) String() string {
 func (*ListPolicyEvaluationLogResponse) ProtoMessage() {}
 
 func (x *ListPolicyEvaluationLogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[1]
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -237,7 +351,7 @@ func (x *ListPolicyEvaluationLogResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPolicyEvaluationLogResponse.ProtoReflect.Descriptor instead.
 func (*ListPolicyEvaluationLogResponse) Descriptor() ([]byte, []int) {
-	return file_permission_service_v1_policy_evaluation_log_proto_rawDescGZIP(), []int{1}
+	return file_permission_service_v1_policy_evaluation_log_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListPolicyEvaluationLogResponse) GetItems() []*PolicyEvaluationLog {
@@ -268,7 +382,7 @@ type GetPolicyEvaluationLogRequest struct {
 
 func (x *GetPolicyEvaluationLogRequest) Reset() {
 	*x = GetPolicyEvaluationLogRequest{}
-	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[2]
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -280,7 +394,7 @@ func (x *GetPolicyEvaluationLogRequest) String() string {
 func (*GetPolicyEvaluationLogRequest) ProtoMessage() {}
 
 func (x *GetPolicyEvaluationLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[2]
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -293,7 +407,7 @@ func (x *GetPolicyEvaluationLogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetPolicyEvaluationLogRequest.ProtoReflect.Descriptor instead.
 func (*GetPolicyEvaluationLogRequest) Descriptor() ([]byte, []int) {
-	return file_permission_service_v1_policy_evaluation_log_proto_rawDescGZIP(), []int{2}
+	return file_permission_service_v1_policy_evaluation_log_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetPolicyEvaluationLogRequest) GetQueryBy() isGetPolicyEvaluationLogRequest_QueryBy {
@@ -339,7 +453,7 @@ type CreatePolicyEvaluationLogRequest struct {
 
 func (x *CreatePolicyEvaluationLogRequest) Reset() {
 	*x = CreatePolicyEvaluationLogRequest{}
-	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[3]
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -351,7 +465,7 @@ func (x *CreatePolicyEvaluationLogRequest) String() string {
 func (*CreatePolicyEvaluationLogRequest) ProtoMessage() {}
 
 func (x *CreatePolicyEvaluationLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[3]
+	mi := &file_permission_service_v1_policy_evaluation_log_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -364,7 +478,7 @@ func (x *CreatePolicyEvaluationLogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePolicyEvaluationLogRequest.ProtoReflect.Descriptor instead.
 func (*CreatePolicyEvaluationLogRequest) Descriptor() ([]byte, []int) {
-	return file_permission_service_v1_policy_evaluation_log_proto_rawDescGZIP(), []int{3}
+	return file_permission_service_v1_policy_evaluation_log_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CreatePolicyEvaluationLogRequest) GetData() *PolicyEvaluationLog {
@@ -378,7 +492,14 @@ var File_permission_service_v1_policy_evaluation_log_proto protoreflect.FileDesc
 
 const file_permission_service_v1_policy_evaluation_log_proto_rawDesc = "" +
 	"\n" +
-	"1permission/service/v1/policy_evaluation_log.proto\x12\x15permission.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1epagination/v1/pagination.proto\"\xf3\v\n" +
+	"1permission/service/v1/policy_evaluation_log.proto\x12\x15permission.service.v1\x1a$gnostic/openapi/v3/annotations.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a google/protobuf/field_mask.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1epagination/v1/pagination.proto\"p\n" +
+	"%ResolvePermissionPolicyByRouteRequest\x12\x1b\n" +
+	"\trole_code\x18\x01 \x01(\tR\broleCode\x12\x12\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\x12\x16\n" +
+	"\x06method\x18\x03 \x01(\tR\x06method\"j\n" +
+	"&ResolvePermissionPolicyByRouteResponse\x12#\n" +
+	"\rpermission_id\x18\x01 \x01(\x03R\fpermissionId\x12\x1b\n" +
+	"\tpolicy_id\x18\x02 \x01(\x03R\bpolicyId\"\xf3\v\n" +
 	"\x13PolicyEvaluationLog\x12/\n" +
 	"\x02id\x18\x01 \x01(\x03B\x1a\xbaG\x17\x92\x02\x14策略评估日志IDH\x00R\x02id\x88\x01\x01\x120\n" +
 	"\ttenant_id\x18\x02 \x01(\x03B\x0e\xbaG\v\x92\x02\b租户IDH\x01R\btenantId\x88\x01\x01\x125\n" +
@@ -435,11 +556,12 @@ const file_permission_service_v1_policy_evaluation_log_proto_rawDesc = "" +
 	"\n" +
 	"_view_mask\"b\n" +
 	" CreatePolicyEvaluationLogRequest\x12>\n" +
-	"\x04data\x18\x01 \x01(\v2*.permission.service.v1.PolicyEvaluationLogR\x04data2\xc1\x02\n" +
+	"\x04data\x18\x01 \x01(\v2*.permission.service.v1.PolicyEvaluationLogR\x04data2\xe3\x03\n" +
 	"\x1aPolicyEvaluationLogService\x12[\n" +
 	"\x04List\x12\x19.pagination.PagingRequest\x1a6.permission.service.v1.ListPolicyEvaluationLogResponse\"\x00\x12i\n" +
 	"\x03Get\x124.permission.service.v1.GetPolicyEvaluationLogRequest\x1a*.permission.service.v1.PolicyEvaluationLog\"\x00\x12[\n" +
-	"\x06Create\x127.permission.service.v1.CreatePolicyEvaluationLogRequest\x1a\x16.google.protobuf.Empty\"\x00B\xe6\x01\n" +
+	"\x06Create\x127.permission.service.v1.CreatePolicyEvaluationLogRequest\x1a\x16.google.protobuf.Empty\"\x00\x12\x9f\x01\n" +
+	"\x1eResolvePermissionPolicyByRoute\x12<.permission.service.v1.ResolvePermissionPolicyByRouteRequest\x1a=.permission.service.v1.ResolvePermissionPolicyByRouteResponse\"\x00B\xe6\x01\n" +
 	"\x19com.permission.service.v1B\x18PolicyEvaluationLogProtoP\x01Z9go-wind-cms/api/gen/go/permission/service/v1;permissionpb\xa2\x02\x03PSX\xaa\x02\x15Permission.Service.V1\xca\x02\x15Permission\\Service\\V1\xe2\x02!Permission\\Service\\V1\\GPBMetadata\xea\x02\x17Permission::Service::V1b\x06proto3"
 
 var (
@@ -454,30 +576,34 @@ func file_permission_service_v1_policy_evaluation_log_proto_rawDescGZIP() []byte
 	return file_permission_service_v1_policy_evaluation_log_proto_rawDescData
 }
 
-var file_permission_service_v1_policy_evaluation_log_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_permission_service_v1_policy_evaluation_log_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_permission_service_v1_policy_evaluation_log_proto_goTypes = []any{
-	(*PolicyEvaluationLog)(nil),              // 0: permission.service.v1.PolicyEvaluationLog
-	(*ListPolicyEvaluationLogResponse)(nil),  // 1: permission.service.v1.ListPolicyEvaluationLogResponse
-	(*GetPolicyEvaluationLogRequest)(nil),    // 2: permission.service.v1.GetPolicyEvaluationLogRequest
-	(*CreatePolicyEvaluationLogRequest)(nil), // 3: permission.service.v1.CreatePolicyEvaluationLogRequest
-	(*timestamppb.Timestamp)(nil),            // 4: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),            // 5: google.protobuf.FieldMask
-	(*v1.PagingRequest)(nil),                 // 6: pagination.PagingRequest
-	(*emptypb.Empty)(nil),                    // 7: google.protobuf.Empty
+	(*ResolvePermissionPolicyByRouteRequest)(nil),  // 0: permission.service.v1.ResolvePermissionPolicyByRouteRequest
+	(*ResolvePermissionPolicyByRouteResponse)(nil), // 1: permission.service.v1.ResolvePermissionPolicyByRouteResponse
+	(*PolicyEvaluationLog)(nil),                    // 2: permission.service.v1.PolicyEvaluationLog
+	(*ListPolicyEvaluationLogResponse)(nil),        // 3: permission.service.v1.ListPolicyEvaluationLogResponse
+	(*GetPolicyEvaluationLogRequest)(nil),          // 4: permission.service.v1.GetPolicyEvaluationLogRequest
+	(*CreatePolicyEvaluationLogRequest)(nil),       // 5: permission.service.v1.CreatePolicyEvaluationLogRequest
+	(*timestamppb.Timestamp)(nil),                  // 6: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),                  // 7: google.protobuf.FieldMask
+	(*v1.PagingRequest)(nil),                       // 8: pagination.PagingRequest
+	(*emptypb.Empty)(nil),                          // 9: google.protobuf.Empty
 }
 var file_permission_service_v1_policy_evaluation_log_proto_depIdxs = []int32{
-	4, // 0: permission.service.v1.PolicyEvaluationLog.created_at:type_name -> google.protobuf.Timestamp
-	0, // 1: permission.service.v1.ListPolicyEvaluationLogResponse.items:type_name -> permission.service.v1.PolicyEvaluationLog
-	5, // 2: permission.service.v1.GetPolicyEvaluationLogRequest.view_mask:type_name -> google.protobuf.FieldMask
-	0, // 3: permission.service.v1.CreatePolicyEvaluationLogRequest.data:type_name -> permission.service.v1.PolicyEvaluationLog
-	6, // 4: permission.service.v1.PolicyEvaluationLogService.List:input_type -> pagination.PagingRequest
-	2, // 5: permission.service.v1.PolicyEvaluationLogService.Get:input_type -> permission.service.v1.GetPolicyEvaluationLogRequest
-	3, // 6: permission.service.v1.PolicyEvaluationLogService.Create:input_type -> permission.service.v1.CreatePolicyEvaluationLogRequest
-	1, // 7: permission.service.v1.PolicyEvaluationLogService.List:output_type -> permission.service.v1.ListPolicyEvaluationLogResponse
-	0, // 8: permission.service.v1.PolicyEvaluationLogService.Get:output_type -> permission.service.v1.PolicyEvaluationLog
-	7, // 9: permission.service.v1.PolicyEvaluationLogService.Create:output_type -> google.protobuf.Empty
-	7, // [7:10] is the sub-list for method output_type
-	4, // [4:7] is the sub-list for method input_type
+	6, // 0: permission.service.v1.PolicyEvaluationLog.created_at:type_name -> google.protobuf.Timestamp
+	2, // 1: permission.service.v1.ListPolicyEvaluationLogResponse.items:type_name -> permission.service.v1.PolicyEvaluationLog
+	7, // 2: permission.service.v1.GetPolicyEvaluationLogRequest.view_mask:type_name -> google.protobuf.FieldMask
+	2, // 3: permission.service.v1.CreatePolicyEvaluationLogRequest.data:type_name -> permission.service.v1.PolicyEvaluationLog
+	8, // 4: permission.service.v1.PolicyEvaluationLogService.List:input_type -> pagination.PagingRequest
+	4, // 5: permission.service.v1.PolicyEvaluationLogService.Get:input_type -> permission.service.v1.GetPolicyEvaluationLogRequest
+	5, // 6: permission.service.v1.PolicyEvaluationLogService.Create:input_type -> permission.service.v1.CreatePolicyEvaluationLogRequest
+	0, // 7: permission.service.v1.PolicyEvaluationLogService.ResolvePermissionPolicyByRoute:input_type -> permission.service.v1.ResolvePermissionPolicyByRouteRequest
+	3, // 8: permission.service.v1.PolicyEvaluationLogService.List:output_type -> permission.service.v1.ListPolicyEvaluationLogResponse
+	2, // 9: permission.service.v1.PolicyEvaluationLogService.Get:output_type -> permission.service.v1.PolicyEvaluationLog
+	9, // 10: permission.service.v1.PolicyEvaluationLogService.Create:output_type -> google.protobuf.Empty
+	1, // 11: permission.service.v1.PolicyEvaluationLogService.ResolvePermissionPolicyByRoute:output_type -> permission.service.v1.ResolvePermissionPolicyByRouteResponse
+	8, // [8:12] is the sub-list for method output_type
+	4, // [4:8] is the sub-list for method input_type
 	4, // [4:4] is the sub-list for extension type_name
 	4, // [4:4] is the sub-list for extension extendee
 	0, // [0:4] is the sub-list for field type_name
@@ -488,8 +614,8 @@ func file_permission_service_v1_policy_evaluation_log_proto_init() {
 	if File_permission_service_v1_policy_evaluation_log_proto != nil {
 		return
 	}
-	file_permission_service_v1_policy_evaluation_log_proto_msgTypes[0].OneofWrappers = []any{}
-	file_permission_service_v1_policy_evaluation_log_proto_msgTypes[2].OneofWrappers = []any{
+	file_permission_service_v1_policy_evaluation_log_proto_msgTypes[2].OneofWrappers = []any{}
+	file_permission_service_v1_policy_evaluation_log_proto_msgTypes[4].OneofWrappers = []any{
 		(*GetPolicyEvaluationLogRequest_Id)(nil),
 	}
 	type x struct{}
@@ -498,7 +624,7 @@ func file_permission_service_v1_policy_evaluation_log_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_permission_service_v1_policy_evaluation_log_proto_rawDesc), len(file_permission_service_v1_policy_evaluation_log_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

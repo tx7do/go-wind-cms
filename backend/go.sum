@@ -564,6 +564,8 @@ github.com/tx7do/go-utils/password v0.1.1 h1:k3QYqdclsbdYSRrAhhVpneEDrYc0CqawC/A
 github.com/tx7do/go-utils/password v0.1.1/go.mod h1:bjbs03ND6Bm5EM5zLGsfAWC9XOARNOT2g5Gkq4/MOcg=
 github.com/tx7do/go-utils/slug v0.0.1 h1:U/8micay7kQGMQiEP0WTLX5JiyTrLP2M5rQ6iTBTEOA=
 github.com/tx7do/go-utils/slug v0.0.1/go.mod h1:xtwLns5uOYP+//LMsB9vXOBtycP5KW+n/N9gCl1Ag9M=
+github.com/tx7do/go-utils/sqlutil v0.1.0 h1:Z1TEEWzM1lHV++eDXUxaWR2WtVLrMilRI5OZxt9Crl4=
+github.com/tx7do/go-utils/sqlutil v0.1.0/go.mod h1:X/3JwkNtK2hPKGg40/SqC9CHnh3PfbexWla9Lk8ky68=
 github.com/tx7do/go-utils/totp v0.0.1 h1:UPuAq3mToflOe47A1rPdd0j/zX3SowGxtTjD70ibGsE=
 github.com/tx7do/go-utils/totp v0.0.1/go.mod h1:7BcjOuSVaTHPFAo5PNJCd80oyImSDvCHugdTpEJNEhY=
 github.com/tx7do/go-utils/translator v1.1.3 h1:kqA4iY1A7+n1zWoTaEjIElaBOVtisbaOHt/6sOVVsis=
