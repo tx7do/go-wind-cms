@@ -92,8 +92,10 @@ export default function Header() {
                     <TopNavbar/>
                 </div>
 
-                {/* 桌面端搜索框 */}
-                <SearchBar/>
+                {/* 桌面端搜索框（<lg 平板宽度收起，避免挤压顶部导航） */}
+                <div className="shrink-0 max-lg:hidden">
+                    <SearchBar/>
+                </div>
 
                 {/* 桌面端功能按钮区 */}
                 <div className="flex shrink-0 items-center gap-1 max-md:hidden">

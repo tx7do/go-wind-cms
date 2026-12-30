@@ -50,7 +50,7 @@ class _HomeWebViewState extends State<HomeWebView> {
   // 点赞计数缓存：key 为 post.id。计数来自 interaction_counter 表
   // （post.likes 列已移除），由 InteractionService.GetCounts 批量查询。
   // 分页追加新 post 后整体重查，保证 _likeCounts 覆盖当前 _posts 全集。
-  Map<int, int> _likeCounts = {};
+  Map<Object, int> _likeCounts = {};
 
   final _interactionService = InteractionService();
 
@@ -112,7 +112,7 @@ class _HomeWebViewState extends State<HomeWebView> {
 
     final postResponse = results[0] as ListPostResponse?;
     final items = postResponse?.items ?? [];
-    final total = postResponse?.total ?? 0;
+    final total = int.tryParse((postResponse?.total ?? 0).toString()) ?? 0;
 
     _posts = items;
     await _refreshLikeCounts();
@@ -139,7 +139,7 @@ class _HomeWebViewState extends State<HomeWebView> {
     if (!mounted) return;
 
     final items = response?.items ?? [];
-    final total = response?.total ?? 0;
+    final total = int.tryParse((response?.total ?? 0).toString()) ?? 0;
 
     _posts.addAll(items);
     await _refreshLikeCounts();

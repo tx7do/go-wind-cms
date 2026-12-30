@@ -140,7 +140,7 @@ export default function SettingsPage() {
 
     return (
         <div className="w-full py-8 max-md:py-4">
-            <div className="w-full max-w-[1200px] mx-auto grid grid-cols-[220px_1fr_280px] gap-6 px-8 max-md:grid-cols-1 max-md:px-4">
+            <div className="w-full max-w-[1200px] mx-auto grid grid-cols-[220px_1fr_280px] gap-6 px-8 max-xl:grid-cols-[200px_1fr] max-md:grid-cols-1 max-md:px-4">
                 {/* 左侧导航 */}
                 <aside className="max-md:hidden">
                     <nav className="space-y-1">

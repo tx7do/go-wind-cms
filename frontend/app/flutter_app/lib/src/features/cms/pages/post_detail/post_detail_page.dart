@@ -54,7 +54,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
 
   // 评论点赞计数缓存：key 为 comment.id。计数来自 interaction_counter 表
   // （comment.like_count 列已移除），由 InteractionService.GetCounts 批量查询。
-  Map<int, int> _commentLikeCounts = {};
+  Map<Object, int> _commentLikeCounts = {};
 
   final _interactionService = InteractionService();
 
@@ -92,7 +92,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
         .where((c) => c.id != null)
         .map((c) => c.id!)
         .toList(growable: false);
-    Map<int, int> ccounts = {};
+    Map<Object, int> ccounts = {};
     if (cids.isNotEmpty) {
       final cresp = await _interactionService.getCounts(
           InteractionServiceV1TargetType.targetTypeComment,
@@ -123,10 +123,10 @@ class _PostDetailPageState extends State<PostDetailPage> {
     int? replyToId,
   }) async {
     final newComment = CommentServiceV1Comment(
-      objectId: widget.postId,
+      objectId: widget.postId.toString(),
       content: content,
-      parentId: parentId,
-      replyToId: replyToId,
+      parentId: parentId?.toString(),
+      replyToId: replyToId?.toString(),
     );
     final result = await _commentService.create(newComment);
     if (result is Status) {
@@ -157,7 +157,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
           .where((c) => c.id != null)
           .map((c) => c.id!)
           .toList(growable: false);
-      Map<int, int> ccounts = {};
+      Map<Object, int> ccounts = {};
       if (cids.isNotEmpty) {
         final cresp = await _interactionService.getCounts(
             InteractionServiceV1TargetType.targetTypeComment,
@@ -280,7 +280,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
         SliverToBoxAdapter(child: PostContent(post: post, isMobile: true)),
         PostTags(
           allTags: _tags,
-          tagIds: post.tagIds,
+          tagIds: post.tagIds?.map((e) => int.tryParse(e)).whereType<int>().toList(),
           isMobile: true,
           asSliver: true,
         ),
@@ -334,7 +334,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                           PostContent(post: post, isMobile: false),
                           PostTags(
                             allTags: _tags,
-                            tagIds: post.tagIds,
+                            tagIds: post.tagIds?.map((e) => int.tryParse(e)).whereType<int>().toList(),
                             isMobile: false,
                           ),
                           CommentSection(

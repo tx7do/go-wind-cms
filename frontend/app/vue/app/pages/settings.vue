@@ -100,7 +100,7 @@ async function submitChangePassword() {
 
 <template>
   <div class="w-full py-8 max-md:py-4">
-    <div class="w-full max-w-[1200px] mx-auto grid grid-cols-[220px_1fr_280px] gap-6 px-8 max-md:grid-cols-1 max-md:px-4">
+    <div class="w-full max-w-[1200px] mx-auto grid grid-cols-[220px_1fr_280px] gap-6 px-8 max-xl:grid-cols-[200px_1fr] max-md:grid-cols-1 max-md:px-4">
       <!-- Left nav -->
       <aside class="max-md:hidden">
         <nav class="space-y-1">

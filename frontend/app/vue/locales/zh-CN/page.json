@@ -14,7 +14,7 @@
     "articles_unit": "篇文章",
     "views_count": "{count} 阅读",
     "platform_features": "平台特性",
-    "hero_description": "基于 Go + React 的高性能、多语言内容平台",
+    "hero_description": "基于 Go + Vue 的高性能、多语言内容平台",
     "updated_days_ago": "{days} 天前更新",
     "code_snippet_go": "func GetPost() {\n  return post\n}",
     "code_snippet_vue": "<template>\n  <div class=\"content-hub\">\n  </div>",

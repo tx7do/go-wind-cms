@@ -37,7 +37,7 @@ class _SearchPageState extends State<SearchPage> {
 
   // 点赞计数缓存：key 为 post.id。计数来自 interaction_counter 表
   // （post.likes 列已移除），由 InteractionService.GetCounts 批量查询。
-  Map<int, int> _likeCounts = {};
+  Map<Object, int> _likeCounts = {};
 
   final _interactionService = InteractionService();
 
@@ -64,7 +64,7 @@ class _SearchPageState extends State<SearchPage> {
         .where((p) => p.id != null)
         .map((p) => p.id!)
         .toList(growable: false);
-    Map<int, int> likeCounts = {};
+    Map<Object, int> likeCounts = {};
     if (ids.isNotEmpty) {
       final countsResp = await _interactionService.getCounts(
           InteractionServiceV1TargetType.targetTypePost,
@@ -162,8 +162,77 @@ class _SearchPageState extends State<SearchPage> {
       return Scaffold(backgroundColor: theme.scaffoldBackgroundColor, appBar: appBar, body: loadingBody);
     }
 
-    // 宽屏由壳层 AdaptiveShell 提供 Scaffold
-    if (!isMobile) return body;
+    // 宽屏由壳层 AdaptiveShell 提供 Scaffold，但必须保留内嵌搜索输入框
+    if (!isMobile) {
+      return Column(
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.search,
+                        size: 20,
+                        color: theme.colorScheme.onSurface.withAlpha(120),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextField(
+                          controller: _searchController,
+                          autofocus: true,
+                          style: const TextStyle(fontSize: 15),
+                          decoration: InputDecoration(
+                            filled: false,
+                            hintText: S.of(context).searchHint,
+                            hintStyle: TextStyle(
+                              fontSize: 15,
+                              color: theme.colorScheme.onSurface.withAlpha(100),
+                            ),
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                          ),
+                          onSubmitted: (value) => _runSearch(value.trim()),
+                        ),
+                      ),
+                      if (_searchController.text.isNotEmpty)
+                        IconButton(
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {
+                              _query = '';
+                              _hasSearched = false;
+                              _searchHits = [];
+                            });
+                          },
+                        ),
+                      FilledButton(
+                        onPressed: () => _runSearch(_searchController.text.trim()),
+                        child: Text(S.of(context).search),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(child: body),
+        ],
+      );
+    }
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,

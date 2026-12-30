@@ -64,7 +64,7 @@ class PostContent extends StatelessWidget {
           // 自定义字段（内容建模前台读侧；无模型/无值时静默不渲染）
           if (post.id != null)
             CustomFieldsSection(
-              postId: post.id!,
+              postId: int.tryParse(post.id!) ?? 0,
               customFields: post.customFields,
               isMobile: isMobile,
             ),

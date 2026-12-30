@@ -58,7 +58,7 @@ class FileTransferService extends BaseService {
     try {
       final resp = await _api.downloadFile(
         StorageServiceV1DownloadFileRequest(
-          fileId: fileId,
+          fileId: fileId?.toString(),
           storageObject: StorageObject(
             bucketName: bucketName,
             fileDirectory: fileDirectory,
@@ -66,8 +66,8 @@ class FileTransferService extends BaseService {
           ),
           preferPresignedUrl: preferPresignedUrl,
           presignExpireSeconds: presignExpireSeconds,
-          rangeStart: rangeStart != null ? int.tryParse(rangeStart) : null,
-          rangeEnd: rangeEnd != null ? int.tryParse(rangeEnd) : null,
+          rangeStart: rangeStart,
+          rangeEnd: rangeEnd,
           disposition: disposition,
           acceptMime: acceptMime,
         ),
@@ -134,7 +134,7 @@ class FileTransferService extends BaseService {
         file: fileBase64,
         sourceFileName: fileName,
         mime: mime,
-        size: fileBytes.length,
+        size: fileBytes.length.toString(),
         presign: presign,
       );
 
@@ -178,7 +178,7 @@ class FileTransferService extends BaseService {
         file: fileBase64,
         sourceFileName: fileName,
         mime: mime,
-        size: fileBytes.length,
+        size: fileBytes.length.toString(),
         presign: PresignOption(
           method: presignMethod,
           expireSeconds: presignExpireSeconds,

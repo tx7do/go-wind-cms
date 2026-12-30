@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import 'package:flutter_app/generated/l10n.dart';
@@ -22,6 +23,8 @@ class PostHeader extends StatelessWidget {
   });
 
   String get _title => getPostTitle(post);
+
+  String? get _cover => getPostThumbnail(post);
 
   String get _categoryName {
     if ((post.categoryIds ?? []).isEmpty) return '';
@@ -48,6 +51,29 @@ class PostHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (_cover != null && _cover!.isNotEmpty) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: isMobile ? 200 : 280,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: CachedNetworkImage(
+                    imageUrl: _cover!,
+                    fit: BoxFit.cover,
+                    placeholder: (_, __) => Container(
+                      height: isMobile ? 180 : 240,
+                      color: theme.palette.surfaceLow,
+                    ),
+                    errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
           Text(
             _title,
             style: TextStyle(

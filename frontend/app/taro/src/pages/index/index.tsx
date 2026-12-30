@@ -8,6 +8,7 @@ import {usePageTitle} from '@/hooks/usePageTitle';
 import {fetchListPosts, getPostTitle, getPostSummary, getPostThumbnail} from '@/api/hooks/post';
 import {fetchListCategories, getCategoryName} from '@/api/hooks/category';
 import {fetchListTags, getTagTranslation} from '@/api/hooks/tag';
+import {iconGlyphs} from '@/plugins/generated/icon-glyphs';
 import PostCard from '@/components/post/PostCard';
 import type {contentservicev1_Post, contentservicev1_Category, contentservicev1_Tag} from '@/api/generated/app/service/v1';
 
@@ -20,6 +21,13 @@ const CATEGORY_TINTS = [
     'rgba(255, 159, 75, 0.16)',
 ];
 const CATEGORY_ICON_COLORS = ['#2e96ff', '#22c3d8', '#8b5cf6', '#ff9f4b'];
+
+function resolveCategoryIcon(icon: string | undefined, idx: number): string {
+    const fallback = CATEGORY_ICONS[idx % CATEGORY_ICONS.length];
+    if (!icon) return fallback;
+    const normalized = icon.includes(':') ? icon : `carbon:${icon}`;
+    return iconGlyphs[normalized] ? normalized : fallback;
+}
 
 const LIST_FIELD_MASK = 'id,status,sortOrder,isFeatured,authorName,publishTime,thumbnail,availableLanguages,translations.id,translations.postId,translations.languageCode,translations.title,translations.summary';
 
@@ -188,7 +196,7 @@ export default function Home() {
                                   style={{background: CATEGORY_TINTS[idx % CATEGORY_TINTS.length]}}
                                 >
                                     <XIcon
-                                      name={category.icon || CATEGORY_ICONS[idx % CATEGORY_ICONS.length]}
+                                      name={resolveCategoryIcon(category.icon, idx)}
                                       size={32}
                                       style={{color: CATEGORY_ICON_COLORS[idx % CATEGORY_ICON_COLORS.length]}}
                                     />
@@ -229,7 +237,7 @@ export default function Home() {
                                                       src={getPostThumbnail(post)}
                                                       mode='aspectFill'
                                                       className='w-full h-full'
-                                                      lazyLoad
+                                                      lazyLoad={process.env.TARO_ENV !== 'h5'}
                                                     />
                                                 ) : (
                                                     <View

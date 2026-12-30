@@ -53,8 +53,10 @@ const handleClickLogout = async () => {
         <LayoutTopNavbar />
       </div>
 
-      <!-- 桌面端搜索框 -->
-      <LayoutSearchBar />
+      <!-- 桌面端搜索框（<lg 平板宽度收起，避免挤压顶部导航） -->
+      <div class="shrink-0 max-lg:hidden">
+        <LayoutSearchBar />
+      </div>
 
       <!-- 桌面端功能按钮区 -->
       <div class="flex shrink-0 items-center gap-1 max-md:hidden">

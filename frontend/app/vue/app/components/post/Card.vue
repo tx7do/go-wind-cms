@@ -61,16 +61,16 @@ function handleViewPost() {
       </p>
       <div :class="cn(
         'border-t border-border pt-3 text-[13px] font-medium text-muted-foreground',
-        'flex items-center justify-between gap-3',
+        'flex items-center justify-between gap-2',
         'max-md:text-xs',
       )">
-        <div class="flex min-w-0 flex-wrap items-center gap-4">
-          <div class="flex items-center gap-1.5 whitespace-nowrap">
-            <XIcon icon="carbon:user" :size="16" />
+        <div class="flex min-w-0 flex-nowrap items-center gap-3 overflow-hidden">
+          <div class="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+            <XIcon icon="carbon:user" :size="16" class="shrink-0" />
             <span class="truncate">{{ post.authorName || '—' }}</span>
           </div>
-          <div class="flex items-center gap-1.5 whitespace-nowrap">
-            <XIcon icon="carbon:calendar" :size="16" />
+          <div class="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+            <XIcon icon="carbon:calendar" :size="16" class="shrink-0" />
             <span>{{ formatDate(post.createdAt) }}</span>
           </div>
         </div>

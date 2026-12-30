@@ -47,7 +47,7 @@ class CategoryService extends BaseService {
     return Query<Category>(
       key: 'category-$id',
       queryFn: () => _api.get(
-        ContentServiceV1GetCategoryRequest(id: id, locale: locale),
+        ContentServiceV1GetCategoryRequest(id: id.toString(), locale: locale),
       ),
     );
   }
@@ -62,7 +62,7 @@ class CategoryService extends BaseService {
       key: 'category-$id-translation',
       queryFn: () => _api.getTranslation(
         ContentServiceV1GetCategoryRequest(
-          id: id,
+          id: id.toString(),
           code: code,
           locale: locale,
         ),
@@ -86,7 +86,7 @@ class CategoryService extends BaseService {
     return Mutation<Category, UpdateCategoryParams>(
       mutationFn: (params) => _api.update(
         UpdateCategoryRequest(
-          id: params.id,
+          id: params.id.toString(),
           data: params.data,
           updateMask: params.updateMask,
           allowMissing: params.allowMissing,
@@ -100,7 +100,7 @@ class CategoryService extends BaseService {
   Mutation<void, int> deleteMutation() {
     return Mutation<void, int>(
       mutationFn: (id) =>
-          _api.delete(ContentServiceV1DeleteCategoryRequest(id: id)),
+          _api.delete(ContentServiceV1DeleteCategoryRequest(id: id.toString())),
       invalidateQueries: ['categories'],
     );
   }
@@ -123,7 +123,7 @@ class CategoryService extends BaseService {
   Future<dynamic> get(int id, {String? locale}) async {
     try {
       return await _api.get(
-        ContentServiceV1GetCategoryRequest(id: id, locale: locale),
+        ContentServiceV1GetCategoryRequest(id: id.toString(), locale: locale),
       );
     } on DioException catch (e) {
       return handleDioError(e);
@@ -149,7 +149,7 @@ class CategoryService extends BaseService {
     try {
       return await _api.update(
         UpdateCategoryRequest(
-          id: id,
+          id: id.toString(),
           data: data,
           updateMask: updateMask,
           allowMissing: allowMissing,
@@ -163,7 +163,7 @@ class CategoryService extends BaseService {
   /// 删除类别
   Future<dynamic> delete(int id) async {
     try {
-      await _api.delete(ContentServiceV1DeleteCategoryRequest(id: id));
+      await _api.delete(ContentServiceV1DeleteCategoryRequest(id: id.toString()));
       return null;
     } on DioException catch (e) {
       return handleDioError(e);
@@ -175,7 +175,7 @@ class CategoryService extends BaseService {
     try {
       return await _api.getTranslation(
         ContentServiceV1GetCategoryRequest(
-          id: id,
+          id: id.toString(),
           code: code,
           locale: locale,
         ),

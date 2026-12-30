@@ -84,7 +84,7 @@ class _CommentItemState extends State<CommentItem> {
     if (!mounted || resp == null) return;
     // 在 setState 闭包外解包，规避闭包捕获导致空安全提升失效
     final liked = resp.liked;
-    final likeCount = resp.likeCount;
+    final likeCount = resp.likeCount != null ? int.tryParse(resp.likeCount.toString()) : null;
     setState(() {
       _isLiked = liked ?? _isLiked;
       _likeCount = likeCount ?? _likeCount;

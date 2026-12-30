@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
@@ -55,6 +56,27 @@ class DioClientTransport implements ClientTransport {
     throw UnimplementedError(
       'serverStream is not supported by DioClientTransport',
     );
+  }
+
+  @override
+  Stream<Uint8List> byteStream(
+    String path,
+    TransportMeta meta, {
+    Map<String, String>? headers,
+  }) async* {
+    _logger.d('byteStream ${meta.service}.${meta.method} GET $path');
+    final response = await _dio.get<ResponseBody>(
+      path,
+      options: Options(
+        headers: headers,
+        responseType: ResponseType.stream,
+      ),
+    );
+    final stream = response.data?.stream;
+    if (stream == null) return;
+    await for (final chunk in stream) {
+      yield chunk;
+    }
   }
 
   @override

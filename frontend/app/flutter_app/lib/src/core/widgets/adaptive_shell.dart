@@ -334,25 +334,27 @@ class _ShellFooter extends StatelessWidget {
         ),
       ),
       padding: EdgeInsets.symmetric(
-        vertical: theme.space.xxl + theme.space.sm,
+        vertical: theme.space.sm + 2,
         horizontal: theme.space.xxl,
       ),
-      child: Column(
+      child: Row(
+        mainAxisAlignment: links.isNotEmpty
+            ? MainAxisAlignment.spaceBetween
+            : MainAxisAlignment.center,
         children: [
-          if (links.isNotEmpty) ...[
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: theme.space.lg,
-              runSpacing: theme.space.sm,
-              children: links,
-            ),
-            SizedBox(height: theme.space.md),
-          ],
           Text(
             s.footerText,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.labelSmall?.copyWith(height: 1.6),
+            style: theme.textTheme.labelSmall?.copyWith(height: 1.4),
           ),
+          if (links.isNotEmpty)
+            Flexible(
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: theme.space.lg,
+                runSpacing: theme.space.xs,
+                children: links,
+              ),
+            ),
         ],
       ),
     );

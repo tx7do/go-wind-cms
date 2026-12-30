@@ -207,7 +207,7 @@ class NavigationService extends BaseService {
   Query<Navigation> getQuery({required int id}) {
     return Query<Navigation>(
       key: 'navigation-$id',
-      queryFn: () => _api.get(SiteServiceV1GetNavigationRequest(id: id)),
+      queryFn: () => _api.get(SiteServiceV1GetNavigationRequest(id: id.toString())),
     );
   }
 
@@ -228,7 +228,7 @@ class NavigationService extends BaseService {
     return Mutation<Navigation, UpdateNavigationParams>(
       mutationFn: (params) => _api.update(
         UpdateNavigationRequest(
-          id: params.id,
+          id: params.id.toString(),
           data: params.data,
           updateMask: params.updateMask,
           allowMissing: params.allowMissing,
@@ -242,7 +242,7 @@ class NavigationService extends BaseService {
   Mutation<void, int> deleteMutation() {
     return Mutation<void, int>(
       mutationFn: (id) => _api
-          .delete(SiteServiceV1DeleteNavigationRequest(id: id)),
+          .delete(SiteServiceV1DeleteNavigationRequest(id: id.toString())),
       invalidateQueries: ['navigations'],
     );
   }
@@ -264,7 +264,7 @@ class NavigationService extends BaseService {
   /// 获取单个导航
   Future<dynamic> get(int id) async {
     try {
-      return await _api.get(SiteServiceV1GetNavigationRequest(id: id));
+      return await _api.get(SiteServiceV1GetNavigationRequest(id: id.toString()));
     } on DioException catch (e) {
       return handleDioError(e);
     }
@@ -291,7 +291,7 @@ class NavigationService extends BaseService {
     try {
       return await _api.update(
         UpdateNavigationRequest(
-          id: id,
+          id: id.toString(),
           data: data,
           updateMask: updateMask,
           allowMissing: allowMissing,
@@ -305,7 +305,7 @@ class NavigationService extends BaseService {
   /// 删除导航
   Future<dynamic> delete(int id) async {
     try {
-      await _api.delete(SiteServiceV1DeleteNavigationRequest(id: id));
+      await _api.delete(SiteServiceV1DeleteNavigationRequest(id: id.toString()));
       return null;
     } on DioException catch (e) {
       return handleDioError(e);

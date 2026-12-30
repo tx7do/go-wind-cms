@@ -37,10 +37,10 @@ class InteractionService extends BaseService {
 
   /// 点赞（post 或 comment）。幂等。返回操作后的点赞状态与最新计数。
   Future<InteractionServiceV1LikeResponse?> like(
-      InteractionServiceV1TargetType targetType, int targetId) async {
+      InteractionServiceV1TargetType targetType, Object targetId) async {
     try {
       return await _api.like(
-          InteractionServiceV1LikeRequest(targetType: targetType, targetId: targetId));
+          InteractionServiceV1LikeRequest(targetType: targetType, targetId: targetId.toString()));
     } on DioException catch (e) {
       handleDioError(e);
       return null;
@@ -49,10 +49,10 @@ class InteractionService extends BaseService {
 
   /// 取消点赞。幂等。
   Future<InteractionServiceV1LikeResponse?> unlike(
-      InteractionServiceV1TargetType targetType, int targetId) async {
+      InteractionServiceV1TargetType targetType, Object targetId) async {
     try {
       return await _api.unlike(
-          InteractionServiceV1LikeRequest(targetType: targetType, targetId: targetId));
+          InteractionServiceV1LikeRequest(targetType: targetType, targetId: targetId.toString()));
     } on DioException catch (e) {
       handleDioError(e);
       return null;
@@ -62,10 +62,10 @@ class InteractionService extends BaseService {
   // ─── 收藏 ──────────────────────────────────────────
 
   /// 收藏 post。幂等。
-  Future<InteractionServiceV1WatchResponse?> watch(int postId) async {
+  Future<InteractionServiceV1WatchResponse?> watch(Object postId) async {
     try {
       return await _api
-          .watch(InteractionServiceV1WatchRequest(postId: postId));
+          .watch(InteractionServiceV1WatchRequest(postId: postId.toString()));
     } on DioException catch (e) {
       handleDioError(e);
       return null;
@@ -73,10 +73,10 @@ class InteractionService extends BaseService {
   }
 
   /// 取消收藏 post。幂等。
-  Future<InteractionServiceV1WatchResponse?> unwatch(int postId) async {
+  Future<InteractionServiceV1WatchResponse?> unwatch(Object postId) async {
     try {
       return await _api
-          .unwatch(InteractionServiceV1WatchRequest(postId: postId));
+          .unwatch(InteractionServiceV1WatchRequest(postId: postId.toString()));
     } on DioException catch (e) {
       handleDioError(e);
       return null;
@@ -87,11 +87,12 @@ class InteractionService extends BaseService {
 
   /// 批量查询当前 viewer 对指定目标的交互状态。
   Future<InteractionServiceV1GetInteractionStatusResponse?> getStatus(
-      InteractionServiceV1TargetType targetType, List<int> targetIds) async {
+      InteractionServiceV1TargetType targetType, List<Object> targetIds) async {
     try {
       return await _api.getInteractionStatus(
           InteractionServiceV1GetInteractionStatusRequest(
-              targetType: targetType, targetIds: targetIds));
+              targetType: targetType,
+              targetIds: targetIds.map((e) => e.toString()).toList()));
     } on DioException catch (e) {
       handleDioError(e);
       return null;
@@ -107,12 +108,12 @@ class InteractionService extends BaseService {
   /// 由 [extractCount] / [extractCountMap] 处理。
   Future<InteractionServiceV1GetCountsResponse?> getCounts(
       InteractionServiceV1TargetType targetType,
-      List<int> targetIds,
+      List<Object> targetIds,
       List<InteractionServiceV1CounterMetric> metrics) async {
     try {
       return await _api.getCounts(InteractionServiceV1GetCountsRequest(
           targetType: targetType,
-          targetIds: targetIds,
+          targetIds: targetIds.map((e) => e.toString()).toList(),
           metrics: metrics));
     } on DioException catch (e) {
       handleDioError(e);
@@ -123,11 +124,11 @@ class InteractionService extends BaseService {
   /// 上报一次浏览（PV +1）。匿名可调用；详情页挂载时触发一次。
   /// 失败静默（best-effort：PV 丢失不影响主功能），返回累加后的浏览量或 null。
   Future<int?> recordView(
-      InteractionServiceV1TargetType targetType, int targetId) async {
+      InteractionServiceV1TargetType targetType, Object targetId) async {
     try {
       final resp = await _api.recordView(InteractionServiceV1RecordViewRequest(
-          targetType: targetType, targetId: targetId));
-      return resp.viewCount;
+          targetType: targetType, targetId: targetId.toString()));
+      return resp.viewCount != null ? int.tryParse(resp.viewCount.toString()) : null;
     } on DioException catch (e) {
       debugPrint('record view failed: ${e.message}');
       return null;
@@ -138,7 +139,7 @@ class InteractionService extends BaseService {
   /// 未出现则返回 0。逻辑对应 React 版 `extractCount`。
   static int extractCount(
       InteractionServiceV1GetCountsResponse? resp,
-      int targetId,
+      Object targetId,
       InteractionServiceV1CounterMetric metric) {
     final counts = resp?.counts;
     if (counts == null) return 0;
@@ -147,7 +148,7 @@ class InteractionService extends BaseService {
     if (mcList == null) return 0;
     for (final mc in mcList) {
       if (mc.metric == metric && mc.count != null) {
-        return mc.count!;
+        return int.tryParse(mc.count.toString()) ?? 0;
       }
     }
     return 0;
@@ -155,11 +156,11 @@ class InteractionService extends BaseService {
 
   /// 批量构建 targetId → 计数 的映射，供列表页一次性渲染。
   /// 未出现在响应中的目标按 0 兜底。
-  static Map<int, int> extractCountMap(
+  static Map<Object, int> extractCountMap(
       InteractionServiceV1GetCountsResponse? resp,
-      List<int> targetIds,
+      List<Object> targetIds,
       InteractionServiceV1CounterMetric metric) {
-    final m = <int, int>{};
+    final m = <Object, int>{};
     for (final id in targetIds) {
       m[id] = extractCount(resp, id, metric);
     }

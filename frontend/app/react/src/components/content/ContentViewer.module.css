@@ -206,7 +206,12 @@
         color: rgba(255, 255, 255, 0.4);
     }
 
-    /* Dark mode 下 Shiki <pre> 背景手动覆盖（inline style 会被 !important 覆盖） */
+    /* Light mode 下 Shiki <pre> 背景 */
+    :global(pre.shiki.code-block) {
+        background-color: #f8fafc;
+    }
+
+    /* Dark mode 下 Shiki <pre> 背景（必须排在亮色规则之后，并用 !important 压过 inline style） */
     :global(.dark) :global(pre.shiki.code-block) {
         background-color: #0d1117 !important;
         border-color: rgba(255, 255, 255, 0.08);
@@ -217,11 +222,6 @@
     :global(.dark) :global(pre.code-block.shiki-container) {
         background: #0d1117;
         border-color: rgba(255, 255, 255, 0.08);
-    }
-
-    /* Light mode 下 Shiki <pre> 背景手动覆盖（保持与 GitHub-light 一致） */
-    :global(pre.shiki.code-block) {
-        background-color: #ffffff;
     }
 
     /* Plain text blocks */

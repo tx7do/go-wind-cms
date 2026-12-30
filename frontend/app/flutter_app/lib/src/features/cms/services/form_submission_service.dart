@@ -26,8 +26,8 @@ class FormSubmissionService extends BaseService {
   }) async {
     try {
       return await _api.submit(ContentServiceV1SubmitFormSubmissionRequest(
-        pageId: pageId,
-        sectionId: sectionId,
+        pageId: pageId.toString(),
+        sectionId: sectionId.toString(),
         data: data,
       ));
     } on DioException catch (e) {

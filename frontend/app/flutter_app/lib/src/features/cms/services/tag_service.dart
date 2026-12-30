@@ -46,7 +46,7 @@ class TagService extends BaseService {
     return Query<Tag>(
       key: 'tag-$id',
       queryFn: () => _api.get(
-        ContentServiceV1GetTagRequest(id: id, code: code, locale: locale),
+        ContentServiceV1GetTagRequest(id: id.toString(), code: code, locale: locale),
       ),
     );
   }
@@ -60,7 +60,7 @@ class TagService extends BaseService {
     return Query<TagTranslation>(
       key: 'tag-$id-translation',
       queryFn: () => _api.getTranslation(
-        ContentServiceV1GetTagRequest(id: id, code: code, locale: locale),
+        ContentServiceV1GetTagRequest(id: id.toString(), code: code, locale: locale),
       ),
     );
   }
@@ -81,7 +81,7 @@ class TagService extends BaseService {
     return Mutation<Tag, UpdateTagParams>(
       mutationFn: (params) => _api.update(
         UpdateTagRequest(
-          id: params.id,
+          id: params.id.toString(),
           data: params.data,
           updateMask: params.updateMask,
           allowMissing: params.allowMissing,
@@ -95,7 +95,7 @@ class TagService extends BaseService {
   Mutation<void, int> deleteMutation() {
     return Mutation<void, int>(
       mutationFn: (id) =>
-          _api.delete(ContentServiceV1DeleteTagRequest(id: id)),
+          _api.delete(ContentServiceV1DeleteTagRequest(id: id.toString())),
       invalidateQueries: ['tags'],
     );
   }
@@ -118,7 +118,7 @@ class TagService extends BaseService {
   Future<dynamic> get(int id, {String? code, String? locale}) async {
     try {
       return await _api.get(
-        ContentServiceV1GetTagRequest(id: id, code: code, locale: locale),
+        ContentServiceV1GetTagRequest(id: id.toString(), code: code, locale: locale),
       );
     } on DioException catch (e) {
       return handleDioError(e);
@@ -144,7 +144,7 @@ class TagService extends BaseService {
     try {
       return await _api.update(
         UpdateTagRequest(
-          id: id,
+          id: id.toString(),
           data: data,
           updateMask: updateMask,
           allowMissing: allowMissing,
@@ -158,7 +158,7 @@ class TagService extends BaseService {
   /// 删除标签
   Future<dynamic> delete(int id) async {
     try {
-      await _api.delete(ContentServiceV1DeleteTagRequest(id: id));
+      await _api.delete(ContentServiceV1DeleteTagRequest(id: id.toString()));
       return null;
     } on DioException catch (e) {
       return handleDioError(e);
@@ -169,7 +169,7 @@ class TagService extends BaseService {
   Future<dynamic> getTranslation(int id, {String? code, String? locale}) async {
     try {
       return await _api.getTranslation(
-        ContentServiceV1GetTagRequest(id: id, code: code, locale: locale),
+        ContentServiceV1GetTagRequest(id: id.toString(), code: code, locale: locale),
       );
     } on DioException catch (e) {
       return handleDioError(e);

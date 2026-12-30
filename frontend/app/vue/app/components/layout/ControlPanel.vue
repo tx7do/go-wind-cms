@@ -17,7 +17,7 @@ const handleSelectLanguage = (key: string) => {
 </script>
 
 <template>
-  <div class="fixed top-8 right-8 z-100 flex gap-3 rounded-2xl border border-border bg-card p-2.5 px-3.5 backdrop-blur-md shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl max-lg:top-4 max-lg:right-4 max-lg:p-1.5 max-lg:gap-1.5 max-md:top-3 max-md:right-3 max-md:p-1 max-md:gap-1">
+  <div class="fixed top-4 right-4 z-100 flex gap-2 rounded-xl border border-border bg-card/90 p-1.5 backdrop-blur-md shadow-md transition-all duration-300 hover:shadow-lg max-md:top-3 max-md:right-3 max-md:p-1 max-md:gap-1">
     <select
       class="rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground cursor-pointer outline-none transition-all duration-300 hover:border-primary hover:bg-card max-md:px-2 max-md:py-1.5 max-md:text-xs"
       :value="locale"

@@ -284,7 +284,7 @@ export default function PostDetailPage() {
         {/* 封面 */}
         {cover && (
           <View className='au-anim rounded-[28rpx] overflow-hidden mb-[28rpx] shadow-[0_16rpx_48rpx_rgba(2,8,26,0.12)]'>
-            <Image src={cover} mode='widthFix' className='w-full' lazyLoad />
+            <Image src={cover} mode='widthFix' className='w-full' lazyLoad={process.env.TARO_ENV !== 'h5'} />
           </View>
         )}
 

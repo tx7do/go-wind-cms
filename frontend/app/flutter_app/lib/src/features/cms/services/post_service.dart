@@ -38,7 +38,7 @@ class PostService extends BaseService {
   Future<ContentServiceV1ContentModel?> getModelByPost({required int postId}) async {
     try {
       return await _api.getPostContentModel(
-        ContentServiceV1GetModelByPostRequest(postId: postId),
+        ContentServiceV1GetModelByPostRequest(postId: postId.toString()),
       );
     } catch (e) {
       logger.w('get post content model failed (post=$postId): $e');
@@ -64,7 +64,7 @@ class PostService extends BaseService {
     return Query<Post>(
       key: 'post-$id',
       queryFn: () => _api.get(
-        ContentServiceV1GetPostRequest(id: id, code: code, locale: locale),
+        ContentServiceV1GetPostRequest(id: id.toString(), code: code, locale: locale),
       ),
     );
   }
@@ -78,7 +78,7 @@ class PostService extends BaseService {
     return Query<PostTranslation>(
       key: 'post-$id-translation',
       queryFn: () => _api.getTranslation(
-        ContentServiceV1GetPostRequest(id: id, code: code, locale: locale),
+        ContentServiceV1GetPostRequest(id: id.toString(), code: code, locale: locale),
       ),
     );
   }
@@ -99,7 +99,7 @@ class PostService extends BaseService {
     return Mutation<Post, UpdatePostParams>(
       mutationFn: (params) => _api.update(
         UpdatePostRequest(
-          id: params.id,
+          id: params.id.toString(),
           data: params.data,
           updateMask: params.updateMask,
           allowMissing: params.allowMissing,
@@ -113,7 +113,7 @@ class PostService extends BaseService {
   Mutation<void, int> deleteMutation() {
     return Mutation<void, int>(
       mutationFn: (id) =>
-          _api.delete(ContentServiceV1DeletePostRequest(id: id)),
+          _api.delete(ContentServiceV1DeletePostRequest(id: id.toString())),
       invalidateQueries: ['posts'],
     );
   }
@@ -158,7 +158,7 @@ class PostService extends BaseService {
   Future<dynamic> get(int id, {String? code, String? locale}) async {
     try {
       return await _api.get(
-        ContentServiceV1GetPostRequest(id: id, code: code, locale: locale),
+        ContentServiceV1GetPostRequest(id: id.toString(), code: code, locale: locale),
       );
     } on DioException catch (e) {
       return handleDioError(e);
@@ -184,7 +184,7 @@ class PostService extends BaseService {
     try {
       return await _api.update(
         UpdatePostRequest(
-          id: id,
+          id: id.toString(),
           data: data,
           updateMask: updateMask,
           allowMissing: allowMissing,
@@ -198,7 +198,7 @@ class PostService extends BaseService {
   /// 删除帖子
   Future<dynamic> delete(int id) async {
     try {
-      await _api.delete(ContentServiceV1DeletePostRequest(id: id));
+      await _api.delete(ContentServiceV1DeletePostRequest(id: id.toString()));
       return null;
     } on DioException catch (e) {
       return handleDioError(e);
@@ -209,7 +209,7 @@ class PostService extends BaseService {
   Future<dynamic> getTranslation(int id, {String? code, String? locale}) async {
     try {
       return await _api.getTranslation(
-        ContentServiceV1GetPostRequest(id: id, code: code, locale: locale),
+        ContentServiceV1GetPostRequest(id: id.toString(), code: code, locale: locale),
       );
     } on DioException catch (e) {
       return handleDioError(e);

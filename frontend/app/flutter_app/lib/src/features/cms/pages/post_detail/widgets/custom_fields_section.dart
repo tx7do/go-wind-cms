@@ -189,7 +189,7 @@ class _CustomFieldsSectionState extends State<CustomFieldsSection> {
               // 解析缺失（草稿/软删/不可见）：回退原样字符串
               return Text(row.value, style: _mutedStyle(theme));
             }
-            final id = target.targetId ?? 0;
+            final id = int.tryParse((target.targetId ?? '').toString()) ?? 0;
             // flutter 端 post/page 详情均按 id 路由
             final route =
                 target.targetEntityType == 'page' ? '/page/$id' : '/post/$id';
@@ -337,7 +337,7 @@ class _CustomFieldsSectionState extends State<CustomFieldsSection> {
   Future<MediaServiceV1MediaAsset?> _fetchMediaAsset(int id) async {
     try {
       return await GetIt.instance<ApiClient>().mediaAssetService.get(
-            MediaServiceV1GetMediaAssetRequest(id: id),
+            MediaServiceV1GetMediaAssetRequest(id: id.toString()),
           );
     } catch (e) {
       _mediaLogger.w('fetch media asset $id failed: $e');
@@ -433,7 +433,7 @@ class _TransformAssetImageState extends State<_TransformAssetImage> {
             // best-effort 兜底链的中间环，终态落回原样文本。
             GetIt.instance<ApiClient>()
                 .mediaAssetService
-                .get(MediaServiceV1GetMediaAssetRequest(id: widget.assetId))
+                .get(MediaServiceV1GetMediaAssetRequest(id: widget.assetId.toString()))
                 .then((asset) {
               if (!mounted) return;
               setState(() {

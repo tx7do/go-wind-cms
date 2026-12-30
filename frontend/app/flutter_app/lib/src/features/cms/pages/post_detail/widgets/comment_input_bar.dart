@@ -66,8 +66,8 @@ class _CommentInputBarState extends State<CommentInputBar> {
     try {
       await widget.onSend(
         text,
-        parentId: widget.replyTo?.id,
-        replyToId: widget.replyTo?.id,
+        parentId: widget.replyTo?.id != null ? int.tryParse(widget.replyTo!.id!) : null,
+        replyToId: widget.replyTo?.id != null ? int.tryParse(widget.replyTo!.id!) : null,
       );
       _controller.clear();
       widget.onReplyChanged?.call(null);
@@ -164,7 +164,11 @@ class _CommentInputBarState extends State<CommentInputBar> {
                             color: theme.colorScheme.onSurface,
                           ),
                           decoration: InputDecoration(
+                            filled: false,
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
                             hintText: S.of(context).writeComment,
                             hintStyle: TextStyle(
                               fontSize: widget.isMobile ? 14 : 14,

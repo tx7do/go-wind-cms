@@ -429,8 +429,8 @@ class _FormSectionState extends State<_FormSection> {
     final fields = parseFields();
     if (!_formKey.currentState!.validate()) return;
 
-    final pageId = widget.section.pageId ?? 0;
-    final sectionId = widget.section.id ?? 0;
+    final pageId = int.tryParse((widget.section.pageId ?? '').toString()) ?? 0;
+    final sectionId = int.tryParse((widget.section.id ?? '').toString()) ?? 0;
     if (pageId == 0 || sectionId == 0) {
       setState(() => _error = 'invalid form target');
       return;

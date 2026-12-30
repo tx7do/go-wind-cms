@@ -18,23 +18,19 @@ const localePath = useLocalePath()
       <div :class="$style.heroCodeSnippets">
         <div :class="[$style.codeSnippet, $style.snippet1]">
           <div :class="$style.codeLine">
-            <span :class="$style.codeKeyword">func</span>
-            <span :class="$style.codeFunction">GetPost</span>() {'{'}
+            <span :class="$style.codeKeyword">func</span>&nbsp;<span :class="$style.codeFunction">GetPost</span>() &#123;
           </div>
           <div :class="$style.codeLine">
             <span :class="$style.codeKeyword">return</span> post
           </div>
-          <div :class="$style.codeLine">{'}'}</div>
+          <div :class="$style.codeLine">&#125;</div>
         </div>
         <div :class="[$style.codeSnippet, $style.snippet2]">
           <div :class="$style.codeLine">
             <span :class="$style.codeTag">&lt;template&gt;</span>
           </div>
           <div :class="$style.codeLine">
-            <span :class="$style.codeTag">&lt;div</span>
-            <span :class="$style.codeAttr">class</span>=
-            <span :class="$style.codeString">"content-hub"</span>
-            <span :class="$style.codeTag">&gt;</span>
+            <span :class="$style.codeTag">&lt;div</span>&nbsp;<span :class="$style.codeAttr">class</span>=<span :class="$style.codeString">"content-hub"</span><span :class="$style.codeTag">&gt;</span>
           </div>
           <div :class="$style.codeLine">
             <span :class="$style.codeTag">&lt;/div&gt;</span>
@@ -86,13 +82,13 @@ const localePath = useLocalePath()
 }
 
 :global(.dark) .hero {
-    background: linear-gradient(45deg, #000000 0%, #0f172a 50%, rgba(6, 78, 59, 0.35) 100%);
+    background: linear-gradient(45deg, #020617 0%, #0f172a 50%, rgba(0, 56, 130, 0.42) 100%);
 }
 
 /* auto + 系统暗色时，CSS @media 后备，等价于 .dark 的样式 */
 @media (prefers-color-scheme: dark) {
     :global(:root:not(.light)) .hero {
-        background: linear-gradient(45deg, #000000 0%, #0f172a 50%, rgba(6, 78, 59, 0.35) 100%);
+        background: linear-gradient(45deg, #020617 0%, #0f172a 50%, rgba(0, 56, 130, 0.42) 100%);
     }
 }
 
@@ -201,7 +197,7 @@ const localePath = useLocalePath()
 
 @keyframes floatRotate3D {
     0%, 100% { transform: translateY(0) rotateY(0deg); }
-    50% { transform: translateY(-15px) rotateY(180deg); }
+    50% { transform: translateY(-15px) rotateY(12deg); }
 }
 
 @keyframes glowPulseSnippet {
@@ -242,10 +238,10 @@ const localePath = useLocalePath()
     font-size: 1.75rem; margin-bottom: 1rem;
     max-width: 700px; margin-left: auto; margin-right: auto;
     opacity: 0.95; font-weight: 300; letter-spacing: 0.5px;
-    background: linear-gradient(90deg, hsl(var(--primary)) 0%, #38bdf8 100%);
+    background: linear-gradient(90deg, #93c5fd 0%, #bae6fd 50%, #38bdf8 100%);
     background-clip: text; -webkit-background-clip: text;
     color: transparent; -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 16px hsl(var(--primary) / 0.25));
+    filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.35));
     animation: fadeInUp 0.8s ease-out 0.2s both;
     line-height: 1.4;
 }
@@ -253,8 +249,8 @@ const localePath = useLocalePath()
 .heroDescription {
     font-size: 1.15rem; margin-bottom: 2.5rem;
     max-width: 750px; margin-left: auto; margin-right: auto;
-    opacity: 0.75; font-weight: 300; letter-spacing: 0.3px;
-    color: hsl(0 0% 75%);
+    opacity: 0.92; font-weight: 400; letter-spacing: 0.3px;
+    color: hsl(210 25% 88%);
     animation: fadeInUp 0.8s ease-out 0.4s both;
     line-height: 1.6;
 }
@@ -363,6 +359,22 @@ const localePath = useLocalePath()
     @keyframes glowBreatheMobile {
         0%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1); }
         50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.08); }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .heroGlow,
+    .heroGradientBg,
+    .heroGridBg,
+    .shape,
+    .codeSnippet,
+    .heroWaves,
+    .heroContent,
+    .heroTitle,
+    .heroSubtitle,
+    .heroDescription,
+    .heroActions {
+        animation: none !important;
     }
 }
 </style>

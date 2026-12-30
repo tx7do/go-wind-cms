@@ -31,7 +31,7 @@ class _MyCommentsPageState extends State<MyCommentsPage> {
 
   // 评论点赞计数缓存：key 为 comment.id。计数来自 interaction_counter 表
   // （comment.like_count 列已移除），由 InteractionService.GetCounts 批量查询。
-  Map<int, int> _likeCounts = {};
+  Map<Object, int> _likeCounts = {};
 
   final _interactionService = InteractionService();
 
@@ -51,7 +51,7 @@ class _MyCommentsPageState extends State<MyCommentsPage> {
           .where((c) => c.id != null)
           .map((c) => c.id!)
           .toList(growable: false);
-      Map<int, int> ccounts = {};
+      Map<Object, int> ccounts = {};
       if (cids.isNotEmpty) {
         final cresp = await _interactionService.getCounts(
             InteractionServiceV1TargetType.targetTypeComment,

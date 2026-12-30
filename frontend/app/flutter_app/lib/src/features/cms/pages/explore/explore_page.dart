@@ -41,7 +41,7 @@ class _ExplorePageState extends State<ExplorePage> {
 
   // 点赞计数缓存：key 为 post.id。计数来自 interaction_counter 表
   // （post.likes 列已移除），由 InteractionService.GetCounts 批量查询。
-  Map<int, int> _likeCounts = {};
+  Map<Object, int> _likeCounts = {};
 
   final _interactionService = InteractionService();
 
@@ -65,7 +65,7 @@ class _ExplorePageState extends State<ExplorePage> {
         .where((p) => p.id != null)
         .map((p) => p.id!)
         .toList(growable: false);
-    Map<int, int> likeCounts = {};
+    Map<Object, int> likeCounts = {};
     if (ids.isNotEmpty) {
       final countsResp = await _interactionService.getCounts(
           InteractionServiceV1TargetType.targetTypePost,
@@ -255,7 +255,7 @@ class _ExplorePageState extends State<ExplorePage> {
               : ResponsiveUtils.categoryGridColumns(context),
           mainAxisSpacing: isMobile ? 10 : 12,
           crossAxisSpacing: isMobile ? 10 : 12,
-          childAspectRatio: 2.2,
+          childAspectRatio: isMobile ? 1.85 : 2.2,
         ),
         delegate: SliverChildBuilderDelegate((context, index) {
           final category = categories[index];
@@ -562,7 +562,7 @@ class _WebPostGrid extends StatelessWidget {
   final List<Category> categories;
   final List<ContentServiceV1Tag> tags;
   final int crossAxisCount;
-  final Map<int, int> likeCounts;
+  final Map<Object, int> likeCounts;
 
   const _WebPostGrid({
     required this.posts,

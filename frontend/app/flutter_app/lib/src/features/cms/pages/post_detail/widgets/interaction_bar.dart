@@ -106,7 +106,7 @@ class _InteractionBarState extends State<InteractionBar> {
     if (!mounted || resp == null) return;
     // 在 setState 闭包外解包，规避闭包捕获导致空安全提升失效
     final liked = resp.liked;
-    final likeCount = resp.likeCount;
+    final likeCount = resp.likeCount != null ? int.tryParse(resp.likeCount.toString()) : null;
     setState(() {
       _liked = liked ?? _liked;
       _likeCount = likeCount ?? _likeCount;

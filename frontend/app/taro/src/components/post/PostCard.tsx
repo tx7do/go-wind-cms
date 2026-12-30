@@ -73,7 +73,7 @@ export default function PostCard({
                       src={thumbnail}
                       mode='aspectFill'
                       className='w-full h-full'
-                      lazyLoad
+                      lazyLoad={process.env.TARO_ENV !== 'h5'}
                     />
                 ) : (
                     <View

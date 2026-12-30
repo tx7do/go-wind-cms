@@ -38,7 +38,7 @@ class _TagFeedPageState extends State<TagFeedPage> {
 
   // 点赞计数缓存：key 为 post.id。计数来自 interaction_counter 表
   // （post.likes 列已移除），由 InteractionService.GetCounts 批量查询。
-  Map<int, int> _likeCounts = {};
+  Map<Object, int> _likeCounts = {};
 
   final _interactionService = InteractionService();
 
@@ -61,7 +61,7 @@ class _TagFeedPageState extends State<TagFeedPage> {
         .where((p) => p.id != null)
         .map((p) => p.id!)
         .toList(growable: false);
-    Map<int, int> likeCounts = {};
+    Map<Object, int> likeCounts = {};
     if (ids.isNotEmpty) {
       final countsResp = await _interactionService.getCounts(
           InteractionServiceV1TargetType.targetTypePost,

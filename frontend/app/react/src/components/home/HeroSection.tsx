@@ -40,16 +40,13 @@ export default function HeroSection() {
                     </div>
                     <div className={`${styles.codeSnippet} ${styles.snippet2}`}>
                         <div className={styles.codeLine}>
-                            <span className={styles.codeTag}>&lt;template&gt;</span>
-                        </div>
-                        <div className={styles.codeLine}>
-                            <span className={styles.codeTag}>&lt;div</span>{' '}
-                            <span className={styles.codeAttr}>class</span>=
+                            <span className={styles.codeTag}>&lt;section</span>{' '}
+                            <span className={styles.codeAttr}>className</span>=
                             <span className={styles.codeString}>&quot;content-hub&quot;</span>
                             <span className={styles.codeTag}>&gt;</span>
                         </div>
                         <div className={styles.codeLine}>
-                            <span className={styles.codeTag}>&lt;/div&gt;</span>
+                            <span className={styles.codeTag}>&lt;/section&gt;</span>
                         </div>
                     </div>
                     <div className={`${styles.codeSnippet} ${styles.snippet3}`}>

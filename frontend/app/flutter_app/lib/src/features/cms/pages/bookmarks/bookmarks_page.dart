@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart' show GetIt;
 
 import 'package:flutter_app/generated/l10n.dart';
+import 'package:flutter_app/src/core/repositories/user_auth_cache.dart';
 import 'package:flutter_app/generated/api/app/service/v1/index.dart'
     show ContentServiceV1Post, ContentServiceV1ListPostResponse,
         InteractionServiceV1TargetType, InteractionServiceV1CounterMetric;
@@ -29,7 +31,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
 
   // 点赞计数缓存：key 为 post.id。计数来自 interaction_counter 表
   // （post.likes 列已移除），由 InteractionService.GetCounts 批量查询。
-  Map<int, int> _likeCounts = {};
+  Map<Object, int> _likeCounts = {};
 
   // 收藏列表由 InteractionService.ListWatchedPosts 返回当前 viewer 收藏的 post。
   // viewer 身份由后端鉴权上下文确定，需登录态；未登录时后端返回 401，列表为空。
@@ -42,6 +44,17 @@ class _BookmarksPageState extends State<BookmarksPage> {
   }
 
   Future<void> _loadData() async {
+    // 未登录不发需鉴权的收藏列表请求，避免游客产生无效 401
+    if (!GetIt.instance<UserAuthCache>().loginStateNotifier.value) {
+      if (!mounted) return;
+      setState(() {
+        _posts = [];
+        _likeCounts = {};
+        _isLoading = false;
+      });
+      return;
+    }
+
     final result = await _interactionService.listWatchedPosts();
 
     if (!mounted) return;
@@ -51,7 +64,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
         .where((p) => p.id != null)
         .map((p) => p.id!)
         .toList(growable: false);
-    Map<int, int> likeCounts = {};
+    Map<Object, int> likeCounts = {};
     if (ids.isNotEmpty) {
       final countsResp = await _interactionService.getCounts(
           InteractionServiceV1TargetType.targetTypePost,
@@ -269,7 +282,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
 class _WebPostGrid extends StatelessWidget {
   final List<ContentServiceV1Post> posts;
   final int crossAxisCount;
-  final Map<int, int> likeCounts;
+  final Map<Object, int> likeCounts;
 
   const _WebPostGrid({
     required this.posts,

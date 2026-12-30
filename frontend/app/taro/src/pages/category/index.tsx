@@ -6,6 +6,7 @@ import XIcon from '@/plugins/xicon';
 import {useI18nRouter} from '@/i18n/helpers';
 import {usePageTitle} from '@/hooks/usePageTitle';
 import {fetchListCategories, getCategoryName, getCategoryDescription} from '@/api/hooks/category';
+import {iconGlyphs} from '@/plugins/generated/icon-glyphs';
 import {AppEmpty} from '@/components/ui';
 import type {contentservicev1_Category} from '@/api/generated/app/service/v1';
 
@@ -17,6 +18,13 @@ const CATEGORY_TINTS = [
     'rgba(255, 159, 75, 0.16)',
 ];
 const CATEGORY_ICON_COLORS = ['#2e96ff', '#22c3d8', '#8b5cf6', '#ff9f4b'];
+
+function resolveCategoryIcon(icon: string | undefined, idx: number): string {
+    const fallback = CATEGORY_ICONS[idx % CATEGORY_ICONS.length];
+    if (!icon) return fallback;
+    const normalized = icon.includes(':') ? icon : `carbon:${icon}`;
+    return iconGlyphs[normalized] ? normalized : fallback;
+}
 
 /** 分类总览：树形分类卡片网格（含文章计数与子分类数） */
 export default function CategoryListPage() {
@@ -78,7 +86,7 @@ export default function CategoryListPage() {
                                       style={{background: CATEGORY_TINTS[idx % CATEGORY_TINTS.length]}}
                                     >
                                         <XIcon
-                                          name={category.icon || CATEGORY_ICONS[idx % CATEGORY_ICONS.length]}
+                                          name={resolveCategoryIcon(category.icon, idx)}
                                           size={32}
                                           style={{color: CATEGORY_ICON_COLORS[idx % CATEGORY_ICON_COLORS.length]}}
                                         />

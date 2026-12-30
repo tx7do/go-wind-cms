@@ -37,7 +37,7 @@ const HomeCategoryCard: React.FC<HomeCategoryCardProps> = ({category, onClick, m
                 /* 亮色：纯白卡片 + 柔和边框；暗色：深空黑 + slate边框 */
                 'border border-slate-100 bg-white',
                 'dark:border-slate-800/40 dark:bg-slate-900/50',
-                /* 风行速度感：温和浮起 + 品牌绿辉光 */
+                /* 风行速度感：温和浮起 + 品牌蓝辉光 */
                 'transition-all duration-300 ease-out',
                 'hover:-translate-y-1 hover:border-primary/30 hover:bg-slate-50',
                 'dark:hover:bg-slate-900',
@@ -54,11 +54,9 @@ const HomeCategoryCard: React.FC<HomeCategoryCardProps> = ({category, onClick, m
                 <div className="relative z-1 flex h-full w-full flex-col items-center justify-between gap-3">
                     <div className={cn(
                         'flex h-14 w-14 shrink-0 items-center justify-center',
-                        'rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100/50',
-                        'dark:bg-primary/10 dark:text-primary dark:border-primary/20',
+                        'rounded-xl bg-primary/10 text-primary border border-primary/20',
                         'transition-all duration-500 ease-out',
-                        'group-hover:scale-110 group-hover:bg-emerald-500 group-hover:text-white group-hover:border-emerald-500',
-                        'dark:group-hover:bg-primary dark:group-hover:text-white dark:group-hover:border-primary',
+                        'group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary',
                         'group-hover:shadow-[0_8px_24px_-4px_hsl(var(--primary)/0.4)]',
                     )}>
                         <XIcon name={getIconName(category.icon)} size={32}/>
@@ -68,7 +66,7 @@ const HomeCategoryCard: React.FC<HomeCategoryCardProps> = ({category, onClick, m
                             {getCategoryName(category)}
                         </h3>
                         <p className="text-xs text-slate-500 dark:text-muted-foreground">
-                            <span className="me-1 font-medium text-emerald-600 dark:text-primary">{category.postCount || 0}</span>
+                            <span className="me-1 font-medium text-primary">{category.postCount || 0}</span>
                             {t('articles_unit')}
                         </p>
                     </div>
@@ -90,11 +88,9 @@ const HomeCategoryCard: React.FC<HomeCategoryCardProps> = ({category, onClick, m
                     <div className="mb-5 flex gap-5">
                         <div className={cn(
                             'mb-4 flex h-17.5 w-17.5 shrink-0 items-center justify-center',
-                            'rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100/50 text-3xl',
-                            'dark:bg-primary/10 dark:text-primary dark:border-primary/20',
+                            'rounded-xl bg-primary/10 text-primary border border-primary/20 text-3xl',
                             'transition-all duration-500 ease-out',
-                            'group-hover:scale-110 group-hover:bg-emerald-500 group-hover:text-white group-hover:border-emerald-500',
-                            'dark:group-hover:bg-primary dark:group-hover:text-white dark:group-hover:border-primary',
+                            'group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary',
                             'group-hover:shadow-[0_8px_24px_-4px_hsl(var(--primary)/0.4)]',
                         )}>
                             <XIcon name={getIconName(category.icon)} size={48}/>
@@ -104,7 +100,7 @@ const HomeCategoryCard: React.FC<HomeCategoryCardProps> = ({category, onClick, m
                                 {getCategoryName(category)}
                             </h3>
                             <p className="text-xs text-slate-500 dark:text-muted-foreground mt-1">
-                                <span className="me-1 font-medium text-emerald-600 dark:text-primary">{category.postCount || 0}</span>
+                                <span className="me-1 font-medium text-primary">{category.postCount || 0}</span>
                                 {t('articles_unit')}
                             </p>
                         </div>

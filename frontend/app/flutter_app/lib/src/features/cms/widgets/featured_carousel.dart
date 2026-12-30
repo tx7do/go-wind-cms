@@ -197,13 +197,8 @@ class _FeaturedCard extends StatelessWidget {
                   imageUrl: _coverImage!,
                   fit: BoxFit.cover,
                   placeholder: (context, url) => Container(color: p.surfaceLow),
-                  errorWidget: (context, url, error) => Container(
-                    color: p.surfaceLow,
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.broken_image_outlined,
-                      color: p.inkTertiary,
-                    ),
+                  errorWidget: (context, url, error) => DecoratedBox(
+                    decoration: BoxDecoration(gradient: p.heroGradient),
                   ),
                 )
               else ...[

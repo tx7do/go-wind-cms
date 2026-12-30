@@ -88,16 +88,16 @@ const PostCard: React.FC<PostCardProps> = ({
                 {/* 元数据单行贴底：作者+日期居左，点赞居右 */}
                 <div className={cn(
                     'border-t border-border pt-3 text-[13px] font-medium text-muted-foreground',
-                    'flex items-center justify-between gap-3',
+                    'flex items-center justify-between gap-2',
                     'max-md:text-xs',
                 )}>
-                    <div className="flex min-w-0 flex-wrap items-center gap-4">
-                        <div className="flex items-center gap-1.5 whitespace-nowrap">
-                            <XIcon name="carbon:user" size={16}/>
+                    <div className="flex min-w-0 flex-nowrap items-center gap-3 overflow-hidden">
+                        <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
+                            <XIcon name="carbon:user" size={16} className="shrink-0"/>
                             <span className="truncate">{post.authorName || '—'}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 whitespace-nowrap">
-                            <XIcon name="carbon:calendar" size={16}/>
+                        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+                            <XIcon name="carbon:calendar" size={16} className="shrink-0"/>
                             <span>{formatDate(post.createdAt)}</span>
                         </div>
                     </div>

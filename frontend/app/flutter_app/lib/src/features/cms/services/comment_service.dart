@@ -43,7 +43,7 @@ class CommentService extends BaseService {
   Query<Comment> getQuery({required int id}) {
     return Query<Comment>(
       key: 'comment-$id',
-      queryFn: () => _api.get(CommentServiceV1GetCommentRequest(id: id)),
+      queryFn: () => _api.get(CommentServiceV1GetCommentRequest(id: id.toString())),
     );
   }
 
@@ -63,7 +63,7 @@ class CommentService extends BaseService {
     return Mutation<Comment, UpdateCommentParams>(
       mutationFn: (params) => _api.update(
         UpdateCommentRequest(
-          id: params.id,
+          id: params.id.toString(),
           data: params.data,
           updateMask: params.updateMask,
           allowMissing: params.allowMissing,
@@ -77,7 +77,7 @@ class CommentService extends BaseService {
   Mutation<void, int> deleteMutation() {
     return Mutation<void, int>(
       mutationFn: (id) =>
-          _api.delete(CommentServiceV1DeleteCommentRequest(id: id)),
+          _api.delete(CommentServiceV1DeleteCommentRequest(id: id.toString())),
       invalidateQueries: ['comments'],
     );
   }
@@ -99,7 +99,7 @@ class CommentService extends BaseService {
   /// 获取单个评论
   Future<dynamic> get(int id) async {
     try {
-      return await _api.get(CommentServiceV1GetCommentRequest(id: id));
+      return await _api.get(CommentServiceV1GetCommentRequest(id: id.toString()));
     } on DioException catch (e) {
       return handleDioError(e);
     }
@@ -126,7 +126,7 @@ class CommentService extends BaseService {
     try {
       return await _api.update(
         UpdateCommentRequest(
-          id: id,
+          id: id.toString(),
           data: data,
           updateMask: updateMask,
           allowMissing: allowMissing,
@@ -140,7 +140,7 @@ class CommentService extends BaseService {
   /// 删除评论
   Future<dynamic> delete(int id) async {
     try {
-      await _api.delete(CommentServiceV1DeleteCommentRequest(id: id));
+      await _api.delete(CommentServiceV1DeleteCommentRequest(id: id.toString()));
       return null;
     } on DioException catch (e) {
       return handleDioError(e);

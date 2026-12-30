@@ -46,7 +46,7 @@ class PageService extends BaseService {
     return Query<PageModel>(
       key: 'page-$id',
       queryFn: () => _api.get(
-        ContentServiceV1GetPageRequest(id: id, slug: slug, locale: locale),
+        ContentServiceV1GetPageRequest(id: id.toString(), slug: slug, locale: locale),
       ),
     );
   }
@@ -60,7 +60,7 @@ class PageService extends BaseService {
     return Query<PageTranslation>(
       key: 'page-$id-translation',
       queryFn: () => _api.getTranslation(
-        ContentServiceV1GetPageRequest(id: id, slug: slug, locale: locale),
+        ContentServiceV1GetPageRequest(id: id.toString(), slug: slug, locale: locale),
       ),
     );
   }
@@ -81,7 +81,7 @@ class PageService extends BaseService {
     return Mutation<PageModel, UpdatePageParams>(
       mutationFn: (params) => _api.update(
         UpdatePageRequest(
-          id: params.id,
+          id: params.id.toString(),
           data: params.data,
           updateMask: params.updateMask,
           allowMissing: params.allowMissing,
@@ -95,7 +95,7 @@ class PageService extends BaseService {
   Mutation<void, int> deleteMutation() {
     return Mutation<void, int>(
       mutationFn: (id) =>
-          _api.delete(ContentServiceV1DeletePageRequest(id: id)),
+          _api.delete(ContentServiceV1DeletePageRequest(id: id.toString())),
       invalidateQueries: ['pages'],
     );
   }
@@ -118,7 +118,7 @@ class PageService extends BaseService {
   Future<dynamic> get(int id, {String? slug, String? locale}) async {
     try {
       return await _api.get(
-        ContentServiceV1GetPageRequest(id: id, slug: slug, locale: locale),
+        ContentServiceV1GetPageRequest(id: id.toString(), slug: slug, locale: locale),
       );
     } on DioException catch (e) {
       return handleDioError(e);
@@ -144,7 +144,7 @@ class PageService extends BaseService {
     try {
       return await _api.update(
         UpdatePageRequest(
-          id: id,
+          id: id.toString(),
           data: data,
           updateMask: updateMask,
           allowMissing: allowMissing,
@@ -158,7 +158,7 @@ class PageService extends BaseService {
   /// 删除页面
   Future<dynamic> delete(int id) async {
     try {
-      await _api.delete(ContentServiceV1DeletePageRequest(id: id));
+      await _api.delete(ContentServiceV1DeletePageRequest(id: id.toString()));
       return null;
     } on DioException catch (e) {
       return handleDioError(e);
@@ -169,7 +169,7 @@ class PageService extends BaseService {
   Future<dynamic> getTranslation(int id, {String? slug, String? locale}) async {
     try {
       return await _api.getTranslation(
-        ContentServiceV1GetPageRequest(id: id, slug: slug, locale: locale),
+        ContentServiceV1GetPageRequest(id: id.toString(), slug: slug, locale: locale),
       );
     } on DioException catch (e) {
       return handleDioError(e);

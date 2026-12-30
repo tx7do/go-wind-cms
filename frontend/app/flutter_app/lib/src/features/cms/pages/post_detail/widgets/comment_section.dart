@@ -21,7 +21,7 @@ class CommentSection extends StatelessWidget {
 
   /// 评论点赞计数映射：key 为 comment.id。计数来自 interaction_counter 表
   /// （comment.like_count 列已移除），由父页批量查询 GetCounts(COMMENT, LIKE)。
-  final Map<int, int> commentLikeCounts;
+  final Map<Object, int> commentLikeCounts;
 
   const CommentSection({
     super.key,
@@ -89,21 +89,55 @@ class CommentSection extends StatelessWidget {
     return commentTree.expand((c) => _expandTree(c)).toList();
   }
 
+  /// 空态提示
+  Widget _buildEmpty(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 20 : 0,
+        vertical: 28,
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.chat_bubble_outline,
+              size: 32,
+              color: theme.colorScheme.onSurface.withAlpha(80),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              S.of(context).noCommentsYet,
+              style: TextStyle(
+                fontSize: 13,
+                color: theme.colorScheme.onSurface.withAlpha(120),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // =================== Sliver 模式 ===================
 
   Widget _buildSliver(BuildContext context) {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(child: _buildHeader(context)),
-        SliverPadding(
-          padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 0),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate((context, index) {
-              final widgets = _expandTree(commentTree[index]).toList();
-              return Column(children: widgets);
-            }, childCount: commentTree.length),
+        if (commentTree.isEmpty)
+          SliverToBoxAdapter(child: _buildEmpty(context))
+        else
+          SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 0),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final widgets = _expandTree(commentTree[index]).toList();
+                return Column(children: widgets);
+              }, childCount: commentTree.length),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -114,7 +148,10 @@ class CommentSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      children: [_buildHeader(context), ..._allCommentWidgets],
+      children: [
+        _buildHeader(context),
+        if (commentTree.isEmpty) _buildEmpty(context) else ..._allCommentWidgets,
+      ],
     );
   }
 

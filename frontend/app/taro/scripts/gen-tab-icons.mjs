@@ -45,11 +45,12 @@ const subtract = (a, b) => (x, y) => Math.max(a(x, y), -b(x, y));
 // ---------- 四个图标（CMS：首页 / 文章 / 收藏 / 我的） ----------
 const C = SIZE / 2;
 
-// 旋转辅助：把判定点绕原点反转 deg，即等价于图形被旋转 deg
-const rotate = (f, deg) => (x, y) => {
+// 旋转辅助：把判定点绕指定中心 (cx, cy) 反转 deg，即等价于图形绕该中心旋转 deg
+const rotateAt = (f, cx, cy, deg) => (x, y) => {
   const a = (deg * Math.PI) / 180;
   const c = Math.cos(a), s = Math.sin(a);
-  return f(x * c + y * s, -x * s + y * c);
+  const dx = x - cx, dy = y - cy;
+  return f(cx + dx * c + dy * s, cy - dx * s + dy * c);
 };
 
 const icons = {
@@ -70,12 +71,17 @@ const icons = {
       segment(32, 53, 45, 53, 2.5),
     ),
   ),
-  // 收藏：心形（双圆 + 45° 菱形）
-  favorites: union(
-    circle(C - 10, 33, 11),
-    circle(C + 10, 33, 11),
-    rotate(roundRect(C, 44, 13.5, 13.5, 3), 45),
-  ),
+  // 收藏：心形（经典 C1 平滑相切 SDF：双圆 + 45° 旋转正方形，d = r / √2）
+  favorites: (() => {
+    const r = 13.5;
+    const d = r / Math.SQRT2;
+    const cy = 34;
+    return union(
+      circle(C - d, cy, r),
+      circle(C + d, cy, r),
+      rotateAt(roundRect(C, cy + d, r, r, 0), C, cy + d, 45),
+    );
+  })(),
   // 我的：头 + 肩
   user: union(
     circle(C, 27, 11.5),

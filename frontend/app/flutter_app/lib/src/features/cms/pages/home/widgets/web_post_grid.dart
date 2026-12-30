@@ -19,7 +19,7 @@ class WebPostGrid extends StatelessWidget {
   final List<Post> posts;
   final List<Category> categories;
   final List<Tag> tags;
-  final Map<int, int> likeCounts;
+  final Map<Object, int> likeCounts;
 
   const WebPostGrid({
     super.key,

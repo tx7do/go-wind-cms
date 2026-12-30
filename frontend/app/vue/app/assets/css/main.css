@@ -295,6 +295,39 @@ html {
     animation: theme-icon-spin 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* ========== 减弱动画偏好（design-language §6） ========== */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .scroll-reveal-item {
+        opacity: 1;
+        transform: none;
+        transition: none !important;
+    }
+
+    .scroll-reveal .section-header,
+    .theme-icon-animate {
+        opacity: 1;
+        transform: none;
+        animation: none !important;
+    }
+}
+
+/* ========== 深色模式 Shiki 代码块兜底 ========== */
+html.dark pre.shiki.code-block,
+.dark pre.shiki.code-block {
+    background-color: #0d1117 !important;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark pre.shiki.code-block span,
+.dark pre.shiki.code-block span {
+    color: var(--shiki-dark, inherit) !important;
+    background-color: transparent !important;
+}
+
 /* ========== Tailwind v4 基础层补充 ========== */
 @layer base {
     * {

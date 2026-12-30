@@ -5,7 +5,6 @@ import 'package:flutter_app/generated/api/app/service/v1/index.dart'
     show ApiClient, UserProfileServiceClient;
 import 'package:flutter_app/generated/api/app/service/v1/index.dart'
     show IdentityServiceV1User, IdentityServiceV1UpdateUserRequest,
-        IdentityServiceV1UploadAvatarRequest, IdentityServiceV1UploadAvatarResponse,
         IdentityServiceV1BindContactRequest, IdentityServiceV1VerifyContactRequest,
         IdentityServiceV1ChangePasswordRequest;
 import 'package:flutter_app/src/core/services/base_service.dart';
@@ -13,8 +12,6 @@ import 'package:flutter_app/src/core/transport/http/index.dart';
 
 typedef User = IdentityServiceV1User;
 typedef UpdateUserRequest = IdentityServiceV1UpdateUserRequest;
-typedef UploadAvatarRequest = IdentityServiceV1UploadAvatarRequest;
-typedef UploadAvatarResponse = IdentityServiceV1UploadAvatarResponse;
 typedef BindContactRequest = IdentityServiceV1BindContactRequest;
 typedef VerifyContactRequest = IdentityServiceV1VerifyContactRequest;
 typedef ChangePasswordRequest = IdentityServiceV1ChangePasswordRequest;
@@ -46,34 +43,13 @@ class UserProfileService extends BaseService {
     return Mutation<void, UpdateUserParams>(
       mutationFn: (params) => _api.updateUser(
         UpdateUserRequest(
-          id: params.id,
+          id: params.id?.toString(),
           data: params.data,
           password: params.password,
           updateMask: params.updateMask,
           allowMissing: params.allowMissing,
         ),
       ),
-      invalidateQueries: ['user-profile'],
-    );
-  }
-
-  /// 上传头像 Mutation
-  Mutation<UploadAvatarResponse, UploadAvatarParams> uploadAvatarMutation() {
-    return Mutation<UploadAvatarResponse, UploadAvatarParams>(
-      mutationFn: (params) => _api.uploadAvatar(
-        UploadAvatarRequest(
-          imageBase64: params.imageBase64,
-          imageUrl: params.imageUrl,
-        ),
-      ),
-      invalidateQueries: ['user-profile'],
-    );
-  }
-
-  /// 删除头像 Mutation
-  Mutation<void, void> deleteAvatarMutation() {
-    return Mutation<void, void>(
-      mutationFn: (_) => _api.deleteAvatar({}),
       invalidateQueries: ['user-profile'],
     );
   }
@@ -124,34 +100,13 @@ class UserProfileService extends BaseService {
     try {
       return await _api.updateUser(
         UpdateUserRequest(
-          id: id,
+          id: id?.toString(),
           data: data,
           password: password,
           updateMask: updateMask,
           allowMissing: allowMissing,
         ),
       );
-    } on DioException catch (e) {
-      return handleDioError(e);
-    }
-  }
-
-  /// 上传头像（Base64 或 URL）
-  Future<dynamic> uploadAvatar({String? imageBase64, String? imageUrl}) async {
-    try {
-      return await _api.uploadAvatar(
-        UploadAvatarRequest(imageBase64: imageBase64, imageUrl: imageUrl),
-      );
-    } on DioException catch (e) {
-      return handleDioError(e);
-    }
-  }
-
-  /// 删除头像
-  Future<dynamic> deleteAvatar() async {
-    try {
-      await _api.deleteAvatar({});
-      return null;
     } on DioException catch (e) {
       return handleDioError(e);
     }
@@ -208,12 +163,4 @@ class UpdateUserParams {
     this.updateMask,
     this.allowMissing,
   });
-}
-
-/// 上传头像参数
-class UploadAvatarParams {
-  final String? imageBase64;
-  final String? imageUrl;
-
-  const UploadAvatarParams({this.imageBase64, this.imageUrl});
 }

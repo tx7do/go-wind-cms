@@ -12,17 +12,17 @@ List<CommentType> buildCommentTree(List<CommentType> flatList) {
   if (flatList.isNotEmpty &&
       flatList.any((c) => c.children != null && c.children!.isNotEmpty)) {
     return flatList
-        .where((c) => c.parentId == null || c.parentId == 0)
+        .where((c) => c.parentId == null || c.parentId == '0' || c.parentId!.isEmpty)
         .toList();
   }
 
   // 扁平列表 → 按 parentId 归组
-  final Map<int, List<CommentType>> childrenMap = {};
+  final Map<String, List<CommentType>> childrenMap = {};
   final List<CommentType> roots = [];
 
   for (final comment in flatList) {
     final pid = comment.parentId;
-    if (pid == null || pid == 0) {
+    if (pid == null || pid == '0' || pid.isEmpty) {
       roots.add(comment);
     } else {
       childrenMap.putIfAbsent(pid, () => []).add(comment);
@@ -32,7 +32,7 @@ List<CommentType> buildCommentTree(List<CommentType> flatList) {
   // 递归构建（使用可变副本携带 children）
   List<CommentType> attachChildren(List<CommentType> parents) {
     return parents.map((parent) {
-      final kids = childrenMap[parent.id ?? -1] ?? [];
+      final kids = childrenMap[parent.id ?? ''] ?? [];
       if (kids.isEmpty) return parent;
       // CommentType 是 const 构造函数，无法修改 children，
       // 直接返回原对象，渲染时通过 childrenMap 查找子节点

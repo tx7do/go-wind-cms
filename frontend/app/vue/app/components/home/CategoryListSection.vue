@@ -78,7 +78,7 @@ const getCategoryName = (category: any): string => {
           <div class="pointer-events-none absolute inset-0 bg-linear-to-tr from-primary/5 via-transparent to-primary/10 opacity-0 transition-opacity duration-500 group-hover:opacity-100 rounded-2xl" />
           <div class="relative z-1 flex h-full flex-col justify-between">
             <div class="mb-5 flex gap-5">
-              <div class="mb-4 flex h-17.5 w-17.5 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 text-3xl transition-all duration-500 ease-out group-hover:scale-110 group-hover:bg-emerald-500 group-hover:text-white group-hover:border-emerald-500 group-hover:shadow-[0_8px_24px_-4px_hsl(var(--primary)/0.4)]">
+              <div class="mb-4 flex h-17.5 w-17.5 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 text-3xl transition-all duration-500 ease-out group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary group-hover:shadow-[0_8px_24px_-4px_hsl(var(--primary)/0.4)]">
                 <XIcon :icon="getIconName(category.icon)" :size="48" />
               </div>
               <div class="flex-1 w-full min-w-0">
@@ -108,7 +108,7 @@ const getCategoryName = (category: any): string => {
           @click="navigateTo(localePath(`/category/${category.id}`))"
         >
           <div class="relative z-1 flex h-full w-full flex-col items-center justify-between gap-3">
-            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 transition-all duration-500 ease-out group-hover:scale-110 group-hover:bg-emerald-500 group-hover:text-white">
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 transition-all duration-500 ease-out group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary">
               <XIcon :icon="getIconName(category.icon)" :size="32" />
             </div>
             <div class="flex w-full min-w-0 flex-1 flex-col items-center gap-1">
