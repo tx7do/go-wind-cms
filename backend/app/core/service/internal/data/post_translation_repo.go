@@ -506,3 +506,29 @@ func (r *PostTranslationRepo) DeleteTranslation(ctx context.Context, req *conten
 
 	return nil
 }
+
+// ListPostIDsByTitleContains 按标题关键词（忽略大小写 contains）反查命中的 post_id 列表（去重）。
+func (r *PostTranslationRepo) ListPostIDsByTitleContains(ctx context.Context, keyword string) ([]int64, error) {
+	rows, err := r.entClient.Client().PostTranslation.Query().
+		Where(posttranslation.TitleContainsFold(keyword)).
+		Select(posttranslation.FieldPostID).
+		All(ctx)
+	if err != nil {
+		r.log.Errorf("query post ids by title contains failed: %s", err.Error())
+		return nil, contentV1.ErrorInternalServerError("query post ids by title contains failed")
+	}
+
+	seen := make(map[int64]struct{}, len(rows))
+	ids := make([]int64, 0, len(rows))
+	for _, row := range rows {
+		if row.PostID == nil || *row.PostID == 0 {
+			continue
+		}
+		if _, ok := seen[*row.PostID]; ok {
+			continue
+		}
+		seen[*row.PostID] = struct{}{}
+		ids = append(ids, *row.PostID)
+	}
+	return ids, nil
+}
