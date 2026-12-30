@@ -107,6 +107,11 @@ const (
 	EventTypeMonitorAlert      EventType = "MONITOR_ALERT"
 	EventTypePasswordResetCode EventType = "PASSWORD_RESET_CODE"
 	EventTypeChannelTestSms    EventType = "CHANNEL_TEST_SMS"
+	EventTypeQuotaExceeded     EventType = "QUOTA_EXCEEDED"
+	EventTypePostPublished     EventType = "POST_PUBLISHED"
+	EventTypePostUpdated       EventType = "POST_UPDATED"
+	EventTypePagePublished     EventType = "PAGE_PUBLISHED"
+	EventTypePageUpdated       EventType = "PAGE_UPDATED"
 )
 
 func (et EventType) String() string {
@@ -116,7 +121,7 @@ func (et EventType) String() string {
 // EventTypeValidator is a validator for the "event_type" field enum values. It is called by the builders before save.
 func EventTypeValidator(et EventType) error {
 	switch et {
-	case EventTypeInternalMessage, EventTypeChannelTestEmail, EventTypeSystemNotify, EventTypeChannelTestExt, EventTypeMonitorAlert, EventTypePasswordResetCode, EventTypeChannelTestSms:
+	case EventTypeInternalMessage, EventTypeChannelTestEmail, EventTypeSystemNotify, EventTypeChannelTestExt, EventTypeMonitorAlert, EventTypePasswordResetCode, EventTypeChannelTestSms, EventTypeQuotaExceeded, EventTypePostPublished, EventTypePostUpdated, EventTypePagePublished, EventTypePageUpdated:
 		return nil
 	default:
 		return fmt.Errorf("notificationdelivery: invalid enum value for event_type field: %q", et)

@@ -615,9 +615,13 @@ type NotificationChannel struct {
 	SmsAppId           *string                          `protobuf:"bytes,37,opt,name=sms_app_id,json=smsAppId,proto3,oneof" json:"sms_app_id,omitempty"`                                                                // 腾讯云 SmsAppId
 	SmsRegion          *string                          `protobuf:"bytes,38,opt,name=sms_region,json=smsRegion,proto3,oneof" json:"sms_region,omitempty"`                                                               // 腾讯云地域
 	// 扩展渠道配置整包（JSON；读回显是脱敏后的 JSON 串，sensitive 字段恒为空串——留空 = 不修改）
-	Settings      *string                `protobuf:"bytes,25,opt,name=settings,proto3,oneof" json:"settings,omitempty"` // 扩展渠道配置
-	Enabled       *bool                  `protobuf:"varint,30,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`  // 是否启用
-	Remark        *string                `protobuf:"bytes,31,opt,name=remark,proto3,oneof" json:"remark,omitempty"`     // 备注
+	Settings *string `protobuf:"bytes,25,opt,name=settings,proto3,oneof" json:"settings,omitempty"` // 扩展渠道配置
+	Enabled  *bool   `protobuf:"varint,30,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`  // 是否启用
+	Remark   *string `protobuf:"bytes,31,opt,name=remark,proto3,oneof" json:"remark,omitempty"`     // 备注
+	// 归属租户（0=平台全局）。只读展示：租户自有渠道由服务端在 Create 时强制落操作者租户，
+	// 客户端传值不生效；租户管理员仅可创建 WEBHOOK/EXT_* 类型，EMAIL/SMS 平台专属。
+	// 渠道名唯一性按 (tenant_id, name) 收敛，平台与各租户可同名。
+	TenantId      *int64                 `protobuf:"varint,40,opt,name=tenant_id,json=tenantId,proto3,oneof" json:"tenant_id,omitempty"` // 归属租户ID
 	CreatedBy     *int64                 `protobuf:"varint,100,opt,name=created_by,json=createdBy,proto3,oneof" json:"created_by,omitempty"`
 	UpdatedBy     *int64                 `protobuf:"varint,101,opt,name=updated_by,json=updatedBy,proto3,oneof" json:"updated_by,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,200,opt,name=created_at,json=createdAt,proto3,oneof" json:"created_at,omitempty"`
@@ -822,6 +826,13 @@ func (x *NotificationChannel) GetRemark() string {
 		return *x.Remark
 	}
 	return ""
+}
+
+func (x *NotificationChannel) GetTenantId() int64 {
+	if x != nil && x.TenantId != nil {
+		return *x.TenantId
+	}
+	return 0
 }
 
 func (x *NotificationChannel) GetCreatedBy() int64 {
@@ -1301,7 +1312,7 @@ const file_notify_service_v1_notification_channel_proto_rawDesc = "" +
 	"\fneeds_target\x18\x05 \x01(\bR\vneedsTarget\x127\n" +
 	"\x06fields\x18\x06 \x03(\v2\x1f.notify.service.v1.ChannelFieldR\x06fields\"T\n" +
 	"\x1aListChannelSchemasResponse\x126\n" +
-	"\x05items\x18\x01 \x03(\v2 .notify.service.v1.ChannelSchemaR\x05items\"\xbb\x19\n" +
+	"\x05items\x18\x01 \x03(\v2 .notify.service.v1.ChannelSchemaR\x05items\"\xb3\x1a\n" +
 	"\x13NotificationChannel\x12#\n" +
 	"\x02id\x18\x01 \x01(\x03B\x0e\xbaG\v\x92\x02\b渠道IDH\x00R\x02id\x88\x01\x01\x12+\n" +
 	"\x04name\x18\x02 \x01(\tB\x12\xbaG\x0f\x92\x02\f渠道名称H\x01R\x04name\x88\x01\x01\x12X\n" +
@@ -1331,15 +1342,16 @@ const file_notify_service_v1_notification_channel_proto_rawDesc = "" +
 	"sms_region\x18& \x01(\tB-\xbaG*\x92\x02'腾讯云地域（阿里云不使用）H\x14R\tsmsRegion\x88\x01\x01\x12X\n" +
 	"\bsettings\x18\x19 \x01(\tB7\xbaG4\x92\x021扩展渠道配置（JSON，敏感字段脱敏）H\x15R\bsettings\x88\x01\x01\x121\n" +
 	"\aenabled\x18\x1e \x01(\bB\x12\xbaG\x0f\x92\x02\f是否启用H\x16R\aenabled\x88\x01\x01\x12)\n" +
-	"\x06remark\x18\x1f \x01(\tB\f\xbaG\t\x92\x02\x06备注H\x17R\x06remark\x88\x01\x01\x12\"\n" +
+	"\x06remark\x18\x1f \x01(\tB\f\xbaG\t\x92\x02\x06备注H\x17R\x06remark\x88\x01\x01\x12h\n" +
+	"\ttenant_id\x18( \x01(\x03BF\xbaGC\x92\x02@归属租户ID（0=平台全局，租户行服务端强制落）H\x18R\btenantId\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"created_by\x18d \x01(\x03H\x18R\tcreatedBy\x88\x01\x01\x12\"\n" +
+	"created_by\x18d \x01(\x03H\x19R\tcreatedBy\x88\x01\x01\x12\"\n" +
 	"\n" +
-	"updated_by\x18e \x01(\x03H\x19R\tupdatedBy\x88\x01\x01\x12?\n" +
+	"updated_by\x18e \x01(\x03H\x1aR\tupdatedBy\x88\x01\x01\x12?\n" +
 	"\n" +
-	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x1aR\tcreatedAt\x88\x01\x01\x12?\n" +
+	"created_at\x18\xc8\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x1bR\tcreatedAt\x88\x01\x01\x12?\n" +
 	"\n" +
-	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x1bR\tupdatedAt\x88\x01\x01\"&\n" +
+	"updated_at\x18\xc9\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x1cR\tupdatedAt\x88\x01\x01\"&\n" +
 	"\vSmsProvider\x12\n" +
 	"\n" +
 	"\x06ALIYUN\x10\x00\x12\v\n" +
@@ -1429,7 +1441,9 @@ const file_notify_service_v1_notification_channel_proto_rawDesc = "" +
 	"\t_settingsB\n" +
 	"\n" +
 	"\b_enabledB\t\n" +
-	"\a_remarkB\r\n" +
+	"\a_remarkB\f\n" +
+	"\n" +
+	"_tenant_idB\r\n" +
 	"\v_created_byB\r\n" +
 	"\v_updated_byB\r\n" +
 	"\v_created_atB\r\n" +

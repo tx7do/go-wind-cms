@@ -9148,8 +9148,16 @@ export type notifyservicev1_EventType =
   // 监控告警通知：告警/恢复成对发送（监控告警规则的渠道与目标显式写在规则上，
   // 不经路由表；related_id 指向 monitor_alert_rules.id）。
   | 'MONITOR_ALERT'
+  | 'PAGE_PUBLISHED'
+  | 'PAGE_UPDATED'
   // 密码重置验证码邮件（忘记密码流程；显式 EMAIL 渠道点对点，不经路由表）。
   | 'PASSWORD_RESET_CODE'
+  // 内容事件订阅（租户/平台订阅规则经 notification.fanout 异步扇出；
+  // related_id 指向 posts.id / pages.id）。
+  | 'POST_PUBLISHED'
+  | 'POST_UPDATED'
+  // 租户配额水位告警（每日水位扫描逐租户定向扇出；related_id 指向租户ID）。
+  | 'QUOTA_EXCEEDED'
   // 系统通知邮件：站内信系统通知（NotifyUser）的附加邮件触达，收件目标为
   // 收件用户邮箱。种子规则 SYSTEM_NOTIFY→EMAIL 提供路由（管理员停用该行即
   // 整体关闭此类出站邮件）；related_id 指向 internal_messages.id。
@@ -9166,7 +9174,7 @@ export type notifyservicev1_GetNotificationDeliveryRequest = {
   id: string | undefined;
 };
 
-// 通知渠道管理服务（平台级配置）
+// 通知渠道管理服务（平台全局 + 租户自有渠道；租户管理员仅 WEBHOOK/EXT 类型可自建自管）
 export interface NotificationChannelService {
   // 查询通知渠道列表
   List(
@@ -9188,7 +9196,7 @@ export interface NotificationChannelService {
   Delete(
     request: notifyservicev1_DeleteNotificationChannelRequest,
   ): Promise<wellKnownEmpty>;
-  // 发送测试邮件（验证渠道配置）
+  // 发送测试邮件（验证渠道配置；CMS 形态一个入口按类型分派 EMAIL/SMS/EXT）
   SendTestEmail(
     request: notifyservicev1_SendTestEmailRequest,
   ): Promise<notifyservicev1_SendTestEmailResponse>;
@@ -9370,6 +9378,10 @@ export type notifyservicev1_NotificationChannel = {
   smtpPort?: number;
   smtpTls?: notifyservicev1_NotificationChannel_TlsMode;
   smtpUsername?: string;
+  // 归属租户（0=平台全局）。只读展示：租户自有渠道由服务端在 Create 时强制落操作者租户，
+  // 客户端传值不生效；租户管理员仅可创建 WEBHOOK/EXT_* 类型，EMAIL/SMS 平台专属。
+  // 渠道名唯一性按 (tenant_id, name) 收敛，平台与各租户可同名。
+  tenantId?: string;
   type?: notifyservicev1_NotificationChannel_Type;
   updatedAt?: wellKnownTimestamp;
   updatedBy?: string;
@@ -9772,20 +9784,43 @@ export type notifyservicev1_ListNotificationRuleResponse = {
   total: string | undefined;
 };
 
-// 一条业务事件类型 → 一行规则（event_type 唯一）
+// 通知路由规则：事件 → 渠道 + 渠道参数 + 订阅者 的一体化配置点
+// （2026-12 订阅并入路由规则：原订阅实体删除，能力并入本表）。
+// 按 tenant_id 分两种角色：0=平台路由规则；>0=租户订阅规则（租户仅可订阅白名单事件）。
+// 同一事件允许多条规则（一事件多渠道扇出）：路由解析按 tenant_id ASC, id ASC 取首条（平台规则靠前）。
 export type notifyservicev1_NotificationRule = {
   channel?: notifyservicev1_Channel;
+  // 凭据渠道行 ID：SMS/EMAIL/EXT 规则用它钉住凭证行（SMS 可留空=取第一个启用的 SMS 渠道）；
+  // WEBHOOK 规则不需要（参数跟着规则走，无需渠道行）。
+  channelId?: string;
   createdAt?: wellKnownTimestamp;
   createdBy?: string;
+  emails: string[] | undefined;
   eventType?: notifyservicev1_EventType;
+  hasWebhookSecret?: boolean;
   id?: string;
   // 异步 = 入队 asynq、请求立刻拿到 SENDING；同步 = 当场拨号并回写结论。
   // 判据是"调用方需不需要这次投递的结论"，与渠道无关。
   isAsync?: boolean;
   isEnabled?: boolean;
+  phones: string[] | undefined;
   remark?: string;
+  // 服务商侧审核模板编码（SMS 规则必填，规则级覆盖渠道行同名列）。
+  smsTemplateCode?: string;
+  // 归属租户：0=平台路由规则，>0=租户订阅规则。服务端按操作者身份定，客户端传值不生效。
+  tenantId?: string;
   updatedAt?: wellKnownTimestamp;
   updatedBy?: string;
+  // 受众三列：INTERNAL 逐 user_ids 一行台账；EMAIL 逐 emails 一行；SMS 逐 phones 一行。
+  userIds: string[] | undefined;
+  // Webhook 请求体模板：{{title}}/{{content}}/{{event_type}}/{{recipient_user_id}}/{{related_id}}/{{delivered_at}}
+  // 占位符渲染，空 = 签名风格内置默认 JSON。
+  webhookPayloadTemplate?: string;
+  // 只写不读：创建/更新传明文，服务端加密落库；读侧只回 has_webhook_secret，传空串=保留存量。
+  webhookSecret?: string;
+  webhookSignStyle?: string;
+  // WEBHOOK 规则四件套（参数跟着规则走，渠道行同名列已废弃只读回退）。
+  webhookUrl?: string;
 };
 
 // 查询路由规则详情 - 请求
@@ -14354,7 +14389,9 @@ export type statsservicev1_GetDashboardOverviewResponse = {
   newUserCountWeek: string | undefined;
   pendingCommentCount: string | undefined;
   postCount: string | undefined;
+  publishedPostCount: string | undefined;
   scheduledPostCount: string | undefined;
+  totalViews: string | undefined;
   userCount: string | undefined;
 };
 
@@ -14414,10 +14451,13 @@ export type statsservicev1_TrendRequest = {
 export type statsservicev1_GetAiUsageTrendResponse = {
   calls: statsservicev1_DailyCount[] | undefined;
   tokens: statsservicev1_DailyCount[] | undefined;
+  totalCalls: string | undefined;
+  totalTokens: string | undefined;
 };
 
 export type statsservicev1_GetApiCallTrendResponse = {
   calls: statsservicev1_DailyCount[] | undefined;
+  totalCalls: string | undefined;
 };
 
 export type statsservicev1_GetPostStatusDistributionRequest = {

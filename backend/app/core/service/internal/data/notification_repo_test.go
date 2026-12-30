@@ -159,43 +159,61 @@ func TestNotificationRuleCreateAndRoute(t *testing.T) {
 	_, _, _, _, ruleRepo, _, _ := newTestNotificationRepos(t)
 	ctx := context.Background()
 
-	// GetByEventType 空表：配置事实返回 (nil, nil)，不报错
-	rule, err := ruleRepo.GetByEventType(ctx, notifyV1.EventType_INTERNAL_MESSAGE)
+	// ListEnabledByEventType 空表：配置事实返回空集，不报错
+	rules, err := ruleRepo.ListEnabledByEventType(ctx, notifyV1.EventType_INTERNAL_MESSAGE)
 	require.NoError(t, err)
-	assert.Nil(t, rule, "空表返回 nil 而非 NotFound")
+	assert.Empty(t, rules, "空表返回空集而非报错")
 
 	id, err := ruleRepo.Create(ctx, &notifyV1.NotificationRule{
 		EventType: trans.Ptr(notifyV1.EventType_INTERNAL_MESSAGE),
 		Channel:   trans.Ptr(notifyV1.Channel_INTERNAL),
 		IsEnabled: trans.Ptr(true),
-	}, 0)
+	}, 0, 0)
 	require.NoError(t, err)
 	require.NotZero(t, id)
 
-	rule, err = ruleRepo.GetByEventType(ctx, notifyV1.EventType_INTERNAL_MESSAGE)
-	require.NoError(t, err)
-	require.NotNil(t, rule)
-	assert.Equal(t, notifyV1.Channel_INTERNAL, rule.GetChannel())
-	assert.True(t, rule.GetIsEnabled())
+	// 订阅并入路由规则：同一事件允许多条规则（多渠道扇出），不再唯一
+	id2, err := ruleRepo.Create(ctx, &notifyV1.NotificationRule{
+		EventType: trans.Ptr(notifyV1.EventType_INTERNAL_MESSAGE),
+		Channel:   trans.Ptr(notifyV1.Channel_WEBHOOK),
+		IsEnabled: trans.Ptr(true),
+	}, 0, 0)
+	require.NoError(t, err, "同事件多规则放行（多渠道扇出）")
+	require.NotZero(t, id2)
 
-	// 一事件一行：重复 event_type 显式拒绝
-	_, err = ruleRepo.Create(ctx, &notifyV1.NotificationRule{
+	rules, err = ruleRepo.ListEnabledByEventType(ctx, notifyV1.EventType_INTERNAL_MESSAGE)
+	require.NoError(t, err)
+	require.Len(t, rules, 2)
+	assert.Equal(t, notifyV1.Channel_INTERNAL, rules[0].GetChannel(), "平台规则按 tenant_id ASC, id ASC 排序")
+
+	// 租户订阅规则排在平台规则之后；租户视角查询只见本租户
+	tenantRuleID, err := ruleRepo.Create(ctx, &notifyV1.NotificationRule{
 		EventType: trans.Ptr(notifyV1.EventType_INTERNAL_MESSAGE),
 		Channel:   trans.Ptr(notifyV1.Channel_EMAIL),
-	}, 0)
-	require.Error(t, err, "event_type 唯一")
+		IsEnabled: trans.Ptr(true),
+	}, 0, 77)
+	require.NoError(t, err)
+	require.NotZero(t, tenantRuleID)
 
-	// Update 不改 event_type（唯一锚不随编辑漂移）
+	rules, err = ruleRepo.ListEnabledByEventType(ctx, notifyV1.EventType_INTERNAL_MESSAGE)
+	require.NoError(t, err)
+	require.Len(t, rules, 3)
+	assert.Equal(t, int64(77), rules[2].GetTenantId(), "租户规则排平台规则之后")
+
+	tenantRules, err := ruleRepo.ListEnabledByEventTypeForTenant(ctx, 77, notifyV1.EventType_INTERNAL_MESSAGE)
+	require.NoError(t, err)
+	require.Len(t, tenantRules, 1)
+	assert.Equal(t, notifyV1.Channel_EMAIL, tenantRules[0].GetChannel())
+
+	// 停用的规则不进启用集
 	_, err = ruleRepo.Update(ctx, &notifyV1.UpdateNotificationRuleRequest{
 		Id:   id,
 		Data: &notifyV1.NotificationRule{Channel: trans.Ptr(notifyV1.Channel_EMAIL), IsEnabled: trans.Ptr(false)},
 	}, 0)
 	require.NoError(t, err)
-	rule, err = ruleRepo.GetByEventType(ctx, notifyV1.EventType_INTERNAL_MESSAGE)
+	rules, err = ruleRepo.ListEnabledByEventType(ctx, notifyV1.EventType_INTERNAL_MESSAGE)
 	require.NoError(t, err)
-	require.NotNil(t, rule)
-	assert.Equal(t, notifyV1.Channel_EMAIL, rule.GetChannel())
-	assert.False(t, rule.GetIsEnabled())
+	assert.Len(t, rules, 2, "停用规则退出路由集")
 }
 
 func TestNotificationTemplateCode(t *testing.T) {
@@ -271,21 +289,37 @@ func TestNotificationChannelListFillsFlagsAndEnabled(t *testing.T) {
 			SmtpTls: trans.Ptr(notifyV1.NotificationChannel_START_TLS),
 		},
 		Password: trans.Ptr("secret-password"),
-	})
+	}, 0)
 	require.NoError(t, err)
 	assert.True(t, created.GetEnabled(), "读视图回填 enabled（status 枚举 → 布尔）")
 	assert.True(t, created.GetHasPassword(), "读视图回填凭据有无标识")
+	assert.Equal(t, int64(0), created.GetTenantId(), "服务端落租户归属（0=平台全局）")
 	// DTO 类型上根本没有 password 字段（只有 Create/Update 请求级明文入参）——
 	// 凭据永不回显是编译期保证，不需要运行期断言。
 
-	resp, err := channelRepo.List(ctx, &paginationV1.PagingRequest{NoPaging: trans.Ptr(true)})
+	// 租户自有渠道：归属落租户；租户视角列表只见本租户，平台视角看全部
+	_, err = channelRepo.Create(ctx, &notifyV1.CreateNotificationChannelRequest{
+		Data: &notifyV1.NotificationChannel{
+			Name: trans.Ptr("租户飞书"),
+			Type: trans.Ptr(notifyV1.NotificationChannel_FEISHU_APP),
+		},
+		Settings: trans.Ptr(`{"webhook":"https://open.feishu.cn/x"}`),
+	}, 77)
+	require.NoError(t, err, "租户 EXT 渠道（settings 校验在 service 层，repo 只落库）")
+
+	resp, err := channelRepo.List(ctx, &paginationV1.PagingRequest{NoPaging: trans.Ptr(true)}, 0)
 	require.NoError(t, err)
-	require.Len(t, resp.GetItems(), 1)
+	require.Len(t, resp.GetItems(), 2, "平台视角：全局渠道 + 租户自有渠道都可见")
 	item := resp.GetItems()[0]
 	assert.Equal(t, notifyV1.NotificationChannel_EMAIL, item.GetType())
 	assert.True(t, item.GetEnabled())
 	assert.True(t, item.GetHasPassword())
 	assert.False(t, item.GetHasWebhookSecret())
+
+	tenantResp, err := channelRepo.List(ctx, &paginationV1.PagingRequest{NoPaging: trans.Ptr(true)}, 77)
+	require.NoError(t, err)
+	require.Len(t, tenantResp.GetItems(), 1, "租户视角只见本租户自有渠道")
+	assert.Equal(t, int64(77), tenantResp.GetItems()[0].GetTenantId())
 
 	// 自选策略：取第一个启用的 EMAIL 渠道并解密密码
 	account, err := channelRepo.GetFirstEnabledEmailChannel(ctx)

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import ListTable from '@/components/common/ListTable';
 import TableActions from '@/components/common/TableActions';
@@ -9,12 +9,14 @@ import {
   ProFormTextArea,
   ProFormSelect,
   ProFormSwitch,
+  ProFormDependency,
 } from '@ant-design/pro-components';
-import { App, Button, Tag } from 'antd';
-import { DeleteOutlined, EditOutlined, PlusOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { App, Button, Tag, Typography } from 'antd';
+import { CopyOutlined, DeleteOutlined, EditOutlined, PlusOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type {
   notifyservicev1_Channel,
+  notifyservicev1_NotificationChannel,
   notifyservicev1_NotificationRule as NotificationRule,
 } from '@/api/generated/admin/service/v1';
 import { PaginationQuery } from '@/core';
@@ -26,6 +28,9 @@ import {
   useTestDispatchNotification,
   useUpdateNotificationRule,
 } from '@/api/hooks/notification-rule';
+import { fetchListNotificationChannels } from '@/api/hooks/notification-channel';
+import { fetchListUsers } from '@/api/hooks/user';
+import { useUserStore } from '@/stores/user';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
@@ -41,14 +46,14 @@ const errMessage = (error: unknown, fallback: string): string => {
 };
 
 /**
- * 通知路由规则管理（事件类型 → 渠道 + 派发方式）
+ * 通知路由规则管理（事件 → 渠道 + 渠道参数 + 订阅者）
  *
- * 这张表是投递时的唯一真相：改完这一行，下一次投递立刻按新路由走（服务端不缓存）。
- * 两个决定来自同一行，所以「渠道」与「异步」必须一起看：异步 = 请求入队即回，
- * 结论由队列回写台账；同步 = 当场拨号，接口的回话就是投递结论。
+ * 订阅并入路由规则后的形态：同一事件允许多条规则（多渠道扇出），
+ * 路由解析取首条（平台规则靠前），扇出逐条消费。
+ * 平台管理员管平台路由规则（tenant_id=0）+ 全部租户规则；
+ * 租户管理员只见本租户订阅规则、只能订阅白名单事件，归属由服务端按身份定。
  *
- * 删掉一行 = 「这个事件不再通知」：服务端不会在下次启动补回来，但那条事件的调用
- * 会拿到「没有启用路由规则」的报错（不静默丢通知）。
+ * 删掉一行 = 「这个事件不再（经该渠道）通知」：服务端不会在下次启动补回来。
  */
 
 const CHANNEL_COLORS: Record<notifyservicev1_Channel, string> = {
@@ -60,22 +65,40 @@ const CHANNEL_COLORS: Record<notifyservicev1_Channel, string> = {
   CHANNEL_UNSPECIFIED: 'default',
 };
 
-const eventTypeOptions = (t: (key: string) => string) =>
-  (['INTERNAL_MESSAGE', 'CHANNEL_TEST_EMAIL'] as const).map((value) => ({
-    value,
-    label: t(`eventTypeMap.${value}`),
-  }));
+// 租户可订阅的事件白名单（镜像服务端 isSubscribableEventForRule）
+const TENANT_SUBSCRIBABLE_EVENTS = [
+  'INTERNAL_MESSAGE',
+  'MONITOR_ALERT',
+  'QUOTA_EXCEEDED',
+  'POST_PUBLISHED',
+  'POST_UPDATED',
+  'PAGE_PUBLISHED',
+  'PAGE_UPDATED',
+] as const;
 
-const channelOptions = (t: (key: string) => string) =>
-  (['EMAIL', 'WEBHOOK', 'INTERNAL', 'EXT'] as const).map((value) => ({
-    value,
-    label: t(`channelMap.${value}`),
-  }));
+// 平台路由规则的事件全集（平台级系统事件 + 订阅事件；渠道测试类事件走渠道页测试按钮，不在此配）
+const PLATFORM_RULE_EVENTS = [
+  ...TENANT_SUBSCRIBABLE_EVENTS,
+  'SYSTEM_NOTIFY',
+  'PASSWORD_RESET_CODE',
+  'CHANNEL_TEST_EMAIL',
+  'CHANNEL_TEST_SMS',
+  'CHANNEL_TEST_EXT',
+] as const;
+
+const WEBHOOK_SIGN_STYLES = ['CUSTOM', 'NONE', 'DINGTALK', 'FEISHU', 'WECOM'] as const;
+
+// 编辑时 update mask：event_type（路由锚不漂移）与 webhookSecret（空=保留存量）刻意排除
+const RULE_UPDATE_MASK =
+  'channel,channelId,isAsync,isEnabled,remark,webhookUrl,webhookSignStyle,webhookPayloadTemplate,smsTemplateCode,userIds,emails,phones';
 
 const NotificationRulePage = () => {
   const { t } = useTranslation('notification-rule');
   const actionRef = useRef<ActionType>(null);
   const { message } = App.useApp();
+
+  // 身份分支：平台管理员见全量事件与租户规则；租户管理员限白名单事件、只见本租户规则
+  const isPlatformAdmin = useUserStore((s) => s.accessCodes.includes('sys:platform_admin'));
 
   const [formOpen, setFormOpen] = useState(false);
   // 关闭守卫：遮罩/ESC/X/取消统一，脏数据先确认（docs/form_drawer_close_guard.md）
@@ -85,6 +108,24 @@ const NotificationRulePage = () => {
   const [testTarget, setTestTarget] = useState<NotificationRule | undefined>();
 
   const refresh = () => actionRef.current?.reload();
+
+  const eventTypeOptions = useMemo(
+    () =>
+      (isPlatformAdmin ? PLATFORM_RULE_EVENTS : TENANT_SUBSCRIBABLE_EVENTS).map((value) => ({
+        value,
+        label: t(`eventTypeMap.${value}`),
+      })),
+    [isPlatformAdmin, t],
+  );
+
+  const channelOptions = useMemo(
+    () =>
+      (['EMAIL', 'WEBHOOK', 'INTERNAL', 'SMS', 'EXT'] as const).map((value) => ({
+        value,
+        label: t(`channelMap.${value}`),
+      })),
+    [t],
+  );
 
   const createMutation = useCreateNotificationRule();
   const updateMutation = useUpdateNotificationRule();
@@ -108,9 +149,18 @@ const NotificationRulePage = () => {
     const data = {
       eventType: values.eventType,
       channel: values.channel,
+      channelId: values.channelId || undefined,
       isAsync: !!values.isAsync,
       isEnabled: !!values.isEnabled,
       remark: values.remark,
+      webhookUrl: values.webhookUrl,
+      webhookSecret: values.webhookSecret || undefined,
+      webhookSignStyle: values.webhookSignStyle,
+      webhookPayloadTemplate: values.webhookPayloadTemplate,
+      smsTemplateCode: values.smsTemplateCode,
+      userIds: values.userIds,
+      emails: values.emails,
+      phones: values.phones,
     };
     try {
       if (formMode === 'create') {
@@ -120,8 +170,8 @@ const NotificationRulePage = () => {
         await updateMutation.mutateAsync({
           id: selected.id,
           data: data as unknown as NotificationRule,
-          // event_type 刻意不进掩码：改事件类型等于换一条路由，删旧建新才说得清
-          updateMask: 'channel,isAsync,isEnabled,remark',
+          // event_type/webhookSecret 刻意不进掩码：路由锚不漂移；密钥空 = 保留存量
+          updateMask: RULE_UPDATE_MASK,
         });
         message.success(t('updateSuccess'));
       }
@@ -157,13 +207,43 @@ const NotificationRulePage = () => {
     }
   };
 
+  // subscribers 列：按渠道渲染受众（INTERNAL 用户 ID 芯片 / EMAIL 地址 / SMS 号码 / WEBHOOK 可复制地址）
+  const renderSubscribers = (record: NotificationRule) => {
+    switch (record.channel) {
+      case 'INTERNAL':
+        return record.userIds?.length ? (
+          <span>
+            {record.userIds.map((uid) => (
+              <Tag key={uid} className="m-0 mr-1 mb-1" color="cyan">{`#${uid}`}</Tag>
+            ))}
+          </span>
+        ) : (
+          '-'
+        );
+      case 'EMAIL':
+        return record.emails?.length ? record.emails.join('、') : '-';
+      case 'SMS':
+        return record.phones?.length ? record.phones.join('、') : '-';
+      case 'WEBHOOK':
+        return record.webhookUrl ? (
+          <Typography.Text copyable={{ icon: <CopyOutlined />, text: record.webhookUrl }} className="text-xs">
+            {record.webhookUrl}
+          </Typography.Text>
+        ) : (
+          '-'
+        );
+      default:
+        return '-';
+    }
+  };
+
   const columns: ProColumns<NotificationRule>[] = [
     {
       title: t('eventType'),
       dataIndex: 'eventType',
       width: 150,
       valueType: 'select',
-      fieldProps: { options: eventTypeOptions(t) },
+      fieldProps: { options: eventTypeOptions },
       render: (_, record) => (record.eventType ? t(`eventTypeMap.${record.eventType}`) : '-'),
     },
     {
@@ -174,7 +254,7 @@ const NotificationRulePage = () => {
       fieldProps: {
         allowClear: true,
         showSearch: true,
-        options: channelOptions(t),
+        options: channelOptions,
       },
       render: (_, record) =>
         record.channel ? (
@@ -184,6 +264,13 @@ const NotificationRulePage = () => {
         ) : (
           '-'
         ),
+    },
+    {
+      title: t('subscribers'),
+      dataIndex: 'subscribers',
+      width: 260,
+      hideInSearch: true,
+      render: (_, record) => renderSubscribers(record),
     },
     {
       title: t('isAsync'),
@@ -228,7 +315,7 @@ const NotificationRulePage = () => {
     {
       title: t('remark'),
       dataIndex: 'remark',
-      width: 260,
+      width: 220,
       ellipsis: true,
       hideInSearch: true,
       render: (_, record) => record.remark || '-',
@@ -283,6 +370,25 @@ const NotificationRulePage = () => {
     },
   ];
 
+  // SMS 规则可选钉渠道行（留空 = 投递时自选第一个启用的 SMS 渠道）
+  const smsChannelRequest = async (): Promise<{ label: string; value: string }[]> => {
+    const resp = await fetchListNotificationChannels(
+      new PaginationQuery({ paging: { page: 1, pageSize: 100 } }),
+    );
+    return (resp.items || [])
+      .filter((ch: notifyservicev1_NotificationChannel) => ch.type === 'SMS')
+      .map((ch) => ({ label: ch.name || `#${ch.id}`, value: String(ch.id) }));
+  };
+
+  // INTERNAL 受众的用户多选数据源
+  const usersRequest = async (): Promise<{ label: string; value: string }[]> => {
+    const resp = await fetchListUsers(new PaginationQuery({ paging: { page: 1, pageSize: 500 } }));
+    return (resp.items || []).map((u) => ({
+      label: u.nickname ? `${u.nickname} (#${u.id})` : `#${u.id}`,
+      value: String(u.id),
+    }));
+  };
+
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
       <div className="page-container-content flex flex-col">
@@ -323,7 +429,7 @@ const NotificationRulePage = () => {
           ]}
           size="middle"
           bordered
-          scroll={{ x: 1100 }}
+          scroll={{ x: 1280 }}
         />
       </div>
 
@@ -335,11 +441,13 @@ const NotificationRulePage = () => {
           if (v) setFormOpen(true);
         }}
         onValuesChange={handleValuesChange}
-        drawerProps={{ destroyOnHidden: true, size: 600, onClose: guardClose }}
+        drawerProps={{ destroyOnHidden: true, size: 680, onClose: guardClose }}
         submitTimeout={3000}
         onFinish={handleSubmit}
         initialValues={
-          formMode === 'create' ? { channel: 'EMAIL', isAsync: true, isEnabled: true } : { ...selected }
+          formMode === 'create'
+            ? { channel: isPlatformAdmin ? 'EMAIL' : 'WEBHOOK', webhookSignStyle: 'CUSTOM', isAsync: true, isEnabled: true }
+            : { ...selected }
         }
         layout="horizontal"
         labelCol={{ flex: '0 0 120px' }}
@@ -348,7 +456,7 @@ const NotificationRulePage = () => {
         <ProFormSelect
           name="eventType"
           label={t('eventType')}
-          options={eventTypeOptions(t)}
+          options={eventTypeOptions}
           disabled={formMode === 'edit'}
           rules={[{ required: true, message: t('requiredEventType') }]}
           fieldProps={{ showSearch: true }}
@@ -356,14 +464,106 @@ const NotificationRulePage = () => {
         <ProFormSelect
           name="channel"
           label={t('channel')}
-          options={channelOptions(t)}
+          options={channelOptions}
           rules={[{ required: true, message: t('requiredChannel') }]}
         />
         <ProFormSwitch
           name="isAsync"
           label={t('isAsync')}
+          tooltip={t('isAsyncHint')}
           fieldProps={{ checkedChildren: t('isAsyncOn'), unCheckedChildren: t('isAsyncOff') }}
         />
+
+        {/* 按渠道切换的受众/参数编辑器 */}
+        <ProFormDependency name={['channel']}>
+          {({ channel }) => {
+            switch (channel) {
+              case 'WEBHOOK':
+                return (
+                  <>
+                    <ProFormText
+                      name="webhookUrl"
+                      label={t('webhookUrl')}
+                      placeholder="https://"
+                      tooltip={t('webhookUrlHint')}
+                      rules={[{ required: true, message: t('requiredWebhookUrl') }]}
+                      fieldProps={{ className: 'font-mono' }}
+                    />
+                    <ProFormText.Password
+                      name="webhookSecret"
+                      label={t('webhookSecret')}
+                      placeholder={
+                        formMode === 'edit' && selected?.hasWebhookSecret ? t('webhookSecretKeep') : undefined
+                      }
+                      tooltip={t('webhookSecretHint')}
+                    />
+                    <ProFormSelect
+                      name="webhookSignStyle"
+                      label={t('webhookSignStyle')}
+                      options={WEBHOOK_SIGN_STYLES.map((v) => ({ value: v, label: t(`signStyleMap.${v}`) }))}
+                    />
+                    <ProFormTextArea
+                      name="webhookPayloadTemplate"
+                      label={t('webhookPayloadTemplate')}
+                      tooltip={t('webhookPayloadTemplateHint')}
+                      placeholder='{"msgtype":"text","text":{"content":"{{title}}"}}'
+                      fieldProps={{ rows: 3, className: 'font-mono' }}
+                    />
+                  </>
+                );
+              case 'SMS':
+                return (
+                  <>
+                    <ProFormSelect
+                      name="channelId"
+                      label={t('smsChannel')}
+                      tooltip={t('smsChannelHint')}
+                      request={smsChannelRequest}
+                      fieldProps={{ allowClear: true }}
+                    />
+                    <ProFormText
+                      name="smsTemplateCode"
+                      label={t('smsTemplateCode')}
+                      tooltip={t('smsTemplateCodeHint')}
+                      rules={[{ required: true, message: t('requiredSmsTemplateCode') }]}
+                      fieldProps={{ className: 'font-mono' }}
+                    />
+                    <ProFormSelect
+                      name="phones"
+                      label={t('subscriberPhones')}
+                      mode="tags"
+                      fieldProps={{ open: false, tokenSeparators: [',', ' '] }}
+                      rules={[{ required: true, message: t('requiredSubscribers') }]}
+                    />
+                  </>
+                );
+              case 'INTERNAL':
+                return (
+                  <ProFormSelect
+                    name="userIds"
+                    label={t('subscriberUsers')}
+                    mode="multiple"
+                    request={usersRequest}
+                    rules={[{ required: true, message: t('requiredSubscribers') }]}
+                    fieldProps={{ showSearch: true, filterOption: true, optionFilterProp: 'label' }}
+                  />
+                );
+              case 'EMAIL':
+                return (
+                  <ProFormSelect
+                    name="emails"
+                    label={t('subscriberEmails')}
+                    mode="tags"
+                    fieldProps={{ open: false, tokenSeparators: [',', ' '] }}
+                    rules={[{ required: true, message: t('requiredSubscribers') }]}
+                  />
+                );
+              default:
+                return null;
+            }
+          }}
+        </ProFormDependency>
+
         <ProFormSwitch name="isEnabled" label={t('isEnabled')} />
         <ProFormTextArea
           name="remark"

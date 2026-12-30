@@ -13,6 +13,7 @@ import (
 	"github.com/go-kratos/kratos/v2/log"
 	"github.com/hibiken/asynq"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	pkgcrypto "github.com/tx7do/go-utils/crypto"
 	"github.com/tx7do/go-utils/id"
 	"github.com/tx7do/go-utils/timeutil"
 	"github.com/tx7do/go-utils/trans"
@@ -44,6 +45,10 @@ type NotificationService struct {
 	// taskEnqueuer 异步派发能力。默认 nil（asynq 未配置）＝全部事件走同步投递；
 	// 配置后由 asynq_server.go 的 RegisterTaskEnqueuer 注入。
 	taskEnqueuer TaskEnqueuer
+
+	// internalMessages 站内信内容域缝（INTERNAL 受众的锚点消息与偏好语言查询）。
+	// 构造期留 nil，装配期 RegisterInternalMessages 注入（与 RegisterNotifier 同款解环）。
+	internalMessages InternalMessageSeam
 }
 
 // TaskEnqueuer 异步任务入队能力（由 TaskService 实现，装配期注入）。
@@ -73,44 +78,49 @@ func (s *NotificationService) RegisterTaskEnqueuer(enqueuer TaskEnqueuer) {
 	s.taskEnqueuer = enqueuer
 }
 
-// dispatchRoute 一次投递的路由结论：走哪个渠道、要不要交给队列。
+// dispatchRoute 一次投递的路由结论：走哪个渠道、要不要交给队列、锚在哪条规则。
 //
-// 两个答案来自同一行 notification_rules（见 resolveRoute），刻意不分开取：
+// 三个答案来自同一行 notification_rules（见 resolveRoute），刻意不分开取：
 // "渠道"与"派发方式"是同一个决定的两面，分两处查会允许它们在两次读之间漂移。
+// ruleID 为 0 = 显式渠道直发（无规则参与）；非零 = 规则驱动（异步重放按它回读规则参数）。
 type dispatchRoute struct {
 	channel notifyV1.Channel
 	isAsync bool
+	ruleID  int64
 }
 
 // resolveRoute 决定本次投递的渠道与派发方式。
 //
 // 数据源是 notification_rules。每次都查库、不在进程内缓存：这张表存在的意义就是
 // "不发版改路由"，缓存会让改完规则后的行为取决于进程何时重启；代价是一次投递
-// 多一条走 event_type 唯一索引的读，量级可忽略。
+// 多一条走 (tenant_id, event_type) 索引的读，量级可忽略。
+// 同一事件允许多条规则（订阅并入路由规则）：按 tenant_id ASC, id ASC 取**首条**
+//（平台规则 tenant_id=0 靠前）——首条回答路由；其余规则由订阅扇出逐条消费，不在这里抢路由。
 //
 // 请求显式带 channel 时覆盖规则行的渠道（配置页测试投递就靠它点名某一条渠道）。
-// 规则缺行/停用时是否放行这个显式渠道，判据是"这次投递的决定是否完整"：
+// 规则缺行时是否放行这个显式渠道，判据是"这次投递的决定是否完整"：
 // 点了名的渠道 + 同步投递是一个完整决定，放它过去；两者都没有则必须报错——
 // 没有路由的事件不是"暂时没配好"，而是"没人决定过它该发去哪"，静默丢掉等于吞掉一条通知。
 func (s *NotificationService) resolveRoute(ctx context.Context, req *notifyV1.SendDirectNotificationRequest) (*dispatchRoute, error) {
-	rule, err := s.ruleRepo.GetByEventType(ctx, req.GetEventType())
+	rules, err := s.ruleRepo.ListEnabledByEventType(ctx, req.GetEventType())
 	if err != nil {
 		return nil, err
 	}
 
-	if rule == nil || !rule.GetIsEnabled() {
+	if len(rules) == 0 {
 		if ch := req.GetChannel(); ch != notifyV1.Channel_CHANNEL_UNSPECIFIED {
 			return &dispatchRoute{channel: ch}, nil
 		}
 		return nil, fmt.Errorf("no enabled channel routing rule for event type %s: configure it on the notification-rules page", req.GetEventType().String())
 	}
 
+	rule := rules[0]
 	ch := req.GetChannel()
 	if ch == notifyV1.Channel_CHANNEL_UNSPECIFIED {
 		ch = rule.GetChannel()
 	}
 
-	return &dispatchRoute{channel: ch, isAsync: rule.GetIsAsync()}, nil
+	return &dispatchRoute{channel: ch, isAsync: rule.GetIsAsync(), ruleID: rule.GetId()}, nil
 }
 
 const (
@@ -160,6 +170,32 @@ func (s *NotificationService) SendDirect(ctx context.Context, req *notifyV1.Send
 		return nil, err
 	}
 	ch := route.channel
+	// 规则锚进请求：webhookParamsOf 用它给 WebhookParams.ID 定锚（台账 channel_id 落它），
+	// 异步载荷的 RuleId 同源。显式渠道直发时保持 0。
+	if route.ruleID != 0 && req.GetRuleId() == 0 {
+		req.RuleId = trans.Ptr(route.ruleID)
+	}
+
+	// WEBHOOK 规则参数直通：直发点了 WEBHOOK 却没带参数时，参数跟着规则走——
+	// 从该事件首条 WEBHOOK 规则回填（含解密密钥）。规则上没配（或没有 WEBHOOK 规则）
+	// 保持请求原样，sender 回落渠道行遗留语义（渠道页测试、老调用方不受影响）。
+	if ch == notifyV1.Channel_WEBHOOK {
+		s.attachWebhookRuleParams(ctx, req)
+	}
+
+	return s.sendViaRoute(ctx, req, route)
+}
+
+// sendViaRoute 路由结论在手后的公共下半场：落台账 → 选 sender → 同步拨号或入队。
+//
+// SendDirect（resolveRoute 之后）与订阅扇出（规则本身就是路由结论，绕过 resolveRoute
+// ——扇出若再走路由解析会拿到"首条规则"，把 B 规则的投递按 A 规则派发）两条路共用。
+func (s *NotificationService) sendViaRoute(
+	ctx context.Context,
+	req *notifyV1.SendDirectNotificationRequest,
+	route *dispatchRoute,
+) (*notifyV1.SendNotificationResponse, error) {
+	ch := route.channel
 
 	now := time.Now()
 	delivery, err := s.deliveryRepo.Create(ctx, &notifyV1.NotificationDelivery{
@@ -195,7 +231,7 @@ func (s *NotificationService) SendDirect(ctx context.Context, req *notifyV1.Send
 	}
 
 	if route.isAsync {
-		if resp, dispatched, dispatchErr := s.dispatchAsync(ctx, deliveryId, req, sender); dispatched {
+		if resp, dispatched, dispatchErr := s.dispatchAsync(ctx, deliveryId, req, route, sender); dispatched {
 			return resp, dispatchErr
 		}
 	}
@@ -295,6 +331,8 @@ func (s *NotificationService) sendOnce(
 		OperatorUserID:  req.GetOperatorUserId(),
 		RelatedID:       req.GetRelatedId(),
 		Params:          req.GetParams(),
+		Webhook:         webhookParamsOf(req),
+		SmsTemplateCode: req.GetSmsTemplateCode(),
 	})
 	if sendErr == nil {
 		sentAt := time.Now()
@@ -333,12 +371,14 @@ func (s *NotificationService) sendOnce(
 // 出口 1 存在的理由是"载荷带正文"的代价：正文一旦进队列，就要等它被消费或过期，
 // 而"SMTP 压根没配"这种错误在同步请求里一次查库就能判定。
 //
-// 载荷只带 target/title/content：渠道、事件、收件人、操作人都是台账已有的事实，
-// 再抄一份进 Redis 只是多一个会漂移的副本。
+// 载荷只带 target/title/content + ruleId：渠道、事件、收件人、操作人都是台账已有的事实，
+// 再抄一份进 Redis 只是多一个会漂移的副本；规则参数（webhook 密钥等）更不能进 Redis——
+// 重放按 ruleId 重读规则行现取（withRuleParams），密文只在进程内存里短暂解密。
 func (s *NotificationService) dispatchAsync(
 	ctx context.Context,
 	deliveryId int64,
 	req *notifyV1.SendDirectNotificationRequest,
+	route *dispatchRoute,
 	sender channel.Sender,
 ) (*notifyV1.SendNotificationResponse, bool, error) {
 	if s.taskEnqueuer == nil {
@@ -370,6 +410,7 @@ func (s *NotificationService) dispatchAsync(
 			Target:     req.GetTarget(),
 			Title:      req.GetTitle(),
 			Content:    req.GetContent(),
+			RuleId:     route.ruleID,
 		},
 		asynq.MaxRetry(notificationDispatchMaxRetry),
 		asynq.Timeout(notificationDispatchTimeout),
@@ -435,7 +476,15 @@ func (s *NotificationService) AsyncNotificationDispatch(ctx context.Context, _ s
 		return err
 	}
 
-	outcome, sendErr := s.sendOnce(ctx, dispatchRequest(row, payload), sender)
+	req := dispatchRequest(row, payload)
+	// 规则驱动的投递在重放时回读规则行，把 webhook 参数/SMS 模板现取回来
+	//（载荷里只有 ruleId，密钥密文从未进队列）。规则行被删 = 放弃规则参数，
+	// 走遗留渠道行语义兜底（attachWebhookRuleParams 同一款回落）。
+	if err = s.withRuleParams(ctx, req, payload.RuleId); err != nil {
+		return err
+	}
+
+	outcome, sendErr := s.sendOnce(ctx, req, sender)
 	if sendErr == nil {
 		// 唯一的"上抛即补救"出口：信已发出而结论没落库，这一行还停在 SENDING，
 		// 交给 asynq 重试比留给清扫写成 FAILED 诚实 —— 代价是重试会再拨一次号（第二封信），
@@ -491,6 +540,120 @@ func dispatchRequest(row *notifyV1.NotificationDelivery, payload *task.Notificat
 		OperatorUserId:  row.CreatedBy,
 		RelatedId:       row.RelatedId,
 		RequestId:       row.RequestId,
+	}
+}
+
+// attachWebhookRuleParams 直发路径的规则参数回填：请求点了 WEBHOOK 渠道却没带参数时，
+// 从该事件首条启用的 WEBHOOK 规则把 webhook 四件套（含解密后的密钥）填进请求。
+//
+// 两处刻意"查不到就原地不动"：没有 WEBHOOK 规则（配置事实）→ 保持原样，sender 走
+// 渠道行遗留语义；查库失败（基础设施抖动）→ 只记日志，回退同上——直发本来就不依赖
+// 规则，不因回填失败把一次能发的投递掐死。密钥解密失败同理回退（宁可发无签名的
+// 请求让对端拒绝，也不因一次解密故障静默吞掉投递意图）。
+// 扇出路径不走这里（参数在规则上现成，见 dispatchRuleWith）。
+func (s *NotificationService) attachWebhookRuleParams(ctx context.Context, req *notifyV1.SendDirectNotificationRequest) {
+	if req.GetWebhookUrl() != "" {
+		return // 请求已自带参数（扇出/显式指定），不覆盖
+	}
+
+	rule, err := s.ruleRepo.GetFirstEnabledWebhookRule(ctx, req.GetEventType())
+	if err != nil {
+		s.log.Warnf("attach webhook rule params for event [%s] failed, fall back to channel-row semantics: %s",
+			req.GetEventType().String(), err.Error())
+		return
+	}
+	if rule == nil || rule.GetWebhookUrl() == "" {
+		return
+	}
+
+	secret, err := decryptRuleSecret(rule)
+	if err != nil {
+		s.log.Warnf("decrypt webhook secret of rule [%d] failed, fall back to channel-row semantics: %s",
+			rule.GetId(), err.Error())
+		return
+	}
+
+	req.WebhookUrl = trans.Ptr(rule.GetWebhookUrl())
+	req.WebhookSecret = secret
+	if style := rule.GetWebhookSignStyle(); style != "" {
+		req.WebhookSignStyle = trans.Ptr(style)
+	}
+	req.WebhookPayloadTemplate = trans.Ptr(rule.GetWebhookPayloadTemplate())
+	if req.GetRuleId() == 0 {
+		req.RuleId = trans.Ptr(rule.GetId())
+	}
+}
+
+// withRuleParams 异步重放的规则参数回填：载荷只带 ruleId，这里重读规则行
+// 把 webhook 四件套/SMS 模板现取回来——密钥密文从不进 Redis。
+// 规则行被删（GetRuleForDispatch 返回 nil）= 放弃规则参数，按遗留渠道行语义兜底。
+func (s *NotificationService) withRuleParams(ctx context.Context, req *notifyV1.SendDirectNotificationRequest, ruleID int64) error {
+	if ruleID == 0 {
+		return nil
+	}
+
+	rule, err := s.ruleRepo.GetRuleForDispatch(ctx, ruleID)
+	if err != nil {
+		return err
+	}
+	if rule == nil {
+		s.log.Warnf("replay dispatch of rule [%d]: rule row missing, fall back to channel-row semantics", ruleID)
+		return nil
+	}
+
+	if rule.GetSmsTemplateCode() != "" {
+		req.SmsTemplateCode = trans.Ptr(rule.GetSmsTemplateCode())
+	}
+	if req.GetWebhookUrl() != "" {
+		return nil // 重放前请求已带参数（扇出路径同步投递落台账后又走异步的罕见形态），不覆盖
+	}
+	if rule.GetWebhookUrl() == "" {
+		return nil
+	}
+
+	secret, err := decryptRuleSecret(rule)
+	if err != nil {
+		// 解密失败 = 规则参数不可用：与同步路径不同，这里没有渠道行语义可回退的保证
+		//（规则参数优先的 sendOnce 会因 URL 空走遗留路径……但密钥已经回填不进来）。
+		// 直接上抛交给 asynq 重试：ENCRYPTION_KEY 轮换导致的全量解密失败是运维事故，
+		// 重试期间换回 key 就能恢复，比标 SKIPPED 永久丢掉诚实。
+		return fmt.Errorf("decrypt webhook secret of rule [%d]: %w", ruleID, err)
+	}
+
+	req.WebhookUrl = trans.Ptr(rule.GetWebhookUrl())
+	req.WebhookSecret = secret
+	if style := rule.GetWebhookSignStyle(); style != "" {
+		req.WebhookSignStyle = trans.Ptr(style)
+	}
+	req.WebhookPayloadTemplate = trans.Ptr(rule.GetWebhookPayloadTemplate())
+	return nil
+}
+
+// decryptRuleSecret 规则行密文 → 发送用明文。无密文（未配签名）返回 nil。
+func decryptRuleSecret(rule *notifyV1.NotificationRule) (*string, error) {
+	stored := rule.GetWebhookSecret()
+	if stored == "" {
+		return nil, nil
+	}
+	plain, err := pkgcrypto.DecryptIfNeeded(stored)
+	if err != nil {
+		return nil, err
+	}
+	return trans.Ptr(plain), nil
+}
+
+// webhookParamsOf 把请求上已回填的规则参数折成 sender 契约；
+// 无参数返回 nil = sender 走渠道行遗留路径。
+func webhookParamsOf(req *notifyV1.SendDirectNotificationRequest) *channel.WebhookParams {
+	if req.GetWebhookUrl() == "" {
+		return nil
+	}
+	return &channel.WebhookParams{
+		ID:              req.GetRuleId(),
+		URL:             req.GetWebhookUrl(),
+		Secret:          req.GetWebhookSecret(),
+		SignStyle:       req.GetWebhookSignStyle(),
+		PayloadTemplate: req.GetWebhookPayloadTemplate(),
 	}
 }
 

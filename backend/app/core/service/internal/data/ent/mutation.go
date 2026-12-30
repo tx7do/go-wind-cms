@@ -75833,6 +75833,8 @@ type NotificationChannelMutation struct {
 	adddeleted_by            *int64
 	remark                   *string
 	status                   *notificationchannel.Status
+	tenant_id                *int64
+	addtenant_id             *int64
 	name                     *string
 	_type                    *notificationchannel.Type
 	smtp_host                *string
@@ -76405,6 +76407,62 @@ func (m *NotificationChannelMutation) OldStatus(ctx context.Context) (v *notific
 // ResetStatus resets all changes to the "status" field.
 func (m *NotificationChannelMutation) ResetStatus() {
 	m.status = nil
+}
+
+// SetTenantID sets the "tenant_id" field.
+func (m *NotificationChannelMutation) SetTenantID(i int64) {
+	m.tenant_id = &i
+	m.addtenant_id = nil
+}
+
+// TenantID returns the value of the "tenant_id" field in the mutation.
+func (m *NotificationChannelMutation) TenantID() (r int64, exists bool) {
+	v := m.tenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTenantID returns the old "tenant_id" field's value of the NotificationChannel entity.
+// If the NotificationChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationChannelMutation) OldTenantID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTenantID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTenantID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTenantID: %w", err)
+	}
+	return oldValue.TenantID, nil
+}
+
+// AddTenantID adds i to the "tenant_id" field.
+func (m *NotificationChannelMutation) AddTenantID(i int64) {
+	if m.addtenant_id != nil {
+		*m.addtenant_id += i
+	} else {
+		m.addtenant_id = &i
+	}
+}
+
+// AddedTenantID returns the value that was added to the "tenant_id" field in this mutation.
+func (m *NotificationChannelMutation) AddedTenantID() (r int64, exists bool) {
+	v := m.addtenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTenantID resets all changes to the "tenant_id" field.
+func (m *NotificationChannelMutation) ResetTenantID() {
+	m.tenant_id = nil
+	m.addtenant_id = nil
 }
 
 // SetName sets the "name" field.
@@ -77478,7 +77536,7 @@ func (m *NotificationChannelMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *NotificationChannelMutation) Fields() []string {
-	fields := make([]string, 0, 29)
+	fields := make([]string, 0, 30)
 	if m.created_at != nil {
 		fields = append(fields, notificationchannel.FieldCreatedAt)
 	}
@@ -77502,6 +77560,9 @@ func (m *NotificationChannelMutation) Fields() []string {
 	}
 	if m.status != nil {
 		fields = append(fields, notificationchannel.FieldStatus)
+	}
+	if m.tenant_id != nil {
+		fields = append(fields, notificationchannel.FieldTenantID)
 	}
 	if m.name != nil {
 		fields = append(fields, notificationchannel.FieldName)
@@ -77590,6 +77651,8 @@ func (m *NotificationChannelMutation) Field(name string) (ent.Value, bool) {
 		return m.Remark()
 	case notificationchannel.FieldStatus:
 		return m.Status()
+	case notificationchannel.FieldTenantID:
+		return m.TenantID()
 	case notificationchannel.FieldName:
 		return m.Name()
 	case notificationchannel.FieldType:
@@ -77657,6 +77720,8 @@ func (m *NotificationChannelMutation) OldField(ctx context.Context, name string)
 		return m.OldRemark(ctx)
 	case notificationchannel.FieldStatus:
 		return m.OldStatus(ctx)
+	case notificationchannel.FieldTenantID:
+		return m.OldTenantID(ctx)
 	case notificationchannel.FieldName:
 		return m.OldName(ctx)
 	case notificationchannel.FieldType:
@@ -77763,6 +77828,13 @@ func (m *NotificationChannelMutation) SetField(name string, value ent.Value) err
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetStatus(v)
+		return nil
+	case notificationchannel.FieldTenantID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTenantID(v)
 		return nil
 	case notificationchannel.FieldName:
 		v, ok := value.(string)
@@ -77928,6 +78000,9 @@ func (m *NotificationChannelMutation) AddedFields() []string {
 	if m.adddeleted_by != nil {
 		fields = append(fields, notificationchannel.FieldDeletedBy)
 	}
+	if m.addtenant_id != nil {
+		fields = append(fields, notificationchannel.FieldTenantID)
+	}
 	if m.addsmtp_port != nil {
 		fields = append(fields, notificationchannel.FieldSMTPPort)
 	}
@@ -77945,6 +78020,8 @@ func (m *NotificationChannelMutation) AddedField(name string) (ent.Value, bool) 
 		return m.AddedUpdatedBy()
 	case notificationchannel.FieldDeletedBy:
 		return m.AddedDeletedBy()
+	case notificationchannel.FieldTenantID:
+		return m.AddedTenantID()
 	case notificationchannel.FieldSMTPPort:
 		return m.AddedSMTPPort()
 	}
@@ -77976,6 +78053,13 @@ func (m *NotificationChannelMutation) AddField(name string, value ent.Value) err
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddDeletedBy(v)
+		return nil
+	case notificationchannel.FieldTenantID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTenantID(v)
 		return nil
 	case notificationchannel.FieldSMTPPort:
 		v, ok := value.(int32)
@@ -78199,6 +78283,9 @@ func (m *NotificationChannelMutation) ResetField(name string) error {
 		return nil
 	case notificationchannel.FieldStatus:
 		m.ResetStatus()
+		return nil
+	case notificationchannel.FieldTenantID:
+		m.ResetTenantID()
 		return nil
 	case notificationchannel.FieldName:
 		m.ResetName()
@@ -81383,27 +81470,42 @@ func (m *NotificationPreferenceMutation) ResetEdge(name string) error {
 // NotificationRuleMutation represents an operation that mutates the NotificationRule nodes in the graph.
 type NotificationRuleMutation struct {
 	config
-	op            Op
-	typ           string
-	id            *int64
-	created_at    *time.Time
-	updated_at    *time.Time
-	deleted_at    *time.Time
-	created_by    *int64
-	addcreated_by *int64
-	updated_by    *int64
-	addupdated_by *int64
-	deleted_by    *int64
-	adddeleted_by *int64
-	is_enabled    *bool
-	remark        *string
-	event_type    *notificationrule.EventType
-	channel       *notificationrule.Channel
-	is_async      *bool
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*NotificationRule, error)
-	predicates    []predicate.NotificationRule
+	op                       Op
+	typ                      string
+	id                       *int64
+	created_at               *time.Time
+	updated_at               *time.Time
+	deleted_at               *time.Time
+	created_by               *int64
+	addcreated_by            *int64
+	updated_by               *int64
+	addupdated_by            *int64
+	deleted_by               *int64
+	adddeleted_by            *int64
+	is_enabled               *bool
+	remark                   *string
+	tenant_id                *int64
+	addtenant_id             *int64
+	event_type               *notificationrule.EventType
+	channel                  *notificationrule.Channel
+	channel_id               *int64
+	addchannel_id            *int64
+	is_async                 *bool
+	webhook_url              *string
+	webhook_secret           *string
+	webhook_sign_style       *notificationrule.WebhookSignStyle
+	webhook_payload_template *string
+	sms_template_code        *string
+	user_ids                 *[]int64
+	appenduser_ids           []int64
+	emails                   *[]string
+	appendemails             []string
+	phones                   *[]string
+	appendphones             []string
+	clearedFields            map[string]struct{}
+	done                     bool
+	oldValue                 func(context.Context) (*NotificationRule, error)
+	predicates               []predicate.NotificationRule
 }
 
 var _ ent.Mutation = (*NotificationRuleMutation)(nil)
@@ -81965,6 +82067,62 @@ func (m *NotificationRuleMutation) ResetRemark() {
 	delete(m.clearedFields, notificationrule.FieldRemark)
 }
 
+// SetTenantID sets the "tenant_id" field.
+func (m *NotificationRuleMutation) SetTenantID(i int64) {
+	m.tenant_id = &i
+	m.addtenant_id = nil
+}
+
+// TenantID returns the value of the "tenant_id" field in the mutation.
+func (m *NotificationRuleMutation) TenantID() (r int64, exists bool) {
+	v := m.tenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTenantID returns the old "tenant_id" field's value of the NotificationRule entity.
+// If the NotificationRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationRuleMutation) OldTenantID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTenantID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTenantID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTenantID: %w", err)
+	}
+	return oldValue.TenantID, nil
+}
+
+// AddTenantID adds i to the "tenant_id" field.
+func (m *NotificationRuleMutation) AddTenantID(i int64) {
+	if m.addtenant_id != nil {
+		*m.addtenant_id += i
+	} else {
+		m.addtenant_id = &i
+	}
+}
+
+// AddedTenantID returns the value that was added to the "tenant_id" field in this mutation.
+func (m *NotificationRuleMutation) AddedTenantID() (r int64, exists bool) {
+	v := m.addtenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTenantID resets all changes to the "tenant_id" field.
+func (m *NotificationRuleMutation) ResetTenantID() {
+	m.tenant_id = nil
+	m.addtenant_id = nil
+}
+
 // SetEventType sets the "event_type" field.
 func (m *NotificationRuleMutation) SetEventType(nt notificationrule.EventType) {
 	m.event_type = &nt
@@ -82063,6 +82221,76 @@ func (m *NotificationRuleMutation) ResetChannel() {
 	delete(m.clearedFields, notificationrule.FieldChannel)
 }
 
+// SetChannelID sets the "channel_id" field.
+func (m *NotificationRuleMutation) SetChannelID(i int64) {
+	m.channel_id = &i
+	m.addchannel_id = nil
+}
+
+// ChannelID returns the value of the "channel_id" field in the mutation.
+func (m *NotificationRuleMutation) ChannelID() (r int64, exists bool) {
+	v := m.channel_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldChannelID returns the old "channel_id" field's value of the NotificationRule entity.
+// If the NotificationRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationRuleMutation) OldChannelID(ctx context.Context) (v *int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldChannelID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldChannelID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChannelID: %w", err)
+	}
+	return oldValue.ChannelID, nil
+}
+
+// AddChannelID adds i to the "channel_id" field.
+func (m *NotificationRuleMutation) AddChannelID(i int64) {
+	if m.addchannel_id != nil {
+		*m.addchannel_id += i
+	} else {
+		m.addchannel_id = &i
+	}
+}
+
+// AddedChannelID returns the value that was added to the "channel_id" field in this mutation.
+func (m *NotificationRuleMutation) AddedChannelID() (r int64, exists bool) {
+	v := m.addchannel_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearChannelID clears the value of the "channel_id" field.
+func (m *NotificationRuleMutation) ClearChannelID() {
+	m.channel_id = nil
+	m.addchannel_id = nil
+	m.clearedFields[notificationrule.FieldChannelID] = struct{}{}
+}
+
+// ChannelIDCleared returns if the "channel_id" field was cleared in this mutation.
+func (m *NotificationRuleMutation) ChannelIDCleared() bool {
+	_, ok := m.clearedFields[notificationrule.FieldChannelID]
+	return ok
+}
+
+// ResetChannelID resets all changes to the "channel_id" field.
+func (m *NotificationRuleMutation) ResetChannelID() {
+	m.channel_id = nil
+	m.addchannel_id = nil
+	delete(m.clearedFields, notificationrule.FieldChannelID)
+}
+
 // SetIsAsync sets the "is_async" field.
 func (m *NotificationRuleMutation) SetIsAsync(b bool) {
 	m.is_async = &b
@@ -82112,6 +82340,446 @@ func (m *NotificationRuleMutation) ResetIsAsync() {
 	delete(m.clearedFields, notificationrule.FieldIsAsync)
 }
 
+// SetWebhookURL sets the "webhook_url" field.
+func (m *NotificationRuleMutation) SetWebhookURL(s string) {
+	m.webhook_url = &s
+}
+
+// WebhookURL returns the value of the "webhook_url" field in the mutation.
+func (m *NotificationRuleMutation) WebhookURL() (r string, exists bool) {
+	v := m.webhook_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWebhookURL returns the old "webhook_url" field's value of the NotificationRule entity.
+// If the NotificationRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationRuleMutation) OldWebhookURL(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWebhookURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWebhookURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWebhookURL: %w", err)
+	}
+	return oldValue.WebhookURL, nil
+}
+
+// ClearWebhookURL clears the value of the "webhook_url" field.
+func (m *NotificationRuleMutation) ClearWebhookURL() {
+	m.webhook_url = nil
+	m.clearedFields[notificationrule.FieldWebhookURL] = struct{}{}
+}
+
+// WebhookURLCleared returns if the "webhook_url" field was cleared in this mutation.
+func (m *NotificationRuleMutation) WebhookURLCleared() bool {
+	_, ok := m.clearedFields[notificationrule.FieldWebhookURL]
+	return ok
+}
+
+// ResetWebhookURL resets all changes to the "webhook_url" field.
+func (m *NotificationRuleMutation) ResetWebhookURL() {
+	m.webhook_url = nil
+	delete(m.clearedFields, notificationrule.FieldWebhookURL)
+}
+
+// SetWebhookSecret sets the "webhook_secret" field.
+func (m *NotificationRuleMutation) SetWebhookSecret(s string) {
+	m.webhook_secret = &s
+}
+
+// WebhookSecret returns the value of the "webhook_secret" field in the mutation.
+func (m *NotificationRuleMutation) WebhookSecret() (r string, exists bool) {
+	v := m.webhook_secret
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWebhookSecret returns the old "webhook_secret" field's value of the NotificationRule entity.
+// If the NotificationRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationRuleMutation) OldWebhookSecret(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWebhookSecret is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWebhookSecret requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWebhookSecret: %w", err)
+	}
+	return oldValue.WebhookSecret, nil
+}
+
+// ClearWebhookSecret clears the value of the "webhook_secret" field.
+func (m *NotificationRuleMutation) ClearWebhookSecret() {
+	m.webhook_secret = nil
+	m.clearedFields[notificationrule.FieldWebhookSecret] = struct{}{}
+}
+
+// WebhookSecretCleared returns if the "webhook_secret" field was cleared in this mutation.
+func (m *NotificationRuleMutation) WebhookSecretCleared() bool {
+	_, ok := m.clearedFields[notificationrule.FieldWebhookSecret]
+	return ok
+}
+
+// ResetWebhookSecret resets all changes to the "webhook_secret" field.
+func (m *NotificationRuleMutation) ResetWebhookSecret() {
+	m.webhook_secret = nil
+	delete(m.clearedFields, notificationrule.FieldWebhookSecret)
+}
+
+// SetWebhookSignStyle sets the "webhook_sign_style" field.
+func (m *NotificationRuleMutation) SetWebhookSignStyle(nss notificationrule.WebhookSignStyle) {
+	m.webhook_sign_style = &nss
+}
+
+// WebhookSignStyle returns the value of the "webhook_sign_style" field in the mutation.
+func (m *NotificationRuleMutation) WebhookSignStyle() (r notificationrule.WebhookSignStyle, exists bool) {
+	v := m.webhook_sign_style
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWebhookSignStyle returns the old "webhook_sign_style" field's value of the NotificationRule entity.
+// If the NotificationRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationRuleMutation) OldWebhookSignStyle(ctx context.Context) (v *notificationrule.WebhookSignStyle, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWebhookSignStyle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWebhookSignStyle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWebhookSignStyle: %w", err)
+	}
+	return oldValue.WebhookSignStyle, nil
+}
+
+// ClearWebhookSignStyle clears the value of the "webhook_sign_style" field.
+func (m *NotificationRuleMutation) ClearWebhookSignStyle() {
+	m.webhook_sign_style = nil
+	m.clearedFields[notificationrule.FieldWebhookSignStyle] = struct{}{}
+}
+
+// WebhookSignStyleCleared returns if the "webhook_sign_style" field was cleared in this mutation.
+func (m *NotificationRuleMutation) WebhookSignStyleCleared() bool {
+	_, ok := m.clearedFields[notificationrule.FieldWebhookSignStyle]
+	return ok
+}
+
+// ResetWebhookSignStyle resets all changes to the "webhook_sign_style" field.
+func (m *NotificationRuleMutation) ResetWebhookSignStyle() {
+	m.webhook_sign_style = nil
+	delete(m.clearedFields, notificationrule.FieldWebhookSignStyle)
+}
+
+// SetWebhookPayloadTemplate sets the "webhook_payload_template" field.
+func (m *NotificationRuleMutation) SetWebhookPayloadTemplate(s string) {
+	m.webhook_payload_template = &s
+}
+
+// WebhookPayloadTemplate returns the value of the "webhook_payload_template" field in the mutation.
+func (m *NotificationRuleMutation) WebhookPayloadTemplate() (r string, exists bool) {
+	v := m.webhook_payload_template
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWebhookPayloadTemplate returns the old "webhook_payload_template" field's value of the NotificationRule entity.
+// If the NotificationRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationRuleMutation) OldWebhookPayloadTemplate(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWebhookPayloadTemplate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWebhookPayloadTemplate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWebhookPayloadTemplate: %w", err)
+	}
+	return oldValue.WebhookPayloadTemplate, nil
+}
+
+// ClearWebhookPayloadTemplate clears the value of the "webhook_payload_template" field.
+func (m *NotificationRuleMutation) ClearWebhookPayloadTemplate() {
+	m.webhook_payload_template = nil
+	m.clearedFields[notificationrule.FieldWebhookPayloadTemplate] = struct{}{}
+}
+
+// WebhookPayloadTemplateCleared returns if the "webhook_payload_template" field was cleared in this mutation.
+func (m *NotificationRuleMutation) WebhookPayloadTemplateCleared() bool {
+	_, ok := m.clearedFields[notificationrule.FieldWebhookPayloadTemplate]
+	return ok
+}
+
+// ResetWebhookPayloadTemplate resets all changes to the "webhook_payload_template" field.
+func (m *NotificationRuleMutation) ResetWebhookPayloadTemplate() {
+	m.webhook_payload_template = nil
+	delete(m.clearedFields, notificationrule.FieldWebhookPayloadTemplate)
+}
+
+// SetSmsTemplateCode sets the "sms_template_code" field.
+func (m *NotificationRuleMutation) SetSmsTemplateCode(s string) {
+	m.sms_template_code = &s
+}
+
+// SmsTemplateCode returns the value of the "sms_template_code" field in the mutation.
+func (m *NotificationRuleMutation) SmsTemplateCode() (r string, exists bool) {
+	v := m.sms_template_code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSmsTemplateCode returns the old "sms_template_code" field's value of the NotificationRule entity.
+// If the NotificationRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationRuleMutation) OldSmsTemplateCode(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSmsTemplateCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSmsTemplateCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSmsTemplateCode: %w", err)
+	}
+	return oldValue.SmsTemplateCode, nil
+}
+
+// ClearSmsTemplateCode clears the value of the "sms_template_code" field.
+func (m *NotificationRuleMutation) ClearSmsTemplateCode() {
+	m.sms_template_code = nil
+	m.clearedFields[notificationrule.FieldSmsTemplateCode] = struct{}{}
+}
+
+// SmsTemplateCodeCleared returns if the "sms_template_code" field was cleared in this mutation.
+func (m *NotificationRuleMutation) SmsTemplateCodeCleared() bool {
+	_, ok := m.clearedFields[notificationrule.FieldSmsTemplateCode]
+	return ok
+}
+
+// ResetSmsTemplateCode resets all changes to the "sms_template_code" field.
+func (m *NotificationRuleMutation) ResetSmsTemplateCode() {
+	m.sms_template_code = nil
+	delete(m.clearedFields, notificationrule.FieldSmsTemplateCode)
+}
+
+// SetUserIds sets the "user_ids" field.
+func (m *NotificationRuleMutation) SetUserIds(i []int64) {
+	m.user_ids = &i
+	m.appenduser_ids = nil
+}
+
+// UserIds returns the value of the "user_ids" field in the mutation.
+func (m *NotificationRuleMutation) UserIds() (r []int64, exists bool) {
+	v := m.user_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserIds returns the old "user_ids" field's value of the NotificationRule entity.
+// If the NotificationRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationRuleMutation) OldUserIds(ctx context.Context) (v []int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserIds: %w", err)
+	}
+	return oldValue.UserIds, nil
+}
+
+// AppendUserIds adds i to the "user_ids" field.
+func (m *NotificationRuleMutation) AppendUserIds(i []int64) {
+	m.appenduser_ids = append(m.appenduser_ids, i...)
+}
+
+// AppendedUserIds returns the list of values that were appended to the "user_ids" field in this mutation.
+func (m *NotificationRuleMutation) AppendedUserIds() ([]int64, bool) {
+	if len(m.appenduser_ids) == 0 {
+		return nil, false
+	}
+	return m.appenduser_ids, true
+}
+
+// ClearUserIds clears the value of the "user_ids" field.
+func (m *NotificationRuleMutation) ClearUserIds() {
+	m.user_ids = nil
+	m.appenduser_ids = nil
+	m.clearedFields[notificationrule.FieldUserIds] = struct{}{}
+}
+
+// UserIdsCleared returns if the "user_ids" field was cleared in this mutation.
+func (m *NotificationRuleMutation) UserIdsCleared() bool {
+	_, ok := m.clearedFields[notificationrule.FieldUserIds]
+	return ok
+}
+
+// ResetUserIds resets all changes to the "user_ids" field.
+func (m *NotificationRuleMutation) ResetUserIds() {
+	m.user_ids = nil
+	m.appenduser_ids = nil
+	delete(m.clearedFields, notificationrule.FieldUserIds)
+}
+
+// SetEmails sets the "emails" field.
+func (m *NotificationRuleMutation) SetEmails(s []string) {
+	m.emails = &s
+	m.appendemails = nil
+}
+
+// Emails returns the value of the "emails" field in the mutation.
+func (m *NotificationRuleMutation) Emails() (r []string, exists bool) {
+	v := m.emails
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmails returns the old "emails" field's value of the NotificationRule entity.
+// If the NotificationRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationRuleMutation) OldEmails(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmails is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmails requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmails: %w", err)
+	}
+	return oldValue.Emails, nil
+}
+
+// AppendEmails adds s to the "emails" field.
+func (m *NotificationRuleMutation) AppendEmails(s []string) {
+	m.appendemails = append(m.appendemails, s...)
+}
+
+// AppendedEmails returns the list of values that were appended to the "emails" field in this mutation.
+func (m *NotificationRuleMutation) AppendedEmails() ([]string, bool) {
+	if len(m.appendemails) == 0 {
+		return nil, false
+	}
+	return m.appendemails, true
+}
+
+// ClearEmails clears the value of the "emails" field.
+func (m *NotificationRuleMutation) ClearEmails() {
+	m.emails = nil
+	m.appendemails = nil
+	m.clearedFields[notificationrule.FieldEmails] = struct{}{}
+}
+
+// EmailsCleared returns if the "emails" field was cleared in this mutation.
+func (m *NotificationRuleMutation) EmailsCleared() bool {
+	_, ok := m.clearedFields[notificationrule.FieldEmails]
+	return ok
+}
+
+// ResetEmails resets all changes to the "emails" field.
+func (m *NotificationRuleMutation) ResetEmails() {
+	m.emails = nil
+	m.appendemails = nil
+	delete(m.clearedFields, notificationrule.FieldEmails)
+}
+
+// SetPhones sets the "phones" field.
+func (m *NotificationRuleMutation) SetPhones(s []string) {
+	m.phones = &s
+	m.appendphones = nil
+}
+
+// Phones returns the value of the "phones" field in the mutation.
+func (m *NotificationRuleMutation) Phones() (r []string, exists bool) {
+	v := m.phones
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPhones returns the old "phones" field's value of the NotificationRule entity.
+// If the NotificationRule object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotificationRuleMutation) OldPhones(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPhones is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPhones requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPhones: %w", err)
+	}
+	return oldValue.Phones, nil
+}
+
+// AppendPhones adds s to the "phones" field.
+func (m *NotificationRuleMutation) AppendPhones(s []string) {
+	m.appendphones = append(m.appendphones, s...)
+}
+
+// AppendedPhones returns the list of values that were appended to the "phones" field in this mutation.
+func (m *NotificationRuleMutation) AppendedPhones() ([]string, bool) {
+	if len(m.appendphones) == 0 {
+		return nil, false
+	}
+	return m.appendphones, true
+}
+
+// ClearPhones clears the value of the "phones" field.
+func (m *NotificationRuleMutation) ClearPhones() {
+	m.phones = nil
+	m.appendphones = nil
+	m.clearedFields[notificationrule.FieldPhones] = struct{}{}
+}
+
+// PhonesCleared returns if the "phones" field was cleared in this mutation.
+func (m *NotificationRuleMutation) PhonesCleared() bool {
+	_, ok := m.clearedFields[notificationrule.FieldPhones]
+	return ok
+}
+
+// ResetPhones resets all changes to the "phones" field.
+func (m *NotificationRuleMutation) ResetPhones() {
+	m.phones = nil
+	m.appendphones = nil
+	delete(m.clearedFields, notificationrule.FieldPhones)
+}
+
 // Where appends a list predicates to the NotificationRuleMutation builder.
 func (m *NotificationRuleMutation) Where(ps ...predicate.NotificationRule) {
 	m.predicates = append(m.predicates, ps...)
@@ -82146,7 +82814,7 @@ func (m *NotificationRuleMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *NotificationRuleMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, notificationrule.FieldCreatedAt)
 	}
@@ -82171,14 +82839,44 @@ func (m *NotificationRuleMutation) Fields() []string {
 	if m.remark != nil {
 		fields = append(fields, notificationrule.FieldRemark)
 	}
+	if m.tenant_id != nil {
+		fields = append(fields, notificationrule.FieldTenantID)
+	}
 	if m.event_type != nil {
 		fields = append(fields, notificationrule.FieldEventType)
 	}
 	if m.channel != nil {
 		fields = append(fields, notificationrule.FieldChannel)
 	}
+	if m.channel_id != nil {
+		fields = append(fields, notificationrule.FieldChannelID)
+	}
 	if m.is_async != nil {
 		fields = append(fields, notificationrule.FieldIsAsync)
+	}
+	if m.webhook_url != nil {
+		fields = append(fields, notificationrule.FieldWebhookURL)
+	}
+	if m.webhook_secret != nil {
+		fields = append(fields, notificationrule.FieldWebhookSecret)
+	}
+	if m.webhook_sign_style != nil {
+		fields = append(fields, notificationrule.FieldWebhookSignStyle)
+	}
+	if m.webhook_payload_template != nil {
+		fields = append(fields, notificationrule.FieldWebhookPayloadTemplate)
+	}
+	if m.sms_template_code != nil {
+		fields = append(fields, notificationrule.FieldSmsTemplateCode)
+	}
+	if m.user_ids != nil {
+		fields = append(fields, notificationrule.FieldUserIds)
+	}
+	if m.emails != nil {
+		fields = append(fields, notificationrule.FieldEmails)
+	}
+	if m.phones != nil {
+		fields = append(fields, notificationrule.FieldPhones)
 	}
 	return fields
 }
@@ -82204,12 +82902,32 @@ func (m *NotificationRuleMutation) Field(name string) (ent.Value, bool) {
 		return m.IsEnabled()
 	case notificationrule.FieldRemark:
 		return m.Remark()
+	case notificationrule.FieldTenantID:
+		return m.TenantID()
 	case notificationrule.FieldEventType:
 		return m.EventType()
 	case notificationrule.FieldChannel:
 		return m.Channel()
+	case notificationrule.FieldChannelID:
+		return m.ChannelID()
 	case notificationrule.FieldIsAsync:
 		return m.IsAsync()
+	case notificationrule.FieldWebhookURL:
+		return m.WebhookURL()
+	case notificationrule.FieldWebhookSecret:
+		return m.WebhookSecret()
+	case notificationrule.FieldWebhookSignStyle:
+		return m.WebhookSignStyle()
+	case notificationrule.FieldWebhookPayloadTemplate:
+		return m.WebhookPayloadTemplate()
+	case notificationrule.FieldSmsTemplateCode:
+		return m.SmsTemplateCode()
+	case notificationrule.FieldUserIds:
+		return m.UserIds()
+	case notificationrule.FieldEmails:
+		return m.Emails()
+	case notificationrule.FieldPhones:
+		return m.Phones()
 	}
 	return nil, false
 }
@@ -82235,12 +82953,32 @@ func (m *NotificationRuleMutation) OldField(ctx context.Context, name string) (e
 		return m.OldIsEnabled(ctx)
 	case notificationrule.FieldRemark:
 		return m.OldRemark(ctx)
+	case notificationrule.FieldTenantID:
+		return m.OldTenantID(ctx)
 	case notificationrule.FieldEventType:
 		return m.OldEventType(ctx)
 	case notificationrule.FieldChannel:
 		return m.OldChannel(ctx)
+	case notificationrule.FieldChannelID:
+		return m.OldChannelID(ctx)
 	case notificationrule.FieldIsAsync:
 		return m.OldIsAsync(ctx)
+	case notificationrule.FieldWebhookURL:
+		return m.OldWebhookURL(ctx)
+	case notificationrule.FieldWebhookSecret:
+		return m.OldWebhookSecret(ctx)
+	case notificationrule.FieldWebhookSignStyle:
+		return m.OldWebhookSignStyle(ctx)
+	case notificationrule.FieldWebhookPayloadTemplate:
+		return m.OldWebhookPayloadTemplate(ctx)
+	case notificationrule.FieldSmsTemplateCode:
+		return m.OldSmsTemplateCode(ctx)
+	case notificationrule.FieldUserIds:
+		return m.OldUserIds(ctx)
+	case notificationrule.FieldEmails:
+		return m.OldEmails(ctx)
+	case notificationrule.FieldPhones:
+		return m.OldPhones(ctx)
 	}
 	return nil, fmt.Errorf("unknown NotificationRule field %s", name)
 }
@@ -82306,6 +83044,13 @@ func (m *NotificationRuleMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetRemark(v)
 		return nil
+	case notificationrule.FieldTenantID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTenantID(v)
+		return nil
 	case notificationrule.FieldEventType:
 		v, ok := value.(notificationrule.EventType)
 		if !ok {
@@ -82320,12 +83065,75 @@ func (m *NotificationRuleMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetChannel(v)
 		return nil
+	case notificationrule.FieldChannelID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetChannelID(v)
+		return nil
 	case notificationrule.FieldIsAsync:
 		v, ok := value.(bool)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIsAsync(v)
+		return nil
+	case notificationrule.FieldWebhookURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWebhookURL(v)
+		return nil
+	case notificationrule.FieldWebhookSecret:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWebhookSecret(v)
+		return nil
+	case notificationrule.FieldWebhookSignStyle:
+		v, ok := value.(notificationrule.WebhookSignStyle)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWebhookSignStyle(v)
+		return nil
+	case notificationrule.FieldWebhookPayloadTemplate:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWebhookPayloadTemplate(v)
+		return nil
+	case notificationrule.FieldSmsTemplateCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSmsTemplateCode(v)
+		return nil
+	case notificationrule.FieldUserIds:
+		v, ok := value.([]int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserIds(v)
+		return nil
+	case notificationrule.FieldEmails:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmails(v)
+		return nil
+	case notificationrule.FieldPhones:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPhones(v)
 		return nil
 	}
 	return fmt.Errorf("unknown NotificationRule field %s", name)
@@ -82344,6 +83152,12 @@ func (m *NotificationRuleMutation) AddedFields() []string {
 	if m.adddeleted_by != nil {
 		fields = append(fields, notificationrule.FieldDeletedBy)
 	}
+	if m.addtenant_id != nil {
+		fields = append(fields, notificationrule.FieldTenantID)
+	}
+	if m.addchannel_id != nil {
+		fields = append(fields, notificationrule.FieldChannelID)
+	}
 	return fields
 }
 
@@ -82358,6 +83172,10 @@ func (m *NotificationRuleMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedUpdatedBy()
 	case notificationrule.FieldDeletedBy:
 		return m.AddedDeletedBy()
+	case notificationrule.FieldTenantID:
+		return m.AddedTenantID()
+	case notificationrule.FieldChannelID:
+		return m.AddedChannelID()
 	}
 	return nil, false
 }
@@ -82387,6 +83205,20 @@ func (m *NotificationRuleMutation) AddField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddDeletedBy(v)
+		return nil
+	case notificationrule.FieldTenantID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTenantID(v)
+		return nil
+	case notificationrule.FieldChannelID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddChannelID(v)
 		return nil
 	}
 	return fmt.Errorf("unknown NotificationRule numeric field %s", name)
@@ -82426,8 +83258,35 @@ func (m *NotificationRuleMutation) ClearedFields() []string {
 	if m.FieldCleared(notificationrule.FieldChannel) {
 		fields = append(fields, notificationrule.FieldChannel)
 	}
+	if m.FieldCleared(notificationrule.FieldChannelID) {
+		fields = append(fields, notificationrule.FieldChannelID)
+	}
 	if m.FieldCleared(notificationrule.FieldIsAsync) {
 		fields = append(fields, notificationrule.FieldIsAsync)
+	}
+	if m.FieldCleared(notificationrule.FieldWebhookURL) {
+		fields = append(fields, notificationrule.FieldWebhookURL)
+	}
+	if m.FieldCleared(notificationrule.FieldWebhookSecret) {
+		fields = append(fields, notificationrule.FieldWebhookSecret)
+	}
+	if m.FieldCleared(notificationrule.FieldWebhookSignStyle) {
+		fields = append(fields, notificationrule.FieldWebhookSignStyle)
+	}
+	if m.FieldCleared(notificationrule.FieldWebhookPayloadTemplate) {
+		fields = append(fields, notificationrule.FieldWebhookPayloadTemplate)
+	}
+	if m.FieldCleared(notificationrule.FieldSmsTemplateCode) {
+		fields = append(fields, notificationrule.FieldSmsTemplateCode)
+	}
+	if m.FieldCleared(notificationrule.FieldUserIds) {
+		fields = append(fields, notificationrule.FieldUserIds)
+	}
+	if m.FieldCleared(notificationrule.FieldEmails) {
+		fields = append(fields, notificationrule.FieldEmails)
+	}
+	if m.FieldCleared(notificationrule.FieldPhones) {
+		fields = append(fields, notificationrule.FieldPhones)
 	}
 	return fields
 }
@@ -82473,8 +83332,35 @@ func (m *NotificationRuleMutation) ClearField(name string) error {
 	case notificationrule.FieldChannel:
 		m.ClearChannel()
 		return nil
+	case notificationrule.FieldChannelID:
+		m.ClearChannelID()
+		return nil
 	case notificationrule.FieldIsAsync:
 		m.ClearIsAsync()
+		return nil
+	case notificationrule.FieldWebhookURL:
+		m.ClearWebhookURL()
+		return nil
+	case notificationrule.FieldWebhookSecret:
+		m.ClearWebhookSecret()
+		return nil
+	case notificationrule.FieldWebhookSignStyle:
+		m.ClearWebhookSignStyle()
+		return nil
+	case notificationrule.FieldWebhookPayloadTemplate:
+		m.ClearWebhookPayloadTemplate()
+		return nil
+	case notificationrule.FieldSmsTemplateCode:
+		m.ClearSmsTemplateCode()
+		return nil
+	case notificationrule.FieldUserIds:
+		m.ClearUserIds()
+		return nil
+	case notificationrule.FieldEmails:
+		m.ClearEmails()
+		return nil
+	case notificationrule.FieldPhones:
+		m.ClearPhones()
 		return nil
 	}
 	return fmt.Errorf("unknown NotificationRule nullable field %s", name)
@@ -82508,14 +83394,44 @@ func (m *NotificationRuleMutation) ResetField(name string) error {
 	case notificationrule.FieldRemark:
 		m.ResetRemark()
 		return nil
+	case notificationrule.FieldTenantID:
+		m.ResetTenantID()
+		return nil
 	case notificationrule.FieldEventType:
 		m.ResetEventType()
 		return nil
 	case notificationrule.FieldChannel:
 		m.ResetChannel()
 		return nil
+	case notificationrule.FieldChannelID:
+		m.ResetChannelID()
+		return nil
 	case notificationrule.FieldIsAsync:
 		m.ResetIsAsync()
+		return nil
+	case notificationrule.FieldWebhookURL:
+		m.ResetWebhookURL()
+		return nil
+	case notificationrule.FieldWebhookSecret:
+		m.ResetWebhookSecret()
+		return nil
+	case notificationrule.FieldWebhookSignStyle:
+		m.ResetWebhookSignStyle()
+		return nil
+	case notificationrule.FieldWebhookPayloadTemplate:
+		m.ResetWebhookPayloadTemplate()
+		return nil
+	case notificationrule.FieldSmsTemplateCode:
+		m.ResetSmsTemplateCode()
+		return nil
+	case notificationrule.FieldUserIds:
+		m.ResetUserIds()
+		return nil
+	case notificationrule.FieldEmails:
+		m.ResetEmails()
+		return nil
+	case notificationrule.FieldPhones:
+		m.ResetPhones()
 		return nil
 	}
 	return fmt.Errorf("unknown NotificationRule field %s", name)

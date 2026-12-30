@@ -72,6 +72,16 @@ enum EventType {
   // 收件用户邮箱。种子规则 SYSTEM_NOTIFY→EMAIL 提供路由（管理员停用该行即
   // 整体关闭此类出站邮件）；related_id 指向 internal_messages.id。
   SYSTEM_NOTIFY = 3;
+
+  // 租户配额水位告警（每日水位扫描逐租户定向扇出；related_id 指向租户ID）。
+  QUOTA_EXCEEDED = 12;
+
+  // 内容事件订阅（租户/平台订阅规则经 notification.fanout 异步扇出；
+  // related_id 指向 posts.id / pages.id）。
+  POST_PUBLISHED = 13;
+  POST_UPDATED = 14;
+  PAGE_PUBLISHED = 15;
+  PAGE_UPDATED = 16;
 }
 
 // 投递状态
@@ -252,6 +262,40 @@ message SendDirectNotificationRequest {
     json_name = "templateVars",
     (gnostic.openapi.v3.property) = { description: "模板变量（占位符名 → 值）" }
   ]; // 模板变量
+
+  // 路由规则自带渠道参数（订阅已并入路由规则：参数跟着规则走）。
+  // 这组字段由规则扇出路径填充：规则上配了就用规则的，没配回落渠道行（遗留直发语义）。
+  optional string webhook_url = 30 [
+    json_name = "webhookUrl",
+    (gnostic.openapi.v3.property) = { description: "Webhook 回调地址（规则自带时覆盖渠道行）" }
+  ]; // Webhook 回调地址
+
+  optional string webhook_secret = 31 [
+    json_name = "webhookSecret",
+    (gnostic.openapi.v3.property) = { description: "Webhook 签名密钥（明文入请求，服务端加密）" }
+  ]; // Webhook 签名密钥
+
+  optional string webhook_sign_style = 32 [
+    json_name = "webhookSignStyle",
+    (gnostic.openapi.v3.property) = { description: "Webhook 签名风格（CUSTOM/NONE/DINGTALK/FEISHU/WECOM）" }
+  ]; // Webhook 签名风格
+
+  optional string webhook_payload_template = 33 [
+    json_name = "webhookPayloadTemplate",
+    (gnostic.openapi.v3.property) = { description: "Webhook 请求体模板（{{占位符}} 渲染，空=风格内置默认）" }
+  ]; // Webhook 请求体模板
+
+  optional string sms_template_code = 34 [
+    json_name = "smsTemplateCode",
+    (gnostic.openapi.v3.property) = { description: "SMS 模板编码（规则级覆盖渠道行）" }
+  ]; // SMS 模板编码
+
+  // 规则锚：本次投递由哪条路由规则驱动（扇出路径填充；台账 channel_id 落它回答
+  // "这条投递走的哪条配置"——WEBHOOK 规则没有渠道行）。related_id 保持业务语义不挪用。
+  optional int64 rule_id = 35 [
+    json_name = "ruleId",
+    (gnostic.openapi.v3.property) = { description: "驱动的路由规则ID（0=无规则参与）" }
+  ]; // 驱动的路由规则ID
 }
 
 // 直发通知 - 回应。失败时本回应仍非 nil（台账 ID + 状态），与 error 同时返回。

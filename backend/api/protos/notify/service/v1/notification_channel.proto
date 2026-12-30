@@ -12,7 +12,9 @@ import "pagination/v1/pagination.proto";
 
 option go_package = "go-wind-cms/api/gen/go/notify/service/v1;notifyv1";
 
-// 通知渠道服务（平台级配置；实现 EMAIL（SMTP）与 WEBHOOK 两种渠道）。
+// 通知渠道服务：通知渠道花名册。tenant_id=0 为平台全局渠道（EMAIL/SMS/WEBHOOK/EXT 全类型），
+// tenant_id>0 为租户自有渠道（仅 WEBHOOK/EXT_* 类型，租户管理员可自管本租户渠道；
+// 名称唯一性按 (tenant_id, name) 收敛，异步派发 ctx 无 viewer 故不挂租户 mixin、谓词由服务层加）。
 service NotificationChannelService {
   // 查询通知渠道列表
   rpc List (pagination.PagingRequest) returns (ListNotificationChannelResponse) {}
@@ -29,7 +31,9 @@ service NotificationChannelService {
   // 删除通知渠道
   rpc Delete (DeleteNotificationChannelRequest) returns (google.protobuf.Empty) {}
 
-  // 向指定邮箱发送测试邮件（验证渠道配置）
+  // 向指定邮箱发送测试邮件（验证渠道配置）。
+  // CMS 形态：一个入口按渠道类型分派——EMAIL 发测试邮件、SMS 发真验证码、
+  // EXT 按 schema 语义发测试消息、WEBHOOK 指引去规则页测试投递（租户自有渠道同入口，服务端校验归属）。
   rpc SendTestEmail (SendTestEmailRequest) returns (SendTestEmailResponse) {}
 
   // 扩展渠道 schema 清单（类型名/分组/字段声明），前端按它渲染 settings 动态表单
@@ -249,6 +253,14 @@ message NotificationChannel {
     json_name = "remark",
     (gnostic.openapi.v3.property) = { description: "备注" }
   ]; // 备注
+
+  // 归属租户（0=平台全局）。只读展示：租户自有渠道由服务端在 Create 时强制落操作者租户，
+  // 客户端传值不生效；租户管理员仅可创建 WEBHOOK/EXT_* 类型，EMAIL/SMS 平台专属。
+  // 渠道名唯一性按 (tenant_id, name) 收敛，平台与各租户可同名。
+  optional int64 tenant_id = 40 [
+    json_name = "tenantId",
+    (gnostic.openapi.v3.property) = { description: "归属租户ID（0=平台全局，租户行服务端强制落）" }
+  ]; // 归属租户ID
 
   optional int64 created_by = 100 [json_name = "createdBy"];
   optional int64 updated_by = 101 [json_name = "updatedBy"];

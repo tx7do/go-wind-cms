@@ -150,6 +150,29 @@ func (r *PageRepo) IsExist(ctx context.Context, id int64) (bool, error) {
 	return exist, nil
 }
 
+// GetTenantID 读页面归属租户（订阅扇出定向用）：tenant_id 不在 Page DTO 里
+//（服务端从 viewer 注入），事件发射点拿不到 viewer 租户时只能回读实体列。
+// 查无此文返回 0（扇出按无租户跳过，不报错）。
+func (r *PageRepo) GetTenantID(ctx context.Context, id int64) (int64, error) {
+	if id == 0 {
+		return 0, nil
+	}
+	entity, err := r.entClient.Client().Page.Query().
+		Where(page.IDEQ(id)).
+		Select(page.FieldTenantID).
+		First(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return 0, nil
+		}
+		return 0, err
+	}
+	if entity.TenantID == nil {
+		return 0, nil
+	}
+	return *entity.TenantID, nil
+}
+
 func (r *PageRepo) buildPageTree(items []*contentV1.Page, parentId int64) []*contentV1.Page {
 	var tree []*contentV1.Page
 	for _, item := range items {

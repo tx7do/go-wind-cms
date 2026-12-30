@@ -33,10 +33,13 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// 通知路由规则服务：事件类型 → 渠道（含"要不要异步派发"）。
+// 通知路由规则服务：事件类型 → 渠道 + 渠道参数 + 订阅者（含"要不要异步派发"）。
 //
 // 这张表是"事件 → 渠道"的唯一运行时真相：每次投递现读 DB 不缓存；
+// 同一事件允许多条规则（多渠道扇出），路由解析按 tenant_id ASC, id ASC 取首条；
 // 缺行/停用时只有"显式点名渠道"这一个完整决定才放行，否则报错不静默丢。
+// 平台管理员管理平台路由规则（tenant_id=0）与全部租户规则；
+// 租户管理员仅可管理本租户订阅规则（事件白名单见服务端 isSubscribableEventForRule）。
 type NotificationRuleServiceClient interface {
 	// 查询路由规则列表
 	List(ctx context.Context, in *v1.PagingRequest, opts ...grpc.CallOption) (*ListNotificationRuleResponse, error)
@@ -124,10 +127,13 @@ func (c *notificationRuleServiceClient) TestDispatch(ctx context.Context, in *Te
 // All implementations must embed UnimplementedNotificationRuleServiceServer
 // for forward compatibility.
 //
-// 通知路由规则服务：事件类型 → 渠道（含"要不要异步派发"）。
+// 通知路由规则服务：事件类型 → 渠道 + 渠道参数 + 订阅者（含"要不要异步派发"）。
 //
 // 这张表是"事件 → 渠道"的唯一运行时真相：每次投递现读 DB 不缓存；
+// 同一事件允许多条规则（多渠道扇出），路由解析按 tenant_id ASC, id ASC 取首条；
 // 缺行/停用时只有"显式点名渠道"这一个完整决定才放行，否则报错不静默丢。
+// 平台管理员管理平台路由规则（tenant_id=0）与全部租户规则；
+// 租户管理员仅可管理本租户订阅规则（事件白名单见服务端 isSubscribableEventForRule）。
 type NotificationRuleServiceServer interface {
 	// 查询路由规则列表
 	List(context.Context, *v1.PagingRequest) (*ListNotificationRuleResponse, error)

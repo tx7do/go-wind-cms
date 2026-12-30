@@ -123,27 +123,10 @@ func TestAdminPlatformGuardsBlockTenantOperators(t *testing.T) {
 	_, err = monSvc.EvaluateMonitorAlerts(ctx, &monitorAlertV1.EvaluateMonitorAlertsRequest{})
 	assertForbidden(t, "MonitorAlertService.EvaluateMonitorAlerts", err)
 
-	// 5. NotificationChannelService / RuleService / TemplateService
-	chSvc := &NotificationChannelService{log: discardLog}
-	_, err = chSvc.Create(ctx, &notifyV1.CreateNotificationChannelRequest{})
-	assertForbidden(t, "NotificationChannelService.Create", err)
-	_, err = chSvc.Update(ctx, &notifyV1.UpdateNotificationChannelRequest{})
-	assertForbidden(t, "NotificationChannelService.Update", err)
-	_, err = chSvc.Delete(ctx, &notifyV1.DeleteNotificationChannelRequest{})
-	assertForbidden(t, "NotificationChannelService.Delete", err)
-	_, err = chSvc.SendTestEmail(ctx, &notifyV1.SendTestEmailRequest{})
-	assertForbidden(t, "NotificationChannelService.SendTestEmail", err)
-
-	ruleSvc := &NotificationRuleService{log: discardLog}
-	_, err = ruleSvc.Create(ctx, &notifyV1.CreateNotificationRuleRequest{})
-	assertForbidden(t, "NotificationRuleService.Create", err)
-	_, err = ruleSvc.Update(ctx, &notifyV1.UpdateNotificationRuleRequest{})
-	assertForbidden(t, "NotificationRuleService.Update", err)
-	_, err = ruleSvc.Delete(ctx, &notifyV1.DeleteNotificationRuleRequest{})
-	assertForbidden(t, "NotificationRuleService.Delete", err)
-	_, err = ruleSvc.TestDispatch(ctx, &notifyV1.TestDispatchNotificationRequest{})
-	assertForbidden(t, "NotificationRuleService.TestDispatch", err)
-
+	// 5. NotificationChannelService / RuleService：渠道与规则已租户化（订阅并入路由规则）
+	// ——租户管理员可建白名单事件订阅规则与 WEBHOOK/EXT 自有渠道，BFF 不再卡平台管理员
+	//（归属/白名单/类型判定在 core 服务层）。门面 nil 代理不可达，这里不再断言 403。
+	// 台账/模板仍是平台专属。
 	tplSvc := &NotificationTemplateService{log: discardLog}
 	_, err = tplSvc.Create(ctx, &notifyV1.CreateNotificationTemplateRequest{})
 	assertForbidden(t, "NotificationTemplateService.Create", err)

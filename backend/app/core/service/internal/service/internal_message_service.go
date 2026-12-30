@@ -290,6 +290,16 @@ func (s *InternalMessageService) SendSystemNotification(ctx context.Context, tit
 			s.log.Errorf("system notification: deliver to user [%d] failed (delivery=%d): %v", uid, resp.GetDeliveryId(), dErr)
 		}
 	}
+
+	// 订阅扇出：INTERNAL_MESSAGE 事件的订阅规则（平台/租户）额外收到这次通知的副本
+	//（该事件的扇出复用消息本体 msgID，不另造锚）。可选能力——notifier 由 NotificationService
+	// 实现（自带扇出），测试替身只实现 SendDirect 时这里自动跳过；扇出失败在其内部只记日志，
+	// 不影响已完成直投的结果。
+	if f, ok := s.notifier.(interface {
+		DispatchToSubscribers(context.Context, notifyV1.EventType, string, string, int64)
+	}); ok {
+		f.DispatchToSubscribers(ctx, notifyV1.EventType_INTERNAL_MESSAGE, title, content, msg.GetId())
+	}
 	return msg.GetId(), nil
 }
 
@@ -380,7 +390,61 @@ func (s *InternalMessageService) SendSystemNotificationLocalized(ctx context.Con
 			s.log.Errorf("system notification: deliver to user [%d] failed (delivery=%d): %v", uid, resp.GetDeliveryId(), dErr)
 		}
 	}
+
+	// 订阅扇出：与 SendSystemNotification 同款（见其尾部注释）。
+	if f, ok := s.notifier.(interface {
+		DispatchToSubscribers(context.Context, notifyV1.EventType, string, string, int64)
+	}); ok {
+		f.DispatchToSubscribers(ctx, notifyV1.EventType_INTERNAL_MESSAGE, title, content, msg.GetId())
+	}
 	return msg.GetId(), nil
+}
+
+// CreateSystemNotificationAnchor 订阅扇出的 INTERNAL 锚点：以系统身份创建一条
+// PUBLISHED/NOTIFICATION 消息本体（created_by=0），显式按 tenantID 落租户归属
+//（internal_messages 带 TenantID mixin，系统上下文不显式给就落 0——租户规则扇出的
+// 锚必须归到规则租户，收件箱按租户读才看得到）。返回消息 ID，扇出侧逐收件人往它挂投递。
+// 实现 InternalMessageSeam（由 NotificationService 的扇出链经 RegisterInternalMessages 注入）。
+func (s *InternalMessageService) CreateSystemNotificationAnchor(ctx context.Context, tenantID int64, title, content string) (int64, error) {
+	if strings.TrimSpace(title) == "" || strings.TrimSpace(content) == "" {
+		return 0, internalMessageV1.ErrorBadRequest("title and content are required")
+	}
+
+	now := time.Now()
+	msg, err := s.internalMessageRepo.Create(ctx, &internalMessageV1.CreateInternalMessageRequest{
+		Data: &internalMessageV1.InternalMessage{
+			TenantId:  trans.Ptr(tenantID),
+			Title:     trans.Ptr(title),
+			Content:   trans.Ptr(content),
+			Status:    trans.Ptr(internalMessageV1.InternalMessage_PUBLISHED),
+			Type:      trans.Ptr(internalMessageV1.InternalMessage_NOTIFICATION),
+			CreatedBy: trans.Ptr(int64(0)),
+			CreatedAt: timeutil.TimeToTimestamppb(&now),
+		},
+	})
+	if err != nil {
+		s.log.Errorf("fanout internal anchor: create message failed: %v", err)
+		return 0, err
+	}
+	return msg.GetId(), nil
+}
+
+// UserLocale 读用户偏好语言（小写归一；未设置/未识别/查无此人回落 "zh-cn"）。
+// 订阅扇出的 INTERNAL 受众按它选文案变体。实现 InternalMessageSeam。
+func (s *InternalMessageService) UserLocale(ctx context.Context, userID int64) string {
+	if userID <= 0 {
+		return "zh-cn"
+	}
+	u, err := s.userRepo.Get(ctx, &identityV1.GetUserRequest{
+		QueryBy: &identityV1.GetUserRequest_Id{Id: userID},
+	})
+	if err != nil || u == nil {
+		return "zh-cn"
+	}
+	if strings.HasPrefix(strings.ToLower(u.GetLocale()), "en") {
+		return "en-us"
+	}
+	return "zh-cn"
 }
 
 // SendMessage 发送消息

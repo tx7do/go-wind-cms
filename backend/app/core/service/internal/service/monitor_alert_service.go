@@ -372,6 +372,22 @@ func (s *MonitorAlertService) sendAlert(ctx context.Context, rule *monitorAlertV
 	}
 	s.log.Infof("monitor alert [%s] %s: value=%.2f (delivery=%d)",
 		rule.GetName(), map[bool]string{true: "RESOLVED", false: "FIRING"}[resolved], value, resp.GetDeliveryId())
+
+	// 订阅扇出（MONITOR_ALERT 事件）：显式渠道直投之外的订阅规则（平台/租户）额外分发，
+	// INTERNAL 受众按收件人偏好语言双语渲染（其余受众回落中文，与直投的规则级 locale 同口径）。
+	// 可选能力——notifier 只实现 SendDirect 的测试替身这里自动跳过；失败在扇出内部只记日志。
+	if f, ok := s.notifier.(interface {
+		DispatchToSubscribersLocalized(context.Context, notifyV1.EventType, int64, func(string) (string, string))
+	}); ok {
+		f.DispatchToSubscribersLocalized(ctx, notifyV1.EventType_MONITOR_ALERT, rule.GetId(),
+			func(locale string) (string, string) {
+				tag := alertLocaleZhCN
+				if locale == string(alertLocaleEnUS) || locale == "en-us" {
+					tag = alertLocaleEnUS
+				}
+				return alertText(tag, rule, value, resolved, now)
+			})
+	}
 	return true
 }
 

@@ -30,6 +30,7 @@ import {
   useCreateNotificationChannel,
 } from '@/api/hooks/notification-channel';
 import { useListChannelSchemas, type ChannelSchema } from '@/api/hooks/notification-channel-schema';
+import { useUserStore } from '@/stores/user';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 import { useDrawerCloseGuard } from '@/components/common/use-drawer-close-guard';
@@ -133,6 +134,8 @@ const NotificationChannelManagement = () => {
     [schemas],
   );
   const isExtType = (t?: string) => !!t && schemaByType.has(t);
+  // 身份分支：租户管理员仅可自建 WEBHOOK/EXT 渠道（EMAIL/SMS 凭据是平台资产，后端同样拒绝）
+  const isPlatformAdmin = useUserStore((s) => s.accessCodes.includes('sys:platform_admin'));
   // 类型下拉按 schema 分组（EXT 部分），EMAIL/WEBHOOK 固定在最前
   const extTypeOptions = useMemo(() => {
     const groups = new Map<string, { label: string; value: string }[]>();
@@ -546,7 +549,8 @@ const NotificationChannelManagement = () => {
           name="type"
           label={t('type')}
           options={[
-            { label: t('typeEmail'), value: 'EMAIL' },
+            // EMAIL/SMS 平台专属：租户只见 WEBHOOK + EXT 分组（类型限制后端同样强制）
+            ...(isPlatformAdmin ? [{ label: t('typeEmail'), value: 'EMAIL' }] : []),
             { label: t('typeWebhook'), value: 'WEBHOOK' },
             // 扩展渠道按 schema 分组（IM / PUSH / SMS / MAIL / AUTO / OPS）
             ...extTypeOptions.map((g) => ({ label: g.label, title: g.label, options: g.options })),

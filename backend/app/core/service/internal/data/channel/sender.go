@@ -14,6 +14,19 @@ import (
 	notifyV1 "go-wind-cms/api/gen/go/notify/service/v1"
 )
 
+// WebhookParams 路由规则自带的 webhook 出站参数（订阅已并入路由规则：参数跟着规则走）。
+//
+// 非 nil 时这是 WEBHOOK 参数的唯一真相源——sender 直接采用、完全跳过渠道行；
+// nil = 遗留直发语义（参数仍从渠道行解出）。ID 是规则行 ID，只作台账/日志锚
+//（此时投递没有渠道行，台账 channel_id 落它，回答"这条走的哪条配置"）。
+type WebhookParams struct {
+	ID              int64
+	URL             string
+	Secret          string
+	SignStyle       string
+	PayloadTemplate string
+}
+
 // SendRequest 一次投递意图。
 //
 // 不含模板/参数：正文由调用方直接给出（模板渲染在 NotificationService 落台账之前完成）。
@@ -43,6 +56,11 @@ type SendRequest struct {
 	EventType notifyV1.EventType
 	// Params 渠道原生参数：SMS 验证码事件必须带 params["code"]（正文出自服务商审核模板）。
 	Params map[string]string
+	// Webhook 规则自带的 WEBHOOK 出站参数（见 WebhookParams）；nil = 遗留渠道行路径。
+	Webhook *WebhookParams
+	// SmsTemplateCode 规则级 SMS 模板编码：非空覆盖渠道行的 sms_template_code
+	//（服务商侧审核模板的规则级选择，验证码 params["code"] 语义不变）。
+	SmsTemplateCode string
 }
 
 // SendReceipt 渠道回执。

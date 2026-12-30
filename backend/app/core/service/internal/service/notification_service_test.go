@@ -117,7 +117,7 @@ func TestNotificationServiceSendDirectStateMachine(t *testing.T) {
 		EventType: trans.Ptr(notifyV1.EventType_INTERNAL_MESSAGE),
 		Channel:   trans.Ptr(notifyV1.Channel_INTERNAL),
 		IsEnabled: trans.Ptr(true),
-	}, 0)
+	}, 0, 0)
 	require.NoError(t, err)
 
 	// 成功路径：SENT + attempts=1 + relatedId 透传
@@ -168,7 +168,7 @@ func TestNotificationServiceSkipsUnconfiguredChannel(t *testing.T) {
 		EventType: trans.Ptr(notifyV1.EventType_INTERNAL_MESSAGE),
 		Channel:   trans.Ptr(notifyV1.Channel_INTERNAL),
 		IsEnabled: trans.Ptr(true),
-	}, 0)
+	}, 0, 0)
 	require.NoError(t, err)
 
 	sender.sendErr = errors.Join(channel.ErrChannelNotConfigured, errors.New("no enabled SMTP account"))
@@ -256,12 +256,14 @@ func TestNotificationRuleSeedingOnEmptyTable(t *testing.T) {
 
 	svc := NewNotificationRuleService(bctx, stack.rule, nil, nil)
 
-	rule, err := stack.rule.GetByEventType(appViewer.NewSystemViewerContext(context.Background()), notifyV1.EventType_INTERNAL_MESSAGE)
+	rules, err := stack.rule.ListEnabledByEventType(appViewer.NewSystemViewerContext(context.Background()), notifyV1.EventType_INTERNAL_MESSAGE)
 	require.NoError(t, err)
-	require.NotNil(t, rule, "空表构造后应有播种行")
+	require.Len(t, rules, 1, "空表构造后应有播种行")
+	rule := rules[0]
 	assert.Equal(t, notifyV1.Channel_INTERNAL, rule.GetChannel())
 	assert.True(t, rule.GetIsEnabled())
 	assert.False(t, rule.GetIsAsync())
+	assert.Equal(t, int64(0), rule.GetTenantId(), "种子行是平台路由规则")
 	assert.NotNil(t, svc)
 }
 

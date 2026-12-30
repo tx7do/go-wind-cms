@@ -11,8 +11,10 @@ import (
 )
 
 // NotificationChannel holds the schema definition for the NotificationChannel entity.
-// 通知渠道为平台级全局配置（无租户隔离）：由平台管理员维护，供站内信外发/
-// webhook 通知等能力使用；读侧只开放平台视图（service 层 IsPlatformContext 守卫）。
+// 通知渠道花名册：tenant_id=0 为平台全局渠道（全类型，平台管理员维护）；
+// tenant_id>0 为租户自有渠道（租户管理员仅可自建 WEBHOOK/EXT_* 类型，自管本租户渠道）。
+// 故意不挂 TenantID mixin：异步派发的 ctx 没有 viewer，mixin 的 fail-closed 策略会杀掉投递链
+// （密码重置邮件还要跨租户读平台 SMTP 池）；tenant_id 是普通列，租户谓词由服务层手工加。
 type NotificationChannel struct {
 	ent.Schema
 }
@@ -25,15 +27,19 @@ func (NotificationChannel) Annotations() []schema.Annotation {
 			Collation: "utf8mb4_bin",
 		},
 		entsql.WithComments(true),
-		schema.Comment("通知渠道表（EMAIL/WEBHOOK 花名册）"),
+		schema.Comment("通知渠道表（EMAIL/SMS/WEBHOOK/EXT 花名册；0=平台全局 >0=租户自有）"),
 	}
 }
 
 // Fields of the NotificationChannel.
 func (NotificationChannel) Fields() []ent.Field {
 	return []ent.Field{
+		field.Int64("tenant_id").
+			Comment("归属租户：0=平台全局；>0=租户自有（仅 WEBHOOK/EXT_* 类型）").
+			Default(0),
+
 		field.String("name").
-			Comment("渠道名称").
+			Comment("渠道名称（(tenant_id, name) 内唯一）").
 			NotEmpty(),
 		field.Enum("type").
 			Comment("渠道类型（成员名与 proto Type 枚举逐字相同；Nillable 与全域枚举列同规：copier 枚举转换是指针↔指针对）。EXT_* 扩展渠道的配置整包存 settings 列").
@@ -94,21 +100,20 @@ func (NotificationChannel) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 
-		// WEBHOOK 渠道的四列：SMTP 那几列对它没有意义。按渠道加列而不上 settings JSON
-		// ——同一行只允许一种真相源。
+		// WEBHOOK 渠道的四列（Deprecated 2026-12 订阅并入路由规则：参数跟着规则走，
+		// 服务层路由不再读取本四列；列保留兼容存量数据，sender 遗留回退路径仍可读）。
 		field.String("webhook_url").
-			Comment("Webhook 回调地址（仅 WEBHOOK 渠道）").
+			Comment("Webhook 回调地址（仅 WEBHOOK 渠道；已废弃，参数在规则行）").
 			Optional().
 			Nillable(),
 		field.String("webhook_secret").
-			Comment("Webhook 签名密钥（AES-GCM 加密存储，仅 WEBHOOK 渠道）").
+			Comment("Webhook 签名密钥（AES-GCM 加密存储；已废弃，参数在规则行）").
 			Sensitive().
 			Optional().
 			Nillable(),
-		// 出站风格与载荷模板：同属"这一条 webhook 到底发成什么形状"，跟着渠道行走，
-		// 不进规则表（规则表答的是"这个事件走哪个渠道"）。
+		// 出站风格与载荷模板：同属"这一条 webhook 到底发成什么形状"。
 		field.Enum("webhook_sign_style").
-			Comment("Webhook 出站风格（签名位置/算法与应答判据，仅 WEBHOOK 渠道）").
+			Comment("Webhook 出站风格（已废弃，参数在规则行）").
 			NamedValues(
 				"Custom", "CUSTOM",
 				"None", "NONE",
@@ -120,7 +125,7 @@ func (NotificationChannel) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		field.String("webhook_payload_template").
-			Comment("Webhook 载荷模板（{{占位符}} 渲染；留空则用该风格的内置默认 JSON）").
+			Comment("Webhook 载荷模板（{{占位符}} 渲染；已废弃，参数在规则行）").
 			Optional().
 			Nillable(),
 		field.Enum("sms_provider").
@@ -176,7 +181,9 @@ func (NotificationChannel) Mixin() []ent.Mixin {
 // Indexes of the NotificationChannel.
 func (NotificationChannel) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("name").Unique().
-			StorageKey("uidx_notification_channel_name"),
+		// 渠道名唯一性按 (tenant_id, name) 收敛：平台与各租户可同名。
+		// 旧的全局唯一索引 uidx_notification_channel_name 由迁移钩子删除（ent 只加不删）。
+		index.Fields("tenant_id", "name").Unique().
+			StorageKey("uidx_notification_channel_tenant_name"),
 	}
 }

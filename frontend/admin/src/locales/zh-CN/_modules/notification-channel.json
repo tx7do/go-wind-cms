@@ -20,7 +20,7 @@
   "tlsStartTls": "STARTTLS",
   "tlsSsl": "SSL/TLS",
   "webhookUrl": "回调地址",
-  "webhookUrlHint": "通知投递的 HTTP 回调地址；支持钉钉/飞书/企业微信机器人格式",
+  "webhookUrlHint": "通知投递的 HTTP 回调地址；支持钉钉/飞书/企业微信机器人格式。订阅规则自带 webhook 参数时以规则为准，本行配置作监控告警直投等遗留路径使用",
   "requiredWebhookUrl": "请输入回调地址",
   "webhookSecret": "签名密钥",
   "webhookSecretPlaceholder": "留空 = 不签名",

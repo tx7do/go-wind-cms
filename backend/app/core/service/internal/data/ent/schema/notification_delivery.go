@@ -48,6 +48,11 @@ func (NotificationDelivery) Fields() []ent.Field {
 				"MonitorAlert", "MONITOR_ALERT",
 				"PasswordResetCode", "PASSWORD_RESET_CODE",
 				"ChannelTestSms", "CHANNEL_TEST_SMS",
+				"QuotaExceeded", "QUOTA_EXCEEDED",
+				"PostPublished", "POST_PUBLISHED",
+				"PostUpdated", "POST_UPDATED",
+				"PagePublished", "PAGE_PUBLISHED",
+				"PageUpdated", "PAGE_UPDATED",
 			).
 			Optional().
 			Nillable(),

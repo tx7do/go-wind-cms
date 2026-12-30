@@ -80,6 +80,12 @@ func (s *SmsSender) Send(ctx context.Context, req *SendRequest) (*SendReceipt, e
 		return nil, err
 	}
 
+	// 规则级模板覆盖：订阅规则自带 sms_template_code 时以规则为准（服务商侧同一
+	// 账号可挂多个审核模板，模板的选择权跟着规则走——渠道行同名列已废弃只读回退）。
+	if req.SmsTemplateCode != "" {
+		account.TemplateCode = req.SmsTemplateCode
+	}
+
 	svc, err := sms.New(nil, smsConfigOf(account))
 	if err != nil {
 		return &SendReceipt{ChannelID: account.ID}, fmt.Errorf("send sms via channel [%d] failed: %w", account.ID, err)

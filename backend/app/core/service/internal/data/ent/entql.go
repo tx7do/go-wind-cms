@@ -1495,6 +1495,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			notificationchannel.FieldDeletedBy:              {Type: field.TypeInt64, Column: notificationchannel.FieldDeletedBy},
 			notificationchannel.FieldRemark:                 {Type: field.TypeString, Column: notificationchannel.FieldRemark},
 			notificationchannel.FieldStatus:                 {Type: field.TypeEnum, Column: notificationchannel.FieldStatus},
+			notificationchannel.FieldTenantID:               {Type: field.TypeInt64, Column: notificationchannel.FieldTenantID},
 			notificationchannel.FieldName:                   {Type: field.TypeString, Column: notificationchannel.FieldName},
 			notificationchannel.FieldType:                   {Type: field.TypeEnum, Column: notificationchannel.FieldType},
 			notificationchannel.FieldSMTPHost:               {Type: field.TypeString, Column: notificationchannel.FieldSMTPHost},
@@ -1584,17 +1585,27 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "NotificationRule",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			notificationrule.FieldCreatedAt: {Type: field.TypeTime, Column: notificationrule.FieldCreatedAt},
-			notificationrule.FieldUpdatedAt: {Type: field.TypeTime, Column: notificationrule.FieldUpdatedAt},
-			notificationrule.FieldDeletedAt: {Type: field.TypeTime, Column: notificationrule.FieldDeletedAt},
-			notificationrule.FieldCreatedBy: {Type: field.TypeInt64, Column: notificationrule.FieldCreatedBy},
-			notificationrule.FieldUpdatedBy: {Type: field.TypeInt64, Column: notificationrule.FieldUpdatedBy},
-			notificationrule.FieldDeletedBy: {Type: field.TypeInt64, Column: notificationrule.FieldDeletedBy},
-			notificationrule.FieldIsEnabled: {Type: field.TypeBool, Column: notificationrule.FieldIsEnabled},
-			notificationrule.FieldRemark:    {Type: field.TypeString, Column: notificationrule.FieldRemark},
-			notificationrule.FieldEventType: {Type: field.TypeEnum, Column: notificationrule.FieldEventType},
-			notificationrule.FieldChannel:   {Type: field.TypeEnum, Column: notificationrule.FieldChannel},
-			notificationrule.FieldIsAsync:   {Type: field.TypeBool, Column: notificationrule.FieldIsAsync},
+			notificationrule.FieldCreatedAt:              {Type: field.TypeTime, Column: notificationrule.FieldCreatedAt},
+			notificationrule.FieldUpdatedAt:              {Type: field.TypeTime, Column: notificationrule.FieldUpdatedAt},
+			notificationrule.FieldDeletedAt:              {Type: field.TypeTime, Column: notificationrule.FieldDeletedAt},
+			notificationrule.FieldCreatedBy:              {Type: field.TypeInt64, Column: notificationrule.FieldCreatedBy},
+			notificationrule.FieldUpdatedBy:              {Type: field.TypeInt64, Column: notificationrule.FieldUpdatedBy},
+			notificationrule.FieldDeletedBy:              {Type: field.TypeInt64, Column: notificationrule.FieldDeletedBy},
+			notificationrule.FieldIsEnabled:              {Type: field.TypeBool, Column: notificationrule.FieldIsEnabled},
+			notificationrule.FieldRemark:                 {Type: field.TypeString, Column: notificationrule.FieldRemark},
+			notificationrule.FieldTenantID:               {Type: field.TypeInt64, Column: notificationrule.FieldTenantID},
+			notificationrule.FieldEventType:              {Type: field.TypeEnum, Column: notificationrule.FieldEventType},
+			notificationrule.FieldChannel:                {Type: field.TypeEnum, Column: notificationrule.FieldChannel},
+			notificationrule.FieldChannelID:              {Type: field.TypeInt64, Column: notificationrule.FieldChannelID},
+			notificationrule.FieldIsAsync:                {Type: field.TypeBool, Column: notificationrule.FieldIsAsync},
+			notificationrule.FieldWebhookURL:             {Type: field.TypeString, Column: notificationrule.FieldWebhookURL},
+			notificationrule.FieldWebhookSecret:          {Type: field.TypeString, Column: notificationrule.FieldWebhookSecret},
+			notificationrule.FieldWebhookSignStyle:       {Type: field.TypeEnum, Column: notificationrule.FieldWebhookSignStyle},
+			notificationrule.FieldWebhookPayloadTemplate: {Type: field.TypeString, Column: notificationrule.FieldWebhookPayloadTemplate},
+			notificationrule.FieldSmsTemplateCode:        {Type: field.TypeString, Column: notificationrule.FieldSmsTemplateCode},
+			notificationrule.FieldUserIds:                {Type: field.TypeJSON, Column: notificationrule.FieldUserIds},
+			notificationrule.FieldEmails:                 {Type: field.TypeJSON, Column: notificationrule.FieldEmails},
+			notificationrule.FieldPhones:                 {Type: field.TypeJSON, Column: notificationrule.FieldPhones},
 		},
 	}
 	graph.Nodes[54] = &sqlgraph.Node{
@@ -9172,6 +9183,11 @@ func (f *NotificationChannelFilter) WhereStatus(p entql.StringP) {
 	f.Where(p.Field(notificationchannel.FieldStatus))
 }
 
+// WhereTenantID applies the entql int64 predicate on the tenant_id field.
+func (f *NotificationChannelFilter) WhereTenantID(p entql.Int64P) {
+	f.Where(p.Field(notificationchannel.FieldTenantID))
+}
+
 // WhereName applies the entql string predicate on the name field.
 func (f *NotificationChannelFilter) WhereName(p entql.StringP) {
 	f.Where(p.Field(notificationchannel.FieldName))
@@ -9582,6 +9598,11 @@ func (f *NotificationRuleFilter) WhereRemark(p entql.StringP) {
 	f.Where(p.Field(notificationrule.FieldRemark))
 }
 
+// WhereTenantID applies the entql int64 predicate on the tenant_id field.
+func (f *NotificationRuleFilter) WhereTenantID(p entql.Int64P) {
+	f.Where(p.Field(notificationrule.FieldTenantID))
+}
+
 // WhereEventType applies the entql string predicate on the event_type field.
 func (f *NotificationRuleFilter) WhereEventType(p entql.StringP) {
 	f.Where(p.Field(notificationrule.FieldEventType))
@@ -9592,9 +9613,54 @@ func (f *NotificationRuleFilter) WhereChannel(p entql.StringP) {
 	f.Where(p.Field(notificationrule.FieldChannel))
 }
 
+// WhereChannelID applies the entql int64 predicate on the channel_id field.
+func (f *NotificationRuleFilter) WhereChannelID(p entql.Int64P) {
+	f.Where(p.Field(notificationrule.FieldChannelID))
+}
+
 // WhereIsAsync applies the entql bool predicate on the is_async field.
 func (f *NotificationRuleFilter) WhereIsAsync(p entql.BoolP) {
 	f.Where(p.Field(notificationrule.FieldIsAsync))
+}
+
+// WhereWebhookURL applies the entql string predicate on the webhook_url field.
+func (f *NotificationRuleFilter) WhereWebhookURL(p entql.StringP) {
+	f.Where(p.Field(notificationrule.FieldWebhookURL))
+}
+
+// WhereWebhookSecret applies the entql string predicate on the webhook_secret field.
+func (f *NotificationRuleFilter) WhereWebhookSecret(p entql.StringP) {
+	f.Where(p.Field(notificationrule.FieldWebhookSecret))
+}
+
+// WhereWebhookSignStyle applies the entql string predicate on the webhook_sign_style field.
+func (f *NotificationRuleFilter) WhereWebhookSignStyle(p entql.StringP) {
+	f.Where(p.Field(notificationrule.FieldWebhookSignStyle))
+}
+
+// WhereWebhookPayloadTemplate applies the entql string predicate on the webhook_payload_template field.
+func (f *NotificationRuleFilter) WhereWebhookPayloadTemplate(p entql.StringP) {
+	f.Where(p.Field(notificationrule.FieldWebhookPayloadTemplate))
+}
+
+// WhereSmsTemplateCode applies the entql string predicate on the sms_template_code field.
+func (f *NotificationRuleFilter) WhereSmsTemplateCode(p entql.StringP) {
+	f.Where(p.Field(notificationrule.FieldSmsTemplateCode))
+}
+
+// WhereUserIds applies the entql json.RawMessage predicate on the user_ids field.
+func (f *NotificationRuleFilter) WhereUserIds(p entql.BytesP) {
+	f.Where(p.Field(notificationrule.FieldUserIds))
+}
+
+// WhereEmails applies the entql json.RawMessage predicate on the emails field.
+func (f *NotificationRuleFilter) WhereEmails(p entql.BytesP) {
+	f.Where(p.Field(notificationrule.FieldEmails))
+}
+
+// WherePhones applies the entql json.RawMessage predicate on the phones field.
+func (f *NotificationRuleFilter) WherePhones(p entql.BytesP) {
+	f.Where(p.Field(notificationrule.FieldPhones))
 }
 
 // addPredicate implements the predicateAdder interface.

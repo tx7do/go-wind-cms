@@ -6077,7 +6077,7 @@ paths:
         post:
             tags:
                 - NotificationChannelService
-            description: 发送测试邮件（验证渠道配置）
+            description: 发送测试邮件（验证渠道配置；CMS 形态一个入口按类型分派 EMAIL/SMS/EXT）
             operationId: NotificationChannelService_SendTestEmail
             parameters:
                 - name: id
@@ -17659,6 +17659,9 @@ components:
                 remark:
                     type: string
                     description: 备注
+                tenantId:
+                    type: string
+                    description: 归属租户ID（0=平台全局，租户行服务端强制落）
                 createdBy:
                     type: string
                 updatedBy:
@@ -17686,6 +17689,11 @@ components:
                         - MONITOR_ALERT
                         - PASSWORD_RESET_CODE
                         - SYSTEM_NOTIFY
+                        - QUOTA_EXCEEDED
+                        - POST_PUBLISHED
+                        - POST_UPDATED
+                        - PAGE_PUBLISHED
+                        - PAGE_UPDATED
                     type: string
                     description: 业务事件类型
                     format: enum
@@ -17800,8 +17808,13 @@ components:
                         - MONITOR_ALERT
                         - PASSWORD_RESET_CODE
                         - SYSTEM_NOTIFY
+                        - QUOTA_EXCEEDED
+                        - POST_PUBLISHED
+                        - POST_UPDATED
+                        - PAGE_PUBLISHED
+                        - PAGE_UPDATED
                     type: string
-                    description: 业务事件类型（一张表内唯一）
+                    description: 业务事件类型
                     format: enum
                 channel:
                     enum:
@@ -17814,9 +17827,48 @@ components:
                     type: string
                     description: 该事件投递走的渠道
                     format: enum
+                tenantId:
+                    type: string
+                    description: 归属租户ID（0=平台路由规则）
+                channelId:
+                    type: string
+                    description: 指定渠道配置ID（SMS/EMAIL/EXT；WEBHOOK 留空）
+                webhookUrl:
+                    type: string
+                    description: Webhook 回调地址（WEBHOOK 规则必填）
+                webhookSecret:
+                    type: string
+                    description: Webhook 签名密钥（只写，读侧回 has_webhook_secret）
+                hasWebhookSecret:
+                    type: boolean
+                    description: 是否已配置签名密钥（只读）
+                webhookSignStyle:
+                    type: string
+                    description: Webhook 签名风格（CUSTOM/NONE/DINGTALK/FEISHU/WECOM，默认 CUSTOM）
                 isAsync:
                     type: boolean
                     description: 是否异步派发
+                webhookPayloadTemplate:
+                    type: string
+                    description: Webhook 请求体模板（空=风格内置默认）
+                smsTemplateCode:
+                    type: string
+                    description: SMS 模板编码（SMS 规则必填）
+                userIds:
+                    type: array
+                    items:
+                        type: string
+                    description: 站内信收件用户ID集（INTERNAL 规则必填）
+                emails:
+                    type: array
+                    items:
+                        type: string
+                    description: 邮件收件地址集（EMAIL 规则必填）
+                phones:
+                    type: array
+                    items:
+                        type: string
+                    description: 短信收件号码集（SMS 规则必填）
                 isEnabled:
                     type: boolean
                     description: 是否启用
@@ -17833,7 +17885,11 @@ components:
                 updatedAt:
                     type: string
                     format: date-time
-            description: 一条业务事件类型 → 一行规则（event_type 唯一）
+            description: |-
+                通知路由规则：事件 → 渠道 + 渠道参数 + 订阅者 的一体化配置点
+                 （2026-12 订阅并入路由规则：原订阅实体删除，能力并入本表）。
+                 按 tenant_id 分两种角色：0=平台路由规则；>0=租户订阅规则（租户仅可订阅白名单事件）。
+                 同一事件允许多条规则（一事件多渠道扇出）：路由解析按 tenant_id ASC, id ASC 取首条（平台规则靠前）。
         notify.service.v1.NotificationTemplate:
             type: object
             properties:
@@ -19736,6 +19792,10 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/stats.service.v1.DailyCount'
+                totalCalls:
+                    type: string
+                totalTokens:
+                    type: string
         stats.service.v1.GetApiCallTrendResponse:
             type: object
             properties:
@@ -19743,6 +19803,8 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/stats.service.v1.DailyCount'
+                totalCalls:
+                    type: string
         stats.service.v1.GetCommentStatusDistributionResponse:
             type: object
             properties:
@@ -19797,6 +19859,10 @@ components:
                 draftPostCount:
                     type: string
                 scheduledPostCount:
+                    type: string
+                totalViews:
+                    type: string
+                publishedPostCount:
                     type: string
         stats.service.v1.GetInteractionStatsResponse:
             type: object
@@ -20688,7 +20754,7 @@ tags:
     - name: NavigationService
       description: 导航服务
     - name: NotificationChannelService
-      description: 通知渠道管理服务（平台级配置）
+      description: 通知渠道管理服务（平台全局 + 租户自有渠道；租户管理员仅 WEBHOOK/EXT 类型可自建自管）
     - name: NotificationPreferenceService
       description: 用户通知偏好服务（自助：读写的都是当前操作人自己的偏好，无管理面）。
     - name: NotificationRuleService

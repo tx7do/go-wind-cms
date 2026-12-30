@@ -184,6 +184,27 @@ func (_u *NotificationChannelUpdate) SetNillableStatus(v *notificationchannel.St
 	return _u
 }
 
+// SetTenantID sets the "tenant_id" field.
+func (_u *NotificationChannelUpdate) SetTenantID(v int64) *NotificationChannelUpdate {
+	_u.mutation.ResetTenantID()
+	_u.mutation.SetTenantID(v)
+	return _u
+}
+
+// SetNillableTenantID sets the "tenant_id" field if the given value is not nil.
+func (_u *NotificationChannelUpdate) SetNillableTenantID(v *int64) *NotificationChannelUpdate {
+	if v != nil {
+		_u.SetTenantID(*v)
+	}
+	return _u
+}
+
+// AddTenantID adds value to the "tenant_id" field.
+func (_u *NotificationChannelUpdate) AddTenantID(v int64) *NotificationChannelUpdate {
+	_u.mutation.AddTenantID(v)
+	return _u
+}
+
 // SetName sets the "name" field.
 func (_u *NotificationChannelUpdate) SetName(v string) *NotificationChannelUpdate {
 	_u.mutation.SetName(v)
@@ -741,6 +762,12 @@ func (_u *NotificationChannelUpdate) sqlSave(ctx context.Context) (_node int, er
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(notificationchannel.FieldStatus, field.TypeEnum, value)
 	}
+	if value, ok := _u.mutation.TenantID(); ok {
+		_spec.SetField(notificationchannel.FieldTenantID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTenantID(); ok {
+		_spec.AddField(notificationchannel.FieldTenantID, field.TypeInt64, value)
+	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(notificationchannel.FieldName, field.TypeString, value)
 	}
@@ -1041,6 +1068,27 @@ func (_u *NotificationChannelUpdateOne) SetNillableStatus(v *notificationchannel
 	if v != nil {
 		_u.SetStatus(*v)
 	}
+	return _u
+}
+
+// SetTenantID sets the "tenant_id" field.
+func (_u *NotificationChannelUpdateOne) SetTenantID(v int64) *NotificationChannelUpdateOne {
+	_u.mutation.ResetTenantID()
+	_u.mutation.SetTenantID(v)
+	return _u
+}
+
+// SetNillableTenantID sets the "tenant_id" field if the given value is not nil.
+func (_u *NotificationChannelUpdateOne) SetNillableTenantID(v *int64) *NotificationChannelUpdateOne {
+	if v != nil {
+		_u.SetTenantID(*v)
+	}
+	return _u
+}
+
+// AddTenantID adds value to the "tenant_id" field.
+func (_u *NotificationChannelUpdateOne) AddTenantID(v int64) *NotificationChannelUpdateOne {
+	_u.mutation.AddTenantID(v)
 	return _u
 }
 
@@ -1630,6 +1678,12 @@ func (_u *NotificationChannelUpdateOne) sqlSave(ctx context.Context) (_node *Not
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(notificationchannel.FieldStatus, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.TenantID(); ok {
+		_spec.SetField(notificationchannel.FieldTenantID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTenantID(); ok {
+		_spec.AddField(notificationchannel.FieldTenantID, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(notificationchannel.FieldName, field.TypeString, value)

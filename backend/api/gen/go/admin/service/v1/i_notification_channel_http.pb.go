@@ -41,7 +41,7 @@ type NotificationChannelServiceHTTPServer interface {
 	List(context.Context, *v1.PagingRequest) (*v11.ListNotificationChannelResponse, error)
 	// ListChannelSchemas 扩展渠道 schema 清单（前端 settings 动态表单的数据源）
 	ListChannelSchemas(context.Context, *emptypb.Empty) (*v11.ListChannelSchemasResponse, error)
-	// SendTestEmail 发送测试邮件（验证渠道配置）
+	// SendTestEmail 发送测试邮件（验证渠道配置；CMS 形态一个入口按类型分派 EMAIL/SMS/EXT）
 	SendTestEmail(context.Context, *v11.SendTestEmailRequest) (*v11.SendTestEmailResponse, error)
 	// Update 更新通知渠道
 	Update(context.Context, *v11.UpdateNotificationChannelRequest) (*v11.NotificationChannel, error)
@@ -223,7 +223,7 @@ type NotificationChannelServiceHTTPClient interface {
 	List(ctx context.Context, req *v1.PagingRequest, opts ...http.CallOption) (rsp *v11.ListNotificationChannelResponse, err error)
 	// ListChannelSchemas 扩展渠道 schema 清单（前端 settings 动态表单的数据源）
 	ListChannelSchemas(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *v11.ListChannelSchemasResponse, err error)
-	// SendTestEmail 发送测试邮件（验证渠道配置）
+	// SendTestEmail 发送测试邮件（验证渠道配置；CMS 形态一个入口按类型分派 EMAIL/SMS/EXT）
 	SendTestEmail(ctx context.Context, req *v11.SendTestEmailRequest, opts ...http.CallOption) (rsp *v11.SendTestEmailResponse, err error)
 	// Update 更新通知渠道
 	Update(ctx context.Context, req *v11.UpdateNotificationChannelRequest, opts ...http.CallOption) (rsp *v11.NotificationChannel, err error)
@@ -307,7 +307,7 @@ func (c *NotificationChannelServiceHTTPClientImpl) ListChannelSchemas(ctx contex
 	return &out, nil
 }
 
-// SendTestEmail 发送测试邮件（验证渠道配置）
+// SendTestEmail 发送测试邮件（验证渠道配置；CMS 形态一个入口按类型分派 EMAIL/SMS/EXT）
 func (c *NotificationChannelServiceHTTPClientImpl) SendTestEmail(ctx context.Context, in *v11.SendTestEmailRequest, opts ...http.CallOption) (*v11.SendTestEmailResponse, error) {
 	var out v11.SendTestEmailResponse
 	pattern := "/admin/v1/notification-channels/{id}/send-test-email"

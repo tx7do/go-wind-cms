@@ -13,6 +13,10 @@ import (
 )
 
 // NotificationRuleService 通知路由规则管理（admin 门面，透传 core）。
+//
+// 读写不再卡平台管理员：规则已租户化（0=平台路由 >0=租户订阅），core 服务层按
+// 操作者身份做作用域与事件白名单判定（ruleScopeFor/isSubscribableEventForRule），
+// 门面再加一道平台闸等于把租户订阅挡在门外。未认证请求由认证中间件拦在门外。
 type NotificationRuleService struct {
 	adminV1.NotificationRuleServiceHTTPServer
 
@@ -36,29 +40,17 @@ func (s *NotificationRuleService) Get(ctx context.Context, req *notifyV1.GetNoti
 }
 
 func (s *NotificationRuleService) Create(ctx context.Context, req *notifyV1.CreateNotificationRuleRequest) (*notifyV1.NotificationRule, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification rule management"); err != nil {
-		return nil, err
-	}
 	return s.ruleCli.Create(ctx, req)
 }
 
 func (s *NotificationRuleService) Update(ctx context.Context, req *notifyV1.UpdateNotificationRuleRequest) (*notifyV1.NotificationRule, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification rule management"); err != nil {
-		return nil, err
-	}
 	return s.ruleCli.Update(ctx, req)
 }
 
 func (s *NotificationRuleService) Delete(ctx context.Context, req *notifyV1.DeleteNotificationRuleRequest) (*emptypb.Empty, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification rule management"); err != nil {
-		return nil, err
-	}
 	return s.ruleCli.Delete(ctx, req)
 }
 
 func (s *NotificationRuleService) TestDispatch(ctx context.Context, req *notifyV1.TestDispatchNotificationRequest) (*notifyV1.TestDispatchNotificationResponse, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification rule management"); err != nil {
-		return nil, err
-	}
 	return s.ruleCli.TestDispatch(ctx, req)
 }

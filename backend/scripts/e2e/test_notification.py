@@ -123,8 +123,9 @@ def main():
     if rule_id:
         upd = api(f"/admin/v1/notification-rules/{rule_id}", "PUT", {
             "id": rule_id,
-            "data": {"channel": "WEBHOOK", "isEnabled": True},
-            "updateMask": "channel,isEnabled",
+            "data": {"channel": "WEBHOOK", "isEnabled": True,
+                     "webhookUrl": "http://192.0.2.1/hook"},
+            "updateMask": "channel,isEnabled,webhookUrl",
         })
         check("规则切到 WEBHOOK（channel 进掩码可改）", upd.get("code") is None and upd.get("channel") == "WEBHOOK",
               f"resp={str(upd)[:80]}")
@@ -157,12 +158,18 @@ def main():
         td2 = api(f"/admin/v1/notification-rules/{seeded_id}/test-dispatch", "POST", {"id": seeded_id})
         check("INTERNAL 规则测试投递被拒（400）", td2.get("code") == 400, f"resp={str(td2)[:80]}")
 
-    # ── 5. 规则唯一性 ────────────────────────────────────────────
-    print("\n[5] 规则唯一性")
+    # ── 5. 同事件多规则（订阅并入路由规则：一事件多渠道扇出） ─────────
+    print("\n[5] 同事件多规则")
     dup = api("/admin/v1/notification-rules", "POST", {
-        "data": {"eventType": "INTERNAL_MESSAGE", "channel": "INTERNAL", "isEnabled": True},
+        "data": {
+            "eventType": "INTERNAL_MESSAGE", "channel": "INTERNAL",
+            "isEnabled": True, "userIds": [1],
+        },
     })
-    check("同事件类型重复创建被拒（400）", dup.get("code") == 400, f"reason={dup.get('reason')}")
+    dup_id = dup.get("id")
+    check("同事件第二条规则放行（多渠道扇出）", bool(dup_id), f"resp={str(dup)[:90]}")
+    if dup_id:
+        api(f"/admin/v1/notification-rules/{dup_id}", "DELETE")
 
     # ── 6. 偏好自助 ──────────────────────────────────────────────
     print("\n[6] 用户通知偏好")
@@ -174,7 +181,7 @@ def main():
         "quietEnabled": True, "quietStartMinute": 1320, "quietEndMinute": 480, "mutedCategoryIds": [],
     })
     check("保存静音时段（跨零点合法）", upd.get("quietEnabled") is True and upd.get("quietStartMinute") == 1320)
-    check("user_id 服务端钉定", upd.get("userId") == 1, f"userId={upd.get('userId')}")
+    check("user_id 服务端钉定", int(upd.get("userId") or 0) == 1, f"userId={upd.get('userId')}")
 
     zero = api("/admin/v1/notification-preference", "POST", {
         "quietEnabled": True, "quietStartMinute": 600, "quietEndMinute": 600, "mutedCategoryIds": [],

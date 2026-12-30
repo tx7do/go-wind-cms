@@ -34,7 +34,9 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// 通知渠道服务（平台级配置；实现 EMAIL（SMTP）与 WEBHOOK 两种渠道）。
+// 通知渠道服务：通知渠道花名册。tenant_id=0 为平台全局渠道（EMAIL/SMS/WEBHOOK/EXT 全类型），
+// tenant_id>0 为租户自有渠道（仅 WEBHOOK/EXT_* 类型，租户管理员可自管本租户渠道；
+// 名称唯一性按 (tenant_id, name) 收敛，异步派发 ctx 无 viewer 故不挂租户 mixin、谓词由服务层加）。
 type NotificationChannelServiceClient interface {
 	// 查询通知渠道列表
 	List(ctx context.Context, in *v1.PagingRequest, opts ...grpc.CallOption) (*ListNotificationChannelResponse, error)
@@ -46,7 +48,9 @@ type NotificationChannelServiceClient interface {
 	Update(ctx context.Context, in *UpdateNotificationChannelRequest, opts ...grpc.CallOption) (*NotificationChannel, error)
 	// 删除通知渠道
 	Delete(ctx context.Context, in *DeleteNotificationChannelRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	// 向指定邮箱发送测试邮件（验证渠道配置）
+	// 向指定邮箱发送测试邮件（验证渠道配置）。
+	// CMS 形态：一个入口按渠道类型分派——EMAIL 发测试邮件、SMS 发真验证码、
+	// EXT 按 schema 语义发测试消息、WEBHOOK 指引去规则页测试投递（租户自有渠道同入口，服务端校验归属）。
 	SendTestEmail(ctx context.Context, in *SendTestEmailRequest, opts ...grpc.CallOption) (*SendTestEmailResponse, error)
 	// 扩展渠道 schema 清单（类型名/分组/字段声明），前端按它渲染 settings 动态表单
 	ListChannelSchemas(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListChannelSchemasResponse, error)
@@ -134,7 +138,9 @@ func (c *notificationChannelServiceClient) ListChannelSchemas(ctx context.Contex
 // All implementations must embed UnimplementedNotificationChannelServiceServer
 // for forward compatibility.
 //
-// 通知渠道服务（平台级配置；实现 EMAIL（SMTP）与 WEBHOOK 两种渠道）。
+// 通知渠道服务：通知渠道花名册。tenant_id=0 为平台全局渠道（EMAIL/SMS/WEBHOOK/EXT 全类型），
+// tenant_id>0 为租户自有渠道（仅 WEBHOOK/EXT_* 类型，租户管理员可自管本租户渠道；
+// 名称唯一性按 (tenant_id, name) 收敛，异步派发 ctx 无 viewer 故不挂租户 mixin、谓词由服务层加）。
 type NotificationChannelServiceServer interface {
 	// 查询通知渠道列表
 	List(context.Context, *v1.PagingRequest) (*ListNotificationChannelResponse, error)
@@ -146,7 +152,9 @@ type NotificationChannelServiceServer interface {
 	Update(context.Context, *UpdateNotificationChannelRequest) (*NotificationChannel, error)
 	// 删除通知渠道
 	Delete(context.Context, *DeleteNotificationChannelRequest) (*emptypb.Empty, error)
-	// 向指定邮箱发送测试邮件（验证渠道配置）
+	// 向指定邮箱发送测试邮件（验证渠道配置）。
+	// CMS 形态：一个入口按渠道类型分派——EMAIL 发测试邮件、SMS 发真验证码、
+	// EXT 按 schema 语义发测试消息、WEBHOOK 指引去规则页测试投递（租户自有渠道同入口，服务端校验归属）。
 	SendTestEmail(context.Context, *SendTestEmailRequest) (*SendTestEmailResponse, error)
 	// 扩展渠道 schema 清单（类型名/分组/字段声明），前端按它渲染 settings 动态表单
 	ListChannelSchemas(context.Context, *emptypb.Empty) (*ListChannelSchemasResponse, error)

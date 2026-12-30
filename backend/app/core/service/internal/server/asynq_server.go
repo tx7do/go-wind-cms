@@ -187,6 +187,12 @@ func NewAsynqServer(ctx *bootstrap.Context, taskService *service.TaskService, se
 		log.Error(err)
 	}
 
+	// 订阅扇出（notification.fanout）：内容事件（post.*/page.* 发布/更新）的写路径
+	// 只入队不投递，worker 里按通知路由规则逐条扇给订阅者（受众/渠道参数跟着规则走）。
+	if err = asynq.RegisterSubscriberWithCtx(srv, task.NotificationFanoutTaskType, notificationService.AsyncNotificationFanout); err != nil {
+		log.Error(err)
+	}
+
 	// 租户配额水位扫描（每日 09:00）：只读扫描 + 提前告警（站内信投给租户管理员），
 	// 与闸门硬执行互补。系统级常驻任务，不进 sys_tasks。
 	if err = asynq.RegisterSubscriber(srv, task.TenantQuotaWatermarkTaskType, tenantQuotaService.AsyncTenantQuotaWatermarkScan); err != nil {

@@ -13,6 +13,10 @@ import (
 )
 
 // NotificationChannelService 通知渠道管理（admin 门面，透传 core）。
+//
+// 写路径不再卡平台管理员：渠道已租户化（0=平台全局 >0=租户自有，租户仅 WEBHOOK/EXT
+// 类型可自建自管），core 服务层按操作者身份做归属与类型判定（ruleScopeFor/ensureChannelOwned/
+// ensureChannelCreatableType）。平台全局渠道（EMAIL/SMS 池）对租户只读不可动，判定在 core。
 type NotificationChannelService struct {
 	adminV1.NotificationChannelServiceHTTPServer
 
@@ -36,30 +40,18 @@ func (s *NotificationChannelService) Get(ctx context.Context, req *notifyV1.GetN
 }
 
 func (s *NotificationChannelService) Create(ctx context.Context, req *notifyV1.CreateNotificationChannelRequest) (*notifyV1.NotificationChannel, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification channel management"); err != nil {
-		return nil, err
-	}
 	return s.channelCli.Create(ctx, req)
 }
 
 func (s *NotificationChannelService) Update(ctx context.Context, req *notifyV1.UpdateNotificationChannelRequest) (*notifyV1.NotificationChannel, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification channel management"); err != nil {
-		return nil, err
-	}
 	return s.channelCli.Update(ctx, req)
 }
 
 func (s *NotificationChannelService) Delete(ctx context.Context, req *notifyV1.DeleteNotificationChannelRequest) (*emptypb.Empty, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification channel management"); err != nil {
-		return nil, err
-	}
 	return s.channelCli.Delete(ctx, req)
 }
 
 func (s *NotificationChannelService) SendTestEmail(ctx context.Context, req *notifyV1.SendTestEmailRequest) (*notifyV1.SendTestEmailResponse, error) {
-	if err := requirePlatformAdmin(ctx, s.log, "notification channel management"); err != nil {
-		return nil, err
-	}
 	return s.channelCli.SendTestEmail(ctx, req)
 }
 

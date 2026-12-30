@@ -328,6 +328,10 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	// 站内信投递缝：配额水位告警经系统通知落租户管理员收件箱
 	tenantQuotaService.RegisterInternalMessages(internalMessageService)
 	contentHealthService.RegisterInternalMessages(internalMessageService)
+	// 订阅扇出缝：通知域 INTERNAL 受众的锚点消息与偏好语言查询（与 RegisterNotifier 对偶的解环）
+	notificationService.RegisterInternalMessages(internalMessageService)
+	// 水位告警的租户级订阅扇出（QUOTA_EXCEEDED 事件：平台规则 ∪ 本租户规则）
+	tenantQuotaService.RegisterNotificationFanout(notificationService)
 
 	// 内容
 	commentAIDeps := &service.CommentAIModerationDeps{ProviderRepo: aiProviderRepo, UsageLogRepo: aiUsageLogRepo}
@@ -360,10 +364,10 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	searchService := service.NewSearchService(ctx, searchRepo, postRepo, searchSynonymRepo)
 	searchSynonymService := service.NewSearchSynonymService(ctx, searchSynonymRepo)
 	referenceTrackingService := service.NewReferenceTrackingService(ctx, mediaAssetRepo, contentReferenceRepo)
-	postService := service.NewPostService(ctx, postRepo, searchService, taskService, contentModelRepo, postVersionRepo, webhookService, internalMessageService, referenceTrackingService, flowService, reviewLogRepo, reviewPolicy)
+	postService := service.NewPostService(ctx, postRepo, searchService, taskService, contentModelRepo, postVersionRepo, webhookService, internalMessageService, referenceTrackingService, flowService, notificationService, reviewLogRepo, reviewPolicy)
 	categoryService := service.NewCategoryService(ctx, categoryRepo, contentModelRepo)
 	tagService := service.NewTagService(ctx, tagRepo)
-	pageService := service.NewPageService(ctx, pageRepo, contentModelRepo, pageVersionRepo, webhookService, internalMessageService, referenceTrackingService, flowService, reviewLogRepo, reviewPolicy)
+	pageService := service.NewPageService(ctx, pageRepo, contentModelRepo, pageVersionRepo, webhookService, internalMessageService, referenceTrackingService, flowService, notificationService, reviewLogRepo, reviewPolicy)
 	contentModelService := service.NewContentModelService(ctx, contentModelRepo, postRepo, pageRepo)
 
 	// 站点配置

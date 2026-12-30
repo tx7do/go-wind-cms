@@ -8,7 +8,7 @@ import "pagination/v1/pagination.proto";
 
 import "notify/service/v1/notification_channel.proto";
 
-// 通知渠道管理服务（平台级配置）
+// 通知渠道管理服务（平台全局 + 租户自有渠道；租户管理员仅 WEBHOOK/EXT 类型可自建自管）
 service NotificationChannelService {
   // 查询通知渠道列表
   rpc List(pagination.PagingRequest) returns (notify.service.v1.ListNotificationChannelResponse) {
@@ -47,7 +47,7 @@ service NotificationChannelService {
     };
   }
 
-  // 发送测试邮件（验证渠道配置）
+  // 发送测试邮件（验证渠道配置；CMS 形态一个入口按类型分派 EMAIL/SMS/EXT）
   rpc SendTestEmail(notify.service.v1.SendTestEmailRequest) returns (notify.service.v1.SendTestEmailResponse) {
     option (google.api.http) = {
       post: "/admin/v1/notification-channels/{id}/send-test-email"

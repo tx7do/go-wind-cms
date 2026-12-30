@@ -35,7 +35,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// 通知渠道管理服务（平台级配置）
+// 通知渠道管理服务（平台全局 + 租户自有渠道；租户管理员仅 WEBHOOK/EXT 类型可自建自管）
 type NotificationChannelServiceClient interface {
 	// 查询通知渠道列表
 	List(ctx context.Context, in *v1.PagingRequest, opts ...grpc.CallOption) (*v11.ListNotificationChannelResponse, error)
@@ -47,7 +47,7 @@ type NotificationChannelServiceClient interface {
 	Update(ctx context.Context, in *v11.UpdateNotificationChannelRequest, opts ...grpc.CallOption) (*v11.NotificationChannel, error)
 	// 删除通知渠道
 	Delete(ctx context.Context, in *v11.DeleteNotificationChannelRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	// 发送测试邮件（验证渠道配置）
+	// 发送测试邮件（验证渠道配置；CMS 形态一个入口按类型分派 EMAIL/SMS/EXT）
 	SendTestEmail(ctx context.Context, in *v11.SendTestEmailRequest, opts ...grpc.CallOption) (*v11.SendTestEmailResponse, error)
 	// 扩展渠道 schema 清单（前端 settings 动态表单的数据源）
 	ListChannelSchemas(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*v11.ListChannelSchemasResponse, error)
@@ -135,7 +135,7 @@ func (c *notificationChannelServiceClient) ListChannelSchemas(ctx context.Contex
 // All implementations must embed UnimplementedNotificationChannelServiceServer
 // for forward compatibility.
 //
-// 通知渠道管理服务（平台级配置）
+// 通知渠道管理服务（平台全局 + 租户自有渠道；租户管理员仅 WEBHOOK/EXT 类型可自建自管）
 type NotificationChannelServiceServer interface {
 	// 查询通知渠道列表
 	List(context.Context, *v1.PagingRequest) (*v11.ListNotificationChannelResponse, error)
@@ -147,7 +147,7 @@ type NotificationChannelServiceServer interface {
 	Update(context.Context, *v11.UpdateNotificationChannelRequest) (*v11.NotificationChannel, error)
 	// 删除通知渠道
 	Delete(context.Context, *v11.DeleteNotificationChannelRequest) (*emptypb.Empty, error)
-	// 发送测试邮件（验证渠道配置）
+	// 发送测试邮件（验证渠道配置；CMS 形态一个入口按类型分派 EMAIL/SMS/EXT）
 	SendTestEmail(context.Context, *v11.SendTestEmailRequest) (*v11.SendTestEmailResponse, error)
 	// 扩展渠道 schema 清单（前端 settings 动态表单的数据源）
 	ListChannelSchemas(context.Context, *emptypb.Empty) (*v11.ListChannelSchemasResponse, error)

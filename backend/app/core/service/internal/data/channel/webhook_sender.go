@@ -75,7 +75,7 @@ func (s *WebhookSender) Channel() notifyV1.Channel {
 // 自检包含"这条渠道的模板渲染得出合法 JSON"：正文躺在队列里等四次重试
 // 才失败，和压根没配渠道一样是没发出去，但台账会记成 FAILED。
 func (s *WebhookSender) Precheck(ctx context.Context, channelID int64) error {
-	account, err := s.pickAccount(ctx, channelID)
+	account, err := s.pickAccount(ctx, channelID, nil)
 	if err != nil {
 		return err
 	}
@@ -92,7 +92,7 @@ func (s *WebhookSender) Send(ctx context.Context, req *SendRequest) (*SendReceip
 		return nil, errors.New("webhook target url is empty")
 	}
 
-	account, err := s.pickAccount(ctx, req.ChannelID)
+	account, err := s.pickAccount(ctx, req.ChannelID, req.Webhook)
 	if err != nil {
 		return nil, err
 	}
@@ -104,6 +104,7 @@ func (s *WebhookSender) Send(ctx context.Context, req *SendRequest) (*SendReceip
 	})
 	if sendErr != nil {
 		// 账号已选出：失败也必须把"是哪条渠道没发出去"带回给台账（见 Sender 的契约）。
+		// 规则参数路径下 account.ID 是规则行 ID（台账 channel_id 的锚），不是渠道行 ID。
 		return &SendReceipt{ChannelID: account.ID}, s.wrapSendFailure(account.ID, sendErr)
 	}
 
@@ -145,11 +146,29 @@ func (s *WebhookSender) wrapSendFailure(accountID int64, err error) error {
 	return fmt.Errorf("send webhook via channel [%d] failed: %w", accountID, err)
 }
 
-// pickAccount 解析实际使用的渠道配置并自检可用性。
+// pickAccount 解析实际使用的 webhook 出站参数并自检可用性。
 //
-// 与 EmailSender.pickAccount 同一条判据：一切"渠道用不了"都包成 ErrChannelNotConfigured，
-// 服务层据此把台账记 SKIPPED（没拨过号）而不是 FAILED（拨过号被拒）。
-func (s *WebhookSender) pickAccount(ctx context.Context, channelID int64) (*data.WebhookAccount, error) {
+// params 非 nil（规则扇出路径）＝唯一真相源，直接采用、完全跳过渠道行——
+// WEBHOOK 规则本来就不需要渠道行。此时 ID 是规则行 ID，account.URL 用规则上
+// 配置的地址（拨号地址仍取 req.Target，台账 target 的诚实性不因此改变）。
+//
+// params 为 nil（遗留直发/渠道测试）时与 EmailSender.pickAccount 同一条判据：
+// 一切"渠道用不了"都包成 ErrChannelNotConfigured，服务层据此把台账记 SKIPPED
+//（没拨过号）而不是 FAILED（拨过号被拒）。
+func (s *WebhookSender) pickAccount(ctx context.Context, channelID int64, params *WebhookParams) (*data.WebhookAccount, error) {
+	if params != nil {
+		if params.URL == "" {
+			return nil, fmt.Errorf("%w: webhook rule [%d] has no webhook_url configured", ErrChannelNotConfigured, params.ID)
+		}
+		return &data.WebhookAccount{
+			ID:              params.ID,
+			URL:             params.URL,
+			Secret:          params.Secret,
+			SignStyle:       params.SignStyle,
+			PayloadTemplate: params.PayloadTemplate,
+		}, nil
+	}
+
 	account, err := s.resolveAccount(ctx, channelID)
 	if err != nil {
 		return nil, err

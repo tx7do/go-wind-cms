@@ -124,6 +124,29 @@ func (r *PostRepo) IsExist(ctx context.Context, id int64) (bool, error) {
 	return exist, nil
 }
 
+// GetTenantID 读文章归属租户（订阅扇出定向用）：tenant_id 不在 Post DTO 里
+//（服务端从 viewer 注入，DTO 刻意不带），事件发射点（定时发布走系统上下文）
+// 拿不到 viewer 租户，只能回读实体列。查无此文返回 0（扇出按无租户跳过，不报错）。
+func (r *PostRepo) GetTenantID(ctx context.Context, id int64) (int64, error) {
+	if id == 0 {
+		return 0, nil
+	}
+	entity, err := r.entClient.Client().Post.Query().
+		Where(post.IDEQ(id)).
+		Select(post.FieldTenantID).
+		First(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return 0, nil
+		}
+		return 0, err
+	}
+	if entity.TenantID == nil {
+		return 0, nil
+	}
+	return *entity.TenantID, nil
+}
+
 func (r *PostRepo) prepareTranslationMaskFields(req *paginationV1.PagingRequest) (
 	excludeConditions []*paginationV1.FilterCondition,
 	translationMaskFields []string,
@@ -137,7 +160,7 @@ func (r *PostRepo) prepareTranslationMaskFields(req *paginationV1.PagingRequest)
 		return
 	}
 
-	excludeFields := []string{"translations", "available_languages"}
+	excludeFields := []string{"translations", "available_languages", "category_ids", "tag_ids"}
 	if req.FieldMask != nil && len(req.FieldMask.Paths) > 0 {
 		for _, path := range req.FieldMask.Paths {
 			path = strings.TrimSpace(path)
@@ -163,6 +186,7 @@ func (r *PostRepo) prepareTranslationMaskFields(req *paginationV1.PagingRequest)
 		"locale",
 		"tag_ids",
 		"category_ids",
+		"title",
 	})
 	req.FilteringType = &paginationV1.PagingRequest_FilterExpr{FilterExpr: filterExpr}
 
@@ -186,11 +210,19 @@ func (r *PostRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*
 
 		var tagIDs []int64
 		var categoryIDs []int64
+		var titleKeyword string
 		for _, cond := range excludeConditions {
 			//r.log.Debugf("exclude condition: %s %v", cond.GetField(), cond.GetValues())
 
 			var val int64
 			switch cond.GetField() {
+			case "title":
+				if kw := strings.TrimSpace(cond.GetValue()); kw != "" {
+					titleKeyword = kw
+				} else if len(cond.GetValues()) > 0 {
+					titleKeyword = strings.TrimSpace(cond.GetValues()[0])
+				}
+
 			case "tag_ids":
 				for _, v := range cond.GetValues() {
 					if val, err = strconv.ParseInt(v, 10, 64); err == nil {
@@ -229,6 +261,18 @@ func (r *PostRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*
 				return nil, contentV1.ErrorInternalServerError("query post IDs by category IDs failed")
 			}
 			postIDs = append(postIDs, tempIDs...)
+		}
+
+		if titleKeyword != "" {
+			matchedIDs, err := r.postTranslationRepo.ListPostIDsByTitleContains(ctx, titleKeyword)
+			if err != nil {
+				r.log.Errorf("query post IDs by title failed: %s", err.Error())
+				return nil, contentV1.ErrorInternalServerError("query post IDs by title failed")
+			}
+			if len(matchedIDs) == 0 {
+				return &contentV1.ListPostResponse{Total: 0, Items: nil}, nil
+			}
+			builder.Where(post.IDIn(matchedIDs...))
 		}
 
 		builder.Modify(func(s *sql.Selector) {

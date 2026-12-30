@@ -20,7 +20,7 @@
   "tlsStartTls": "STARTTLS",
   "tlsSsl": "SSL/TLS",
   "webhookUrl": "Callback URL",
-  "webhookUrlHint": "HTTP callback for notification deliveries; DingTalk/Feishu/WeCom bot formats supported",
+  "webhookUrlHint": "HTTP callback for notification deliveries; DingTalk/Feishu/WeCom bot formats supported. Subscription rules carry their own webhook params (rule wins); this row serves legacy paths such as monitor-alert direct sends",
   "requiredWebhookUrl": "Callback URL is required",
   "webhookSecret": "Signing secret",
   "webhookSecretPlaceholder": "Leave blank to disable signing",

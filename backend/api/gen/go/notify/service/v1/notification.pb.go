@@ -108,6 +108,14 @@ const (
 	// 收件用户邮箱。种子规则 SYSTEM_NOTIFY→EMAIL 提供路由（管理员停用该行即
 	// 整体关闭此类出站邮件）；related_id 指向 internal_messages.id。
 	EventType_SYSTEM_NOTIFY EventType = 3
+	// 租户配额水位告警（每日水位扫描逐租户定向扇出；related_id 指向租户ID）。
+	EventType_QUOTA_EXCEEDED EventType = 12
+	// 内容事件订阅（租户/平台订阅规则经 notification.fanout 异步扇出；
+	// related_id 指向 posts.id / pages.id）。
+	EventType_POST_PUBLISHED EventType = 13
+	EventType_POST_UPDATED   EventType = 14
+	EventType_PAGE_PUBLISHED EventType = 15
+	EventType_PAGE_UPDATED   EventType = 16
 )
 
 // Enum value maps for EventType.
@@ -121,6 +129,11 @@ var (
 		11: "MONITOR_ALERT",
 		10: "PASSWORD_RESET_CODE",
 		3:  "SYSTEM_NOTIFY",
+		12: "QUOTA_EXCEEDED",
+		13: "POST_PUBLISHED",
+		14: "POST_UPDATED",
+		15: "PAGE_PUBLISHED",
+		16: "PAGE_UPDATED",
 	}
 	EventType_value = map[string]int32{
 		"EVENT_TYPE_UNSPECIFIED": 0,
@@ -131,6 +144,11 @@ var (
 		"MONITOR_ALERT":          11,
 		"PASSWORD_RESET_CODE":    10,
 		"SYSTEM_NOTIFY":          3,
+		"QUOTA_EXCEEDED":         12,
+		"POST_PUBLISHED":         13,
+		"POST_UPDATED":           14,
+		"PAGE_PUBLISHED":         15,
+		"PAGE_UPDATED":           16,
 	}
 )
 
@@ -520,7 +538,17 @@ type SendDirectNotificationRequest struct {
 	// 渲染发生在落台账之前——异步派发的载荷里装的就是渲染结果，重试不重新解析模板。
 	TemplateCode *string `protobuf:"bytes,11,opt,name=template_code,json=templateCode,proto3,oneof" json:"template_code,omitempty"` // 通知模板编码
 	// 模板变量：占位符名 → 值；模板引用了变量集里没有的占位符时整个渲染报错。
-	TemplateVars  map[string]string `protobuf:"bytes,12,rep,name=template_vars,json=templateVars,proto3" json:"template_vars,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // 模板变量
+	TemplateVars map[string]string `protobuf:"bytes,12,rep,name=template_vars,json=templateVars,proto3" json:"template_vars,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // 模板变量
+	// 路由规则自带渠道参数（订阅已并入路由规则：参数跟着规则走）。
+	// 这组字段由规则扇出路径填充：规则上配了就用规则的，没配回落渠道行（遗留直发语义）。
+	WebhookUrl             *string `protobuf:"bytes,30,opt,name=webhook_url,json=webhookUrl,proto3,oneof" json:"webhook_url,omitempty"`                                       // Webhook 回调地址
+	WebhookSecret          *string `protobuf:"bytes,31,opt,name=webhook_secret,json=webhookSecret,proto3,oneof" json:"webhook_secret,omitempty"`                              // Webhook 签名密钥
+	WebhookSignStyle       *string `protobuf:"bytes,32,opt,name=webhook_sign_style,json=webhookSignStyle,proto3,oneof" json:"webhook_sign_style,omitempty"`                   // Webhook 签名风格
+	WebhookPayloadTemplate *string `protobuf:"bytes,33,opt,name=webhook_payload_template,json=webhookPayloadTemplate,proto3,oneof" json:"webhook_payload_template,omitempty"` // Webhook 请求体模板
+	SmsTemplateCode        *string `protobuf:"bytes,34,opt,name=sms_template_code,json=smsTemplateCode,proto3,oneof" json:"sms_template_code,omitempty"`                      // SMS 模板编码
+	// 规则锚：本次投递由哪条路由规则驱动（扇出路径填充；台账 channel_id 落它回答
+	// "这条投递走的哪条配置"——WEBHOOK 规则没有渠道行）。related_id 保持业务语义不挪用。
+	RuleId        *int64 `protobuf:"varint,35,opt,name=rule_id,json=ruleId,proto3,oneof" json:"rule_id,omitempty"` // 驱动的路由规则ID
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -646,6 +674,48 @@ func (x *SendDirectNotificationRequest) GetTemplateVars() map[string]string {
 	return nil
 }
 
+func (x *SendDirectNotificationRequest) GetWebhookUrl() string {
+	if x != nil && x.WebhookUrl != nil {
+		return *x.WebhookUrl
+	}
+	return ""
+}
+
+func (x *SendDirectNotificationRequest) GetWebhookSecret() string {
+	if x != nil && x.WebhookSecret != nil {
+		return *x.WebhookSecret
+	}
+	return ""
+}
+
+func (x *SendDirectNotificationRequest) GetWebhookSignStyle() string {
+	if x != nil && x.WebhookSignStyle != nil {
+		return *x.WebhookSignStyle
+	}
+	return ""
+}
+
+func (x *SendDirectNotificationRequest) GetWebhookPayloadTemplate() string {
+	if x != nil && x.WebhookPayloadTemplate != nil {
+		return *x.WebhookPayloadTemplate
+	}
+	return ""
+}
+
+func (x *SendDirectNotificationRequest) GetSmsTemplateCode() string {
+	if x != nil && x.SmsTemplateCode != nil {
+		return *x.SmsTemplateCode
+	}
+	return ""
+}
+
+func (x *SendDirectNotificationRequest) GetRuleId() int64 {
+	if x != nil && x.RuleId != nil {
+		return *x.RuleId
+	}
+	return 0
+}
+
 // 直发通知 - 回应。失败时本回应仍非 nil（台账 ID + 状态），与 error 同时返回。
 type SendNotificationResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -756,7 +826,7 @@ const file_notify_service_v1_notification_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2'.notify.service.v1.NotificationDeliveryR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\"0\n" +
 	"\x1eGetNotificationDeliveryRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\"\xfa\v\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\"\x8b\x12\n" +
 	"\x1dSendDirectNotificationRequest\x12|\n" +
 	"\n" +
 	"event_type\x18\x01 \x01(\x0e2\x1c.notify.service.v1.EventTypeB?\xbaG<\x92\x029业务事件类型（决定渠道路由与台账分类）R\teventType\x12E\n" +
@@ -775,7 +845,15 @@ const file_notify_service_v1_notification_proto_rawDesc = "" +
 	"request_id\x18\n" +
 	" \x01(\tB2\xbaG/\x92\x02,派发请求ID（留空则服务端生成）H\x05R\trequestId\x88\x01\x01\x12e\n" +
 	"\rtemplate_code\x18\v \x01(\tB;\xbaG8\x92\x025通知模板编码（给出时覆盖 title/content）H\x06R\ftemplateCode\x88\x01\x01\x12\x95\x01\n" +
-	"\rtemplate_vars\x18\f \x03(\v2B.notify.service.v1.SendDirectNotificationRequest.TemplateVarsEntryB,\xbaG)\x92\x02&模板变量（占位符名 → 值）R\ftemplateVars\x1a9\n" +
+	"\rtemplate_vars\x18\f \x03(\v2B.notify.service.v1.SendDirectNotificationRequest.TemplateVarsEntryB,\xbaG)\x92\x02&模板变量（占位符名 → 值）R\ftemplateVars\x12d\n" +
+	"\vwebhook_url\x18\x1e \x01(\tB>\xbaG;\x92\x028Webhook 回调地址（规则自带时覆盖渠道行）H\aR\n" +
+	"webhookUrl\x88\x01\x01\x12m\n" +
+	"\x0ewebhook_secret\x18\x1f \x01(\tBA\xbaG>\x92\x02;Webhook 签名密钥（明文入请求，服务端加密）H\bR\rwebhookSecret\x88\x01\x01\x12t\n" +
+	"\x12webhook_sign_style\x18  \x01(\tBA\xbaG>\x92\x02;Webhook 签名风格（CUSTOM/NONE/DINGTALK/FEISHU/WECOM）H\tR\x10webhookSignStyle\x88\x01\x01\x12\x8f\x01\n" +
+	"\x18webhook_payload_template\x18! \x01(\tBP\xbaGM\x92\x02JWebhook 请求体模板（{{占位符}} 渲染，空=风格内置默认）H\n" +
+	"R\x16webhookPayloadTemplate\x88\x01\x01\x12e\n" +
+	"\x11sms_template_code\x18\" \x01(\tB4\xbaG1\x92\x02.SMS 模板编码（规则级覆盖渠道行）H\vR\x0fsmsTemplateCode\x88\x01\x01\x12R\n" +
+	"\arule_id\x18# \x01(\x03B4\xbaG1\x92\x02.驱动的路由规则ID（0=无规则参与）H\fR\x06ruleId\x88\x01\x01\x1a9\n" +
 	"\vParamsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a?\n" +
@@ -789,7 +867,14 @@ const file_notify_service_v1_notification_proto_rawDesc = "" +
 	"\x11_operator_user_idB\r\n" +
 	"\v_related_idB\r\n" +
 	"\v_request_idB\x10\n" +
-	"\x0e_template_code\"\x9a\x01\n" +
+	"\x0e_template_codeB\x0e\n" +
+	"\f_webhook_urlB\x11\n" +
+	"\x0f_webhook_secretB\x15\n" +
+	"\x13_webhook_sign_styleB\x1b\n" +
+	"\x19_webhook_payload_templateB\x14\n" +
+	"\x12_sms_template_codeB\n" +
+	"\n" +
+	"\b_rule_id\"\x9a\x01\n" +
 	"\x18SendNotificationResponse\x12/\n" +
 	"\vdelivery_id\x18\x01 \x01(\x03B\x0e\xbaG\v\x92\x02\b台账IDR\n" +
 	"deliveryId\x12M\n" +
@@ -800,7 +885,7 @@ const file_notify_service_v1_notification_proto_rawDesc = "" +
 	"\aWEBHOOK\x10\x02\x12\f\n" +
 	"\bINTERNAL\x10\x03\x12\a\n" +
 	"\x03SMS\x10\x04\x12\a\n" +
-	"\x03EXT\x10\x05*\xc0\x01\n" +
+	"\x03EXT\x10\x05*\xa0\x02\n" +
 	"\tEventType\x12\x1a\n" +
 	"\x16EVENT_TYPE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10INTERNAL_MESSAGE\x10\x01\x12\x16\n" +
@@ -810,7 +895,12 @@ const file_notify_service_v1_notification_proto_rawDesc = "" +
 	"\rMONITOR_ALERT\x10\v\x12\x17\n" +
 	"\x13PASSWORD_RESET_CODE\x10\n" +
 	"\x12\x11\n" +
-	"\rSYSTEM_NOTIFY\x10\x03*a\n" +
+	"\rSYSTEM_NOTIFY\x10\x03\x12\x12\n" +
+	"\x0eQUOTA_EXCEEDED\x10\f\x12\x12\n" +
+	"\x0ePOST_PUBLISHED\x10\r\x12\x10\n" +
+	"\fPOST_UPDATED\x10\x0e\x12\x12\n" +
+	"\x0ePAGE_PUBLISHED\x10\x0f\x12\x10\n" +
+	"\fPAGE_UPDATED\x10\x10*a\n" +
 	"\x0eDeliveryStatus\x12\x1f\n" +
 	"\x1bDELIVERY_STATUS_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aSENDING\x10\x01\x12\b\n" +

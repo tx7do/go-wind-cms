@@ -2,8 +2,11 @@ import type { AppRouteObject } from '@/core/router/types';
 import { createLazyRoute } from '@/core/router';
 
 /**
- * 通知域路由配置：渠道配置、路由规则（事件 → 渠道）、投递台账、通知模板。
+ * 通知域路由配置：渠道配置、路由规则（事件 → 渠道 + 订阅者）、投递台账、通知模板。
  * 站内信只是本域的一个 INTERNAL 渠道，故这几页与 /internal-message 平级而非挂在其下。
+ * 渠道/规则两页已租户化（0=平台全局 >0=租户自有/订阅，租户仅 WEBHOOK/EXT 渠道 +
+ * 白名单事件），platform_admin 与 tenant_manager 双权限码任一匹配放行；
+ * 台账/模板仍是平台专属。
  */
 export const notificationRoutes: AppRouteObject[] = [
   {
@@ -14,7 +17,7 @@ export const notificationRoutes: AppRouteObject[] = [
       icon: 'lucide:bell-ring', // Iconify 格式
       order: 2007,
       keepAlive: true, // 保持组件状态
-      authority: ['sys:platform_admin'], // 平台级配置，仅平台管理员
+      authority: ['sys:platform_admin', 'sys:tenant_manager'],
     },
     children: [
       {
@@ -25,7 +28,7 @@ export const notificationRoutes: AppRouteObject[] = [
           title: 'routes:notification-channels',
           icon: 'lucide:mail', // Iconify 格式
           order: 1,
-          authority: ['sys:platform_admin'],
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {
@@ -36,7 +39,7 @@ export const notificationRoutes: AppRouteObject[] = [
           title: 'routes:notification-rules',
           icon: 'lucide:git-branch',
           order: 2,
-          authority: ['sys:platform_admin'],
+          authority: ['sys:platform_admin', 'sys:tenant_manager'],
         },
       },
       {

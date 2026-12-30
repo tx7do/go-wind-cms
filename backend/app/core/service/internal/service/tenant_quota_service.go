@@ -15,6 +15,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	identityV1 "go-wind-cms/api/gen/go/identity/service/v1"
+	notifyV1 "go-wind-cms/api/gen/go/notify/service/v1"
 
 	appViewer "go-wind-cms/pkg/entgo/viewer"
 
@@ -42,7 +43,10 @@ type TenantQuotaService struct {
 	// internalMessages 站内信投递缝（水位告警出口）：双向引用，构造后注册
 	//（与通知域 Notifier 缝同型；未注入时水位任务只扫描不投递并留告警日志）。
 	internalMessages internalMessageSender
-	quotaPlanRepo    *data.QuotaPlanRepo
+	// quotaFanout 订阅扇出缝（QUOTA_EXCEEDED 事件的租户级订阅分发）：可空——
+	// 未注入时水位只走站内信直投，订阅规则不参与。
+	quotaFanout   quotaWatermarkFanoutNotifier
+	quotaPlanRepo *data.QuotaPlanRepo
 }
 
 // internalMessageSender 水位告警投递所需的最小站内信面（便于测试桩替）。
@@ -50,9 +54,19 @@ type internalMessageSender interface {
 	SendSystemNotification(ctx context.Context, title, content string, targetUserIDs []int64) (int64, error)
 }
 
+// quotaWatermarkFanoutNotifier 水位告警的租户级订阅扇出面（由 NotificationService 实现）。
+type quotaWatermarkFanoutNotifier interface {
+	DispatchToSubscribersForTenant(ctx context.Context, tenantID int64, eventType notifyV1.EventType, title, content string, relatedID int64)
+}
+
 // RegisterInternalMessages 注册站内信投递缝（构造完成后调用，解双向引用）。
 func (s *TenantQuotaService) RegisterInternalMessages(sender internalMessageSender) {
 	s.internalMessages = sender
+}
+
+// RegisterNotificationFanout 注册 QUOTA_EXCEEDED 订阅扇出缝（构造完成后调用，解双向引用）。
+func (s *TenantQuotaService) RegisterNotificationFanout(fanout quotaWatermarkFanoutNotifier) {
+	s.quotaFanout = fanout
 }
 
 func NewTenantQuotaService(ctx *bootstrap.Context, repo *data.TenantQuotaRepo, quotaPlanRepo *data.QuotaPlanRepo) *TenantQuotaService {
@@ -522,6 +536,13 @@ func (s *TenantQuotaService) AsyncTenantQuotaWatermarkScan(taskType string, payl
 		if _, derr := s.internalMessages.SendSystemNotification(ctx, title, content, []int64{adminID}); derr != nil {
 			s.log.Errorf("quota watermark: deliver to admin %d of tenant %d failed: %s", adminID, tenantID, derr.Error())
 			failed++
+		}
+
+		// 租户级订阅扇出（QUOTA_EXCEEDED）：平台规则 ∪ 本租户订阅规则额外分发——
+		// 租户可以在订阅规则里选 IM/webhook/邮件接收水位告警（站内信直投已在上一行完成，
+		// 扇出是附加分发，失败在其内部只记日志）。relatedID 落租户 ID（台账按租户回查）。
+		if s.quotaFanout != nil {
+			s.quotaFanout.DispatchToSubscribersForTenant(ctx, tenantID, notifyV1.EventType_QUOTA_EXCEEDED, title, content, tenantID)
 		}
 	}
 	if attempted > 0 && failed == attempted {

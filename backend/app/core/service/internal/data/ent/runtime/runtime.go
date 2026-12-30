@@ -1744,8 +1744,12 @@ func init() {
 	_ = notificationchannelMixinFields4
 	notificationchannelFields := schema.NotificationChannel{}.Fields()
 	_ = notificationchannelFields
+	// notificationchannelDescTenantID is the schema descriptor for tenant_id field.
+	notificationchannelDescTenantID := notificationchannelFields[0].Descriptor()
+	// notificationchannel.DefaultTenantID holds the default value on creation for the tenant_id field.
+	notificationchannel.DefaultTenantID = notificationchannelDescTenantID.Default.(int64)
 	// notificationchannelDescName is the schema descriptor for name field.
-	notificationchannelDescName := notificationchannelFields[0].Descriptor()
+	notificationchannelDescName := notificationchannelFields[1].Descriptor()
 	// notificationchannel.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	notificationchannel.NameValidator = notificationchannelDescName.Validators[0].(func(string) error)
 	// notificationchannelDescID is the schema descriptor for id field.
@@ -1801,8 +1805,12 @@ func init() {
 	notificationruleDescIsEnabled := notificationruleMixinFields3[0].Descriptor()
 	// notificationrule.DefaultIsEnabled holds the default value on creation for the is_enabled field.
 	notificationrule.DefaultIsEnabled = notificationruleDescIsEnabled.Default.(bool)
+	// notificationruleDescTenantID is the schema descriptor for tenant_id field.
+	notificationruleDescTenantID := notificationruleFields[0].Descriptor()
+	// notificationrule.DefaultTenantID holds the default value on creation for the tenant_id field.
+	notificationrule.DefaultTenantID = notificationruleDescTenantID.Default.(int64)
 	// notificationruleDescIsAsync is the schema descriptor for is_async field.
-	notificationruleDescIsAsync := notificationruleFields[2].Descriptor()
+	notificationruleDescIsAsync := notificationruleFields[4].Descriptor()
 	// notificationrule.DefaultIsAsync holds the default value on creation for the is_async field.
 	notificationrule.DefaultIsAsync = notificationruleDescIsAsync.Default.(bool)
 	// notificationruleDescID is the schema descriptor for id field.

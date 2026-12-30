@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"go-wind-cms/app/core/service/internal/data/ent/notificationrule"
 	"strings"
@@ -12,7 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// 通知路由规则表（事件类型 → 渠道）
+// 通知路由规则表（事件 → 渠道 + 参数 + 订阅者；0=平台路由 >0=租户订阅）
 type NotificationRule struct {
 	config `json:"-"`
 	// ID of the ent.
@@ -34,12 +35,32 @@ type NotificationRule struct {
 	IsEnabled *bool `json:"is_enabled,omitempty"`
 	// 备注
 	Remark *string `json:"remark,omitempty"`
+	// 归属租户：0=平台路由规则；>0=租户订阅规则
+	TenantID int64 `json:"tenant_id,omitempty"`
 	// 业务事件类型（成员名与 proto 的 EventType 枚举逐字同名）
 	EventType *notificationrule.EventType `json:"event_type,omitempty"`
 	// 投递渠道
 	Channel *notificationrule.Channel `json:"channel,omitempty"`
+	// 凭据渠道行 ID：SMS/EMAIL/EXT 规则钉凭证行用；WEBHOOK 规则不需要（参数跟着规则走）
+	ChannelID *int64 `json:"channel_id,omitempty"`
 	// 是否异步派发（true = 入队 asynq，请求不等投递结论）
-	IsAsync      *bool `json:"is_async,omitempty"`
+	IsAsync *bool `json:"is_async,omitempty"`
+	// Webhook 回调地址（WEBHOOK 规则必填）
+	WebhookURL *string `json:"webhook_url,omitempty"`
+	// Webhook 签名密钥（EncryptIfNeeded 加密落库）
+	WebhookSecret *string `json:"-"`
+	// Webhook 签名风格
+	WebhookSignStyle *notificationrule.WebhookSignStyle `json:"webhook_sign_style,omitempty"`
+	// Webhook 请求体模板（{{占位符}} 渲染，空=签名风格内置默认 JSON）
+	WebhookPayloadTemplate *string `json:"webhook_payload_template,omitempty"`
+	// 服务商侧审核模板编码（SMS 规则必填，规则级覆盖渠道行同名列）
+	SmsTemplateCode *string `json:"sms_template_code,omitempty"`
+	// 站内信收件用户ID集（INTERNAL 规则必填）
+	UserIds []int64 `json:"user_ids,omitempty"`
+	// 邮件收件地址集（EMAIL 规则必填）
+	Emails []string `json:"emails,omitempty"`
+	// 短信收件号码集（SMS 规则必填）
+	Phones       []string `json:"phones,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -48,11 +69,13 @@ func (*NotificationRule) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case notificationrule.FieldUserIds, notificationrule.FieldEmails, notificationrule.FieldPhones:
+			values[i] = new([]byte)
 		case notificationrule.FieldIsEnabled, notificationrule.FieldIsAsync:
 			values[i] = new(sql.NullBool)
-		case notificationrule.FieldID, notificationrule.FieldCreatedBy, notificationrule.FieldUpdatedBy, notificationrule.FieldDeletedBy:
+		case notificationrule.FieldID, notificationrule.FieldCreatedBy, notificationrule.FieldUpdatedBy, notificationrule.FieldDeletedBy, notificationrule.FieldTenantID, notificationrule.FieldChannelID:
 			values[i] = new(sql.NullInt64)
-		case notificationrule.FieldRemark, notificationrule.FieldEventType, notificationrule.FieldChannel:
+		case notificationrule.FieldRemark, notificationrule.FieldEventType, notificationrule.FieldChannel, notificationrule.FieldWebhookURL, notificationrule.FieldWebhookSecret, notificationrule.FieldWebhookSignStyle, notificationrule.FieldWebhookPayloadTemplate, notificationrule.FieldSmsTemplateCode:
 			values[i] = new(sql.NullString)
 		case notificationrule.FieldCreatedAt, notificationrule.FieldUpdatedAt, notificationrule.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -133,6 +156,12 @@ func (_m *NotificationRule) assignValues(columns []string, values []any) error {
 				_m.Remark = new(string)
 				*_m.Remark = value.String
 			}
+		case notificationrule.FieldTenantID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
+			} else if value.Valid {
+				_m.TenantID = value.Int64
+			}
 		case notificationrule.FieldEventType:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field event_type", values[i])
@@ -147,12 +176,78 @@ func (_m *NotificationRule) assignValues(columns []string, values []any) error {
 				_m.Channel = new(notificationrule.Channel)
 				*_m.Channel = notificationrule.Channel(value.String)
 			}
+		case notificationrule.FieldChannelID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field channel_id", values[i])
+			} else if value.Valid {
+				_m.ChannelID = new(int64)
+				*_m.ChannelID = value.Int64
+			}
 		case notificationrule.FieldIsAsync:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field is_async", values[i])
 			} else if value.Valid {
 				_m.IsAsync = new(bool)
 				*_m.IsAsync = value.Bool
+			}
+		case notificationrule.FieldWebhookURL:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field webhook_url", values[i])
+			} else if value.Valid {
+				_m.WebhookURL = new(string)
+				*_m.WebhookURL = value.String
+			}
+		case notificationrule.FieldWebhookSecret:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field webhook_secret", values[i])
+			} else if value.Valid {
+				_m.WebhookSecret = new(string)
+				*_m.WebhookSecret = value.String
+			}
+		case notificationrule.FieldWebhookSignStyle:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field webhook_sign_style", values[i])
+			} else if value.Valid {
+				_m.WebhookSignStyle = new(notificationrule.WebhookSignStyle)
+				*_m.WebhookSignStyle = notificationrule.WebhookSignStyle(value.String)
+			}
+		case notificationrule.FieldWebhookPayloadTemplate:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field webhook_payload_template", values[i])
+			} else if value.Valid {
+				_m.WebhookPayloadTemplate = new(string)
+				*_m.WebhookPayloadTemplate = value.String
+			}
+		case notificationrule.FieldSmsTemplateCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field sms_template_code", values[i])
+			} else if value.Valid {
+				_m.SmsTemplateCode = new(string)
+				*_m.SmsTemplateCode = value.String
+			}
+		case notificationrule.FieldUserIds:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field user_ids", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.UserIds); err != nil {
+					return fmt.Errorf("unmarshal field user_ids: %w", err)
+				}
+			}
+		case notificationrule.FieldEmails:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field emails", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Emails); err != nil {
+					return fmt.Errorf("unmarshal field emails: %w", err)
+				}
+			}
+		case notificationrule.FieldPhones:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field phones", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Phones); err != nil {
+					return fmt.Errorf("unmarshal field phones: %w", err)
+				}
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -230,6 +325,9 @@ func (_m *NotificationRule) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
+	builder.WriteString("tenant_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TenantID))
+	builder.WriteString(", ")
 	if v := _m.EventType; v != nil {
 		builder.WriteString("event_type=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
@@ -240,10 +338,46 @@ func (_m *NotificationRule) String() string {
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")
+	if v := _m.ChannelID; v != nil {
+		builder.WriteString("channel_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
 	if v := _m.IsAsync; v != nil {
 		builder.WriteString("is_async=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	if v := _m.WebhookURL; v != nil {
+		builder.WriteString("webhook_url=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	builder.WriteString("webhook_secret=<sensitive>")
+	builder.WriteString(", ")
+	if v := _m.WebhookSignStyle; v != nil {
+		builder.WriteString("webhook_sign_style=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.WebhookPayloadTemplate; v != nil {
+		builder.WriteString("webhook_payload_template=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.SmsTemplateCode; v != nil {
+		builder.WriteString("sms_template_code=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	builder.WriteString("user_ids=")
+	builder.WriteString(fmt.Sprintf("%v", _m.UserIds))
+	builder.WriteString(", ")
+	builder.WriteString("emails=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Emails))
+	builder.WriteString(", ")
+	builder.WriteString("phones=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Phones))
 	builder.WriteByte(')')
 	return builder.String()
 }

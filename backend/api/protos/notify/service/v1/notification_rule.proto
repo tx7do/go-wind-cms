@@ -15,10 +15,13 @@ import "notify/service/v1/notification.proto";
 
 option go_package = "go-wind-cms/api/gen/go/notify/service/v1;notifyv1";
 
-// 通知路由规则服务：事件类型 → 渠道（含"要不要异步派发"）。
+// 通知路由规则服务：事件类型 → 渠道 + 渠道参数 + 订阅者（含"要不要异步派发"）。
 //
 // 这张表是"事件 → 渠道"的唯一运行时真相：每次投递现读 DB 不缓存；
+// 同一事件允许多条规则（多渠道扇出），路由解析按 tenant_id ASC, id ASC 取首条；
 // 缺行/停用时只有"显式点名渠道"这一个完整决定才放行，否则报错不静默丢。
+// 平台管理员管理平台路由规则（tenant_id=0）与全部租户规则；
+// 租户管理员仅可管理本租户订阅规则（事件白名单见服务端 isSubscribableEventForRule）。
 service NotificationRuleService {
   // 查询路由规则列表
   rpc List (pagination.PagingRequest) returns (ListNotificationRuleResponse) {}
@@ -39,7 +42,10 @@ service NotificationRuleService {
   rpc TestDispatch (TestDispatchNotificationRequest) returns (TestDispatchNotificationResponse) {}
 }
 
-// 一条业务事件类型 → 一行规则（event_type 唯一）
+// 通知路由规则：事件 → 渠道 + 渠道参数 + 订阅者 的一体化配置点
+// （2026-12 订阅并入路由规则：原订阅实体删除，能力并入本表）。
+// 按 tenant_id 分两种角色：0=平台路由规则；>0=租户订阅规则（租户仅可订阅白名单事件）。
+// 同一事件允许多条规则（一事件多渠道扇出）：路由解析按 tenant_id ASC, id ASC 取首条（平台规则靠前）。
 message NotificationRule {
   optional int64 id = 1 [
     json_name = "id",
@@ -48,7 +54,7 @@ message NotificationRule {
 
   optional EventType event_type = 2 [
     json_name = "eventType",
-    (gnostic.openapi.v3.property) = { description: "业务事件类型（一张表内唯一）" }
+    (gnostic.openapi.v3.property) = { description: "业务事件类型" }
   ]; // 业务事件类型
 
   optional Channel channel = 3 [
@@ -56,12 +62,76 @@ message NotificationRule {
     (gnostic.openapi.v3.property) = { description: "该事件投递走的渠道" }
   ]; // 投递渠道
 
+  // 归属租户：0=平台路由规则，>0=租户订阅规则。服务端按操作者身份定，客户端传值不生效。
+  optional int64 tenant_id = 4 [
+    json_name = "tenantId",
+    (gnostic.openapi.v3.property) = { description: "归属租户ID（0=平台路由规则）" }
+  ]; // 归属租户ID
+
+  // 凭据渠道行 ID：SMS/EMAIL/EXT 规则用它钉住凭证行（SMS 可留空=取第一个启用的 SMS 渠道）；
+  // WEBHOOK 规则不需要（参数跟着规则走，无需渠道行）。
+  optional int64 channel_id = 5 [
+    json_name = "channelId",
+    (gnostic.openapi.v3.property) = { description: "指定渠道配置ID（SMS/EMAIL/EXT；WEBHOOK 留空）" }
+  ]; // 指定渠道配置ID
+
+  // WEBHOOK 规则四件套（参数跟着规则走，渠道行同名列已废弃只读回退）。
+  optional string webhook_url = 6 [
+    json_name = "webhookUrl",
+    (gnostic.openapi.v3.property) = { description: "Webhook 回调地址（WEBHOOK 规则必填）" }
+  ]; // Webhook 回调地址
+
+  // 只写不读：创建/更新传明文，服务端加密落库；读侧只回 has_webhook_secret，传空串=保留存量。
+  optional string webhook_secret = 7 [
+    json_name = "webhookSecret",
+    (gnostic.openapi.v3.property) = { description: "Webhook 签名密钥（只写，读侧回 has_webhook_secret）" }
+  ]; // Webhook 签名密钥
+
+  optional bool has_webhook_secret = 8 [
+    json_name = "hasWebhookSecret",
+    (gnostic.openapi.v3.property) = { description: "是否已配置签名密钥（只读）" }
+  ]; // 是否已配置签名密钥
+
+  optional string webhook_sign_style = 9 [
+    json_name = "webhookSignStyle",
+    (gnostic.openapi.v3.property) = { description: "Webhook 签名风格（CUSTOM/NONE/DINGTALK/FEISHU/WECOM，默认 CUSTOM）" }
+  ]; // Webhook 签名风格
+
   // 异步 = 入队 asynq、请求立刻拿到 SENDING；同步 = 当场拨号并回写结论。
   // 判据是"调用方需不需要这次投递的结论"，与渠道无关。
   optional bool is_async = 10 [
     json_name = "isAsync",
     (gnostic.openapi.v3.property) = { description: "是否异步派发" }
   ]; // 是否异步派发
+
+  // Webhook 请求体模板：{{title}}/{{content}}/{{event_type}}/{{recipient_user_id}}/{{related_id}}/{{delivered_at}}
+  // 占位符渲染，空 = 签名风格内置默认 JSON。
+  optional string webhook_payload_template = 11 [
+    json_name = "webhookPayloadTemplate",
+    (gnostic.openapi.v3.property) = { description: "Webhook 请求体模板（空=风格内置默认）" }
+  ]; // Webhook 请求体模板
+
+  // 服务商侧审核模板编码（SMS 规则必填，规则级覆盖渠道行同名列）。
+  optional string sms_template_code = 12 [
+    json_name = "smsTemplateCode",
+    (gnostic.openapi.v3.property) = { description: "SMS 模板编码（SMS 规则必填）" }
+  ]; // SMS 模板编码
+
+  // 受众三列：INTERNAL 逐 user_ids 一行台账；EMAIL 逐 emails 一行；SMS 逐 phones 一行。
+  repeated int64 user_ids = 13 [
+    json_name = "userIds",
+    (gnostic.openapi.v3.property) = { description: "站内信收件用户ID集（INTERNAL 规则必填）" }
+  ]; // 站内信收件用户集
+
+  repeated string emails = 14 [
+    json_name = "emails",
+    (gnostic.openapi.v3.property) = { description: "邮件收件地址集（EMAIL 规则必填）" }
+  ]; // 邮件收件地址集
+
+  repeated string phones = 15 [
+    json_name = "phones",
+    (gnostic.openapi.v3.property) = { description: "短信收件号码集（SMS 规则必填）" }
+  ]; // 短信收件号码集
 
   optional bool is_enabled = 20 [
     json_name = "isEnabled",
