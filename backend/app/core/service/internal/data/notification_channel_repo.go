@@ -87,12 +87,18 @@ func NewNotificationChannelRepo(ctx *bootstrap.Context, entClient *entCrud.EntCl
 }
 
 // List 分页查询通知渠道（凭据不出现在 DTO，靠 Has* 标识）。
-func (r *NotificationChannelRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*notifyV1.ListNotificationChannelResponse, error) {
+// tenantID>0 = 租户视角（只见本租户自有渠道——平台渠道是平台的管理面，租户不可见也不可改；
+// 规则里引用平台 SMS/EMAIL 渠道走"channel_id 留空 = 投递时自选"，不需要在这里看到它们）；
+// 0 = 平台视角（全部，含各租户自有渠道）。
+func (r *NotificationChannelRepo) List(ctx context.Context, req *paginationV1.PagingRequest, tenantID int64) (*notifyV1.ListNotificationChannelResponse, error) {
 	if req == nil {
 		return nil, errors.BadRequest("NOTIFICATION_CHANNEL", "invalid parameter")
 	}
 
 	builder := r.entClient.Client().NotificationChannel.Query()
+	if tenantID > 0 {
+		builder = builder.Where(notificationchannel.TenantIDEQ(tenantID))
+	}
 
 	ret, err := r.repository.ListWithPaging(ctx, builder, builder.Clone(), req)
 	if err != nil {
@@ -181,7 +187,8 @@ func (r *NotificationChannelRepo) Get(ctx context.Context, id int64) (*notifyV1.
 }
 
 // Create 创建渠道；凭据明文经 EncryptIfNeeded 加密后落库。
-func (r *NotificationChannelRepo) Create(ctx context.Context, req *notifyV1.CreateNotificationChannelRequest) (*notifyV1.NotificationChannel, error) {
+// tenantID 由服务层按操作者身份定好传入（平台=0，租户=本租户），客户端传值不生效。
+func (r *NotificationChannelRepo) Create(ctx context.Context, req *notifyV1.CreateNotificationChannelRequest, tenantID int64) (*notifyV1.NotificationChannel, error) {
 	if req == nil || req.Data == nil {
 		return nil, errors.BadRequest("NOTIFICATION_CHANNEL", "invalid request")
 	}
@@ -190,6 +197,7 @@ func (r *NotificationChannelRepo) Create(ctx context.Context, req *notifyV1.Crea
 	}
 
 	builder := r.entClient.Client().NotificationChannel.Create().
+		SetTenantID(tenantID).
 		SetName(req.Data.GetName()).
 		SetNillableType(r.typeConverter.ToEntity(req.Data.Type)).
 		SetNillableSMTPHost(req.Data.SmtpHost).

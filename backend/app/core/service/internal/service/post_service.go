@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -22,6 +23,7 @@ import (
 	"go-wind-cms/pkg/task"
 
 	contentV1 "go-wind-cms/api/gen/go/content/service/v1"
+	notifyV1 "go-wind-cms/api/gen/go/notify/service/v1"
 )
 
 // postPublishRescheduleTolerance 定时发布的改期容差：
@@ -40,13 +42,14 @@ type PostService struct {
 	contentModelRepo   *data.ContentModelRepo
 	referenceTracker   *ReferenceTrackingService
 	flowSvc            *FlowService
+	notificationSvc    *NotificationService
 	reviewLogRepo      *data.ReviewLogRepo
 	reviewPolicy       *ReviewPolicy
 	log                *log.Helper
 }
 
 func NewPostService(ctx *bootstrap.Context, uc *data.PostRepo, searchService *SearchService, taskService *TaskService, contentModelRepo *data.ContentModelRepo, postVersionRepo *data.PostVersionRepo, webhookService *WebhookService, internalMessageSvc *InternalMessageService, referenceTracker *ReferenceTrackingService, flowSvc *FlowService,
-	reviewLogRepo *data.ReviewLogRepo, reviewPolicy *ReviewPolicy) *PostService {
+	notificationSvc *NotificationService, reviewLogRepo *data.ReviewLogRepo, reviewPolicy *ReviewPolicy) *PostService {
 	return &PostService{
 		log:                ctx.NewLoggerHelper("post/service/core-service"),
 		postRepo:           uc,
@@ -58,6 +61,7 @@ func NewPostService(ctx *bootstrap.Context, uc *data.PostRepo, searchService *Se
 		contentModelRepo:   contentModelRepo,
 		referenceTracker:   referenceTracker,
 		flowSvc:            flowSvc,
+		notificationSvc:    notificationSvc,
 		reviewLogRepo:      reviewLogRepo,
 		reviewPolicy:       reviewPolicy,
 	}
@@ -257,6 +261,15 @@ func (s *PostService) Update(ctx context.Context, req *contentV1.UpdatePostReque
 		} else {
 			s.flowSvc.DispatchFlow(ctx, task.WebhookEventPostUpdated, dto.GetId(), PostEventSnapshot(dto, prevStatus.String()))
 		}
+	}
+
+	// 订阅扇出：与 webhook/flow 同一分支口径（发布转移记 published，其余记 updated）
+	if dto.GetStatus() == contentV1.Post_POST_STATUS_PUBLISHED && prevStatus != contentV1.Post_POST_STATUS_PUBLISHED {
+		title, body := postFanoutCopy(dto, "已发布")
+		s.dispatchNotificationFanout(ctx, notifyV1.EventType_POST_PUBLISHED, dto.GetId(), title, body)
+	} else {
+		title, body := postFanoutCopy(dto, "已更新")
+		s.dispatchNotificationFanout(ctx, notifyV1.EventType_POST_UPDATED, dto.GetId(), title, body)
 	}
 
 	// 定时发布钩子：以 SCHEDULED 终态保存（含改期）时重新入队到点转正任务。
@@ -513,6 +526,8 @@ func (s *PostService) PublishScheduledPostWorker(taskType string, payload *task.
 	if s.flowSvc != nil {
 		s.flowSvc.DispatchFlow(ctx, task.WebhookEventPostPublished, payload.PostID, PostEventSnapshot(updated, "POST_STATUS_SCHEDULED"))
 	}
+	title, body := postFanoutCopy(updated, "已发布")
+	s.dispatchNotificationFanout(ctx, notifyV1.EventType_POST_PUBLISHED, payload.PostID, title, body)
 
 	s.log.Infof("post publish worker: post %d published (publishTime=%s)",
 		payload.PostID, updated.GetPublishTime())
@@ -780,6 +795,9 @@ func (s *PostService) ApproveReview(ctx context.Context, req *contentV1.ReviewPo
 		s.flowSvc.DispatchFlow(ctx, task.WebhookEventPostPublished, req.GetPostId(), PostEventSnapshot(updated, post.GetStatus().String()))
 	}
 
+	title, body := postFanoutCopy(updated, "已发布")
+	s.dispatchNotificationFanout(ctx, notifyV1.EventType_POST_PUBLISHED, req.GetPostId(), title, body)
+
 	s.notifyReviewResult(ctx, post, true, "")
 	return updated, nil
 }
@@ -836,4 +854,32 @@ func (s *PostService) notifyReviewResult(ctx context.Context, post *contentV1.Po
 		}
 	}
 	s.internalMessageSvc.NotifyUser(ctx, post.GetAuthorId(), title, content)
+}
+
+// dispatchNotificationFanout 内容事件的订阅扇出入队（best-effort：服务未接线/查不到租户只记日志）。
+// 租户归属回查实体行而非 viewer——定时发布走系统上下文（viewer 租户=0，定向扇出会被跳过），
+// 平台管理员代编辑时 viewer 也不是文章租户；tenant_id 又不在 Post DTO 里，只能回读实体。
+func (s *PostService) dispatchNotificationFanout(ctx context.Context, eventType notifyV1.EventType, postID int64, title, content string) {
+	if s.notificationSvc == nil {
+		return
+	}
+	tenantID, err := s.postRepo.GetTenantID(ctx, postID)
+	if err != nil {
+		s.log.Warnf("notification fanout [%s]: read tenant of post %d failed, skipped: %v", eventType.String(), postID, err)
+		return
+	}
+	s.notificationSvc.EnqueueContentEventFanout(ctx, eventType, tenantID, title, content, postID)
+}
+
+// postFanoutCopy 组内容事件扇出文案（title 进 webhook 出站 JSON 的 title 字段，
+// content 为面向人的一句话）。标题取首个翻译（与审核通知同款回查口径）。
+func postFanoutCopy(dto *contentV1.Post, action string) (string, string) {
+	name := ""
+	if len(dto.GetTranslations()) > 0 {
+		name = dto.GetTranslations()[0].GetTitle()
+	}
+	if strings.TrimSpace(name) == "" {
+		name = "未命名文章"
+	}
+	return fmt.Sprintf("《%s》%s", name, action), fmt.Sprintf("文章《%s》%s。", name, action)
 }

@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"fmt"
+	"strings"
 
 	"github.com/go-kratos/kratos/v2/log"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
@@ -16,6 +18,7 @@ import (
 	"go-wind-cms/pkg/task"
 
 	contentV1 "go-wind-cms/api/gen/go/content/service/v1"
+	notifyV1 "go-wind-cms/api/gen/go/notify/service/v1"
 )
 
 type PageService struct {
@@ -28,13 +31,14 @@ type PageService struct {
 	contentModelRepo *data.ContentModelRepo
 	referenceTracker *ReferenceTrackingService
 	flowSvc          *FlowService
+	notificationSvc  *NotificationService
 	reviewLogRepo    *data.ReviewLogRepo
 	reviewPolicy     *ReviewPolicy
 	log              *log.Helper
 }
 
 func NewPageService(ctx *bootstrap.Context, uc *data.PageRepo, contentModelRepo *data.ContentModelRepo, pageVersionRepo *data.PageVersionRepo, webhookService *WebhookService, notifySvc *InternalMessageService, referenceTracker *ReferenceTrackingService, flowSvc *FlowService,
-	reviewLogRepo *data.ReviewLogRepo, reviewPolicy *ReviewPolicy) *PageService {
+	notificationSvc *NotificationService, reviewLogRepo *data.ReviewLogRepo, reviewPolicy *ReviewPolicy) *PageService {
 	return &PageService{
 		log:              ctx.NewLoggerHelper("page/service/core-service"),
 		pageRepo:         uc,
@@ -44,6 +48,7 @@ func NewPageService(ctx *bootstrap.Context, uc *data.PageRepo, contentModelRepo 
 		contentModelRepo: contentModelRepo,
 		referenceTracker: referenceTracker,
 		flowSvc:          flowSvc,
+		notificationSvc:  notificationSvc,
 		reviewLogRepo:    reviewLogRepo,
 		reviewPolicy:     reviewPolicy,
 	}
@@ -144,6 +149,16 @@ func (s *PageService) Update(ctx context.Context, req *contentV1.UpdatePageReque
 			s.flowSvc.DispatchFlow(ctx, task.WebhookEventPagePublished, dto.GetId(), PageEventSnapshot(dto, prevStatus.String()))
 		} else {
 			s.flowSvc.DispatchFlow(ctx, task.WebhookEventPageUpdated, dto.GetId(), PageEventSnapshot(dto, prevStatus.String()))
+		}
+	}
+	// 订阅扇出：与 webhook/flow 同一分支口径
+	if dto.GetId() != 0 {
+		if dto.GetStatus() == contentV1.Page_PAGE_STATUS_PUBLISHED && prevStatus != contentV1.Page_PAGE_STATUS_PUBLISHED {
+			title, body := pageFanoutCopy(dto, "已发布")
+			s.dispatchNotificationFanout(ctx, notifyV1.EventType_PAGE_PUBLISHED, dto.GetId(), title, body)
+		} else {
+			title, body := pageFanoutCopy(dto, "已更新")
+			s.dispatchNotificationFanout(ctx, notifyV1.EventType_PAGE_UPDATED, dto.GetId(), title, body)
 		}
 	}
 	return dto, nil
@@ -441,6 +456,9 @@ func (s *PageService) ApproveReview(ctx context.Context, req *contentV1.ReviewPa
 		s.flowSvc.DispatchFlow(ctx, task.WebhookEventPagePublished, req.GetPageId(), PageEventSnapshot(updated, page.GetStatus().String()))
 	}
 
+	title, body := pageFanoutCopy(updated, "已发布")
+	s.dispatchNotificationFanout(ctx, notifyV1.EventType_PAGE_PUBLISHED, req.GetPageId(), title, body)
+
 	s.notifyPageReviewResult(ctx, page, true, "")
 	return updated, nil
 }
@@ -500,4 +518,33 @@ func (s *PageService) notifyPageReviewResult(ctx context.Context, page *contentV
 		}
 	}
 	s.notifySvc.NotifyUser(ctx, page.GetAuthorId(), title, content)
+}
+
+// dispatchNotificationFanout 内容事件的订阅扇出入队（best-effort：服务未接线/查不到租户只记日志）。
+// 租户归属回查实体行而非 viewer（理由同 PostService.dispatchNotificationFanout）。
+func (s *PageService) dispatchNotificationFanout(ctx context.Context, eventType notifyV1.EventType, pageID int64, title, content string) {
+	if s.notificationSvc == nil {
+		return
+	}
+	tenantID, err := s.pageRepo.GetTenantID(ctx, pageID)
+	if err != nil {
+		s.log.Warnf("notification fanout [%s]: read tenant of page %d failed, skipped: %v", eventType.String(), pageID, err)
+		return
+	}
+	s.notificationSvc.EnqueueContentEventFanout(ctx, eventType, tenantID, title, content, pageID)
+}
+
+// pageFanoutCopy 组内容事件扇出文案（标题取首个非空翻译，与审核通知同口径）。
+func pageFanoutCopy(dto *contentV1.Page, action string) (string, string) {
+	name := ""
+	for _, tr := range dto.GetTranslations() {
+		if tr.GetTitle() != "" {
+			name = tr.GetTitle()
+			break
+		}
+	}
+	if strings.TrimSpace(name) == "" {
+		name = "未命名页面"
+	}
+	return fmt.Sprintf("《%s》%s", name, action), fmt.Sprintf("页面《%s》%s。", name, action)
 }
