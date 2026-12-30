@@ -3,7 +3,7 @@
 链路：
   1. 把 demo 库的 backup 任务 cron 临时改为每分钟，ControlTask(Restart) 重新调度
   2. 等待 cron 触发（≤80s），校验 backups 桶出现 gowind-cms/ 前缀的新对象
-  3. 下载对象：gzip 解压 + JSON 结构校验（_meta.tables 24 表齐全 + data 各键为数组）
+  3. 下载对象：gzip 解压 + JSON 结构校验（_meta.tables 30 表齐全（2026-12-30 起含审计六张） + data 各键为数组）
   4. 还原 cron 为每小时；清理本批测试对象
 
 恢复侧（RestoreCoreTables）由 sqlite 单测钉住（往返/非空中止/未知表忽略）；

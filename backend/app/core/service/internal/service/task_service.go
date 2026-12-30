@@ -56,6 +56,9 @@ type TaskService struct {
 	backupRepo  *data.BackupRepo
 	minioClient *oss.MinIOClient
 
+	// auditLogRetentionRepo 审计日志保留期清扫仓库（每日周期任务消费，见 audit_retention.go）
+	auditLogRetentionRepo *data.AuditLogRetentionRepo
+
 	// asynq Redis URI（与 asynq server 同源），用于懒建只读 Inspector 查执行记录
 	asynqRedisURI  string
 	asynqInspector *asynq.Inspector
@@ -66,14 +69,16 @@ func NewTaskService(
 	taskRepo *data.TaskRepo,
 	userRepo data.UserRepo,
 	backupRepo *data.BackupRepo,
+	auditLogRetentionRepo *data.AuditLogRetentionRepo,
 	minioClient *oss.MinIOClient,
 ) *TaskService {
 	svc := &TaskService{
-		log:         ctx.NewLoggerHelper("task/service/core-service"),
-		taskRepo:    taskRepo,
-		userRepo:    userRepo,
-		backupRepo:  backupRepo,
-		minioClient: minioClient,
+		log:                   ctx.NewLoggerHelper("task/service/core-service"),
+		taskRepo:              taskRepo,
+		userRepo:              userRepo,
+		backupRepo:            backupRepo,
+		auditLogRetentionRepo: auditLogRetentionRepo,
+		minioClient:           minioClient,
 	}
 
 	if cfg := ctx.GetConfig(); cfg != nil && cfg.Server != nil && cfg.Server.Asynq != nil {
@@ -763,10 +768,10 @@ const backupBucket = "backups"
 
 // AsyncBackup 异步备份任务的实际执行逻辑。
 //
-// 导出核心身份/权限/组织配置表为 JSON，gzip 压缩后上传到 OSS 的 backups 桶
-//（对象键带 gowind-cms/ 项目前缀——dev/小部署的 MinIO 常多项目共用桶，清理只扫本前缀）。
-// 纯 Go 实现，跨数据库驱动（PostgreSQL/SQLite）。审计日志等大体量表不纳入
-//（可按需扩展 BackupRepo 的核心表导出集）。
+// 导出核心身份/权限/组织配置表与六张审计日志表为 JSON，gzip 压缩后上传到 OSS 的
+// backups 桶（对象键带 gowind-cms/ 项目前缀——dev/小部署的 MinIO 常多项目共用桶，
+// 清理只扫本前缀）。纯 Go 实现，跨数据库驱动（PostgreSQL/SQLite）。审计表体量由
+// 保留期清扫（AUDIT_LOG_RETENTION_DAYS）设界，见 backup_repo.go 表集注释。
 func (s *TaskService) AsyncBackup(taskType string, taskData *task.BackupTaskData) error {
 	// taskData 可能为 nil，直接解引用 taskData.Name 会在 nil 时 panic
 	backupName := ""

@@ -26,6 +26,7 @@ func allTaskTypes() []string {
 		MonitorAlertScanTaskType,
 		NotificationDispatchTaskType,
 		NotificationDeliverySweepTaskType,
+		NotificationFanoutTaskType,
 		NotifyEmailTaskType,
 		PostPublishTaskType,
 		PostPublishSweepTaskType,
@@ -36,6 +37,7 @@ func allTaskTypes() []string {
 		AiDocReindexTaskType,
 		AiQueryRunTaskType,
 		AiPostIndexTaskType,
+		AuditRetentionSweepTaskType,
 		SocialDistributionPublishTaskType,
 		SocialStatsSyncTaskType,
 		TenantQuotaWatermarkTaskType,
@@ -108,6 +110,7 @@ func TestCronSpecsValid(t *testing.T) {
 		"notification sweep":    NotificationDeliverySweepCronSpec,
 		"search reindex all":    SearchReindexAllCronSpec,
 		"tenant quota scan":     TenantQuotaWatermarkCronSpec,
+		"audit retention sweep": AuditRetentionSweepCronSpec,
 	}
 	parser := cron.NewParser(cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow)
 	for name, spec := range specs {
@@ -117,9 +120,11 @@ func TestCronSpecsValid(t *testing.T) {
 	}
 }
 
-// 兜底扫描任务与发布任务必须错开整点高峰（文档口径：03:00 备份 / 03:17 健康巡检 / 04:44 重索引）。
+// 兜底扫描任务与发布任务必须错开整点高峰（文档口径：03:00 备份 / 03:17 健康巡检 /
+// 04:23 审计清扫 / 04:44 重索引 / 09:00 配额水位）。
 func TestNightlyCronSpecsPinned(t *testing.T) {
 	assert.Equal(t, "17 3 * * *", ContentHealthSweepCronSpec)
+	assert.Equal(t, "23 4 * * *", AuditRetentionSweepCronSpec)
 	assert.Equal(t, "44 4 * * *", SearchReindexAllCronSpec)
 	assert.Equal(t, "0 9 * * *", TenantQuotaWatermarkCronSpec)
 }
@@ -175,6 +180,9 @@ func TestPayloadJSONRoundTrip(t *testing.T) {
 
 	var notifSweepOut NotificationDeliverySweepTaskData
 	jsonRoundTrip(t, NotificationDeliverySweepTaskData{}, &notifSweepOut)
+
+	var auditSweepOut AuditRetentionSweepTaskData
+	jsonRoundTrip(t, AuditRetentionSweepTaskData{}, &auditSweepOut)
 
 	var notifOut NotificationDispatchTaskData
 	notifIn := NotificationDispatchTaskData{
@@ -254,6 +262,7 @@ func TestTaskTypeValuesPinned(t *testing.T) {
 	assert.Equal(t, "flow.resume", FlowResumeTaskType)
 	assert.Equal(t, "flow.schedule.tick", FlowScheduleTickTaskType)
 	assert.Equal(t, "backup", BackupTaskType)
+	assert.Equal(t, "audit.retention.sweep", AuditRetentionSweepTaskType)
 }
 
 // ── Flow 快照载荷语义 ──

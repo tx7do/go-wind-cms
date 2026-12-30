@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -18,6 +19,7 @@ import (
 	"go-wind-cms/app/core/service/internal/data/client"
 	"go-wind-cms/app/core/service/internal/data/ent"
 	"go-wind-cms/app/core/service/internal/data/ent/enttest"
+	"go-wind-cms/app/core/service/internal/data/ent/apiauditlog"
 	"go-wind-cms/app/core/service/internal/data/ent/menu"
 	"go-wind-cms/app/core/service/internal/data/ent/tenant"
 
@@ -87,16 +89,28 @@ func TestBackupRestoreRoundTrip(t *testing.T) {
 		Save(ctx)
 	require.NoError(t, err)
 
+	// 审计日志行随表集纳入备份：钉住"审计六张"的往返（等保审计记录保护依赖备份链路）
+	auditTime := time.Now().AddDate(0, 0, -1)
+	auditRow, err := client_.ApiAuditLog.Create().
+		SetPath("/rt/audit").
+		SetHTTPMethod("POST").
+		SetSuccess(true).
+		SetCreatedAt(auditTime).
+		Save(ctx)
+	require.NoError(t, err)
+
 	// 2. 导出：data 段即 map[表名]行数组（RestoreCoreTables 的入参形状）
 	exported, err := repo.ExportCoreTables(ctx)
 	require.NoError(t, err)
 	rawTables, err := json.Marshal(exported)
 	require.NoError(t, err)
 
-	// 3. 清空全部目标表（模拟"全新库"）
+	// 3. 清空全部目标表（模拟"全新库"；含审计表——恢复前置校验要求全部目标表为空）
 	_, err = client_.Menu.Delete().Exec(ctx)
 	require.NoError(t, err)
 	_, err = client_.Tenant.Delete().Exec(ctx)
+	require.NoError(t, err)
+	_, err = client_.ApiAuditLog.Delete().Exec(ctx)
 	require.NoError(t, err)
 
 	// 中途抽检：确认真空了
@@ -109,6 +123,7 @@ func TestBackupRestoreRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 	require.EqualValues(t, 2, counts["tenants"], "租户应恢复 2 行")
 	require.EqualValues(t, 1, counts["menus"], "菜单应恢复 1 行")
+	require.EqualValues(t, 1, counts["api_audit_logs"], "审计日志应恢复 1 行")
 
 	// 5. 内容一致性抽检：字段值与 ID 保真
 	restored1, err := client_.Tenant.Query().
@@ -124,6 +139,15 @@ func TestBackupRestoreRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "往返菜单", *restoredMenu.Name)
 	require.Equal(t, menu1.ID, restoredMenu.ID)
+
+	// 审计行内容保真（created_at 含时分秒，一并核对）
+	restoredAudit, err := client_.ApiAuditLog.Query().
+		Where(apiauditlog.IDEQ(auditRow.ID)).
+		Only(ctx)
+	require.NoError(t, err)
+	require.Equal(t, "/rt/audit", *restoredAudit.Path)
+	require.Equal(t, "POST", *restoredAudit.HTTPMethod)
+	require.True(t, restoredAudit.CreatedAt.Equal(auditTime), "created_at 应保真")
 	_ = t2
 }
 

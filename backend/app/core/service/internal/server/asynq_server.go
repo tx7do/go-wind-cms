@@ -202,6 +202,16 @@ func NewAsynqServer(ctx *bootstrap.Context, taskService *service.TaskService, se
 		log.Error(err)
 	}
 
+	// 审计日志保留期清扫（每日 04:23）：分批删除超过 AUDIT_LOG_RETENTION_DAYS
+	//（默认 365，<=0 关闭）的审计行，与备份工具链互补（行删除前已被多轮备份覆盖）。
+	// 系统级常驻任务，不进 sys_tasks。订阅与周期注册同生共死，缺任一行任务静默丢失。
+	if err = asynq.RegisterSubscriber(srv, task.AuditRetentionSweepTaskType, taskService.AsyncAuditRetentionSweep); err != nil {
+		log.Error(err)
+	}
+	if _, err = srv.NewPeriodicTask(task.AuditRetentionSweepCronSpec, task.AuditRetentionSweepTaskType, &task.AuditRetentionSweepTaskData{}); err != nil {
+		log.Error(err)
+	}
+
 	// 启动所有的任务
 	_, _ = taskService.StartAllTask(appViewer.NewSystemViewerContext(ctx.Context()), nil)
 

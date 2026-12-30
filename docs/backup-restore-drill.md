@@ -9,12 +9,15 @@
 
 | 覆盖 | 不覆盖 |
 |---|---|
-| 24 张核心身份/权限/组织配置表（见 `BackupRepo.coreTableExports`：tenants、users、user_credentials、roles、role_*、permission_*、user_*、membership*、org_units、positions、menus、apis、login_policies） | 审计日志等大体量表（备份本就不含） |
-| 保留原 ID 与时间字段；`sys_user_credentials` 密码哈希随备份保真（恢复后可登录） | 内容业务表（posts/pages/media 等——内容数据请走数据库原生备份通道） |
-| JSON 备份（`backups` 桶 `gowind-cms/YYYY/MM/DD/<name>-<time>.json.gz`） | 增量合并恢复（只支持空库整体恢复） |
+| 30 张核心身份/权限/组织配置表 + 审计日志表（见 `BackupRepo.coreTableExports`：tenants、users、user_credentials、roles、role_*、permission_*、user_*、membership*、org_units、positions、menus、apis、login_policies；审计六张 api_audit_logs、login_audit_logs、data_access_audit_logs、permission_audit_logs、policy_evaluation_logs、operation_audit_logs） | 内容业务表（posts/pages/media 等——内容数据请走数据库原生备份通道） |
+| 保留原 ID 与时间字段；`sys_user_credentials` 密码哈希随备份保真（恢复后可登录） | 增量合并恢复（只支持空库整体恢复） |
+| JSON 备份（`backups` 桶 `gowind-cms/YYYY/MM/DD/<name>-<time>.json.gz`） | 审计日志长期归档（数据库内保留期由 `AUDIT_LOG_RETENTION_DAYS` 管控，见下；更长期的合规归档请另行落盘） |
 
-> 等保视角：本工具链解决"核心配置表误删/迁移"场景；内容与审计数据的留存
-> 依赖数据库层备份（pg_dump 等），两者互补，不互相替代。
+> 等保视角（安全审计控制项）：审计日志"保护 + 定期备份"由本工具链承担——审计行
+> 在保留期清扫删除前已被多轮备份覆盖；"设界"由审计清扫承担——环境变量
+> `AUDIT_LOG_RETENTION_DAYS`（默认 365 天，≥《网络安全法》6 个月下限；≤0 显式关闭），
+> core 服务每日 04:23 分批删除超期行（asynq `audit.retention.sweep`，系统级常驻任务，
+> 不进 sys_tasks）。内容数据的留存依赖数据库层备份（pg_dump 等），两者互补，不互相替代。
 
 ## 2. 备份对象
 

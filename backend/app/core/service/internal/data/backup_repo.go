@@ -37,7 +37,7 @@ func (r *BackupRepo) IsConfigured() bool {
 	return r != nil && r.entClient != nil
 }
 
-// coreTableExport 核心表导出集：身份/权限/组织/站点导航配置。
+// coreTableExport 核心表导出集：身份/权限/组织/站点导航配置 + 审计日志。
 //
 // 与上游（8 张 sys_ 表）相比按 CMS 表结构重定义——CMS 把凭证、用户-角色绑定、
 // 角色-权限绑定等拆成了独立表，缺任何一张恢复后都无法登录或失去授权关系：
@@ -48,7 +48,12 @@ func (r *BackupRepo) IsConfigured() bool {
 // - sys_membership* 四张：租户成员关系
 // - sys_apis：API 闸门表；sys_login_policies：登录策略；sys_menus：菜单树
 //
-// 审计日志/内容业务表等大体量或可再生表不纳入（内容走内容自身的运维通道）。
+// 审计日志六张（等保"安全审计：对审计记录进行保护，定期备份"）：api/login/
+// data_access/permission/policy_evaluation/operation。体量顾虑由保留期清扫
+// 设界（AUDIT_LOG_RETENTION_DAYS，见 audit_retention_repo.go）——表有界后
+// 全量导出的内存与对象大小都有界；删除前行已被多轮备份覆盖，两边互补。
+// operation_audit_logs 当前无生产者（恒空），一并纳入防后续接线时漏备份。
+// 内容业务表仍不纳入（内容走内容自身的运维通道）。
 // 键为备份 JSON 的逻辑名，查询为对应 ent 实体（JSON tag 与列名一致）。
 func (r *BackupRepo) coreTableExports(ctx context.Context) []struct {
 	name  string
@@ -83,6 +88,14 @@ func (r *BackupRepo) coreTableExports(ctx context.Context) []struct {
 		{"menus", func() (any, error) { return client.Menu.Query().All(ctx) }},
 		{"apis", func() (any, error) { return client.Api.Query().All(ctx) }},
 		{"login_policies", func() (any, error) { return client.LoginPolicy.Query().All(ctx) }},
+
+		// 审计日志六张（顺序无关，表间无外键；恢复顺序见 restoreTableOrder 尾部）
+		{"api_audit_logs", func() (any, error) { return client.ApiAuditLog.Query().All(ctx) }},
+		{"login_audit_logs", func() (any, error) { return client.LoginAuditLog.Query().All(ctx) }},
+		{"data_access_audit_logs", func() (any, error) { return client.DataAccessAuditLog.Query().All(ctx) }},
+		{"permission_audit_logs", func() (any, error) { return client.PermissionAuditLog.Query().All(ctx) }},
+		{"policy_evaluation_logs", func() (any, error) { return client.PolicyEvaluationLog.Query().All(ctx) }},
+		{"operation_audit_logs", func() (any, error) { return client.OperationAuditLog.Query().All(ctx) }},
 	}
 }
 
@@ -109,7 +122,7 @@ func (r *BackupRepo) ExportCoreTables(ctx context.Context) (map[string]any, erro
 }
 
 // restoreTableOrder 恢复顺序：被引用表先于引用表（外键依赖），与导出表集一致。
-// 键为备份 JSON 的逻辑名（ExportCoreTables 的键）。
+// 审计日志表无外键依赖，钉在尾部；键为备份 JSON 的逻辑名（ExportCoreTables 的键）。
 var restoreTableOrder = []string{
 	"tenants",
 	"org_units",
@@ -135,6 +148,14 @@ var restoreTableOrder = []string{
 	"menus",
 	"apis",
 	"login_policies",
+
+	// 审计日志六张（无外键依赖）
+	"api_audit_logs",
+	"login_audit_logs",
+	"data_access_audit_logs",
+	"permission_audit_logs",
+	"policy_evaluation_logs",
+	"operation_audit_logs",
 }
 
 // restorePhysicalTables 逻辑名 → 物理表名（ent 迁移生成的物理表名）。
@@ -164,6 +185,14 @@ var restorePhysicalTables = map[string]string{
 	"menus":                  "sys_menus",
 	"apis":                   "sys_apis",
 	"login_policies":         "sys_login_policies",
+
+	// 审计日志六张
+	"api_audit_logs":          "sys_api_audit_logs",
+	"login_audit_logs":        "sys_login_audit_logs",
+	"data_access_audit_logs":  "sys_data_access_audit_logs",
+	"permission_audit_logs":   "sys_permission_audit_logs",
+	"policy_evaluation_logs":  "sys_policy_evaluation_logs",
+	"operation_audit_logs":    "sys_operation_audit_logs",
 }
 
 // RestoreCoreTables 把备份 JSON 的 data 段恢复进核心表，返回各表行数。
