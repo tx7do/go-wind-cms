@@ -77,6 +77,10 @@ func (m *ApiAuditLog) validate(all bool) error {
 		// no validation rules for Username
 	}
 
+	if m.Source != nil {
+		// no validation rules for Source
+	}
+
 	if m.IpAddress != nil {
 		// no validation rules for IpAddress
 	}

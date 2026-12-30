@@ -157,6 +157,7 @@ func (r *ApiAuditLogRepo) Create(ctx context.Context, req *auditV1.CreateApiAudi
 		SetNillableTenantID(req.Data.TenantId).
 		SetNillableUserID(req.Data.UserId).
 		SetNillableUsername(req.Data.Username).
+		SetNillableSource(req.Data.Source).
 		SetNillableIPAddress(req.Data.IpAddress).
 		SetGeoLocation(req.Data.GeoLocation).
 		SetDeviceInfo(req.Data.DeviceInfo).

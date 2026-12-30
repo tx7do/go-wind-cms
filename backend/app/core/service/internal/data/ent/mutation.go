@@ -10,6 +10,7 @@ import (
 	contentpb "go-wind-cms/api/gen/go/content/service/v1"
 	permissionpb "go-wind-cms/api/gen/go/permission/service/v1"
 	taskpb "go-wind-cms/api/gen/go/task/service/v1"
+	"go-wind-cms/app/core/service/internal/data/ent/schema"
 	"go-wind-cms/app/core/service/internal/data/ent/accesskey"
 	"go-wind-cms/app/core/service/internal/data/ent/aiagentapp"
 	"go-wind-cms/app/core/service/internal/data/ent/aiagentrun"
@@ -93,7 +94,6 @@ import (
 	"go-wind-cms/app/core/service/internal/data/ent/rolefieldpermission"
 	"go-wind-cms/app/core/service/internal/data/ent/rolemetadata"
 	"go-wind-cms/app/core/service/internal/data/ent/rolepermission"
-	"go-wind-cms/app/core/service/internal/data/ent/schema"
 	"go-wind-cms/app/core/service/internal/data/ent/searchsynonym"
 	"go-wind-cms/app/core/service/internal/data/ent/section"
 	"go-wind-cms/app/core/service/internal/data/ent/sectiontranslation"
@@ -16306,6 +16306,7 @@ type ApiAuditLogMutation struct {
 	user_id         *int64
 	adduser_id      *int64
 	username        *string
+	source          *string
 	ip_address      *string
 	geo_location    **auditpb.GeoLocation
 	device_info     **auditpb.DeviceInfo
@@ -16677,6 +16678,55 @@ func (m *ApiAuditLogMutation) UsernameCleared() bool {
 func (m *ApiAuditLogMutation) ResetUsername() {
 	m.username = nil
 	delete(m.clearedFields, apiauditlog.FieldUsername)
+}
+
+// SetSource sets the "source" field.
+func (m *ApiAuditLogMutation) SetSource(s string) {
+	m.source = &s
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *ApiAuditLogMutation) Source() (r string, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the ApiAuditLog entity.
+// If the ApiAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ApiAuditLogMutation) OldSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ClearSource clears the value of the "source" field.
+func (m *ApiAuditLogMutation) ClearSource() {
+	m.source = nil
+	m.clearedFields[apiauditlog.FieldSource] = struct{}{}
+}
+
+// SourceCleared returns if the "source" field was cleared in this mutation.
+func (m *ApiAuditLogMutation) SourceCleared() bool {
+	_, ok := m.clearedFields[apiauditlog.FieldSource]
+	return ok
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *ApiAuditLogMutation) ResetSource() {
+	m.source = nil
+	delete(m.clearedFields, apiauditlog.FieldSource)
 }
 
 // SetIPAddress sets the "ip_address" field.
@@ -17882,7 +17932,7 @@ func (m *ApiAuditLogMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ApiAuditLogMutation) Fields() []string {
-	fields := make([]string, 0, 27)
+	fields := make([]string, 0, 28)
 	if m.created_at != nil {
 		fields = append(fields, apiauditlog.FieldCreatedAt)
 	}
@@ -17894,6 +17944,9 @@ func (m *ApiAuditLogMutation) Fields() []string {
 	}
 	if m.username != nil {
 		fields = append(fields, apiauditlog.FieldUsername)
+	}
+	if m.source != nil {
+		fields = append(fields, apiauditlog.FieldSource)
 	}
 	if m.ip_address != nil {
 		fields = append(fields, apiauditlog.FieldIPAddress)
@@ -17980,6 +18033,8 @@ func (m *ApiAuditLogMutation) Field(name string) (ent.Value, bool) {
 		return m.UserID()
 	case apiauditlog.FieldUsername:
 		return m.Username()
+	case apiauditlog.FieldSource:
+		return m.Source()
 	case apiauditlog.FieldIPAddress:
 		return m.IPAddress()
 	case apiauditlog.FieldGeoLocation:
@@ -18043,6 +18098,8 @@ func (m *ApiAuditLogMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldUserID(ctx)
 	case apiauditlog.FieldUsername:
 		return m.OldUsername(ctx)
+	case apiauditlog.FieldSource:
+		return m.OldSource(ctx)
 	case apiauditlog.FieldIPAddress:
 		return m.OldIPAddress(ctx)
 	case apiauditlog.FieldGeoLocation:
@@ -18125,6 +18182,13 @@ func (m *ApiAuditLogMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUsername(v)
+		return nil
+	case apiauditlog.FieldSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
 		return nil
 	case apiauditlog.FieldIPAddress:
 		v, ok := value.(string)
@@ -18380,6 +18444,9 @@ func (m *ApiAuditLogMutation) ClearedFields() []string {
 	if m.FieldCleared(apiauditlog.FieldUsername) {
 		fields = append(fields, apiauditlog.FieldUsername)
 	}
+	if m.FieldCleared(apiauditlog.FieldSource) {
+		fields = append(fields, apiauditlog.FieldSource)
+	}
 	if m.FieldCleared(apiauditlog.FieldIPAddress) {
 		fields = append(fields, apiauditlog.FieldIPAddress)
 	}
@@ -18475,6 +18542,9 @@ func (m *ApiAuditLogMutation) ClearField(name string) error {
 	case apiauditlog.FieldUsername:
 		m.ClearUsername()
 		return nil
+	case apiauditlog.FieldSource:
+		m.ClearSource()
+		return nil
 	case apiauditlog.FieldIPAddress:
 		m.ClearIPAddress()
 		return nil
@@ -18563,6 +18633,9 @@ func (m *ApiAuditLogMutation) ResetField(name string) error {
 		return nil
 	case apiauditlog.FieldUsername:
 		m.ResetUsername()
+		return nil
+	case apiauditlog.FieldSource:
+		m.ResetSource()
 		return nil
 	case apiauditlog.FieldIPAddress:
 		m.ResetIPAddress()
@@ -55585,6 +55658,7 @@ type LoginAuditLogMutation struct {
 	user_id            *int64
 	adduser_id         *int64
 	username           *string
+	source             *string
 	ip_address         *string
 	geo_location       **auditpb.GeoLocation
 	session_id         *string
@@ -55949,6 +56023,55 @@ func (m *LoginAuditLogMutation) UsernameCleared() bool {
 func (m *LoginAuditLogMutation) ResetUsername() {
 	m.username = nil
 	delete(m.clearedFields, loginauditlog.FieldUsername)
+}
+
+// SetSource sets the "source" field.
+func (m *LoginAuditLogMutation) SetSource(s string) {
+	m.source = &s
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *LoginAuditLogMutation) Source() (r string, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the LoginAuditLog entity.
+// If the LoginAuditLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LoginAuditLogMutation) OldSource(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ClearSource clears the value of the "source" field.
+func (m *LoginAuditLogMutation) ClearSource() {
+	m.source = nil
+	m.clearedFields[loginauditlog.FieldSource] = struct{}{}
+}
+
+// SourceCleared returns if the "source" field was cleared in this mutation.
+func (m *LoginAuditLogMutation) SourceCleared() bool {
+	_, ok := m.clearedFields[loginauditlog.FieldSource]
+	return ok
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *LoginAuditLogMutation) ResetSource() {
+	m.source = nil
+	delete(m.clearedFields, loginauditlog.FieldSource)
 }
 
 // SetIPAddress sets the "ip_address" field.
@@ -56806,7 +56929,7 @@ func (m *LoginAuditLogMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *LoginAuditLogMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, loginauditlog.FieldCreatedAt)
 	}
@@ -56818,6 +56941,9 @@ func (m *LoginAuditLogMutation) Fields() []string {
 	}
 	if m.username != nil {
 		fields = append(fields, loginauditlog.FieldUsername)
+	}
+	if m.source != nil {
+		fields = append(fields, loginauditlog.FieldSource)
 	}
 	if m.ip_address != nil {
 		fields = append(fields, loginauditlog.FieldIPAddress)
@@ -56883,6 +57009,8 @@ func (m *LoginAuditLogMutation) Field(name string) (ent.Value, bool) {
 		return m.UserID()
 	case loginauditlog.FieldUsername:
 		return m.Username()
+	case loginauditlog.FieldSource:
+		return m.Source()
 	case loginauditlog.FieldIPAddress:
 		return m.IPAddress()
 	case loginauditlog.FieldGeoLocation:
@@ -56932,6 +57060,8 @@ func (m *LoginAuditLogMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldUserID(ctx)
 	case loginauditlog.FieldUsername:
 		return m.OldUsername(ctx)
+	case loginauditlog.FieldSource:
+		return m.OldSource(ctx)
 	case loginauditlog.FieldIPAddress:
 		return m.OldIPAddress(ctx)
 	case loginauditlog.FieldGeoLocation:
@@ -57000,6 +57130,13 @@ func (m *LoginAuditLogMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUsername(v)
+		return nil
+	case loginauditlog.FieldSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
 		return nil
 	case loginauditlog.FieldIPAddress:
 		v, ok := value.(string)
@@ -57194,6 +57331,9 @@ func (m *LoginAuditLogMutation) ClearedFields() []string {
 	if m.FieldCleared(loginauditlog.FieldUsername) {
 		fields = append(fields, loginauditlog.FieldUsername)
 	}
+	if m.FieldCleared(loginauditlog.FieldSource) {
+		fields = append(fields, loginauditlog.FieldSource)
+	}
 	if m.FieldCleared(loginauditlog.FieldIPAddress) {
 		fields = append(fields, loginauditlog.FieldIPAddress)
 	}
@@ -57268,6 +57408,9 @@ func (m *LoginAuditLogMutation) ClearField(name string) error {
 	case loginauditlog.FieldUsername:
 		m.ClearUsername()
 		return nil
+	case loginauditlog.FieldSource:
+		m.ClearSource()
+		return nil
 	case loginauditlog.FieldIPAddress:
 		m.ClearIPAddress()
 		return nil
@@ -57335,6 +57478,9 @@ func (m *LoginAuditLogMutation) ResetField(name string) error {
 		return nil
 	case loginauditlog.FieldUsername:
 		m.ResetUsername()
+		return nil
+	case loginauditlog.FieldSource:
+		m.ResetSource()
 		return nil
 	case loginauditlog.FieldIPAddress:
 		m.ResetIPAddress()

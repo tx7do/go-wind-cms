@@ -76,6 +76,26 @@ func (_u *ApiAuditLogUpdate) ClearUsername() *ApiAuditLogUpdate {
 	return _u
 }
 
+// SetSource sets the "source" field.
+func (_u *ApiAuditLogUpdate) SetSource(v string) *ApiAuditLogUpdate {
+	_u.mutation.SetSource(v)
+	return _u
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_u *ApiAuditLogUpdate) SetNillableSource(v *string) *ApiAuditLogUpdate {
+	if v != nil {
+		_u.SetSource(*v)
+	}
+	return _u
+}
+
+// ClearSource clears the value of the "source" field.
+func (_u *ApiAuditLogUpdate) ClearSource() *ApiAuditLogUpdate {
+	_u.mutation.ClearSource()
+	return _u
+}
+
 // SetIPAddress sets the "ip_address" field.
 func (_u *ApiAuditLogUpdate) SetIPAddress(v string) *ApiAuditLogUpdate {
 	_u.mutation.SetIPAddress(v)
@@ -594,6 +614,12 @@ func (_u *ApiAuditLogUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.UsernameCleared() {
 		_spec.ClearField(apiauditlog.FieldUsername, field.TypeString)
 	}
+	if value, ok := _u.mutation.Source(); ok {
+		_spec.SetField(apiauditlog.FieldSource, field.TypeString, value)
+	}
+	if _u.mutation.SourceCleared() {
+		_spec.ClearField(apiauditlog.FieldSource, field.TypeString)
+	}
 	if value, ok := _u.mutation.IPAddress(); ok {
 		_spec.SetField(apiauditlog.FieldIPAddress, field.TypeString, value)
 	}
@@ -804,6 +830,26 @@ func (_u *ApiAuditLogUpdateOne) SetNillableUsername(v *string) *ApiAuditLogUpdat
 // ClearUsername clears the value of the "username" field.
 func (_u *ApiAuditLogUpdateOne) ClearUsername() *ApiAuditLogUpdateOne {
 	_u.mutation.ClearUsername()
+	return _u
+}
+
+// SetSource sets the "source" field.
+func (_u *ApiAuditLogUpdateOne) SetSource(v string) *ApiAuditLogUpdateOne {
+	_u.mutation.SetSource(v)
+	return _u
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_u *ApiAuditLogUpdateOne) SetNillableSource(v *string) *ApiAuditLogUpdateOne {
+	if v != nil {
+		_u.SetSource(*v)
+	}
+	return _u
+}
+
+// ClearSource clears the value of the "source" field.
+func (_u *ApiAuditLogUpdateOne) ClearSource() *ApiAuditLogUpdateOne {
+	_u.mutation.ClearSource()
 	return _u
 }
 
@@ -1354,6 +1400,12 @@ func (_u *ApiAuditLogUpdateOne) sqlSave(ctx context.Context) (_node *ApiAuditLog
 	}
 	if _u.mutation.UsernameCleared() {
 		_spec.ClearField(apiauditlog.FieldUsername, field.TypeString)
+	}
+	if value, ok := _u.mutation.Source(); ok {
+		_spec.SetField(apiauditlog.FieldSource, field.TypeString, value)
+	}
+	if _u.mutation.SourceCleared() {
+		_spec.ClearField(apiauditlog.FieldSource, field.TypeString)
 	}
 	if value, ok := _u.mutation.IPAddress(); ok {
 		_spec.SetField(apiauditlog.FieldIPAddress, field.TypeString, value)

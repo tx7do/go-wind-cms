@@ -35,6 +35,9 @@
       "knowledge": "知识检索",
       "llm": "LLM",
       "condition": "条件分支",
+      "http": "HTTP 请求",
+      "loop": "循环节点",
+      "approval": "人工审批",
       "end": "结束"
     },
     "error": {

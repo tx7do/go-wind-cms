@@ -5,19 +5,24 @@ import {
   Button,
   Col,
   Collapse,
+  Divider,
   Form,
   Input,
   Row,
   Select,
   Space,
-  Tooltip } from 'antd';
+  Tag,
+  Tooltip,
+} from 'antd';
 import {
   ArrowLeftOutlined,
-  CheckOutlined,
   CloseOutlined,
+  DeleteOutlined,
   DownOutlined,
+  EyeOutlined,
   FileTextOutlined,
   HistoryOutlined,
+  SettingOutlined,
   TranslationOutlined,
   UpOutlined,
 } from '@ant-design/icons';
@@ -26,7 +31,6 @@ import { useTranslation } from 'react-i18next';
 
 import { apiClient } from '@/api/client';
 import { PaginationQuery } from '@/core';
-import { EyeOutlined } from '@ant-design/icons';
 import AiGenerateButton from '@/components/common/AiGenerateButton';
 import VersionHistoryDrawer from '@/components/version/VersionHistoryDrawer';
 import { cendBaseUrl, cendLocalePrefix, useCreatePagePreviewToken } from '@/api/hooks/preview';
@@ -45,6 +49,8 @@ import { useTranslate } from '@/api/hooks/tag';
 import { openDraftPreviewWindow } from '@/utils/draft-preview';
 import {
   editorTypeOptions,
+  getPageStatusColor,
+  getPageStatusLabel,
   pageStatusOptions,
   pageTypeOptions,
   sectionTypeOptions,
@@ -149,6 +155,7 @@ const PageEditPage = () => {
   const createPreviewToken = useCreatePagePreviewToken();
   const [needTranslate, setNeedTranslate] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(true);
   const [contentModelOptions, setContentModelOptions] = useState<
     { label: string; value: string }[]
   >([]);
@@ -332,11 +339,11 @@ const PageEditPage = () => {
         const draft = loadDraft(currentLang);
         setFormData(draft ?? base);
         if (missing) {
-          notification.info({ message: t('translationNotExists'), placement: 'bottomRight' });
+          notification.info({ message: t('translationNotExists'), placement: 'topRight' });
         }
       } catch (error) {
         console.error('Failed to load page:', error);
-        notification.error({ message: t('loadFailed'), placement: 'bottomRight' });
+        notification.error({ message: t('loadFailed'), placement: 'topRight' });
         throw error;
       }
     },
@@ -358,7 +365,7 @@ const PageEditPage = () => {
         );
       } catch (error) {
         console.error('Failed to load language list:', error);
-        notification.error({ message: t('loadLanguageFailed'), placement: 'bottomRight' });
+        notification.error({ message: t('loadLanguageFailed'), placement: 'topRight' });
       }
       try {
         const models = await fetchListContentModels(
@@ -640,341 +647,137 @@ const PageEditPage = () => {
             message={t('editLockHeld', { name: editLock.heldByName, since: editLock.heldSince ?? '' })}
           />
         )}
-        {/* 头部：返回 + 标题 + 别名 + 语言 + 翻译 + 编辑器/状态/类型 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px 8px', flexWrap: 'wrap' }}>
-          <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack} />
+        {/* 头部：单行沉浸式编辑顶栏（对齐 PostEditPage） */}
+        <div
+          style={{
+            alignItems: 'center',
+            background: 'var(--ant-color-bg-container)',
+            borderBottom: '1px solid var(--ant-color-split)',
+            display: 'flex',
+            flexShrink: 0,
+            gap: 10,
+            padding: '10px 16px',
+            position: 'relative',
+            zIndex: 2,
+          }}
+        >
+          <Button
+            type="text"
+            icon={<ArrowLeftOutlined />}
+            onClick={goBack}
+            style={{ flexShrink: 0 }}
+          />
+          <Divider type="vertical" style={{ margin: 0, height: 18, flexShrink: 0 }} />
           <Input
             placeholder={t('titlePlaceholder')}
-            size="large"
-            style={{ flex: 1, minWidth: 200 }}
+            variant="borderless"
+            style={{
+              flex: 1,
+              fontSize: 16,
+              fontWeight: 600,
+              minWidth: 160,
+              paddingInline: 6,
+            }}
             value={formData.title}
             onChange={(e) => updateForm({ title: e.target.value })}
           />
-          <AiGenerateButton
-            scene="POST_TITLE"
-            onGenerate={(content) => updateForm({ title: content })}
-          />
-          <Input
-            placeholder={t('slugPlaceholder')}
-            size="large"
-            style={{ width: 200 }}
-            value={formData.slug}
-            onChange={(e) => updateForm({ slug: e.target.value })}
-          />
-          <Select
-            value={lang}
-            style={{ width: 200 }}
-            onChange={handleLanguageChange}
-            options={languageOptions.map((option) => ({
-              label: (
-                <span>
-                  {option.label}
-                  {option.hasTranslation ? (
-                    <CheckOutlined style={{ marginLeft: 8, color: 'var(--ant-color-success)' }} title={t('hasTranslation')} />
-                  ) : (
-                    <CloseOutlined style={{ marginLeft: 8, color: 'var(--ant-color-warning)' }} title={t('noTranslation')} />
-                  )}
-                </span>
-              ),
-              value: option.value,
-            }))}
-          />
-          {needTranslate && (
-            <Button
-              icon={<TranslationOutlined />}
-              loading={translateMutation.isPending}
-              onClick={handleTranslate}
-            >
-              {t('oneClickTranslate')}
-            </Button>
-          )}
-          <Select
-            style={{ width: 200 }}
-            value={formData.editorType}
-                      onChange={(v: string) => updateForm({ editorType: v })}
-            options={editorTypeOptions(t)}
-          />
-          <Select
-            style={{ width: 200 }}
-            value={formData.status}
-            onChange={(v) => updateForm({ status: v })}
-            options={pageStatusOptions(t)}
-          />
-          <Select
-            style={{ width: 200 }}
-            value={formData.type}
-            onChange={(v) => updateForm({ type: v })}
-            options={pageTypeOptions(t)}
-          />
-          {collaborators.length > 0 && (
-            <Tooltip title={collaborators.map((u) => u.name).join('、')}>
-              <Space size={0} style={{ marginLeft: 'auto' }}>
-                {collaborators.map((u) => (
-                  <span
-                    key={u.name}
-                    title={u.name}
-                    style={{
-                      width: 24,
-                      height: 24,
-                      borderRadius: '50%',
-                      background: u.color,
-                      color: '#fff',
-                      fontSize: 12,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: '2px solid var(--ant-color-bg-container)',
-                      marginLeft: -6,
-                    }}
-                  >
-                    {u.name.slice(0, 1)}
+          <div style={{ alignItems: 'center', display: 'flex', flexShrink: 0, gap: 8 }}>
+            <AiGenerateButton
+              scene="POST_TITLE"
+              onGenerate={(content) => updateForm({ title: content })}
+            />
+            {formData.status && (
+              <Tag color={getPageStatusColor(formData.status)} style={{ marginInlineEnd: 0 }}>
+                {getPageStatusLabel(t, formData.status)}
+              </Tag>
+            )}
+            <Divider type="vertical" style={{ margin: 0, height: 18 }} />
+            <Select
+              value={lang}
+              size="small"
+              style={{ width: 128 }}
+              onChange={handleLanguageChange}
+              options={languageOptions.map((option) => ({
+                label: (
+                  <span style={{ alignItems: 'center', display: 'inline-flex', gap: 6 }}>
+                    <span
+                      title={option.hasTranslation ? t('hasTranslation') : t('noTranslation')}
+                      style={{
+                        background: option.hasTranslation
+                          ? 'var(--ant-color-success)'
+                          : 'var(--ant-color-warning)',
+                        borderRadius: '50%',
+                        display: 'inline-block',
+                        flexShrink: 0,
+                        height: 6,
+                        width: 6,
+                      }}
+                    />
+                    <span>{option.label}</span>
                   </span>
-                ))}
-              </Space>
+                ),
+                value: option.value,
+              }))}
+            />
+            {needTranslate && (
+              <Tooltip title={t('oneClickTranslate')}>
+                <Button
+                  size="small"
+                  icon={<TranslationOutlined />}
+                  loading={translateMutation.isPending}
+                  onClick={handleTranslate}
+                />
+              </Tooltip>
+            )}
+            <Select
+              size="small"
+              style={{ width: 120 }}
+              value={formData.editorType}
+              onChange={(v: string) => updateForm({ editorType: v })}
+              options={editorTypeOptions(t)}
+            />
+            {collaborators.length > 0 && (
+              <Tooltip title={collaborators.map((u) => u.name).join('、')}>
+                <Space size={0}>
+                  {collaborators.map((u) => (
+                    <span
+                      key={u.name}
+                      title={u.name}
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: '50%',
+                        background: u.color,
+                        color: '#fff',
+                        fontSize: 12,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        border: '2px solid var(--ant-color-bg-container)',
+                        marginLeft: -6,
+                      }}
+                    >
+                      {u.name.slice(0, 1)}
+                    </span>
+                  ))}
+                </Space>
+              </Tooltip>
+            )}
+            <Tooltip title={t('settings', { defaultValue: '页面设置' })}>
+              <Button
+                size="small"
+                type={settingsOpen ? 'primary' : 'default'}
+                ghost={settingsOpen}
+                icon={<SettingOutlined />}
+                onClick={() => setSettingsOpen((v) => !v)}
+              />
             </Tooltip>
-          )}
+          </div>
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'auto', borderBottom: '1px solid var(--ant-color-split)' }}>
-          {/* 内容模型绑定 + 动态字段 */}
-          {(contentModelOptions.length > 0 || fieldDefinitions.length > 0) && (
-            <div style={{ padding: '8px 16px', borderBottom: '1px solid var(--ant-color-split)' }}>
-              <Row gutter={16}>
-                <Col span={8}>
-                  <div style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)', marginBottom: 4 }}>
-                    {t('contentModel')}
-                  </div>
-                  <Select
-                    value={formData.contentModelId}
-                    options={contentModelOptions}
-                    allowClear
-                    size="small"
-                    style={{ width: '100%' }}
-                    onChange={(v) => updateForm({ contentModelId: v })}
-                  />
-                </Col>
-                <Col span={16}>
-                  <CustomFieldsEditor
-                    fields={fieldDefinitions}
-                    value={formData.customFields}
-                    onChange={(next) => updateForm({ customFields: next })}
-                  />
-                </Col>
-              </Row>
-            </div>
-          )}
-
-          {/* SEO 设置（翻译表 seo JSON；C 端详情页 head 输出消费） */}
-          <div style={{ padding: '8px 16px', borderBottom: '1px solid var(--ant-color-split)' }}>
-            <Collapse
-              size="small"
-              items={[
-                {
-                  key: 'seo',
-                  label: t('seoGroup'),
-                  children: (
-                    <Form layout="vertical">
-                      <Form.Item label={t('seoTitle')}>
-                        <Input
-                          value={formData.seo?.seoTitle}
-                          allowClear
-                          onChange={(e) => patchSeo({ seoTitle: e.target.value })}
-                        />
-                      </Form.Item>
-                      <Form.Item label={t('seoMetaKeywords')}>
-                        <Input
-                          value={formData.seo?.metaKeywords}
-                          allowClear
-                          onChange={(e) => patchSeo({ metaKeywords: e.target.value })}
-                        />
-                      </Form.Item>
-                      <Form.Item label={t('seoMetaDescription')}>
-                        <Input.TextArea
-                          rows={3}
-                          value={formData.seo?.metaDescription}
-                          onChange={(e) => patchSeo({ metaDescription: e.target.value })}
-                        />
-                      </Form.Item>
-                      <Form.Item label={t('seoOgTitle')}>
-                        <Input
-                          value={formData.seo?.ogTitle}
-                          allowClear
-                          onChange={(e) => patchSeo({ ogTitle: e.target.value })}
-                        />
-                      </Form.Item>
-                      <Form.Item label={t('seoOgDescription')}>
-                        <Input.TextArea
-                          rows={2}
-                          value={formData.seo?.ogDescription}
-                          onChange={(e) => patchSeo({ ogDescription: e.target.value })}
-                        />
-                      </Form.Item>
-                      <Form.Item label={t('seoOgImage')}>
-                        <Input
-                          value={formData.seo?.ogImage}
-                          allowClear
-                          placeholder="https://"
-                          onChange={(e) => patchSeo({ ogImage: e.target.value })}
-                        />
-                      </Form.Item>
-                      <Form.Item label={t('seoCanonicalUrl')}>
-                        <Input
-                          value={formData.seo?.canonicalUrl}
-                          allowClear
-                          onChange={(e) => patchSeo({ canonicalUrl: e.target.value })}
-                        />
-                      </Form.Item>
-                    </Form>
-                  ),
-                },
-              ]}
-            />
-          </div>
-
-          {/* 嵌套区块管理 */}
-          <div style={{ padding: '8px 16px', borderBottom: '1px solid var(--ant-color-split)' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <span style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)' }}>
-                {t('section.moduleName')}
-              </span>
-              <Button size="small" onClick={addSection}>
-                {t('section.create')}
-              </Button>
-            </div>
-
-            {sections.length === 0 && (
-              <div style={{ fontSize: 12, color: 'var(--ant-color-text-quaternary)' }}>
-                {t('section.contentPlaceholder')}
-              </div>
-            )}
-
-            {sections.map((section, sIdx) => (
-              <div
-                key={sIdx}
-                style={{ border: '1px solid var(--ant-color-border-secondary)', borderRadius: 6, marginBottom: 8, padding: 8 }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                  <Button size="small" icon={<UpOutlined />} onClick={() => moveSection(sIdx, -1)} />
-                  <Button size="small" icon={<DownOutlined />} onClick={() => moveSection(sIdx, 1)} />
-                  <span style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)' }}>#{sIdx}</span>
-                  {section.type && (
-                    <span style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)' }}>
-                      {getSectionTypeLabel(t, section.type)}
-                    </span>
-                  )}
-                  <div style={{ flex: 1 }} />
-                  <Button size="small" danger onClick={() => removeSection(sIdx)}>
-                    ×
-                  </Button>
-                </div>
-
-                <Row gutter={8} style={{ marginBottom: 8 }}>
-                  <Col span={8}>
-                    <div style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)', marginBottom: 4 }}>
-                      {t('section.type')}
-                    </div>
-                    <Select
-                      value={section.type}
-                      options={sectionTypeOptions(t)}
-                      size="small"
-                      style={{ width: '100%' }}
-                      onChange={(v) => patchSection(sIdx, { type: v })}
-                    />
-                  </Col>
-                  <Col span={10}>
-                    <div style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)', marginBottom: 4 }}>
-                      {t('section.name')}
-                    </div>
-                    <Input
-                      size="small"
-                      value={section.name}
-                      placeholder={t('section.namePlaceholder')}
-                      onChange={(e) => patchSection(sIdx, { name: e.target.value })}
-                    />
-                  </Col>
-                  <Col span={6}>
-                    <div style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)', marginBottom: 4 }}>
-                      {t('section.sortOrder')}
-                    </div>
-                    <Input
-                      size="small"
-                      value={String(section.sortOrder ?? '')}
-                      onChange={(e) => patchSection(sIdx, { sortOrder: Number(e.target.value) || 0 })}
-                    />
-                  </Col>
-                </Row>
-
-                <div style={{ marginBottom: 8 }}>
-                  <div style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)', marginBottom: 4 }}>
-                    {t('section.config')}
-                  </div>
-                  <Input.TextArea
-                    rows={2}
-                    size="small"
-                    value={section.config ? JSON.stringify(section.config) : ''}
-                    onChange={(e) => {
-                      const parsed = parseJsonRecord(e.target.value);
-                      if (parsed) patchSection(sIdx, { config: parsed });
-                    }}
-                  />
-                </div>
-
-                <div style={{ borderTop: '1px solid var(--ant-color-split)', paddingTop: 8 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                    <span style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)' }}>
-                      {t('section.content')}
-                    </span>
-                    <Select
-                      value={undefined}
-                      size="small"
-                      style={{ width: 160 }}
-                      placeholder={t('section.addTranslation')}
-                      options={languageOptions.map((o) => ({ label: o.label, value: o.value }))}
-                      onChange={(code) => code && addSectionTranslation(sIdx, code)}
-                    />
-                  </div>
-
-                  {(section.translations ?? []).map((tr, trIdx) => (
-                    <div
-                      key={trIdx}
-                      style={{ border: '1px solid var(--ant-color-border-secondary)', borderRadius: 6, marginBottom: 8, padding: 8 }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                        <span style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)' }}>
-                          {tr.languageCode}
-                        </span>
-                        <Button
-                          size="small"
-                          danger
-                          onClick={() => removeSectionTranslation(sIdx, trIdx)}
-                        >
-                          ×
-                        </Button>
-                      </div>
-                      <Input.TextArea
-                        rows={3}
-                        size="small"
-                        value={tr.content ? JSON.stringify(tr.content) : ''}
-                        onChange={(e) => {
-                          const parsed = parseJsonRecord(e.target.value);
-                          if (parsed) {
-                            patchSection(sIdx, {
-                              translations: (sections[sIdx].translations ?? []).map((item, i) =>
-                                i === trIdx ? { ...item, content: parsed } : item,
-                              ),
-                            });
-                          }
-                        }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* 主编辑器 */}
-          <div style={{ flex: 1, minHeight: 320 }}>
+        {/* 主体：左侧沉浸编辑画布 + 右侧可收起「页面设置」面板 */}
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
+          <div style={{ flex: 1, minWidth: 0, minHeight: 0 }}>
             <Editor
               height="100%"
               value={formData.content}
@@ -983,22 +786,471 @@ const PageEditPage = () => {
               uploadImage={handleUploadImage}
               collaboration={collaboration}
               onCollaboratorsChange={setCollaborators}
+              toolbarExtra={
+                <AiGenerateButton
+                  scene="POST_BODY"
+                  context={formData.title ? `页面标题：${formData.title}` : undefined}
+                  onGenerate={(content) => {
+                    const base = formData.content?.trim();
+                    updateForm({ content: base ? `${base}\n\n${content}` : content });
+                  }}
+                />
+              }
               onChange={(v) => updateForm({ content: v })}
             />
           </div>
+
+          <aside
+            style={{
+              height: '100%',
+              flexShrink: 0,
+              overflow: 'hidden',
+              transition: 'width 0.25s ease',
+              width: settingsOpen ? 340 : 0,
+              background: 'var(--ant-color-bg-container)',
+              borderLeft: settingsOpen ? '1px solid var(--ant-color-split)' : 'none',
+            }}
+          >
+            <div style={{ height: '100%', width: 340, display: 'flex', flexDirection: 'column' }}>
+              <div
+                style={{
+                  flexShrink: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  borderBottom: '1px solid var(--ant-color-split)',
+                  padding: '10px 16px',
+                }}
+              >
+                <span style={{ fontSize: 13, fontWeight: 600 }}>
+                  {t('settings', { defaultValue: '页面设置' })}
+                </span>
+                <Button
+                  size="small"
+                  type="text"
+                  icon={<CloseOutlined style={{ fontSize: 12 }} />}
+                  onClick={() => setSettingsOpen(false)}
+                />
+              </div>
+
+              <div style={{ minHeight: 0, flex: 1, overflowY: 'auto', padding: '12px 16px' }}>
+                <Form layout="vertical" size="small">
+                  <Form.Item label={t('slug')} style={{ marginBottom: 12 }}>
+                    <Input
+                      value={formData.slug}
+                      placeholder={t('slugPlaceholder')}
+                      allowClear
+                      onChange={(e) => updateForm({ slug: e.target.value })}
+                    />
+                  </Form.Item>
+
+                  <Row gutter={8}>
+                    <Col span={12}>
+                      <Form.Item label={t('type')} style={{ marginBottom: 12 }}>
+                        <Select
+                          value={formData.type}
+                          onChange={(v) => updateForm({ type: v })}
+                          options={pageTypeOptions(t)}
+                        />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item label={t('status')} style={{ marginBottom: 12 }}>
+                        <Select
+                          value={formData.status}
+                          onChange={(v) => updateForm({ status: v })}
+                          options={pageStatusOptions(t)}
+                        />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+
+                  {(contentModelOptions.length > 0 || fieldDefinitions.length > 0) && (
+                    <Form.Item label={t('contentModel')} style={{ marginBottom: 12 }}>
+                      <Select
+                        value={formData.contentModelId}
+                        options={contentModelOptions}
+                        allowClear
+                        style={{ width: '100%' }}
+                        onChange={(v) => updateForm({ contentModelId: v })}
+                      />
+                    </Form.Item>
+                  )}
+                </Form>
+
+                {fieldDefinitions.length > 0 && (
+                  <div style={{ marginBottom: 12 }}>
+                    <CustomFieldsEditor
+                      fields={fieldDefinitions}
+                      value={formData.customFields}
+                      onChange={(next) => updateForm({ customFields: next })}
+                    />
+                  </div>
+                )}
+
+                <Collapse
+                  ghost
+                  size="small"
+                  defaultActiveKey={[]}
+                  items={[
+                    {
+                      key: 'sections',
+                      label: (
+                        <div
+                          style={{
+                            alignItems: 'center',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            paddingRight: 4,
+                            width: '100%',
+                          }}
+                        >
+                          <span>
+                            {t('section.moduleName')}
+                            {sections.length > 0 && (
+                              <Tag
+                                style={{
+                                  borderRadius: 999,
+                                  fontSize: 11,
+                                  lineHeight: '16px',
+                                  marginLeft: 6,
+                                  paddingInline: 6,
+                                }}
+                              >
+                                {sections.length}
+                              </Tag>
+                            )}
+                          </span>
+                          <Button
+                            size="small"
+                            type="link"
+                            style={{ padding: 0, fontSize: 12 }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              addSection();
+                            }}
+                          >
+                            {t('section.create')}
+                          </Button>
+                        </div>
+                      ),
+                      children: (
+                        <div>
+                          {sections.length === 0 && (
+                            <div
+                              style={{
+                                color: 'var(--ant-color-text-quaternary)',
+                                fontSize: 12,
+                                padding: '4px 0',
+                              }}
+                            >
+                              {t('section.contentPlaceholder')}
+                            </div>
+                          )}
+
+                          {sections.map((section, sIdx) => (
+                            <div
+                              key={sIdx}
+                              style={{
+                                background: 'var(--ant-color-fill-quaternary)',
+                                border: '1px solid var(--ant-color-border-secondary)',
+                                borderRadius: 8,
+                                marginBottom: 8,
+                                padding: 10,
+                              }}
+                            >
+                              <div
+                                style={{
+                                  alignItems: 'center',
+                                  display: 'flex',
+                                  gap: 4,
+                                  marginBottom: 10,
+                                }}
+                              >
+                                <Button
+                                  size="small"
+                                  type="text"
+                                  disabled={sIdx === 0}
+                                  icon={<UpOutlined style={{ fontSize: 11 }} />}
+                                  onClick={() => moveSection(sIdx, -1)}
+                                />
+                                <Button
+                                  size="small"
+                                  type="text"
+                                  disabled={sIdx === sections.length - 1}
+                                  icon={<DownOutlined style={{ fontSize: 11 }} />}
+                                  onClick={() => moveSection(sIdx, 1)}
+                                />
+                                <span
+                                  style={{
+                                    color: 'var(--ant-color-text)',
+                                    fontSize: 12,
+                                    fontWeight: 500,
+                                    marginLeft: 2,
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  #{sIdx + 1}
+                                  {section.name ? ` · ${section.name}` : section.type ? ` · ${getSectionTypeLabel(t, section.type)}` : ''}
+                                </span>
+                                <div style={{ flex: 1 }} />
+                                <Button
+                                  size="small"
+                                  danger
+                                  type="text"
+                                  icon={<DeleteOutlined style={{ fontSize: 12 }} />}
+                                  onClick={() => removeSection(sIdx)}
+                                />
+                              </div>
+
+                              <Row gutter={8} style={{ marginBottom: 8 }}>
+                                <Col span={14}>
+                                  <div style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 11, marginBottom: 3 }}>
+                                    {t('section.type')}
+                                  </div>
+                                  <Select
+                                    value={section.type}
+                                    options={sectionTypeOptions(t)}
+                                    size="small"
+                                    style={{ width: '100%' }}
+                                    onChange={(v) => patchSection(sIdx, { type: v })}
+                                  />
+                                </Col>
+                                <Col span={10}>
+                                  <div style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 11, marginBottom: 3 }}>
+                                    {t('section.sortOrder')}
+                                  </div>
+                                  <Input
+                                    size="small"
+                                    type="number"
+                                    value={String(section.sortOrder ?? 0)}
+                                    onChange={(e) =>
+                                      patchSection(sIdx, {
+                                        sortOrder: Number(e.target.value) || 0,
+                                      })
+                                    }
+                                  />
+                                </Col>
+                              </Row>
+
+                              <div style={{ marginBottom: 8 }}>
+                                <div style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 11, marginBottom: 3 }}>
+                                  {t('section.name')}
+                                </div>
+                                <Input
+                                  size="small"
+                                  value={section.name}
+                                  placeholder={t('section.namePlaceholder')}
+                                  onChange={(e) => patchSection(sIdx, { name: e.target.value })}
+                                />
+                              </div>
+
+                              <div style={{ marginBottom: 10 }}>
+                                <div style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 11, marginBottom: 3 }}>
+                                  {t('section.config')} (JSON)
+                                </div>
+                                <Input.TextArea
+                                  rows={2}
+                                  size="small"
+                                  style={{
+                                    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                                    fontSize: 12,
+                                  }}
+                                  placeholder="{}"
+                                  value={section.config ? JSON.stringify(section.config) : ''}
+                                  onChange={(e) => {
+                                    const parsed = parseJsonRecord(e.target.value);
+                                    if (parsed) patchSection(sIdx, { config: parsed });
+                                  }}
+                                />
+                              </div>
+
+                              <div
+                                style={{
+                                  borderTop: '1px solid var(--ant-color-split)',
+                                  paddingTop: 8,
+                                }}
+                              >
+                                <div
+                                  style={{
+                                    alignItems: 'center',
+                                    display: 'flex',
+                                    gap: 8,
+                                    justifyContent: 'space-between',
+                                    marginBottom: 6,
+                                  }}
+                                >
+                                  <span
+                                    style={{
+                                      color: 'var(--ant-color-text-secondary)',
+                                      fontSize: 12,
+                                      whiteSpace: 'nowrap',
+                                    }}
+                                  >
+                                    {t('section.content')}
+                                  </span>
+                                  <Select
+                                    value={undefined}
+                                    size="small"
+                                    style={{ width: 136 }}
+                                    placeholder={t('section.addTranslation')}
+                                    options={languageOptions.map((o) => ({
+                                      label: o.label,
+                                      value: o.value,
+                                    }))}
+                                    onChange={(code) =>
+                                      code && addSectionTranslation(sIdx, code)
+                                    }
+                                  />
+                                </div>
+
+                                {(section.translations ?? []).map((tr, trIdx) => (
+                                  <div
+                                    key={trIdx}
+                                    style={{
+                                      border: '1px solid var(--ant-color-border-secondary)',
+                                      borderRadius: 6,
+                                      marginBottom: 6,
+                                      padding: 6,
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        alignItems: 'center',
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                        marginBottom: 4,
+                                      }}
+                                    >
+                                      <span
+                                        style={{
+                                          color: 'var(--ant-color-text-secondary)',
+                                          fontSize: 11,
+                                        }}
+                                      >
+                                        {tr.languageCode}
+                                      </span>
+                                      <Button
+                                        size="small"
+                                        danger
+                                        type="text"
+                                        onClick={() => removeSectionTranslation(sIdx, trIdx)}
+                                      >
+                                        ×
+                                      </Button>
+                                    </div>
+                                    <Input.TextArea
+                                      rows={2}
+                                      size="small"
+                                      value={tr.content ? JSON.stringify(tr.content) : ''}
+                                      onChange={(e) => {
+                                        const parsed = parseJsonRecord(e.target.value);
+                                        if (parsed) {
+                                          patchSection(sIdx, {
+                                            translations: (
+                                              sections[sIdx].translations ?? []
+                                            ).map((item, i) =>
+                                              i === trIdx
+                                                ? { ...item, content: parsed }
+                                                : item,
+                                            ),
+                                          });
+                                        }
+                                      }}
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ),
+                    },
+                    {
+                      key: 'seo',
+                      label: t('seoGroup'),
+                      children: (
+                        <Form layout="vertical" size="small">
+                          <Form.Item label={t('seoTitle')} style={{ marginBottom: 12 }}>
+                            <Input
+                              value={formData.seo?.seoTitle}
+                              allowClear
+                              onChange={(e) => patchSeo({ seoTitle: e.target.value })}
+                            />
+                          </Form.Item>
+                          <Form.Item label={t('seoMetaKeywords')} style={{ marginBottom: 12 }}>
+                            <Input
+                              value={formData.seo?.metaKeywords}
+                              allowClear
+                              onChange={(e) => patchSeo({ metaKeywords: e.target.value })}
+                            />
+                          </Form.Item>
+                          <Form.Item label={t('seoMetaDescription')} style={{ marginBottom: 12 }}>
+                            <Input.TextArea
+                              rows={2}
+                              value={formData.seo?.metaDescription}
+                              onChange={(e) => patchSeo({ metaDescription: e.target.value })}
+                            />
+                          </Form.Item>
+                          <Form.Item label={t('seoOgTitle')} style={{ marginBottom: 12 }}>
+                            <Input
+                              value={formData.seo?.ogTitle}
+                              allowClear
+                              onChange={(e) => patchSeo({ ogTitle: e.target.value })}
+                            />
+                          </Form.Item>
+                          <Form.Item label={t('seoOgDescription')} style={{ marginBottom: 12 }}>
+                            <Input.TextArea
+                              rows={2}
+                              value={formData.seo?.ogDescription}
+                              onChange={(e) => patchSeo({ ogDescription: e.target.value })}
+                            />
+                          </Form.Item>
+                          <Form.Item label={t('seoOgImage')} style={{ marginBottom: 12 }}>
+                            <Input
+                              value={formData.seo?.ogImage}
+                              allowClear
+                              placeholder="https://"
+                              onChange={(e) => patchSeo({ ogImage: e.target.value })}
+                            />
+                          </Form.Item>
+                          <Form.Item label={t('seoCanonicalUrl')} style={{ marginBottom: 4 }}>
+                            <Input
+                              value={formData.seo?.canonicalUrl}
+                              allowClear
+                              onChange={(e) => patchSeo({ canonicalUrl: e.target.value })}
+                            />
+                          </Form.Item>
+                        </Form>
+                      ),
+                    },
+                  ]}
+                />
+              </div>
+            </div>
+          </aside>
         </div>
 
-        {/* 底部操作 */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '8px 16px' }}>
-          <Space>
-            <Button onClick={saveDraft}>{t('saveDraft')}</Button>
-            <Button danger onClick={handleDiscardDraft} title={t('discardDraftTip')}>
-              {t('discardDraft')}
-            </Button>
-            <Button type="primary" loading={saving} onClick={handlePublish}>
-              {t('publish')}
-            </Button>
+        {/* 底部操作栏：左辅助预览/历史，右草稿/发布 */}
+        <div
+          style={{
+            alignItems: 'center',
+            background: 'var(--ant-color-bg-container)',
+            borderTop: '1px solid var(--ant-color-split)',
+            display: 'flex',
+            flexShrink: 0,
+            flexWrap: 'wrap',
+            gap: 8,
+            justifyContent: 'space-between',
+            padding: '10px 16px',
+          }}
+        >
+          <Space size={4}>
             <Button
+              type="text"
+              size="small"
               icon={<FileTextOutlined />}
               disabled={!formData.content?.trim()}
               title={t('draftPreviewTip')}
@@ -1015,6 +1267,8 @@ const PageEditPage = () => {
               {t('previewDraft')}
             </Button>
             <Button
+              type="text"
+              size="small"
               icon={<EyeOutlined />}
               disabled={!pageId}
               loading={createPreviewToken.isPending}
@@ -1036,12 +1290,29 @@ const PageEditPage = () => {
               {t('previewOnCend')}
             </Button>
             <Button
+              type="text"
+              size="small"
               icon={<HistoryOutlined />}
               disabled={!pageId}
               title={pageId ? undefined : t('versionNeedSave')}
               onClick={() => setVersionsOpen(true)}
             >
               {t('versionHistory')}
+            </Button>
+          </Space>
+
+          <Space size={8}>
+            <Button
+              danger
+              type="text"
+              onClick={handleDiscardDraft}
+              title={t('discardDraftTip')}
+            >
+              {t('discardDraft')}
+            </Button>
+            <Button onClick={saveDraft}>{t('saveDraft')}</Button>
+            <Button type="primary" loading={saving} onClick={handlePublish}>
+              {t('publish')}
             </Button>
           </Space>
         </div>

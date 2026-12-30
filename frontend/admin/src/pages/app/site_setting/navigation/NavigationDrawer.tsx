@@ -3,11 +3,10 @@ import type { siteservicev1_Navigation } from '@/api/generated/admin/service/v1'
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
   DrawerForm,
-  ProFormText,
   ProFormSelect,
-  ProFormSwitch,
+  ProFormText,
 } from '@ant-design/pro-components';
-import { App } from 'antd';
+import { App, Col, Form, Row, Switch } from 'antd';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
@@ -49,14 +48,18 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 
   useEffect(() => {
     if (!open) return;
+    let active = true;
     (async () => {
       try {
         const resp = await fetchListLanguages(
           new PaginationQuery({ orderBy: ['sortOrder'] }),
         );
+        if (!active) return;
         setLanguageOptions(
           resp.items?.map((lang: { nativeName?: string; languageCode?: string }) => ({
-            label: lang.nativeName || lang.languageCode || '',
+            label: lang.nativeName
+              ? `${lang.nativeName} (${lang.languageCode || ''})`
+              : lang.languageCode || '',
             value: lang.languageCode || '',
           })) || [],
         );
@@ -64,12 +67,15 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
         console.error('Failed to load language list:', error);
       }
     })();
+    return () => {
+      active = false;
+    };
   }, [open]);
 
   // 编辑模式下设置表单值（destroyOnHidden 时需延迟赋值）
   useEffect(() => {
     if (open && mode === 'edit' && data) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         formRef.current?.setFieldsValue({
           name: data.name || '',
           location: data.location,
@@ -77,7 +83,9 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           isActive: data.isActive ?? true,
         });
       }, 0);
+      return () => clearTimeout(timer);
     }
+    return undefined;
   }, [open, mode, data]);
 
   // 创建 mutation
@@ -107,8 +115,6 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   });
 
   // 提交表单
-  // 导航项（items）由独立的导航项子表管理 CRUD，此抽屉仅处理导航自身字段；
-  // payload 不含 items，避免整体替换语义误清空子项。
   const handleSubmit = async (values: Record<string, unknown>) => {
     try {
       setConfirmLoading(true);
@@ -120,9 +126,14 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
       };
 
       if (mode === 'edit' && data?.id) {
-        await updateMutation.mutateAsync({ id: data.id, values: payload as unknown as siteservicev1_Navigation });
+        await updateMutation.mutateAsync({
+          id: data.id,
+          values: payload as unknown as siteservicev1_Navigation,
+        });
       } else {
-        await createMutation.mutateAsync({ data: payload as unknown as siteservicev1_Navigation });
+        await createMutation.mutateAsync({
+          data: payload as unknown as siteservicev1_Navigation,
+        });
       }
       return true;
     } catch (error) {
@@ -155,39 +166,80 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           resetText: t('common:button.cancel'),
         },
         submitButtonProps: {
-          loading: confirmLoading || createMutation.isPending || updateMutation.isPending,
+          loading:
+            confirmLoading || createMutation.isPending || updateMutation.isPending,
         },
         resetButtonProps: { onClick: onClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose, placement: 'left', size: 800 }}
+      drawerProps={{ destroyOnHidden: true, onClose, placement: 'left', width: 520 }}
     >
-      <ProFormText
-        name="name"
-        label={t('name')}
-        placeholder={t('namePlaceholder')}
-        rules={[{ required: true, message: t('requiredName') }]}
-        fieldProps={{ allowClear: true }}
-      />
+      <div
+        style={{
+          padding: '16px 16px 4px',
+          marginBottom: 14,
+          borderRadius: 10,
+          border: '1px solid var(--ant-color-border-secondary)',
+        }}
+      >
+        <ProFormText
+          name="name"
+          label={t('name')}
+          placeholder={t('namePlaceholder')}
+          rules={[{ required: true, message: t('requiredName') }]}
+          fieldProps={{ allowClear: true }}
+        />
 
-      <ProFormSelect
-        name="location"
-        label={t('location')}
-        placeholder={t('locationPlaceholder')}
-        rules={[{ required: true, message: t('requiredLocation') }]}
-        options={locationOptions(t)}
-        fieldProps={{ allowClear: true }}
-      />
+        <Row gutter={12}>
+          <Col span={12}>
+            <ProFormSelect
+              name="location"
+              label={t('location')}
+              placeholder={t('locationPlaceholder')}
+              rules={[{ required: true, message: t('requiredLocation') }]}
+              options={locationOptions(t)}
+              fieldProps={{ allowClear: true }}
+            />
+          </Col>
+          <Col span={12}>
+            <ProFormSelect
+              name="locale"
+              label={t('locale')}
+              placeholder={t('localePlaceholder')}
+              rules={[{ required: true, message: t('requiredLocale') }]}
+              options={languageOptions}
+              fieldProps={{
+                allowClear: true,
+                showSearch: true,
+                optionFilterProp: 'label',
+              }}
+            />
+          </Col>
+        </Row>
+      </div>
 
-      <ProFormSelect
-        name="locale"
-        label={t('locale')}
-        placeholder={t('localePlaceholder')}
-        rules={[{ required: true, message: t('requiredLocale') }]}
-        options={languageOptions}
-        fieldProps={{ allowClear: true }}
-      />
-
-      <ProFormSwitch name="isActive" label={t('isActive')} />
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          padding: '12px 14px',
+          borderRadius: 10,
+          border: '1px solid var(--ant-color-border-secondary)',
+        }}
+      >
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--ant-color-text)' }}>
+            {t('isActive')}
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 2 }}>
+            关闭后前台站点将不再渲染此导航
+          </div>
+        </div>
+        <Form.Item name="isActive" valuePropName="checked" noStyle>
+          <Switch />
+        </Form.Item>
+      </div>
     </DrawerForm>
   );
 };

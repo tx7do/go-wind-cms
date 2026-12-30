@@ -3,12 +3,12 @@ import type { mediaservicev1_MediaAsset } from '@/api/generated/admin/service/v1
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
   DrawerForm,
-  ProFormText,
   ProFormSelect,
-  ProFormSwitch,
+  ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-components';
-import { App } from 'antd';
+import { App, Form, Image, Switch, Tag, Typography } from 'antd';
+import { LockOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
@@ -16,7 +16,17 @@ import {
   useCreateMediaAsset,
   useUpdateMediaAsset,
 } from '@/api/hooks/media-asset';
-import { assetTypeOptions } from './constants';
+import { formatBytes } from '@/utils';
+import {
+  assetTypeOptions,
+  getAssetTypeColor,
+  getAssetTypeLabel,
+  getProcessingStatusColor,
+  getProcessingStatusLabel,
+} from './constants';
+import { MediaAssetIcon } from './MediaAssetIcon';
+
+const { Text } = Typography;
 
 interface MediaAssetDrawerProps {
   open: boolean;
@@ -46,7 +56,7 @@ const MediaAssetDrawer: React.FC<MediaAssetDrawerProps> = ({
   // 编辑模式下设置表单值（destroyOnHidden 时需延迟赋值）
   useEffect(() => {
     if (open && mode === 'edit' && data) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         formRef.current?.setFieldsValue({
           filename: data.filename || '',
           type: data.type,
@@ -56,7 +66,9 @@ const MediaAssetDrawer: React.FC<MediaAssetDrawerProps> = ({
           isPrivate: data.isPrivate ?? false,
         });
       }, 0);
+      return () => clearTimeout(timer);
     }
+    return undefined;
   }, [open, mode, data]);
 
   // 创建 mutation
@@ -106,7 +118,9 @@ const MediaAssetDrawer: React.FC<MediaAssetDrawerProps> = ({
           maskKeys: Object.keys(payload).filter((k) => k !== 'filename'),
         });
       } else {
-        await createMutation.mutateAsync({ data: payload as unknown as mediaservicev1_MediaAsset });
+        await createMutation.mutateAsync({
+          data: payload as unknown as mediaservicev1_MediaAsset,
+        });
       }
       return true;
     } catch {
@@ -115,6 +129,9 @@ const MediaAssetDrawer: React.FC<MediaAssetDrawerProps> = ({
       setConfirmLoading(false);
     }
   };
+
+  const previewSrc =
+    mode === 'edit' && data?.type === 'ASSET_TYPE_IMAGE' ? data.url : undefined;
 
   return (
     <DrawerForm
@@ -137,18 +154,98 @@ const MediaAssetDrawer: React.FC<MediaAssetDrawerProps> = ({
           resetText: t('common:button.cancel'),
         },
         submitButtonProps: {
-          loading: confirmLoading || createMutation.isPending || updateMutation.isPending,
+          loading:
+            confirmLoading || createMutation.isPending || updateMutation.isPending,
         },
         resetButtonProps: { onClick: onClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose, placement: 'left', size: 800 }}
+      drawerProps={{ destroyOnHidden: true, onClose, placement: 'right', width: 580 }}
     >
+      {mode === 'edit' && data && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+            padding: 12,
+            marginBottom: 20,
+            borderRadius: 10,
+            border: '1px solid var(--ant-color-border-secondary)',
+          }}
+        >
+          {previewSrc ? (
+            <Image
+              src={previewSrc}
+              width={64}
+              height={64}
+              style={{
+                objectFit: 'cover',
+                borderRadius: 8,
+                border: '1px solid var(--ant-color-border-secondary)',
+                flexShrink: 0,
+              }}
+            />
+          ) : (
+            <MediaAssetIcon record={data} size={56} />
+          )}
+
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                flexWrap: 'wrap',
+                marginBottom: 6,
+              }}
+            >
+              <Tag color={getAssetTypeColor(data.type ?? '')} style={{ marginInlineEnd: 0 }}>
+                {getAssetTypeLabel(t, data.type ?? '')}
+              </Tag>
+              {data.processingStatus && (
+                <Tag
+                  color={getProcessingStatusColor(data.processingStatus)}
+                  style={{ marginInlineEnd: 0 }}
+                >
+                  {getProcessingStatusLabel(t, data.processingStatus)}
+                </Tag>
+              )}
+              <Text type="secondary" style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+                {formatBytes(Number(data.size || 0))}
+              </Text>
+            </div>
+            {data.storagePath && (
+              <Text
+                copyable={{ text: data.storagePath }}
+                ellipsis={{ tooltip: data.storagePath }}
+                style={{
+                  fontSize: 12,
+                  color: 'var(--ant-color-text-secondary)',
+                  fontFamily:
+                    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                  maxWidth: '100%',
+                }}
+              >
+                {data.storagePath}
+              </Text>
+            )}
+          </div>
+        </div>
+      )}
+
       <ProFormText
         name="filename"
         label={t('filename')}
         placeholder={t('filenamePlaceholder')}
         rules={[{ required: true, message: t('requiredFilename') }]}
-        fieldProps={{ allowClear: true }}
+        fieldProps={{
+          allowClear: mode !== 'edit',
+          disabled: mode === 'edit',
+          suffix:
+            mode === 'edit' ? (
+              <LockOutlined style={{ color: 'var(--ant-color-text-quaternary)' }} />
+            ) : undefined,
+        }}
       />
 
       <ProFormSelect
@@ -170,7 +267,7 @@ const MediaAssetDrawer: React.FC<MediaAssetDrawerProps> = ({
         name="caption"
         label={t('caption')}
         placeholder={t('captionPlaceholder')}
-        fieldProps={{ rows: 2, allowClear: true }}
+        fieldProps={{ rows: 3, allowClear: true }}
       />
 
       <ProFormText
@@ -180,7 +277,27 @@ const MediaAssetDrawer: React.FC<MediaAssetDrawerProps> = ({
         fieldProps={{ allowClear: true }}
       />
 
-      <ProFormSwitch name="isPrivate" label={t('isPrivate')} />
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '10px 14px',
+          borderRadius: 8,
+          border: '1px solid var(--ant-color-border-secondary)',
+          marginTop: 4,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <LockOutlined style={{ color: 'var(--ant-color-text-tertiary)' }} />
+          <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--ant-color-text)' }}>
+            {t('isPrivate')}
+          </span>
+        </div>
+        <Form.Item name="isPrivate" valuePropName="checked" noStyle>
+          <Switch />
+        </Form.Item>
+      </div>
     </DrawerForm>
   );
 };

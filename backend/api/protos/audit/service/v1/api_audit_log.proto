@@ -55,6 +55,11 @@ message ApiAuditLog {
     (gnostic.openapi.v3.property) = {description: "账号名"}
   ]; // 账号名
 
+  optional string source = 6 [
+    json_name = "source",
+    (gnostic.openapi.v3.property) = {description: "来源端（admin/app）"}
+  ]; // 来源端（admin/app）
+
   // ========== 终端信息 ==========
 
   optional string ip_address = 10 [

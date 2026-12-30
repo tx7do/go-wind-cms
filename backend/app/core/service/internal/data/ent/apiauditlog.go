@@ -28,6 +28,8 @@ type ApiAuditLog struct {
 	UserID *int64 `json:"user_id,omitempty"`
 	// 操作者账号名
 	Username *string `json:"username,omitempty"`
+	// 来源端（admin/app）
+	Source *string `json:"source,omitempty"`
 	// IP地址
 	IPAddress *string `json:"ip_address,omitempty"`
 	// 地理位置(来自IP库)
@@ -88,7 +90,7 @@ func (*ApiAuditLog) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case apiauditlog.FieldID, apiauditlog.FieldTenantID, apiauditlog.FieldUserID, apiauditlog.FieldLatencyMs, apiauditlog.FieldStatusCode:
 			values[i] = new(sql.NullInt64)
-		case apiauditlog.FieldUsername, apiauditlog.FieldIPAddress, apiauditlog.FieldReferer, apiauditlog.FieldAppVersion, apiauditlog.FieldHTTPMethod, apiauditlog.FieldPath, apiauditlog.FieldRequestURI, apiauditlog.FieldAPIModule, apiauditlog.FieldAPIOperation, apiauditlog.FieldAPIDescription, apiauditlog.FieldRequestID, apiauditlog.FieldTraceID, apiauditlog.FieldSpanID, apiauditlog.FieldReason, apiauditlog.FieldRequestHeader, apiauditlog.FieldRequestBody, apiauditlog.FieldResponse, apiauditlog.FieldLogHash:
+		case apiauditlog.FieldUsername, apiauditlog.FieldSource, apiauditlog.FieldIPAddress, apiauditlog.FieldReferer, apiauditlog.FieldAppVersion, apiauditlog.FieldHTTPMethod, apiauditlog.FieldPath, apiauditlog.FieldRequestURI, apiauditlog.FieldAPIModule, apiauditlog.FieldAPIOperation, apiauditlog.FieldAPIDescription, apiauditlog.FieldRequestID, apiauditlog.FieldTraceID, apiauditlog.FieldSpanID, apiauditlog.FieldReason, apiauditlog.FieldRequestHeader, apiauditlog.FieldRequestBody, apiauditlog.FieldResponse, apiauditlog.FieldLogHash:
 			values[i] = new(sql.NullString)
 		case apiauditlog.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -140,6 +142,13 @@ func (_m *ApiAuditLog) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Username = new(string)
 				*_m.Username = value.String
+			}
+		case apiauditlog.FieldSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field source", values[i])
+			} else if value.Valid {
+				_m.Source = new(string)
+				*_m.Source = value.String
 			}
 		case apiauditlog.FieldIPAddress:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -356,6 +365,11 @@ func (_m *ApiAuditLog) String() string {
 	builder.WriteString(", ")
 	if v := _m.Username; v != nil {
 		builder.WriteString("username=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.Source; v != nil {
+		builder.WriteString("source=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

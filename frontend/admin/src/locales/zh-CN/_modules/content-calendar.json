@@ -1,6 +1,19 @@
 {
+  "title": "内容日历",
   "reload": "刷新",
+  "newPost": "新建帖子",
+  "today": "今天",
   "scheduled": "定时",
   "published": "已发布",
+  "monthMode": "月",
+  "yearMode": "年",
+  "yearSuffix": "年",
+  "monthSuffix": "月",
+  "unscheduledHint": "{{count}} 篇未设发布时间",
+  "unscheduledTooltip": "已加载的已发布/定时帖子中，有 {{count}} 篇未设置发布时间，点击前往帖子管理补全",
+  "moreItems": "+{{count}} 篇",
+  "dayCount": "{{count}} 篇内容",
+  "emptyDay": "当日暂无排期或已发布内容",
+  "editPost": "编辑",
   "loadFailed": "加载失败"
 }

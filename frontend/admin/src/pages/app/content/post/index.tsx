@@ -11,7 +11,7 @@ import {
 import ListTable from '@/components/common/ListTable';
 import TableActions from '@/components/common/TableActions';
 import type React from 'react';
-import { Button, Input, Tabs, Tag, App } from 'antd';
+import { Button, Input, Tabs, Tag, Typography, App } from 'antd';
 import {
   CheckOutlined,
   CloseOutlined,
@@ -19,6 +19,7 @@ import {
   EditOutlined,
   PlusOutlined,
   SendOutlined,
+  StarFilled,
 } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -44,9 +45,9 @@ const ALL_STATUS = 'ALL';
 const REVIEW_STATUS = 'REVIEW';
 const COUNT_REFRESH_THROTTLE_MS = 3000;
 
-// 列表字段掩码（对齐 vben 侧，避免大字段拖慢列表）
+// 列表字段掩码（对齐 vben 侧，避免大字段拖慢列表；去除了重复的 is_featured）
 const LIST_FIELD_MASK =
-  'id,status,sort_order,is_featured,author_name,available_languages,created_at,code,editor_type,disallow_comment,in_progress,auto_summary,is_featured,translations.id,translations.post_id,translations.language_code,translations.title,translations.summary,';
+  'id,status,sort_order,is_featured,author_name,available_languages,created_at,code,editor_type,disallow_comment,in_progress,auto_summary,translations.id,translations.post_id,translations.language_code,translations.title,translations.summary';
 
 /**
  * 帖子管理列表页（状态 Tab 带计数；Tab 是唯一的状态筛选入口，重置不清 Tab 是有意行为）
@@ -151,17 +152,66 @@ const PostList = () => {
   const columns: ProColumns<contentservicev1_Post>[] = [
     {
       title: t('postTitle'),
-      dataIndex: 'translations.title',
+      dataIndex: 'title',
       fixed: 'left',
+      width: 280,
       ellipsis: true,
-      // 标题在翻译层，列表查询不带该过滤（对齐 vben 侧搜索字段）
-      search: false,
-      render: (_, record) => pickTranslation(record, i18n.language)?.title || '',
+      fieldProps: {
+        placeholder: t('postTitle'),
+        allowClear: true,
+      },
+      render: (_, record) => {
+        const title = pickTranslation(record, i18n.language)?.title || '-';
+        return (
+          <a
+            onClick={() => navigate(`/content/posts/edit/${record.id}?lang=${i18n.language}`)}
+            style={{
+              color: 'var(--gowind-primary-text)',
+              cursor: 'pointer',
+              fontWeight: 500,
+              textDecoration: 'none',
+              transition: 'color 0.15s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.color = 'var(--ant-color-primary-hover)';
+              e.currentTarget.style.textDecoration = 'underline';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.color = 'var(--gowind-primary-text)';
+              e.currentTarget.style.textDecoration = 'none';
+            }}
+          >
+            {title}
+          </a>
+        );
+      },
     },
     {
       title: t('slug'),
       dataIndex: 'code',
+      width: 220,
       ellipsis: true,
+      fieldProps: {
+        placeholder: t('slug'),
+        allowClear: true,
+      },
+      render: (_, record) =>
+        record.code ? (
+          <Typography.Text
+            copyable={{ text: record.code }}
+            ellipsis={{ tooltip: record.code }}
+            style={{
+              color: 'var(--ant-color-text-secondary)',
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              fontSize: 12,
+              maxWidth: '100%',
+            }}
+          >
+            {record.code}
+          </Typography.Text>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ),
     },
     {
       // 仅搜索入口：分类筛选（查询时转 category_ids__in 数组走连接表）
@@ -174,6 +224,7 @@ const PostList = () => {
         showSearch: true,
         mode: 'multiple',
         allowClear: true,
+        maxTagCount: 'responsive',
         filterOption: (input: string, option?: { label?: string }) =>
           String(option?.label ?? '').toLowerCase().includes(input.toLowerCase()),
       },
@@ -181,10 +232,17 @@ const PostList = () => {
     {
       title: t('editorType'),
       dataIndex: 'editorType',
-      search: false,
-      width: 110,
+      valueType: 'select',
+      width: 105,
+      fieldProps: {
+        allowClear: true,
+        options: [
+          { label: getEditorTypeLabel(t, 'EDITOR_TYPE_MARKDOWN'), value: 'EDITOR_TYPE_MARKDOWN' },
+          { label: getEditorTypeLabel(t, 'EDITOR_TYPE_RICH_TEXT'), value: 'EDITOR_TYPE_RICH_TEXT' },
+        ],
+      },
       render: (_, record) => (
-        <Tag color={getEditorTypeColor(record.editorType)}>
+        <Tag color={getEditorTypeColor(record.editorType)} style={{ marginInlineEnd: 0 }}>
           {getEditorTypeLabel(t, record.editorType)}
         </Tag>
       ),
@@ -194,15 +252,15 @@ const PostList = () => {
       dataIndex: 'authorName',
       search: false,
       ellipsis: true,
-      width: 120,
+      width: 110,
     },
     {
       title: t('status'),
       dataIndex: 'status',
       search: false,
-      width: 100,
+      width: 95,
       render: (_, record) => (
-        <Tag color={getPostStatusColor(record.status)}>
+        <Tag color={getPostStatusColor(record.status)} style={{ marginInlineEnd: 0 }}>
           {getPostStatusLabel(t, record.status)}
         </Tag>
       ),
@@ -211,34 +269,83 @@ const PostList = () => {
       title: t('sortOrder'),
       dataIndex: 'sortOrder',
       search: false,
-      width: 80,
-    },
-    {
-      title: t('disallowComment'),
-      dataIndex: 'disallowComment',
-      search: false,
-      width: 90,
-      render: (_, record) => getBoolLabel(t, record.disallowComment),
+      align: 'center',
+      width: 85,
+      render: (_, record) => (
+        <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+          {record.sortOrder ?? 0}
+        </span>
+      ),
     },
     {
       title: t('isFeatured'),
       dataIndex: 'isFeatured',
-      search: false,
-      width: 80,
-      render: (_, record) => getBoolLabel(t, record.isFeatured),
+      valueType: 'select',
+      align: 'center',
+      width: 85,
+      fieldProps: {
+        allowClear: true,
+        options: [
+          { label: getBoolLabel(t, true), value: true },
+          { label: getBoolLabel(t, false), value: false },
+        ],
+      },
+      render: (_, record) =>
+        record.isFeatured ? (
+          <Tag color="gold" icon={<StarFilled />} style={{ marginInlineEnd: 0 }}>
+            {getBoolLabel(t, true)}
+          </Tag>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 12 }}>
+            {getBoolLabel(t, false)}
+          </span>
+        ),
+    },
+    {
+      title: t('disallowComment'),
+      dataIndex: 'disallowComment',
+      valueType: 'select',
+      align: 'center',
+      width: 90,
+      fieldProps: {
+        allowClear: true,
+        options: [
+          { label: getBoolLabel(t, true), value: true },
+          { label: getBoolLabel(t, false), value: false },
+        ],
+      },
+      render: (_, record) =>
+        record.disallowComment ? (
+          <Tag color="warning" style={{ marginInlineEnd: 0 }}>
+            {getBoolLabel(t, true)}
+          </Tag>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 12 }}>
+            {getBoolLabel(t, false)}
+          </span>
+        ),
     },
     {
       title: t('createdAt'),
       dataIndex: 'createdAt',
       search: false,
-      width: 150,
-      render: (_, record) =>
-        record.createdAt ? dayjs(record.createdAt).format('YYYY-MM-DD HH:mm') : '',
+      width: 145,
+      render: (_, record) => (
+        <span
+          style={{
+            color: 'var(--ant-color-text-secondary)',
+            fontSize: 13,
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          {record.createdAt ? dayjs(record.createdAt).format('YYYY-MM-DD HH:mm') : '—'}
+        </span>
+      ),
     },
     {
       title: t('action'),
       valueType: 'option',
-      width: 290,
+      width: 240,
       fixed: 'right',
       render: (_, record) => (
         <TableActions
@@ -257,6 +364,10 @@ const PostList = () => {
               icon: <SendOutlined />,
               tooltip: t('review.submitTitle'),
               hidden: !(record.status === 'POST_STATUS_DRAFT' && !record.inProgress),
+              confirm: {
+                title: t('review.submitTitle'),
+                description: t('review.submitConfirmDesc'),
+              },
               onClick: async () => {
                 try {
                   await submitReviewMutation.mutateAsync({ postId: record.id as string });
@@ -274,6 +385,10 @@ const PostList = () => {
               success: true,
               tooltip: t('review.approveTitle'),
               hidden: !record.inProgress,
+              confirm: {
+                title: t('review.approveTitle'),
+                description: t('review.approveConfirmDesc'),
+              },
               onClick: async () => {
                 try {
                   await approveReviewMutation.mutateAsync({ postId: record.id as string });
@@ -398,6 +513,19 @@ const PostList = () => {
             delete query.categoryIds;
             query.category_ids__in = Array.isArray(v) ? v : [v];
           }
+          // 表单驼峰字段统一转后端 snake_case 列名
+          if (query.editorType !== undefined && query.editorType !== null) {
+            query.editor_type = query.editorType;
+            delete query.editorType;
+          }
+          if (query.isFeatured !== undefined && query.isFeatured !== null) {
+            query.is_featured = query.isFeatured;
+            delete query.isFeatured;
+          }
+          if (query.disallowComment !== undefined && query.disallowComment !== null) {
+            query.disallow_comment = query.disallowComment;
+            delete query.disallowComment;
+          }
 
           const response = await fetchListPosts(
             new PaginationQuery({
@@ -421,7 +549,7 @@ const PostList = () => {
         search={{
           labelWidth: 'auto',
           defaultCollapsed: true,
-          span: 12,
+          span: 6,
         }}
         pagination={{
           defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,

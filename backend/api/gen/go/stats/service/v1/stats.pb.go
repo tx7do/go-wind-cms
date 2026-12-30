@@ -74,6 +74,8 @@ type GetDashboardOverviewResponse struct {
 	PendingCommentCount      int64                  `protobuf:"varint,13,opt,name=pending_comment_count,json=pendingCommentCount,proto3" json:"pending_comment_count,omitempty"`                    // 待审评论数
 	DraftPostCount           int64                  `protobuf:"varint,14,opt,name=draft_post_count,json=draftPostCount,proto3" json:"draft_post_count,omitempty"`                                   // 草稿帖子数
 	ScheduledPostCount       int64                  `protobuf:"varint,15,opt,name=scheduled_post_count,json=scheduledPostCount,proto3" json:"scheduled_post_count,omitempty"`                       // 定时发布帖子数
+	TotalViews               int64                  `protobuf:"varint,16,opt,name=total_views,json=totalViews,proto3" json:"total_views,omitempty"`                                                 // 全站浏览累计总量（真实 PV，来自 VIEW 计数）
+	PublishedPostCount       int64                  `protobuf:"varint,17,opt,name=published_post_count,json=publishedPostCount,proto3" json:"published_post_count,omitempty"`                       // 已发布帖子数
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -209,6 +211,20 @@ func (x *GetDashboardOverviewResponse) GetDraftPostCount() int64 {
 func (x *GetDashboardOverviewResponse) GetScheduledPostCount() int64 {
 	if x != nil {
 		return x.ScheduledPostCount
+	}
+	return 0
+}
+
+func (x *GetDashboardOverviewResponse) GetTotalViews() int64 {
+	if x != nil {
+		return x.TotalViews
+	}
+	return 0
+}
+
+func (x *GetDashboardOverviewResponse) GetPublishedPostCount() int64 {
+	if x != nil {
+		return x.PublishedPostCount
 	}
 	return 0
 }
@@ -705,8 +721,10 @@ func (x *GetLoginActivityResponse) GetActiveUsers() []*DailyCount {
 
 type GetAiUsageTrendResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Calls         []*DailyCount          `protobuf:"bytes,1,rep,name=calls,proto3" json:"calls,omitempty"`   // 每日模型调用次数
-	Tokens        []*DailyCount          `protobuf:"bytes,2,rep,name=tokens,proto3" json:"tokens,omitempty"` // 每日 token 消耗总量
+	Calls         []*DailyCount          `protobuf:"bytes,1,rep,name=calls,proto3" json:"calls,omitempty"`                                 // 每日模型调用次数
+	Tokens        []*DailyCount          `protobuf:"bytes,2,rep,name=tokens,proto3" json:"tokens,omitempty"`                               // 每日 token 消耗总量
+	TotalCalls    int64                  `protobuf:"varint,3,opt,name=total_calls,json=totalCalls,proto3" json:"total_calls,omitempty"`    // 当前时间窗口内累计调用次数
+	TotalTokens   int64                  `protobuf:"varint,4,opt,name=total_tokens,json=totalTokens,proto3" json:"total_tokens,omitempty"` // 当前时间窗口内累计 token 消耗
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -755,9 +773,24 @@ func (x *GetAiUsageTrendResponse) GetTokens() []*DailyCount {
 	return nil
 }
 
+func (x *GetAiUsageTrendResponse) GetTotalCalls() int64 {
+	if x != nil {
+		return x.TotalCalls
+	}
+	return 0
+}
+
+func (x *GetAiUsageTrendResponse) GetTotalTokens() int64 {
+	if x != nil {
+		return x.TotalTokens
+	}
+	return 0
+}
+
 type GetApiCallTrendResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Calls         []*DailyCount          `protobuf:"bytes,1,rep,name=calls,proto3" json:"calls,omitempty"` // 每日 API 请求次数
+	Calls         []*DailyCount          `protobuf:"bytes,1,rep,name=calls,proto3" json:"calls,omitempty"`                              // 每日 API 请求次数
+	TotalCalls    int64                  `protobuf:"varint,2,opt,name=total_calls,json=totalCalls,proto3" json:"total_calls,omitempty"` // 当前时间窗口内累计请求次数
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -797,6 +830,13 @@ func (x *GetApiCallTrendResponse) GetCalls() []*DailyCount {
 		return x.Calls
 	}
 	return nil
+}
+
+func (x *GetApiCallTrendResponse) GetTotalCalls() int64 {
+	if x != nil {
+		return x.TotalCalls
+	}
+	return 0
 }
 
 type GetPostStatusDistributionRequest struct {
@@ -1097,7 +1137,7 @@ var File_stats_service_v1_stats_proto protoreflect.FileDescriptor
 const file_stats_service_v1_stats_proto_rawDesc = "" +
 	"\n" +
 	"\x1cstats/service/v1/stats.proto\x12\x10stats.service.v1\"\x1d\n" +
-	"\x1bGetDashboardOverviewRequest\"\xcd\x05\n" +
+	"\x1bGetDashboardOverviewRequest\"\xa0\x06\n" +
 	"\x1cGetDashboardOverviewResponse\x12\x1d\n" +
 	"\n" +
 	"user_count\x18\x01 \x01(\x03R\tuserCount\x12\x1d\n" +
@@ -1116,7 +1156,10 @@ const file_stats_service_v1_stats_proto_rawDesc = "" +
 	"\x1cnew_media_storage_bytes_week\x18\f \x01(\x03R\x18newMediaStorageBytesWeek\x122\n" +
 	"\x15pending_comment_count\x18\r \x01(\x03R\x13pendingCommentCount\x12(\n" +
 	"\x10draft_post_count\x18\x0e \x01(\x03R\x0edraftPostCount\x120\n" +
-	"\x14scheduled_post_count\x18\x0f \x01(\x03R\x12scheduledPostCount\"\"\n" +
+	"\x14scheduled_post_count\x18\x0f \x01(\x03R\x12scheduledPostCount\x12\x1f\n" +
+	"\vtotal_views\x18\x10 \x01(\x03R\n" +
+	"totalViews\x120\n" +
+	"\x14published_post_count\x18\x11 \x01(\x03R\x12publishedPostCount\"\"\n" +
 	"\fTrendRequest\x12\x12\n" +
 	"\x04days\x18\x01 \x01(\x05R\x04days\",\n" +
 	"\x16GetContentTrendRequest\x12\x12\n" +
@@ -1149,12 +1192,17 @@ const file_stats_service_v1_stats_proto_rawDesc = "" +
 	"\x18GetLoginActivityResponse\x126\n" +
 	"\asuccess\x18\x01 \x03(\v2\x1c.stats.service.v1.DailyCountR\asuccess\x124\n" +
 	"\x06failed\x18\x02 \x03(\v2\x1c.stats.service.v1.DailyCountR\x06failed\x12?\n" +
-	"\factive_users\x18\x03 \x03(\v2\x1c.stats.service.v1.DailyCountR\vactiveUsers\"\x83\x01\n" +
+	"\factive_users\x18\x03 \x03(\v2\x1c.stats.service.v1.DailyCountR\vactiveUsers\"\xc7\x01\n" +
 	"\x17GetAiUsageTrendResponse\x122\n" +
 	"\x05calls\x18\x01 \x03(\v2\x1c.stats.service.v1.DailyCountR\x05calls\x124\n" +
-	"\x06tokens\x18\x02 \x03(\v2\x1c.stats.service.v1.DailyCountR\x06tokens\"M\n" +
+	"\x06tokens\x18\x02 \x03(\v2\x1c.stats.service.v1.DailyCountR\x06tokens\x12\x1f\n" +
+	"\vtotal_calls\x18\x03 \x01(\x03R\n" +
+	"totalCalls\x12!\n" +
+	"\ftotal_tokens\x18\x04 \x01(\x03R\vtotalTokens\"n\n" +
 	"\x17GetApiCallTrendResponse\x122\n" +
-	"\x05calls\x18\x01 \x03(\v2\x1c.stats.service.v1.DailyCountR\x05calls\"\"\n" +
+	"\x05calls\x18\x01 \x03(\v2\x1c.stats.service.v1.DailyCountR\x05calls\x12\x1f\n" +
+	"\vtotal_calls\x18\x02 \x01(\x03R\n" +
+	"totalCalls\"\"\n" +
 	" GetPostStatusDistributionRequest\";\n" +
 	"\vStatusCount\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x14\n" +

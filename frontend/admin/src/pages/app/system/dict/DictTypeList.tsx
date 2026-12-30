@@ -14,10 +14,11 @@ import { fetchListDictTypes, useDeleteDictType } from '@/api/hooks/dict';
 import { enableBoolOptions, getEnableColor, getEnableLabel } from './constants';
 import DictTypeDrawer from './DictTypeDrawer';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
+import type { dictservicev1_DictType } from '@/api/generated/admin/service/v1';
 
 interface DictTypeListProps {
   currentTypeId?: number | string | null;
-  onTypeSelect: (type: any) => void;
+  onTypeSelect: (type: dictservicev1_DictType) => void;
 }
 
 /**

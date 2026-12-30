@@ -1,7 +1,14 @@
 import React from 'react';
 import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { ConfigProvider, Button, Tooltip } from 'antd';
-import { GlobalOutlined, MoonOutlined, SunOutlined, SafetyCertificateOutlined, ClusterOutlined, RobotOutlined, AuditOutlined } from '@ant-design/icons';
+import {
+  GlobalOutlined,
+  MoonOutlined,
+  SunOutlined,
+  TeamOutlined,
+  RobotOutlined,
+  ShareAltOutlined,
+} from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthStore } from '@/stores';
@@ -148,20 +155,20 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
             {/* 核心特性标签（2x2 对称胶囊） */}
             <div className="user-brand-features">
               <span className="user-brand-feature-pill">
-                <ClusterOutlined />
-                <span>{t('brandFeatureTenant')}</span>
-              </span>
-              <span className="user-brand-feature-pill">
-                <SafetyCertificateOutlined />
-                <span>{t('brandFeatureRbac')}</span>
-              </span>
-              <span className="user-brand-feature-pill">
                 <RobotOutlined />
                 <span>{t('brandFeatureAi')}</span>
               </span>
               <span className="user-brand-feature-pill">
-                <AuditOutlined />
-                <span>{t('brandFeatureAudit')}</span>
+                <ShareAltOutlined />
+                <span>{t('brandFeatureOmnichannel')}</span>
+              </span>
+              <span className="user-brand-feature-pill">
+                <TeamOutlined />
+                <span>{t('brandFeatureModeling')}</span>
+              </span>
+              <span className="user-brand-feature-pill">
+                <GlobalOutlined />
+                <span>{t('brandFeatureMultisite')}</span>
               </span>
             </div>
           </div>

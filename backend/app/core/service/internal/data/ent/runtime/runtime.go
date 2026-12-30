@@ -5,6 +5,7 @@ package runtime
 import (
 	"context"
 	permissionpb "go-wind-cms/api/gen/go/permission/service/v1"
+	"go-wind-cms/app/core/service/internal/data/ent/schema"
 	"go-wind-cms/app/core/service/internal/data/ent/accesskey"
 	"go-wind-cms/app/core/service/internal/data/ent/aiagentapp"
 	"go-wind-cms/app/core/service/internal/data/ent/aiagentrun"
@@ -87,7 +88,6 @@ import (
 	"go-wind-cms/app/core/service/internal/data/ent/rolefieldpermission"
 	"go-wind-cms/app/core/service/internal/data/ent/rolemetadata"
 	"go-wind-cms/app/core/service/internal/data/ent/rolepermission"
-	"go-wind-cms/app/core/service/internal/data/ent/schema"
 	"go-wind-cms/app/core/service/internal/data/ent/searchsynonym"
 	"go-wind-cms/app/core/service/internal/data/ent/section"
 	"go-wind-cms/app/core/service/internal/data/ent/sectiontranslation"

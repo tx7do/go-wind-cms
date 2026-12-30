@@ -2,6 +2,7 @@ import SplitPane from '@/components/common/SplitPane';
 import { useState } from 'react';
 
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
+import type { dictservicev1_DictType } from '@/api/generated/admin/service/v1';
 import DictTypeList from './DictTypeList';
 import DictEntryList from './DictEntryList';
 
@@ -10,11 +11,7 @@ import DictEntryList from './DictEntryList';
  * 使用 Splitter 实现左右分栏布局：左侧字典类型，右侧字典条目
  */
 const DictManagement = () => {
-  const [selectedType, setSelectedType] = useState<{
-    id?: string;
-    typeName?: string;
-    [key: string]: unknown;
-  } | null>(null);
+  const [selectedType, setSelectedType] = useState<dictservicev1_DictType | null>(null);
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>

@@ -4,6 +4,7 @@ import ListTable from '@/components/common/ListTable';
 import { Button, Drawer, Tag, Tooltip, Typography } from 'antd';
 import { EyeOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import dayjs from 'dayjs';
 import type {
   notifyservicev1_Channel,
   notifyservicev1_DeliveryStatus,
@@ -50,10 +51,15 @@ const statusOptions = (t: (key: string) => string) =>
     label: t(`statusMap.${value}`),
   }));
 
+const EVENT_TYPE_FALLBACKS: Record<string, string> = {
+  POST_PUBLISHED: '文章发布',
+  PAGE_PUBLISHED: '页面发布',
+};
+
 const eventTypeOptions = (t: (key: string, opts?: Record<string, unknown>) => string) =>
-  (['INTERNAL_MESSAGE', 'CHANNEL_TEST_EMAIL'] as const).map((value) => ({
+  (['INTERNAL_MESSAGE', 'CHANNEL_TEST_EMAIL', 'POST_PUBLISHED', 'PAGE_PUBLISHED'] as const).map((value) => ({
     value,
-    label: t(`eventTypeMap.${value}`, { defaultValue: value }),
+    label: t(`eventTypeMap.${value}`, { defaultValue: EVENT_TYPE_FALLBACKS[value] ?? value }),
   }));
 
 // 可筛渠道 = 有 Sender 实现、因此真能写出台账行的渠道。路由现在是数据库表
@@ -71,7 +77,9 @@ const NotificationDeliveryPage = () => {
   const [detailRecord, setDetailRecord] = useState<NotificationDelivery | undefined>();
 
   const formatEventType = (eventType?: string) =>
-    eventType ? t(`eventTypeMap.${eventType}`, { defaultValue: eventType }) : '-';
+    eventType
+      ? t(`eventTypeMap.${eventType}`, { defaultValue: EVENT_TYPE_FALLBACKS[eventType] ?? eventType })
+      : '-';
 
   const columns: ProColumns<NotificationDelivery>[] = [
     {
@@ -83,7 +91,9 @@ const NotificationDeliveryPage = () => {
       sorter: true,
       render: (_, record) =>
         record.createdAt ? (
-          <span className="font-mono text-xs tabular-nums">{record.createdAt}</span>
+          <span className="font-mono text-xs tabular-nums">
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
         ) : (
           <span className="text-slate-400">-</span>
         ),
@@ -273,6 +283,7 @@ const NotificationDeliveryPage = () => {
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
       <div className="page-container-content flex flex-col">
         <ListTable<NotificationDelivery>
+          headerTitle={t('moduleName', { defaultValue: '投递记录' })}
           actionRef={actionRef}
           columns={columns}
           request={async (params, sorter) => {

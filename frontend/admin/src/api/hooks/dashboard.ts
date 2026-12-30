@@ -12,8 +12,8 @@ import {
 } from '@/api/generated/admin/service/v1';
 import { apiClient } from '@/api/client';
 
-// 趋势图统一窗口:近 30 天(服务端 clamp 上限 90)
-const TREND_DAYS = 30;
+// 趋势图默认窗口:近 30 天(服务端 clamp 上限 90)
+export const DEFAULT_TREND_DAYS = 30;
 
 // ------------------------------
 // 1. 分析页概览卡片(总量 + 近 7 天新增)
@@ -29,14 +29,15 @@ export function useGetDashboardOverview(
 }
 
 // ------------------------------
-// 2. 内容增长趋势(近 30 天每日新增用户/帖子/评论)
+// 2. 内容增长趋势(近 N 天每日新增用户/帖子/评论)
 // ------------------------------
 export function useGetContentTrend(
+  days = DEFAULT_TREND_DAYS,
   options?: UseQueryOptions<statsservicev1_GetContentTrendResponse, Error>,
 ) {
   return useQuery({
-    queryKey: ['getContentTrend', TREND_DAYS],
-    queryFn: () => apiClient.statsService.GetContentTrend({ days: TREND_DAYS }),
+    queryKey: ['getContentTrend', days],
+    queryFn: () => apiClient.statsService.GetContentTrend({ days }),
     ...options,
   });
 }
@@ -55,40 +56,43 @@ export function useGetInteractionStats(
 }
 
 // ------------------------------
-// 4. 登录活跃趋势(近 30 天每日成功/失败 + 活跃用户)
+// 4. 登录活跃趋势(近 N 天每日成功/失败 + 活跃用户)
 // ------------------------------
 export function useGetLoginActivity(
+  days = DEFAULT_TREND_DAYS,
   options?: UseQueryOptions<statsservicev1_GetLoginActivityResponse, Error>,
 ) {
   return useQuery({
-    queryKey: ['getLoginActivity', TREND_DAYS],
-    queryFn: () => apiClient.statsService.GetLoginActivity({ days: TREND_DAYS }),
+    queryKey: ['getLoginActivity', days],
+    queryFn: () => apiClient.statsService.GetLoginActivity({ days }),
     ...options,
   });
 }
 
 // ------------------------------
-// 5. AI 用量趋势(近 30 天每日调用次数/Token 消耗)
+// 5. AI 用量趋势(近 N 天每日调用次数/Token 消耗)
 // ------------------------------
 export function useGetAiUsageTrend(
+  days = DEFAULT_TREND_DAYS,
   options?: UseQueryOptions<statsservicev1_GetAiUsageTrendResponse, Error>,
 ) {
   return useQuery({
-    queryKey: ['getAiUsageTrend', TREND_DAYS],
-    queryFn: () => apiClient.statsService.GetAiUsageTrend({ days: TREND_DAYS }),
+    queryKey: ['getAiUsageTrend', days],
+    queryFn: () => apiClient.statsService.GetAiUsageTrend({ days }),
     ...options,
   });
 }
 
 // ------------------------------
-// 6. API 调用量趋势(近 30 天每日网关请求)
+// 6. API 调用量趋势(近 N 天每日网关请求)
 // ------------------------------
 export function useGetApiCallTrend(
+  days = DEFAULT_TREND_DAYS,
   options?: UseQueryOptions<statsservicev1_GetApiCallTrendResponse, Error>,
 ) {
   return useQuery({
-    queryKey: ['getApiCallTrend', TREND_DAYS],
-    queryFn: () => apiClient.statsService.GetApiCallTrend({ days: TREND_DAYS }),
+    queryKey: ['getApiCallTrend', days],
+    queryFn: () => apiClient.statsService.GetApiCallTrend({ days }),
     ...options,
   });
 }

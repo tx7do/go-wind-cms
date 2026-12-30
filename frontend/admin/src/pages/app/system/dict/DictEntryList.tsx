@@ -15,10 +15,11 @@ import { enableBoolOptions, getEnableColor, getEnableLabel, getEntryLabel } from
 import DictEntryDrawer from './DictEntryDrawer';
 import { usePreferencesStore } from '@/core/preferences/store';
 import { searchOptionRender } from '@/components/common/searchSubmitter';
+import type { dictservicev1_DictType } from '@/api/generated/admin/service/v1';
 
 interface DictEntryListProps {
   typeId: number | string | null;
-  typeInfo?: any;
+  typeInfo?: dictservicev1_DictType | null;
 }
 
 /**

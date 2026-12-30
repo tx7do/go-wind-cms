@@ -42,6 +42,11 @@ func (ApiAuditLog) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 
+		field.String("source").
+			Comment("来源端（admin/app）").
+			Optional().
+			Nillable(),
+
 		field.String("ip_address").
 			Comment("IP地址").
 			Optional().
@@ -186,6 +191,10 @@ func (ApiAuditLog) Indexes() []ent.Index {
 		// 全局按时间查询（跨租户聚合/清理）
 		index.Fields("created_at").
 			StorageKey("idx_sys_api_audit_logs_created_at"),
+
+		// 按来源端筛选：租户 + 来源端 + 时间范围
+		index.Fields("tenant_id", "source", "created_at").
+			StorageKey("idx_sys_api_audit_logs_tenant_source_created_at"),
 
 		// 常用按用户查询：租户 + 用户 + 时间范围
 		index.Fields("tenant_id", "user_id", "created_at").

@@ -3,11 +3,19 @@ import type { socialservicev1_SocialDistribution } from '@/api/generated/admin/s
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import ListTable from '@/components/common/ListTable';
 import TableActions from '@/components/common/TableActions';
-import { Calendar, Card, Col, Row, Segmented, Statistic, Tag, App, Tooltip } from 'antd';
+import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
+import { App, Button, Calendar, Col, Row, Segmented, Tag, Tooltip } from 'antd';
 import {
+  CheckCircleOutlined,
   DeleteOutlined,
   EditOutlined,
+  ExportOutlined,
+  FireOutlined,
+  HeartOutlined,
   LineChartOutlined,
+  MessageOutlined,
+  PlusOutlined,
+  RetweetOutlined,
   SendOutlined,
   SyncOutlined,
 } from '@ant-design/icons';
@@ -17,7 +25,6 @@ import dayjs from 'dayjs';
 
 import { PaginationQuery } from '@/core';
 import { TABLE } from '@/config/constants';
-import { useProTableScrollY } from '@/hooks/useProTableScrollY';
 import {
   fetchListSocialDistributions,
   useDeleteSocialDistribution,
@@ -37,6 +44,7 @@ import {
 import TableExportButton from '@/components/common/TableExportButton';
 import SocialDistributionDrawer from './SocialDistributionDrawer';
 import StatsTrendModal from './StatsTrendModal';
+import '@/pages/app/content/calendar/calendar.css';
 
 /**
  * 内容分发列表页：CMS 文章 → 社交平台的发布记录（状态/统计/失败原因）
@@ -44,8 +52,6 @@ import StatsTrendModal from './StatsTrendModal';
 const SocialDistributionList = () => {
   const { t } = useTranslation('social');
   const actionRef = useRef<ActionType>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const tableScrollY = useProTableScrollY(containerRef);
   const queryClient = useQueryClient();
   const { message } = App.useApp();
 
@@ -53,11 +59,11 @@ const SocialDistributionList = () => {
   const [editingRow, setEditingRow] = useState<socialservicev1_SocialDistribution | null>(null);
   const [calendarPrefillDate, setCalendarPrefillDate] = useState<string | undefined>();
 
-  // KPI 汇总：随列表刷新联动（invalidate 时 summary 一并失效）
+  // KPI 汇总：随列表刷新联动
   const summary = useSocialDistributionSummary();
   const [trendRow, setTrendRow] = useState<socialservicev1_SocialDistribution | null>(null);
 
-  // ── 日历视图 ──
+  // ── 视图切换 ──
   const [viewMode, setViewMode] = useState<'list' | 'calendar' | 'kanban'>('list');
   const [monthItems, setMonthItems] = useState<socialservicev1_SocialDistribution[]>([]);
   const [calendarMonth, setCalendarMonth] = useState<dayjs.Dayjs>(dayjs());
@@ -75,10 +81,10 @@ const SocialDistributionList = () => {
     setMonthItems(resp.items || []);
   }, []);
 
-  const handleViewChange = (mode: 'list' | 'calendar') => {
+  const handleViewChange = (mode: 'list' | 'calendar' | 'kanban') => {
     setViewMode(mode);
     if (mode === 'calendar') {
-      fetchMonthItems(calendarMonth);
+      void fetchMonthItems(calendarMonth);
     }
   };
 
@@ -111,7 +117,10 @@ const SocialDistributionList = () => {
   const itemsByStatus = useMemo(() => {
     const map: Record<string, socialservicev1_SocialDistribution[]> = {};
     for (const item of kanbanItems) {
-      const status = item.status ?? '';
+      // 发布中归入「已排期」列展示，避免记录从看板静默消失
+      const rawStatus = item.status ?? '';
+      const status =
+        rawStatus === 'STATUS_PUBLISHING' ? 'STATUS_SCHEDULED' : rawStatus;
       (map[status] ??= []).push(item);
     }
     return map;
@@ -123,7 +132,10 @@ const SocialDistributionList = () => {
       message.warning(t('moveToPublishedForbidden'));
       return;
     }
-    moveMutation.mutate({ id: String(record.id), targetStatus } as Parameters<typeof moveMutation.mutate>[0]);
+    moveMutation.mutate({
+      id: String(record.id),
+      targetStatus,
+    } as Parameters<typeof moveMutation.mutate>[0]);
   };
 
   const itemsByDay = useMemo(() => {
@@ -145,7 +157,13 @@ const SocialDistributionList = () => {
         {dayItems.slice(0, 3).map((item) => (
           <div
             key={item.id}
-            style={{ fontSize: 12, lineHeight: '18px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+            style={{
+              fontSize: 12,
+              lineHeight: '18px',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
           >
             <Tag color={getStatusColor(item.status ?? '')} style={{ marginRight: 4 }}>
               {dayjs(item.publishTime).format('HH:mm')}
@@ -154,7 +172,9 @@ const SocialDistributionList = () => {
           </div>
         ))}
         {dayItems.length > 3 && (
-          <span style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)' }}>+{dayItems.length - 3}</span>
+          <span style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)' }}>
+            +{dayItems.length - 3}
+          </span>
         )}
       </div>
     );
@@ -190,7 +210,7 @@ const SocialDistributionList = () => {
     onSuccess: () => {
       message.success(t('moveSuccess'));
       invalidate();
-      fetchKanbanItems();
+      void fetchKanbanItems();
     },
     onError: (error: Error) => {
       message.error(error.message || t('moveFailed'));
@@ -199,11 +219,13 @@ const SocialDistributionList = () => {
 
   const refreshStatsMutation = useRefreshSocialDistributionStats({
     onSuccess: (row) => {
-      message.success(t('statsRefreshed', {
-        likes: row.likes ?? 0,
-        replies: row.replies ?? 0,
-        reposts: row.reposts ?? 0,
-      }));
+      message.success(
+        t('statsRefreshed', {
+          likes: row.likes ?? 0,
+          replies: row.replies ?? 0,
+          reposts: row.reposts ?? 0,
+        }),
+      );
       invalidate();
     },
     onError: (error: Error) => {
@@ -216,13 +238,19 @@ const SocialDistributionList = () => {
       title: t('platform'),
       dataIndex: 'platform',
       valueType: 'select',
-      width: 110,
+      width: 112,
       fieldProps: {
         options: platformOptions(t),
+        allowClear: true,
         showSearch: true,
+        optionFilterProp: 'label',
+        placeholder: t('platformPlaceholder'),
       },
       render: (_, record) => (
-        <Tag color={getPlatformColor(record.platform ?? '')}>
+        <Tag
+          color={getPlatformColor(record.platform ?? '')}
+          style={{ marginInlineEnd: 0 }}
+        >
           {getPlatformLabel(t, record.platform ?? '')}
         </Tag>
       ),
@@ -231,24 +259,49 @@ const SocialDistributionList = () => {
       title: t('socialAccount'),
       dataIndex: 'accountName',
       search: false,
-      width: 140,
+      width: 156,
       ellipsis: true,
-      render: (_, record) => record.accountName || `#${record.accountId}`,
+      render: (_, record) => (
+        <span style={{ color: 'var(--ant-color-text)' }}>
+          {record.accountName || `#${record.accountId}`}
+        </span>
+      ),
     },
     {
       title: t('sourcePost'),
       dataIndex: 'postTitle',
       search: false,
-      width: 160,
+      width: 170,
       ellipsis: true,
-      render: (_, record) => record.postTitle || (record.postId ? `#${record.postId}` : '—'),
+      render: (_, record) =>
+        record.postTitle ? (
+          <Tooltip title={record.postTitle}>
+            <span style={{ color: 'var(--ant-color-text-secondary)' }}>
+              {record.postTitle}
+            </span>
+          </Tooltip>
+        ) : record.postId ? (
+          <span style={{ color: 'var(--ant-color-text-tertiary)' }}>#{record.postId}</span>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ),
     },
     {
       title: t('overrideText'),
       dataIndex: 'overrideText',
       search: false,
       ellipsis: true,
-      width: 220,
+      width: 240,
+      render: (_, record) =>
+        record.overrideText ? (
+          <Tooltip title={record.overrideText}>
+            <span style={{ color: 'var(--ant-color-text-secondary)' }}>
+              {record.overrideText}
+            </span>
+          </Tooltip>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ),
     },
     {
       title: t('status'),
@@ -257,11 +310,18 @@ const SocialDistributionList = () => {
       width: 100,
       fieldProps: {
         options: statusOptions(t),
+        allowClear: true,
         showSearch: true,
+        placeholder: '全部状态',
       },
       render: (_, record) => (
         <Tooltip title={record.status === 'STATUS_FAILED' ? record.errorMessage : undefined}>
-          <Tag color={getStatusColor(record.status ?? '')}>{getStatusLabel(t, record.status ?? '')}</Tag>
+          <Tag
+            color={getStatusColor(record.status ?? '')}
+            style={{ marginInlineEnd: 0 }}
+          >
+            {getStatusLabel(t, record.status ?? '')}
+          </Tag>
         </Tooltip>
       ),
     },
@@ -269,50 +329,98 @@ const SocialDistributionList = () => {
       title: t('publishTime'),
       dataIndex: 'publishTime',
       search: false,
-      width: 145,
+      width: 120,
       render: (_, record) =>
-        record.publishTime ? dayjs(record.publishTime).format('MM-DD HH:mm') : '—',
+        record.publishTime ? (
+          <span
+            style={{
+              fontVariantNumeric: 'tabular-nums',
+              color: 'var(--ant-color-text-secondary)',
+            }}
+          >
+            {dayjs(record.publishTime).format('MM-DD HH:mm')}
+          </span>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ),
     },
     {
       title: t('publishedAt'),
       dataIndex: 'publishedAt',
       search: false,
-      width: 145,
+      width: 120,
       render: (_, record) =>
-        record.publishedAt ? dayjs(record.publishedAt).format('MM-DD HH:mm') : '—',
+        record.publishedAt ? (
+          <span
+            style={{
+              fontVariantNumeric: 'tabular-nums',
+              color: 'var(--ant-color-text-secondary)',
+            }}
+          >
+            {dayjs(record.publishedAt).format('MM-DD HH:mm')}
+          </span>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ),
     },
     {
       title: t('stats'),
       key: 'stats',
       search: false,
-      width: 140,
+      width: 150,
       render: (_, record) =>
         record.status === 'STATUS_PUBLISHED' ? (
-          <span>
-            ❤ {record.likes ?? 0} · 💬 {record.replies ?? 0} · 🔁 {record.reposts ?? 0}
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 10,
+              fontSize: 12,
+              fontVariantNumeric: 'tabular-nums',
+              color: 'var(--ant-color-text-secondary)',
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+              <HeartOutlined style={{ color: '#f43f5e' }} />
+              {record.likes ?? 0}
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+              <MessageOutlined style={{ color: '#3b82f6' }} />
+              {record.replies ?? 0}
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+              <RetweetOutlined style={{ color: '#22c55e' }} />
+              {record.reposts ?? 0}
+            </span>
           </span>
         ) : (
-          '—'
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
         ),
     },
     {
       title: t('externalLink'),
       dataIndex: 'externalUri',
       search: false,
-      width: 100,
+      width: 86,
       render: (_, record) =>
         record.externalUri ? (
-          <a href={record.externalUri} target="_blank" rel="noreferrer">
+          <a
+            href={record.externalUri}
+            target="_blank"
+            rel="noreferrer"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+          >
             {t('view')}
+            <ExportOutlined style={{ fontSize: 11 }} />
           </a>
         ) : (
-          '—'
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
         ),
     },
     {
       title: t('action'),
       valueType: 'option',
-      width: 250,
+      width: 256,
       fixed: 'right',
       render: (_, record) => {
         const publishable = ['STATUS_DRAFT', 'STATUS_SCHEDULED', 'STATUS_FAILED'].includes(
@@ -328,6 +436,10 @@ const SocialDistributionList = () => {
                 icon: <SendOutlined />,
                 success: true,
                 hidden: !publishable,
+                confirm: {
+                  title: '确认立即发布',
+                  description: `确定将该内容立即发布到「${getPlatformLabel(t, record.platform ?? '')}」吗？`,
+                },
                 onClick: () => record.id && publishMutation.mutate({ id: record.id }),
               },
               {
@@ -372,119 +484,284 @@ const SocialDistributionList = () => {
     },
   ];
 
+  const kpiCards = [
+    {
+      label: t('kpiPublished'),
+      value: Number(summary.data?.totalPublished) || 0,
+      icon: <CheckCircleOutlined style={{ fontSize: 18, color: '#22c55e' }} />,
+      bg: 'rgba(34, 197, 94, 0.12)',
+    },
+    {
+      label: t('kpiLikes'),
+      value: Number(summary.data?.totalLikes) || 0,
+      icon: <HeartOutlined style={{ fontSize: 18, color: '#f43f5e' }} />,
+      bg: 'rgba(244, 63, 94, 0.12)',
+    },
+    {
+      label: t('kpiReplies'),
+      value: Number(summary.data?.totalReplies) || 0,
+      icon: <MessageOutlined style={{ fontSize: 18, color: '#3b82f6' }} />,
+      bg: 'rgba(59, 130, 246, 0.12)',
+    },
+    {
+      label: t('kpiLast7Days'),
+      value: Number(summary.data?.publishedLast7Days) || 0,
+      icon: <FireOutlined style={{ fontSize: 18, color: '#a855f7' }} />,
+      bg: 'rgba(168, 85, 247, 0.12)',
+    },
+  ];
+
   return (
-    <>
-      <div ref={containerRef} className="page-container-content" style={{ padding: '12px 8px 8px', height: '100%', display: 'flex', flexDirection: 'column' }}>
-        <Row gutter={12} style={{ marginBottom: 12 }}>
-          <Col span={6}>
-            <Card size="small" bordered={false}>
-              <Statistic title={t('kpiPublished')} value={Number(summary.data?.totalPublished) || 0} />
-            </Card>
-          </Col>
-          <Col span={6}>
-            <Card size="small" bordered={false}>
-              <Statistic title={t('kpiLikes')} value={Number(summary.data?.totalLikes) || 0} />
-            </Card>
-          </Col>
-          <Col span={6}>
-            <Card size="small" bordered={false}>
-              <Statistic title={t('kpiReplies')} value={Number(summary.data?.totalReplies) || 0} />
-            </Card>
-          </Col>
-          <Col span={6}>
-            <Card size="small" bordered={false}>
-              <Statistic title={t('kpiLast7Days')} value={Number(summary.data?.publishedLast7Days) || 0} />
-            </Card>
-          </Col>
-        </Row>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <Segmented
-            value={viewMode}
-            onChange={(v) => handleViewChange(v as 'list' | 'calendar')}
-            options={[
-              { label: t('viewList'), value: 'list' },
-              { label: t('viewCalendar'), value: 'calendar' },
-              { label: t('viewKanban'), value: 'kanban' },
-            ]}
-          />
-          {viewMode === 'calendar' && (
-            <span style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 12 }}>{t('calendarHint')}</span>
-          )}
-        </div>
-        {viewMode === 'kanban' ? (
-          <Row gutter={12} style={{ flex: 1, minHeight: 0, overflowX: 'auto' }}>
-            {KANBAN_COLUMNS.map((col) => {
-              const items = itemsByStatus[col.status] || [];
-              return (
-                <Col span={6} key={col.status}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => {
-                    const raw = sessionStorage.getItem('kanbanDragging');
-                    if (!raw) return;
-                    try {
-                      const record = JSON.parse(raw);
-                      if (record.id) handleDropToStatus(record, col.status);
-                    } finally {
-                      sessionStorage.removeItem('kanbanDragging');
-                    }
+    <ContentContainer>
+      <Row gutter={12} style={{ marginBottom: 12 }}>
+        {kpiCards.map((card) => (
+          <Col span={6} key={card.label}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '14px 16px',
+                borderRadius: 10,
+                background: 'var(--ant-color-bg-container)',
+                border: '1px solid var(--ant-color-border-secondary)',
+              }}
+            >
+              <div>
+                <div
+                  style={{
+                    fontSize: 12,
+                    color: 'var(--ant-color-text-tertiary)',
+                    marginBottom: 4,
                   }}
                 >
-                  <Card size="small" bordered={false} style={{ minHeight: 240 }} title={t(col.labelKey)}>
-                    {items.length === 0 && (
-                      <div style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 12 }}>{t('kanbanEmpty')}</div>
-                    )}
-                    {items.map((item) => {
-                      const draggable = item.status !== 'STATUS_PUBLISHED';
-                      return (
-                        <Card
-                          key={item.id}
-                          size="small"
-                          style={{ marginBottom: 8, cursor: draggable ? 'grab' : 'default' }}
-                          draggable={draggable}
-                          onDragStart={(e) => {
-                            e.dataTransfer.setData('text/plain', String(item.id));
-                            sessionStorage.setItem('kanbanDragging', JSON.stringify(item));
+                  {card.label}
+                </div>
+                <div
+                  style={{
+                    fontSize: 22,
+                    fontWeight: 600,
+                    lineHeight: 1.2,
+                    fontVariantNumeric: 'tabular-nums',
+                    color: 'var(--ant-color-text)',
+                  }}
+                >
+                  {card.value}
+                </div>
+              </div>
+              <div
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 10,
+                  background: card.bg,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                {card.icon}
+              </div>
+            </div>
+          </Col>
+        ))}
+      </Row>
+
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: 10,
+        }}
+      >
+        <Segmented
+          value={viewMode}
+          onChange={(v) => handleViewChange(v as 'list' | 'calendar' | 'kanban')}
+          options={[
+            { label: t('viewList'), value: 'list' },
+            { label: t('viewCalendar'), value: 'calendar' },
+            { label: t('viewKanban'), value: 'kanban' },
+          ]}
+        />
+        {viewMode === 'calendar' && (
+          <span style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 12 }}>
+            {t('calendarHint')}
+          </span>
+        )}
+      </div>
+
+      {viewMode === 'kanban' ? (
+        <Row
+          gutter={12}
+          align="stretch"
+          style={{ flex: 1, minHeight: 0, overflow: 'auto' }}
+        >
+          {KANBAN_COLUMNS.map((col) => {
+            const colItems = itemsByStatus[col.status] || [];
+            return (
+              <Col
+                span={6}
+                key={col.status}
+                style={{ display: 'flex', flexDirection: 'column' }}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => {
+                  const raw = sessionStorage.getItem('kanbanDragging');
+                  if (!raw) return;
+                  try {
+                    const record = JSON.parse(raw);
+                    if (record.id) handleDropToStatus(record, col.status);
+                  } finally {
+                    sessionStorage.removeItem('kanbanDragging');
+                  }
+                }}
+              >
+                <div
+                  style={{
+                    flex: 1,
+                    minHeight: 320,
+                    padding: 12,
+                    borderRadius: 10,
+                    background: 'var(--ant-color-bg-container)',
+                    border: '1px solid var(--ant-color-border-secondary)',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      marginBottom: 12,
+                    }}
+                  >
+                    <Tag color={getStatusColor(col.status)} style={{ marginInlineEnd: 0 }}>
+                      {t(col.labelKey)}
+                    </Tag>
+                    <span
+                      style={{
+                        fontSize: 12,
+                        color: 'var(--ant-color-text-tertiary)',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {colItems.length}
+                    </span>
+                  </div>
+                  {colItems.length === 0 && (
+                    <div
+                      style={{
+                        color: 'var(--ant-color-text-quaternary)',
+                        fontSize: 12,
+                        textAlign: 'center',
+                        padding: '24px 0',
+                      }}
+                    >
+                      {t('kanbanEmpty')}
+                    </div>
+                  )}
+                  {colItems.map((item) => {
+                    const draggable = item.status !== 'STATUS_PUBLISHED';
+                    return (
+                      <div
+                        key={item.id}
+                        style={{
+                          padding: 10,
+                          marginBottom: 8,
+                          borderRadius: 8,
+                          border: '1px solid var(--ant-color-border-secondary)',
+                          cursor: draggable ? 'grab' : 'default',
+                        }}
+                        draggable={draggable}
+                        onDragStart={(e) => {
+                          e.dataTransfer.setData('text/plain', String(item.id));
+                          sessionStorage.setItem('kanbanDragging', JSON.stringify(item));
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 4,
                           }}
                         >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 4 }}>
-                            <Tag color={getPlatformColor(item.platform ?? '')} style={{ marginRight: 0 }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <Tag
+                              color={getPlatformColor(item.platform ?? '')}
+                              style={{ marginInlineEnd: 0 }}
+                            >
                               {getPlatformLabel(t, item.platform ?? '')}
                             </Tag>
-                            {item.publishTime && (
-                              <span style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)' }}>
-                                {dayjs(item.publishTime).format('MM-DD HH:mm')}
-                              </span>
+                            {item.status === 'STATUS_PUBLISHING' && (
+                              <Tag color="processing" style={{ marginInlineEnd: 0 }}>
+                                {getStatusLabel(t, item.status)}
+                              </Tag>
                             )}
                           </div>
-                          <div style={{ fontSize: 12, marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {item.overrideText || '—'}
-                          </div>
-                        </Card>
-                      );
-                    })}
-                  </Card>
-                </Col>
-              );
-            })}
-          </Row>
-        ) : viewMode === 'calendar' ? (
-          <Card bordered={false} style={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
-            <Calendar
-              cellRender={renderDateCell}
-              onPanelChange={(date) => {
-                setCalendarMonth(date);
-                fetchMonthItems(date);
-              }}
-              onSelect={(date, info) => {
-                if (info?.source === 'date') {
-                  setEditingRow(null);
-                  setCalendarPrefillDate(date.hour(10).minute(0).second(0).toISOString());
-                  setDrawerOpen(true);
-                }
-              }}
-            />
-          </Card>
-        ) : (
+                          {item.publishTime && (
+                            <span
+                              style={{
+                                fontSize: 11,
+                                color: 'var(--ant-color-text-tertiary)',
+                                fontVariantNumeric: 'tabular-nums',
+                              }}
+                            >
+                              {dayjs(item.publishTime).format('MM-DD HH:mm')}
+                            </span>
+                          )}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 12,
+                            marginTop: 6,
+                            color: 'var(--ant-color-text-secondary)',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {item.overrideText || '—'}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Col>
+            );
+          })}
+        </Row>
+      ) : viewMode === 'calendar' ? (
+        <div
+          className="content-calendar-body"
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflow: 'auto',
+            borderRadius: 10,
+            background: 'var(--ant-color-bg-container)',
+            border: '1px solid var(--ant-color-border-secondary)',
+          }}
+        >
+          <Calendar
+            cellRender={renderDateCell}
+            onPanelChange={(date) => {
+              setCalendarMonth(date);
+              void fetchMonthItems(date);
+            }}
+            onSelect={(date, info) => {
+              if (info?.source === 'date') {
+                setEditingRow(null);
+                setCalendarPrefillDate(
+                  date.hour(10).minute(0).second(0)
+                    .toISOString(),
+                );
+                setDrawerOpen(true);
+              }
+            }}
+          />
+        </div>
+      ) : (
         <ListTable<socialservicev1_SocialDistribution>
           actionRef={actionRef}
           columns={columns}
@@ -514,8 +791,9 @@ const SocialDistributionList = () => {
           rowKey="id"
           search={{
             labelWidth: 'auto',
-            defaultCollapsed: true,
-            span: 12,
+            defaultCollapsed: false,
+            collapseRender: false,
+            span: 6,
           }}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
@@ -529,15 +807,17 @@ const SocialDistributionList = () => {
               columns={columns}
               filename="social-distributions"
             />,
-            <a
+            <Button
               key="create"
+              type="primary"
+              icon={<PlusOutlined />}
               onClick={() => {
                 setEditingRow(null);
                 setDrawerOpen(true);
               }}
             >
-              + {t('createDistribution')}
-            </a>,
+              {t('createDistribution')}
+            </Button>,
           ]}
           options={{
             density: false,
@@ -546,12 +826,10 @@ const SocialDistributionList = () => {
             reload: true,
           }}
           size="small"
-          bordered
           cardBordered={false}
-          scroll={{ x: 1500, y: tableScrollY }}
+          scroll={{ x: 1460 }}
         />
-        )}
-      </div>
+      )}
 
       <StatsTrendModal
         open={!!trendRow}
@@ -569,10 +847,10 @@ const SocialDistributionList = () => {
           setCalendarPrefillDate(undefined);
         }}
         onSuccess={() => {
-          actionRef.current?.reload();
+          invalidate();
         }}
       />
-    </>
+    </ContentContainer>
   );
 };
 

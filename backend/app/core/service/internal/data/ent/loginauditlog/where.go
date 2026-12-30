@@ -74,6 +74,11 @@ func Username(v string) predicate.LoginAuditLog {
 	return predicate.LoginAuditLog(sql.FieldEQ(FieldUsername, v))
 }
 
+// Source applies equality check predicate on the "source" field. It's identical to SourceEQ.
+func Source(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldEQ(FieldSource, v))
+}
+
 // IPAddress applies equality check predicate on the "ip_address" field. It's identical to IPAddressEQ.
 func IPAddress(v string) predicate.LoginAuditLog {
 	return predicate.LoginAuditLog(sql.FieldEQ(FieldIPAddress, v))
@@ -342,6 +347,81 @@ func UsernameEqualFold(v string) predicate.LoginAuditLog {
 // UsernameContainsFold applies the ContainsFold predicate on the "username" field.
 func UsernameContainsFold(v string) predicate.LoginAuditLog {
 	return predicate.LoginAuditLog(sql.FieldContainsFold(FieldUsername, v))
+}
+
+// SourceEQ applies the EQ predicate on the "source" field.
+func SourceEQ(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldEQ(FieldSource, v))
+}
+
+// SourceNEQ applies the NEQ predicate on the "source" field.
+func SourceNEQ(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldNEQ(FieldSource, v))
+}
+
+// SourceIn applies the In predicate on the "source" field.
+func SourceIn(vs ...string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldIn(FieldSource, vs...))
+}
+
+// SourceNotIn applies the NotIn predicate on the "source" field.
+func SourceNotIn(vs ...string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldNotIn(FieldSource, vs...))
+}
+
+// SourceGT applies the GT predicate on the "source" field.
+func SourceGT(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldGT(FieldSource, v))
+}
+
+// SourceGTE applies the GTE predicate on the "source" field.
+func SourceGTE(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldGTE(FieldSource, v))
+}
+
+// SourceLT applies the LT predicate on the "source" field.
+func SourceLT(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldLT(FieldSource, v))
+}
+
+// SourceLTE applies the LTE predicate on the "source" field.
+func SourceLTE(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldLTE(FieldSource, v))
+}
+
+// SourceContains applies the Contains predicate on the "source" field.
+func SourceContains(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldContains(FieldSource, v))
+}
+
+// SourceHasPrefix applies the HasPrefix predicate on the "source" field.
+func SourceHasPrefix(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldHasPrefix(FieldSource, v))
+}
+
+// SourceHasSuffix applies the HasSuffix predicate on the "source" field.
+func SourceHasSuffix(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldHasSuffix(FieldSource, v))
+}
+
+// SourceIsNil applies the IsNil predicate on the "source" field.
+func SourceIsNil() predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldIsNull(FieldSource))
+}
+
+// SourceNotNil applies the NotNil predicate on the "source" field.
+func SourceNotNil() predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldNotNull(FieldSource))
+}
+
+// SourceEqualFold applies the EqualFold predicate on the "source" field.
+func SourceEqualFold(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldEqualFold(FieldSource, v))
+}
+
+// SourceContainsFold applies the ContainsFold predicate on the "source" field.
+func SourceContainsFold(v string) predicate.LoginAuditLog {
+	return predicate.LoginAuditLog(sql.FieldContainsFold(FieldSource, v))
 }
 
 // IPAddressEQ applies the EQ predicate on the "ip_address" field.

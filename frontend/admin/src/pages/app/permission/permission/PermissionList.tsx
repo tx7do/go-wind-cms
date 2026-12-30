@@ -3,8 +3,15 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import TableActions from '@/components/common/TableActions';
 import ListTable from '@/components/common/ListTable';
-import { Button, Tag, Typography, App, Empty, Popconfirm } from 'antd';
-import { EditOutlined, DeleteOutlined, PlusOutlined, SyncOutlined } from '@ant-design/icons';
+import { App, Button, Empty, Input, Popconfirm, Select, Tag, Typography } from 'antd';
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  SearchOutlined,
+  SyncOutlined,
+} from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
@@ -13,7 +20,6 @@ import { TABLE } from '@/config/constants';
 import { fetchListPermissions, useDeletePermission, useSyncPermissions } from '@/api/hooks/permission';
 import { getStatusMap, getStatusOptions } from './constants';
 import PermissionDrawer from './PermissionDrawer';
-import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 
 interface PermissionListProps {
@@ -33,6 +39,31 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId, group }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'create' | 'edit'>('create');
   const [editingPermission, setEditingPermission] = useState<Record<string, unknown> | null>(null);
+
+  // 受控搜索栏（与左侧分组面板保持单行等高齐平）
+  const [searchDraft, setSearchDraft] = useState<{
+    name?: string;
+    code?: string;
+    status?: string;
+  }>({});
+  const [searchParams, setSearchParams] = useState<{
+    name?: string;
+    code?: string;
+    status?: string;
+  }>({});
+
+  const handleSearch = () => {
+    setSearchParams({
+      name: searchDraft.name?.trim() || undefined,
+      code: searchDraft.code?.trim() || undefined,
+      status: searchDraft.status || undefined,
+    });
+  };
+
+  const handleReset = () => {
+    setSearchDraft({});
+    setSearchParams({});
+  };
 
   const statusMap = getStatusMap(t);
 
@@ -111,7 +142,7 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId, group }) => {
         const status = record.status as keyof typeof statusMap;
         const config = statusMap[status] || { text: status, color: 'default' };
         return status ? (
-          <Tag color={config.color}>{config.text}</Tag>
+          <Tag color={config.color} style={{ marginInlineEnd: 0 }}>{config.text}</Tag>
         ) : (
           <span className="text-slate-400">-</span>
         );
@@ -155,9 +186,58 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId, group }) => {
 
   return (
     <>
-      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
+      <div
+        className="page-container-content flex flex-col"
+        style={{ padding: '0 8px', height: '100%', gap: 12 }}
+      >
         {groupId ? (
-          <ListTable<Record<string, unknown>>
+          <>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '12px 16px',
+                borderRadius: 10,
+                background: 'var(--ant-color-bg-container)',
+                border: '1px solid var(--ant-color-border-secondary)',
+                flexWrap: 'nowrap',
+                overflow: 'hidden',
+              }}
+            >
+              <Input
+                allowClear
+                placeholder={t('name')}
+                value={searchDraft.name}
+                onChange={(e) => setSearchDraft((s) => ({ ...s, name: e.target.value }))}
+                onPressEnter={handleSearch}
+                style={{ flex: 1, minWidth: 110 }}
+              />
+              <Input
+                allowClear
+                placeholder={t('code')}
+                value={searchDraft.code}
+                onChange={(e) => setSearchDraft((s) => ({ ...s, code: e.target.value }))}
+                onPressEnter={handleSearch}
+                style={{ flex: 1, minWidth: 110 }}
+              />
+              <Select
+                allowClear
+                placeholder={t('status')}
+                options={getStatusOptions(t)}
+                value={searchDraft.status}
+                onChange={(v) => setSearchDraft((s) => ({ ...s, status: v }))}
+                style={{ width: 112, flexShrink: 0 }}
+              />
+              <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>
+                {t('common:button.search', { defaultValue: '搜索' })}
+              </Button>
+              <Button icon={<ReloadOutlined />} onClick={handleReset}>
+                重置
+              </Button>
+            </div>
+
+            <ListTable<Record<string, unknown>>
             actionRef={actionRef}
             columns={columns}
             headerTitle={
@@ -174,7 +254,7 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId, group }) => {
                 false
               )
             }
-            params={{ groupId }}
+            params={{ groupId, ...searchParams }}
             request={async (params) => {
               const query = new PaginationQuery({
                 paging: {
@@ -198,13 +278,9 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId, group }) => {
                 total: Number(response.total ?? 0),
                 success: true,
               };
-            
-}}
-            rowKey="id"
-            search={{ optionRender: searchOptionRender,
-              labelWidth: 'auto',
-              defaultCollapsed: false, collapseRender: false,
             }}
+            rowKey="id"
+            search={false}
             pagination={{
               defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
               showSizeChanger: true,
@@ -244,11 +320,21 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId, group }) => {
               reload: true,
             }}
             size="small"
-            bordered
             cardBordered={false}
           />
+          </>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: 10,
+              background: 'var(--ant-color-bg-container)',
+              border: '1px solid var(--ant-color-border-secondary)',
+            }}
+          >
             <Empty description={t('selectGroupFirst')} />
           </div>
         )}
@@ -258,7 +344,7 @@ const PermissionList: React.FC<PermissionListProps> = ({ groupId, group }) => {
         open={drawerOpen}
         mode={drawerMode}
         data={editingPermission}
-        groupId={groupId!}
+        groupId={groupId ?? ''}
         onClose={() => {
           setDrawerOpen(false);
           setEditingPermission(null);

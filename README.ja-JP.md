@@ -13,7 +13,7 @@
 [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-cms?style=flat-square)](https://github.com/tx7do/go-wind-cms/commits/main)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
 
-[English](./README.en-US.md) | [中文](./README.md) | **日本語**
+[English](./README.md) | [中文](./README.zh-CN.md) | **日本語**
 
 </div>
 
@@ -37,7 +37,7 @@ GoWind Content Hub（風行）は、すぐに使える企業向けの Golang フ
 | 管理画面 | [https://admin.cms.gowind.cloud](https://admin.cms.gowind.cloud) |
 | 管理画面 API Swagger | [https://api.admin.cms.gowind.cloud/docs/](https://api.admin.cms.gowind.cloud/docs/) |
 | フロント API Swagger | [https://api.cms.gowind.cloud/docs/](https://api.cms.gowind.cloud/docs/) |
-| Vue フロントエンド | [https://cms.gowind.cloud](https://cms.gowind.cloud) |
+| Vue フロントエンド | [https://vue.cms.gowind.cloud](https://vue.cms.gowind.cloud) |
 | React フロントエンド | [https://react.cms.gowind.cloud](https://react.cms.gowind.cloud) |
 | Taro フロントエンド | [https://taro.cms.gowind.cloud](https://taro.cms.gowind.cloud) |
 | Flutter フロントエンド | [https://flutter.cms.gowind.cloud](https://flutter.cms.gowind.cloud) |

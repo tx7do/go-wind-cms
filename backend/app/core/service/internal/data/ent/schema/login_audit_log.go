@@ -42,6 +42,11 @@ func (LoginAuditLog) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 
+		field.String("source").
+			Comment("来源端（admin/app）").
+			Optional().
+			Nillable(),
+
 		field.String("ip_address").
 			Comment("IP地址").
 			Optional().
@@ -174,6 +179,7 @@ func (LoginAuditLog) Indexes() []ent.Index {
 		// 事件类型与状态常用于过滤
 		index.Fields("action_type"),
 		index.Fields("status"),
+		index.Fields("source"),
 
 		// 多租户与时间范围查询
 		index.Fields("tenant_id"),

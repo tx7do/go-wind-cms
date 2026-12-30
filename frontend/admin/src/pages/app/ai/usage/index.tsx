@@ -2,11 +2,16 @@ import { useRef } from 'react';
 import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import ListTable from '@/components/common/ListTable';
 import TableExportButton from '@/components/common/TableExportButton';
-import { Progress } from 'antd';
+import { Empty, Progress, Table, Tag } from 'antd';
+import {
+  ApiOutlined,
+  DashboardOutlined,
+  ThunderboltOutlined,
+} from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import dayjs from 'dayjs';
 import { PaginationQuery } from '@/core';
-import { useGetAiUsageSummary } from '@/api/hooks/ai-usage';
-import { fetchListAiUsageLogs } from '@/api/hooks/ai-usage';
+import { fetchListAiUsageLogs, useGetAiUsageSummary } from '@/api/hooks/ai-usage';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
 import { TABLE } from '@/config/constants';
 
@@ -29,53 +34,116 @@ export default function AiUsagePage() {
   const actionRef = useRef<ActionType>(null);
   const summary = useGetAiUsageSummary();
 
-  // 数字列等宽数位（docs/design-language.md:163 既有建议；此前全仓未落，实测 td 取 normal）。
-  // 这页一屏都是 tokens/耗时，位数错位比别的列表页更扎眼。
   const tabularNumsCell = () => ({ style: { fontVariantNumeric: 'tabular-nums' } });
 
-  // ProTable 的 render 首参是**已经渲染好的值**（null 已被换成 '-'），所以取数一律从 record 读：
-  // 早期写法 Number(v ?? 0) 在空值上拿到的是 '-'，Number('-') = NaN；`v ?? 0` 更是永远不触发。
   const intCell =
     (key: 'promptTokens' | 'completionTokens' | 'totalTokens') =>
     (_: unknown, record: UsageRow) =>
       Number(record[key] ?? 0).toLocaleString();
 
   const columns: ProColumns<UsageRow>[] = [
-    { title: t('model'), dataIndex: 'modelName', minWidth: 160 },
-    { title: t('promptTokens'), dataIndex: 'promptTokens', width: 130, onCell: tabularNumsCell, render: intCell('promptTokens') },
-    { title: t('completionTokens'), dataIndex: 'completionTokens', width: 140, onCell: tabularNumsCell, render: intCell('completionTokens') },
-    { title: t('totalTokens'), dataIndex: 'totalTokens', width: 110, onCell: tabularNumsCell, render: intCell('totalTokens') },
+    {
+      title: t('model'),
+      dataIndex: 'modelName',
+      minWidth: 180,
+      render: (_, record) =>
+        record.modelName ? (
+          <Tag
+            style={{
+              marginInlineEnd: 0,
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              fontSize: 12,
+            }}
+          >
+            {record.modelName}
+          </Tag>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ),
+    },
+    {
+      title: t('promptTokens'),
+      dataIndex: 'promptTokens',
+      width: 120,
+      align: 'right',
+      onCell: tabularNumsCell,
+      render: intCell('promptTokens'),
+    },
+    {
+      title: t('completionTokens'),
+      dataIndex: 'completionTokens',
+      width: 120,
+      align: 'right',
+      onCell: tabularNumsCell,
+      render: intCell('completionTokens'),
+    },
+    {
+      title: t('totalTokens'),
+      dataIndex: 'totalTokens',
+      width: 110,
+      align: 'right',
+      onCell: tabularNumsCell,
+      render: (_, record) => (
+        <span style={{ fontWeight: 500 }}>
+          {Number(record.totalTokens ?? 0).toLocaleString()}
+        </span>
+      ),
+    },
     {
       title: t('duration'),
       dataIndex: 'durationMs',
       width: 100,
+      align: 'right',
       onCell: tabularNumsCell,
-      // 向量化/embedding 一路径历史上没记耗时，NULL 就留空而不是渲染成「- ms」
-      render: (_, record) => (record.durationMs == null ? '-' : `${record.durationMs} ms`),
+      render: (_, record) =>
+        record.durationMs === null || record.durationMs === undefined ? (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-secondary)' }}>
+            {record.durationMs} ms
+          </span>
+        ),
     },
-    { title: t('time'), dataIndex: 'createdAt', width: 180, valueType: 'dateTime' },
+    {
+      title: t('time'),
+      dataIndex: 'createdAt',
+      width: 170,
+      onCell: tabularNumsCell,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span style={{ color: 'var(--ant-color-text-secondary)' }}>
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm:ss')}
+          </span>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ),
+    },
   ];
 
   const summaryData = summary.data;
-  // quotaLimit/monthTokens 是 uint64 → string（proto3 JSON），聚合运算前 Number 化
   const quotaPct =
     summaryData?.quotaConfigured && Number(summaryData.quotaLimit ?? 0) > 0
-      ? Math.min(100, Math.round((Number(summaryData.monthTokens ?? 0) * 100) / (Number(summaryData.quotaLimit) || 1)))
+      ? Math.min(
+          100,
+          Math.round(
+            (Number(summaryData.monthTokens ?? 0) * 100) /
+              (Number(summaryData.quotaLimit) || 1),
+          ),
+        )
       : 0;
 
-  // 汇总卡数值是"文字"，取值随主题走 --metric-* 档（定义在 styles/semantic-text.css，
-  // 与 vue-element 端同值）：原实现用主色 token 和 tailwind cyan-500，实测
-  // 暗色主色 2.90:1、cyan-500 对白底 2.37:1，24px 大字号的 3.0 下限都过不了。
   const cards = [
     {
       label: t('summary.monthTokens'),
-      value: (summaryData?.monthTokens ?? 0).toLocaleString(),
-      color: 'text-[color:var(--metric-blue)]',
+      value: Number(summaryData?.monthTokens ?? 0).toLocaleString(),
+      icon: <ThunderboltOutlined style={{ fontSize: 18, color: '#3b82f6' }} />,
+      bg: 'rgba(59, 130, 246, 0.12)',
     },
     {
       label: t('summary.monthCalls'),
-      value: (summaryData?.monthCalls ?? 0).toLocaleString(),
-      color: 'text-[color:var(--metric-cyan)]',
+      value: Number(summaryData?.monthCalls ?? 0).toLocaleString(),
+      icon: <ApiOutlined style={{ fontSize: 18, color: '#06b6d4' }} />,
+      bg: 'rgba(6, 182, 212, 0.12)',
     },
   ];
 
@@ -83,67 +151,215 @@ export default function AiUsagePage() {
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
       <div className="page-container-content flex flex-col">
         {/* 汇总卡 */}
-        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {/* 与紧邻的 ListTable 卡片同档：描边/底色 token + 亮色静止投影（原 Tailwind gray 边框与无投影和列表卡不同档） */}
+        <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {cards.map((c) => (
             <div
               key={c.label}
-              className="rounded-xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '14px 16px',
+                borderRadius: 10,
+                background: 'var(--ant-color-bg-container)',
+                border: '1px solid var(--ant-color-border-secondary)',
+              }}
             >
-              <div className="mb-2 text-sm text-[color:var(--ant-color-text-secondary)]">{c.label}</div>
-              <div className={`text-2xl font-semibold tabular-nums ${c.color}`}>{c.value}</div>
+              <div>
+                <div
+                  style={{
+                    fontSize: 12,
+                    color: 'var(--ant-color-text-tertiary)',
+                    marginBottom: 4,
+                  }}
+                >
+                  {c.label}
+                </div>
+                <div
+                  style={{
+                    fontSize: 22,
+                    fontWeight: 600,
+                    lineHeight: 1.2,
+                    fontVariantNumeric: 'tabular-nums',
+                    color: 'var(--ant-color-text)',
+                  }}
+                >
+                  {c.value}
+                </div>
+              </div>
+              <div
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 10,
+                  background: c.bg,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                {c.icon}
+              </div>
             </div>
           ))}
-          <div className="rounded-xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-none">
-            <div className="mb-2 text-sm text-[color:var(--ant-color-text-secondary)]">{t('summary.quota')}</div>
-            {summaryData?.quotaConfigured ? (
-              <>
-                <Progress percent={quotaPct} status={quotaPct > 80 ? 'exception' : 'normal'} />
-                <div className="mt-1 text-xs text-[color:var(--ant-color-text-secondary)]">
-                  {(summaryData.monthTokens ?? 0).toLocaleString()} / {(summaryData.quotaLimit ?? 0).toLocaleString()}
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              padding: '14px 16px',
+              borderRadius: 10,
+              background: 'var(--ant-color-bg-container)',
+              border: '1px solid var(--ant-color-border-secondary)',
+            }}
+          >
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: 12,
+                  color: 'var(--ant-color-text-tertiary)',
+                  marginBottom: 4,
+                }}
+              >
+                {t('summary.quota')}
+              </div>
+              {summaryData?.quotaConfigured ? (
+                <>
+                  <Progress
+                    percent={quotaPct}
+                    size="small"
+                    status={quotaPct > 80 ? 'exception' : 'normal'}
+                  />
+                  <div
+                    style={{
+                      marginTop: 2,
+                      fontSize: 12,
+                      fontVariantNumeric: 'tabular-nums',
+                      color: 'var(--ant-color-text-secondary)',
+                    }}
+                  >
+                    {Number(summaryData.monthTokens ?? 0).toLocaleString()} /{' '}
+                    {Number(summaryData.quotaLimit ?? 0).toLocaleString()}
+                  </div>
+                </>
+              ) : (
+                <div
+                  style={{
+                    fontSize: 22,
+                    fontWeight: 600,
+                    lineHeight: 1.2,
+                    color: 'var(--ant-color-text-secondary)',
+                  }}
+                >
+                  ∞
                 </div>
-              </>
-            ) : (
-              <div className="text-2xl font-semibold text-[color:var(--ant-color-text-secondary)]">∞</div>
-            )}
+              )}
+            </div>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 10,
+                background: 'rgba(168, 85, 247, 0.12)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <DashboardOutlined style={{ fontSize: 18, color: '#a855f7' }} />
+            </div>
           </div>
         </div>
 
         {/* 按 Provider × 模型 细分（当月） */}
-        <div className="mb-4 rounded-xl border border-solid border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
-          <div className="mb-2 text-sm font-medium">{t('breakdownTitle')}</div>
+        <div
+          style={{
+            marginBottom: 12,
+            padding: '14px 16px',
+            borderRadius: 10,
+            background: 'var(--ant-color-bg-container)',
+            border: '1px solid var(--ant-color-border-secondary)',
+          }}
+        >
+          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
+            {t('breakdownTitle')}
+          </div>
           {(summaryData?.breakdown?.length ?? 0) > 0 ? (
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-[color:var(--ant-color-text-secondary)]">
-                  <th className="py-1 pr-4">{t('breakdownProvider')}</th>
-                  <th className="py-1 pr-4">{t('breakdownModel')}</th>
-                  <th className="py-1 pr-4 text-right">{t('breakdownPrompt')}</th>
-                  <th className="py-1 pr-4 text-right">{t('breakdownCompletion')}</th>
-                  <th className="py-1 pr-4 text-right">{t('breakdownTotal')}</th>
-                  <th className="py-1 text-right">{t('breakdownCalls')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(summaryData?.breakdown ?? []).map((row, i) => (
-                  <tr key={i} className="border-t border-solid border-gray-100 dark:border-gray-800">
-                    <td className="py-1 pr-4">{row.providerName || `#${row.providerId}`}</td>
-                    <td className="py-1 pr-4">{row.modelName || '-'}</td>
-                    <td className="py-1 pr-4 text-right tabular-nums">{(row.promptTokens ?? 0).toLocaleString()}</td>
-                    <td className="py-1 pr-4 text-right tabular-nums">{(row.completionTokens ?? 0).toLocaleString()}</td>
-                    <td className="py-1 pr-4 text-right tabular-nums font-medium">{(row.totalTokens ?? 0).toLocaleString()}</td>
-                    <td className="py-1 text-right tabular-nums">{(row.calls ?? 0).toLocaleString()}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <Table
+              rowKey={(row) => `${row.providerId ?? ''}-${row.modelName ?? ''}`}
+              size="small"
+              pagination={false}
+              dataSource={summaryData?.breakdown ?? []}
+              columns={[
+                {
+                  title: t('breakdownProvider'),
+                  dataIndex: 'providerName',
+                  render: (_: unknown, row) => row.providerName || `#${row.providerId}`,
+                },
+                {
+                  title: t('breakdownModel'),
+                  dataIndex: 'modelName',
+                  render: (val: unknown) => (
+                    <span className="font-mono text-xs">{String(val || '—')}</span>
+                  ),
+                },
+                {
+                  title: t('breakdownPrompt'),
+                  dataIndex: 'promptTokens',
+                  align: 'right' as const,
+                  render: (val: unknown) => (
+                    <span className="tabular-nums">{Number(val ?? 0).toLocaleString()}</span>
+                  ),
+                },
+                {
+                  title: t('breakdownCompletion'),
+                  dataIndex: 'completionTokens',
+                  align: 'right' as const,
+                  render: (val: unknown) => (
+                    <span className="tabular-nums">{Number(val ?? 0).toLocaleString()}</span>
+                  ),
+                },
+                {
+                  title: t('breakdownTotal'),
+                  dataIndex: 'totalTokens',
+                  align: 'right' as const,
+                  render: (val: unknown) => (
+                    <span className="font-medium tabular-nums">
+                      {Number(val ?? 0).toLocaleString()}
+                    </span>
+                  ),
+                },
+                {
+                  title: t('breakdownCalls'),
+                  dataIndex: 'calls',
+                  align: 'right' as const,
+                  render: (val: unknown) => (
+                    <span className="tabular-nums">{Number(val ?? 0).toLocaleString()}</span>
+                  ),
+                },
+              ]}
+            />
           ) : (
-            <div className="text-sm text-[color:var(--ant-color-text-tertiary)]">{t('breakdownEmpty')}</div>
+            <div style={{ padding: '12px 0' }}>
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description={
+                  <span style={{ color: 'var(--ant-color-text-tertiary)' }}>
+                    {t('breakdownEmpty')}
+                  </span>
+                }
+              />
+            </div>
           )}
         </div>
 
         {/* 流水列表 */}
         <ListTable<UsageRow>
+          headerTitle="用量流水"
           actionRef={actionRef}
           rowKey="id"
           search={false}
@@ -153,8 +369,6 @@ export default function AiUsagePage() {
             showQuickJumper: true,
           }}
           toolBarRender={() => [
-            // 导出：客户端聚合（小数据量快速路径）+ 服务端全量（本页无搜索条件，
-            // 查询恒为空；租户用户由后端 viewer 语义收窄到本租户）
             <TableExportButton
               key="export"
               fetcher={fetchListAiUsageLogs}
@@ -167,6 +381,8 @@ export default function AiUsagePage() {
             />,
           ]}
           scroll={{ x: 800 }}
+          size="small"
+          cardBordered={false}
           request={async (params) => {
             const { current, pageSize } = params;
             const query = new PaginationQuery({

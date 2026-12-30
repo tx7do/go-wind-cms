@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, App, Button, Input, Select, Space, Tag , Tooltip } from 'antd';
+import { Alert, App, Button, Divider, Dropdown, Input, Segmented, Select, Space, Tag, Tooltip } from 'antd';
 import {
   ArrowLeftOutlined,
-  CheckOutlined,
   CloseOutlined,
+  EyeOutlined,
+  FileMarkdownOutlined,
   FileTextOutlined,
+  FileWordOutlined,
   HistoryOutlined,
-  MenuFoldOutlined,
+  ImportOutlined,
   SettingOutlined,
   ShareAltOutlined,
   TranslationOutlined,
@@ -14,6 +16,7 @@ import {
 import { useNavigate, useParams, useSearchParams, useBlocker } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
+import { marked } from 'marked';
 
 import { apiClient } from '@/api/client';
 import { PaginationQuery } from '@/core';
@@ -29,10 +32,15 @@ import { POST_SAVE_MASK_KEYS, useCreatePost, useUpdatePost } from '@/api/hooks/p
 import { compressImageFile } from '@/utils/image';
 import { openDraftPreviewWindow } from '@/utils/draft-preview';
 import {
+  parseWordDocument,
+  uploadWordImages,
+  WordImportError,
+  type WordImportWarning,
+} from '@/utils/word-import';
+import {
   getPostStatusColor,
   getPostStatusLabel,
 } from '../constants';
-import { EyeOutlined } from '@ant-design/icons';
 import AiGenerateButton from '@/components/common/AiGenerateButton';
 import VersionHistoryDrawer from '@/components/version/VersionHistoryDrawer';
 import { cendBaseUrl, cendLocalePrefix, useCreatePostPreviewToken } from '@/api/hooks/preview';
@@ -299,11 +307,11 @@ const PostEditPage = () => {
         refreshSavedSnapshot(base);
 
         if (missing) {
-          notification.info({ message: t('translationNotExists'), placement: 'bottomRight' });
+          notification.info({ message: t('translationNotExists'), placement: 'topRight' });
         }
       } catch (error) {
         console.error('Failed to load post:', error);
-        notification.error({ message: t('loadFailed'), placement: 'bottomRight' });
+        notification.error({ message: t('loadFailed'), placement: 'topRight' });
         throw error;
       }
     },
@@ -384,7 +392,7 @@ const PostEditPage = () => {
         );
       } catch (error) {
         console.error('Failed to load language list:', error);
-        notification.error({ message: t('loadLanguageFailed'), placement: 'bottomRight' });
+        notification.error({ message: t('loadLanguageFailed'), placement: 'topRight' });
       }
 
       if (isCreateMode) {
@@ -497,6 +505,145 @@ const PostEditPage = () => {
       console.error('Image upload failed:', error);
       message.error((error as Error)?.message || t('publishFailed'));
       return '';
+    }
+  };
+
+  /** Word 导入警告 → 展示文案（i18n 留在 UI 层，解析模块只出 code + 上下文） */
+  const wordImportWarningText = useCallback(
+    (warning: WordImportWarning) => {
+      const text = t(`import.warning.${warning.code}`);
+      return warning.context ? `${text} (${warning.context})` : text;
+    },
+    [t],
+  );
+
+  const wordInputRef = useRef<HTMLInputElement>(null);
+  const mdInputRef = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
+
+  /**
+   * 导入 Word 文档：解析（mammoth → 清洗 → 抽取标题/摘要/图片占位）→
+   * 确认弹窗展示解析结果 → 逐张上传图片替换占位 → 预填表单（强制富文本编辑器）。
+   */
+  const handleWordImportFile = async (file: File) => {
+    setImporting(true);
+    try {
+      const result = await parseWordDocument(file);
+      const confirmed = await new Promise<boolean>((resolve) => {
+        modal.confirm({
+          title: t('import.confirmTitle'),
+          width: 520,
+          content: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <p style={{ margin: 0 }}>{`${t('import.parsedTitle')}: ${result.title || t('import.noTitle')}`}</p>
+              {result.summary && (
+                <p style={{ margin: 0 }}>
+                  {`${t('import.parsedSummary')}: ${result.summary.slice(0, 80)}${result.summary.length > 80 ? '…' : ''}`}
+                </p>
+              )}
+              <p style={{ margin: 0 }}>{`${t('import.parsedImages')}: ${result.images.length}`}</p>
+              {result.warnings.length > 0 && (
+                <ul style={{ color: 'var(--ant-color-warning)', margin: '4px 0 0', paddingLeft: 18 }}>
+                  {result.warnings.map((w, i) => (
+                    <li key={i}>{wordImportWarningText(w)}</li>
+                  ))}
+                </ul>
+              )}
+              <p style={{ color: 'var(--ant-color-text-tertiary)', margin: '8px 0 0' }}>
+                {t('import.confirmDesc')}
+              </p>
+              {formData.editorType !== EditorType.RICH_TEXT && (
+                <p style={{ color: 'var(--ant-color-warning)', margin: 0 }}>
+                  {t('import.editorSwitchNote')}
+                </p>
+              )}
+            </div>
+          ),
+          okText: t('common:button.ok'),
+          cancelText: t('common:button.cancel'),
+          onOk: () => resolve(true),
+          onCancel: () => resolve(false),
+        });
+      });
+      if (!confirmed) return;
+
+      // 逐张上传图片：antd message 按 key 复用同一实例滚动进度
+      const progressKey = 'word-import-progress';
+      const totalImages = result.images.length;
+      const { contentHtml, thumbnail } = await uploadWordImages(
+        result,
+        handleUploadImage,
+        (done, total) => {
+          message.loading({
+            key: progressKey,
+            content: t('import.uploadingImages', { done, total: total || totalImages }),
+            duration: 0,
+          });
+        },
+      );
+      message.destroy(progressKey);
+
+      patch({
+        content: contentHtml,
+        title: result.title || formData.title,
+        summary: result.summary || formData.summary,
+        // 缩略图为帖子级字段：仅在当前为空时用文档首图补位，不覆盖已设置的图
+        thumbnail: formData.thumbnail ? formData.thumbnail : thumbnail,
+        editorType: EditorType.RICH_TEXT,
+      });
+      message.success(t('import.applied'));
+    } catch (error) {
+      if (error instanceof WordImportError) {
+        message.error(
+          error.code === 'doc-format' ? t('import.docFormatError') : t('import.parseFailed'),
+        );
+      } else {
+        console.error('Word import failed:', error);
+        message.error(t('import.parseFailed'));
+      }
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  /** 导入 Markdown 文档：MD 编辑器直填原文；富文本编辑器经 marked 转 HTML。 */
+  const handleMarkdownImportFile = async (file: File) => {
+    setImporting(true);
+    try {
+      const text = await file.text();
+      if (!text.trim()) {
+        message.warning(t('import.emptyFile'));
+        return;
+      }
+      const apply = () => {
+        const isMarkdown = formData.editorType === EditorType.MARKDOWN;
+        patch({
+          content: isMarkdown ? text : (marked.parse(text, { async: false }) as string),
+          // 标题为空时取首个一级标题补位
+          title: formData.title || (/^#\s+(.+)$/m.exec(text)?.[1]?.trim() ?? ''),
+        });
+        message.success(t('import.applied'));
+      };
+      // 已有内容先确认覆盖
+      if (formData.content?.trim()) {
+        const confirmed = await new Promise<boolean>((resolve) => {
+          modal.confirm({
+            title: t('import.mdConfirmTitle'),
+            content: t('import.mdConfirmDesc'),
+            okText: t('common:button.ok'),
+            cancelText: t('common:button.cancel'),
+            onOk: () => resolve(true),
+            onCancel: () => resolve(false),
+          });
+        });
+        if (!confirmed) return;
+      }
+      apply();
+    } catch (error) {
+      console.error('Markdown import failed:', error);
+      message.error(t('import.parseFailed'));
+    } finally {
+      setImporting(false);
     }
   };
 
@@ -664,209 +811,264 @@ const PostEditPage = () => {
             message={t('editLockHeld', { name: editLock.heldByName, since: editLock.heldSince ?? '' })}
           />
         )}
-        {/* 头部：返回 + 标题 + 状态 + 语言 + 翻译 + 编辑器类型 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px 8px', flexWrap: 'wrap' }}>
-          <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack} />
+        {/* 头部：单行沉浸式编辑顶栏（返回 + 标题 + 状态 | 语言 + 翻译 + 编辑器切换 + 设置开关） */}
+        <div
+          style={{
+            alignItems: 'center',
+            background: 'var(--ant-color-bg-container)',
+            borderBottom: '1px solid var(--ant-color-split)',
+            display: 'flex',
+            flexShrink: 0,
+            gap: 10,
+            padding: '10px 16px',
+            position: 'relative',
+            zIndex: 2,
+          }}
+        >
+          <Button
+            type="text"
+            icon={<ArrowLeftOutlined />}
+            onClick={goBack}
+            style={{ flexShrink: 0 }}
+          />
+          <Divider type="vertical" style={{ margin: 0, height: 18, flexShrink: 0 }} />
           <Input
             placeholder={t('titlePlaceholder')}
-            size="large"
-            style={{ flex: 1, minWidth: 200 }}
+            variant="borderless"
+            style={{
+              flex: 1,
+              fontSize: 16,
+              fontWeight: 600,
+              minWidth: 160,
+              paddingInline: 6,
+            }}
             value={formData.title}
             onChange={(e) => patch({ title: e.target.value })}
           />
-          <AiGenerateButton
-            scene="POST_TITLE"
-            onGenerate={(content) => patch({ title: content })}
-          />
-          {!isCreateMode && status && (
-            <Tag color={getPostStatusColor(status)}>{getPostStatusLabel(t, status)}</Tag>
-          )}
-          <Select
-            value={lang}
-            style={{ width: 200 }}
-            onChange={handleLanguageChange}
-            options={languageOptions.map((option) => ({
-              label: (
-                <span>
-                  {option.label}
-                  {option.hasTranslation ? (
-                    <CheckOutlined style={{ marginLeft: 8, color: 'var(--ant-color-success)' }} title={t('hasTranslation')} />
-                  ) : (
-                    <CloseOutlined style={{ marginLeft: 8, color: 'var(--ant-color-warning)' }} title={t('noTranslation')} />
-                  )}
-                </span>
-              ),
-              value: option.value,
-            }))}
-          />
-          <Button
-            icon={<TranslationOutlined />}
-            loading={translateMutation.isPending}
-            onClick={handleTranslate}
-          >
-            {t('oneClickTranslate')}
-          </Button>
-          <Select
-            style={{ width: 200 }}
-            value={formData.editorType}
-            onChange={(v: string) => patch({ editorType: v })}
-            options={editorTypeOptions}
-          />
-          {collaborators.length > 0 && (
-            <Tooltip title={collaborators.map((u) => u.name).join('、')}>
-              <Space size={0} style={{ marginLeft: 'auto' }}>
-                {collaborators.map((u) => (
-                  <span
-                    key={u.name}
-                    title={u.name}
-                    style={{
-                      width: 24,
-                      height: 24,
-                      borderRadius: '50%',
-                      background: u.color,
-                      color: '#fff',
-                      fontSize: 12,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: '2px solid var(--ant-color-bg-container)',
-                      marginLeft: -6,
-                    }}
-                  >
-                    {u.name.slice(0, 1)}
+          <div style={{ alignItems: 'center', display: 'flex', flexShrink: 0, gap: 8 }}>
+            <AiGenerateButton
+              scene="POST_TITLE"
+              onGenerate={(content) => patch({ title: content })}
+            />
+            {!isCreateMode && status && (
+              <Tag color={getPostStatusColor(status)} style={{ marginInlineEnd: 0 }}>
+                {getPostStatusLabel(t, status)}
+              </Tag>
+            )}
+            <Divider type="vertical" style={{ margin: 0, height: 18 }} />
+            <Select
+              value={lang}
+              size="small"
+              style={{ width: 128 }}
+              onChange={handleLanguageChange}
+              options={languageOptions.map((option) => ({
+                label: (
+                  <span style={{ alignItems: 'center', display: 'inline-flex', gap: 6 }}>
+                    <span
+                      title={option.hasTranslation ? t('hasTranslation') : t('noTranslation')}
+                      style={{
+                        background: option.hasTranslation
+                          ? 'var(--ant-color-success)'
+                          : 'var(--ant-color-warning)',
+                        borderRadius: '50%',
+                        display: 'inline-block',
+                        flexShrink: 0,
+                        height: 6,
+                        width: 6,
+                      }}
+                    />
+                    <span>{option.label}</span>
                   </span>
-                ))}
-              </Space>
+                ),
+                value: option.value,
+              }))}
+            />
+            <Tooltip title={t('oneClickTranslate')}>
+              <Button
+                size="small"
+                icon={<TranslationOutlined />}
+                loading={translateMutation.isPending}
+                onClick={handleTranslate}
+              />
             </Tooltip>
-          )}
+            {/* 导入：Word(.docx) 走完整解析管线（图片上传/标题摘要抽取），Markdown 直读 */}
+            <Dropdown
+              disabled={importing}
+              menu={{
+                items: [
+                  { key: 'word', icon: <FileWordOutlined />, label: t('import.word') },
+                  { key: 'markdown', icon: <FileMarkdownOutlined />, label: t('import.markdown') },
+                ],
+                onClick: ({ key }) => {
+                  if (key === 'word') wordInputRef.current?.click();
+                  if (key === 'markdown') mdInputRef.current?.click();
+                },
+              }}
+            >
+              <Button
+                size="small"
+                icon={<ImportOutlined />}
+                loading={importing}
+                title={t('import.menu')}
+              />
+            </Dropdown>
+            <Segmented
+              size="small"
+              value={formData.editorType}
+              onChange={(v) => patch({ editorType: String(v) })}
+              options={editorTypeOptions}
+            />
+            {collaborators.length > 0 && (
+              <Tooltip title={collaborators.map((u) => u.name).join('、')}>
+                <Space size={0}>
+                  {collaborators.map((u) => (
+                    <span
+                      key={u.name}
+                      title={u.name}
+                      style={{
+                        width: 24,
+                        height: 24,
+                        borderRadius: '50%',
+                        background: u.color,
+                        color: '#fff',
+                        fontSize: 12,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        border: '2px solid var(--ant-color-bg-container)',
+                        marginLeft: -6,
+                      }}
+                    >
+                      {u.name.slice(0, 1)}
+                    </span>
+                  ))}
+                </Space>
+              </Tooltip>
+            )}
+            <Tooltip title={t('settings')}>
+              <Button
+                size="small"
+                type={settingsOpen ? 'primary' : 'default'}
+                ghost={settingsOpen}
+                icon={<SettingOutlined />}
+                onClick={() => setSettingsOpen((v) => !v)}
+              />
+            </Tooltip>
+          </div>
         </div>
 
-        {/* 主体：左侧编辑器 + 右侧内嵌设置栏 */}
+        {/* 主体：左侧编辑器 + 右侧内嵌设置栏（移除多余的竖向文字轨） */}
         <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
           <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-            {/* 富文本：AI 生成收进工具栏右侧；Markdown 等其他编辑器无工具栏槽，保留上方悬浮入口 */}
+            {/* 富文本：AI 生成收进工具栏右侧；Markdown 无工具栏槽，保留紧凑状态条 */}
             {formData.editorType !== EditorType.RICH_TEXT && (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '4px 8px' }}>
+              <div
+                style={{
+                  alignItems: 'center',
+                  background: 'var(--ant-color-bg-container)',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  padding: '4px 12px',
+                }}
+              >
+                <span style={{ color: 'var(--ant-color-text-tertiary)', fontSize: 12 }}>
+                  Markdown
+                </span>
                 <AiGenerateButton
                   scene="POST_BODY"
                   context={formData.title ? `文章标题：${formData.title}` : undefined}
                   onGenerate={(content) => {
-                    // 正文生成是追加语义：已有内容换行拼接，避免覆盖用户已写内容
                     const base = formData.content?.trim();
-                    patch({ content: base ? `${base}
-
-${content}` : content });
+                    patch({ content: base ? `${base}\n\n${content}` : content });
                   }}
                 />
               </div>
             )}
             <div style={{ flex: 1, minHeight: 0 }}>
-            <Editor
-              height="100%"
-              value={formData.content}
-              editorType={formData.editorType}
-              placeholder={t('contentPlaceholder')}
-              uploadImage={handleUploadImage}
-              collaboration={collaboration}
-              onCollaboratorsChange={setCollaborators}
-              toolbarExtra={
-                <AiGenerateButton
-                  scene="POST_BODY"
-                  context={formData.title ? `文章标题：${formData.title}` : undefined}
-                  onGenerate={(content) => {
-                    // 正文生成是追加语义：已有内容换行拼接，避免覆盖用户已写内容
-                    const base = formData.content?.trim();
-                    patch({ content: base ? `${base}
-
-${content}` : content });
-                  }}
-                />
-              }
-              onChange={(v) => patch({ content: v })}
-            />
+              <Editor
+                height="100%"
+                value={formData.content}
+                editorType={formData.editorType}
+                placeholder={t('contentPlaceholder')}
+                uploadImage={handleUploadImage}
+                collaboration={collaboration}
+                onCollaboratorsChange={setCollaborators}
+                toolbarExtra={
+                  <AiGenerateButton
+                    scene="POST_BODY"
+                    context={formData.title ? `文章标题：${formData.title}` : undefined}
+                    onGenerate={(content) => {
+                      const base = formData.content?.trim();
+                      patch({ content: base ? `${base}\n\n${content}` : content });
+                    }}
+                  />
+                }
+                onChange={(v) => patch({ content: v })}
+              />
             </div>
           </div>
 
-          {/* 右侧：内嵌设置栏 + 常驻竖向开关轨 */}
-          <div style={{ display: 'flex', height: '100%', flexShrink: 0 }}>
-            <aside
-              style={{
-                height: '100%',
-                overflow: 'hidden',
-                transition: 'width 0.3s',
-                width: settingsOpen ? 340 : 0,
-                borderLeft: settingsOpen ? '1px solid var(--ant-color-split)' : 'none',
-              }}
-            >
-              <div style={{ height: '100%', width: 340, display: 'flex', flexDirection: 'column' }}>
-                <div
-                  style={{
-                    flexShrink: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    borderBottom: '1px solid var(--ant-color-split)',
-                    padding: '8px 16px',
-                  }}
-                >
-                  <span style={{ fontSize: 14, fontWeight: 500 }}>{t('settings')}</span>
-                  <Button size="small" type="text" icon={<MenuFoldOutlined />} onClick={() => setSettingsOpen(false)} />
-                </div>
-                <div style={{ minHeight: 0, flex: 1, overflowY: 'auto', padding: '12px 16px' }}>
-                  <PostSettingsPanel
-                    formData={formData}
-                    patch={patch}
-                    categoryOptions={categoryOptions}
-                    categoryOptionsLoading={categoryOptionsLoading}
-                  />
-                </div>
+          {/* 右侧：可收起内嵌设置栏 */}
+          <aside
+            style={{
+              height: '100%',
+              flexShrink: 0,
+              overflow: 'hidden',
+              transition: 'width 0.25s ease',
+              width: settingsOpen ? 320 : 0,
+              background: 'var(--ant-color-bg-container)',
+              borderLeft: settingsOpen ? '1px solid var(--ant-color-split)' : 'none',
+            }}
+          >
+            <div style={{ height: '100%', width: 320, display: 'flex', flexDirection: 'column' }}>
+              <div
+                style={{
+                  flexShrink: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  borderBottom: '1px solid var(--ant-color-split)',
+                  padding: '10px 16px',
+                }}
+              >
+                <span style={{ fontSize: 13, fontWeight: 600 }}>{t('settings')}</span>
+                <Button
+                  size="small"
+                  type="text"
+                  icon={<CloseOutlined style={{ fontSize: 12 }} />}
+                  onClick={() => setSettingsOpen(false)}
+                />
               </div>
-            </aside>
-
-            <button
-              style={{
-                display: 'flex',
-                width: 32,
-                flexShrink: 0,
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 8,
-                border: 'none',
-                borderLeft: settingsOpen ? 'none' : '1px solid var(--ant-color-split)',
-                padding: '12px 0',
-                cursor: 'pointer',
-                background: 'transparent',
-                color: 'var(--ant-color-text-tertiary)',
-              }}
-              title={t('settings')}
-              onClick={() => setSettingsOpen((v) => !v)}
-            >
-              <SettingOutlined style={{ fontSize: 16, color: settingsOpen ? 'var(--ant-color-primary)' : undefined }} />
-              <span style={{ fontSize: 12, writingMode: 'vertical-rl', letterSpacing: 2 }}>
-                {t('settings')}
-              </span>
-            </button>
-          </div>
+              <div style={{ minHeight: 0, flex: 1, overflowY: 'auto', padding: '12px 16px' }}>
+                <PostSettingsPanel
+                  formData={formData}
+                  patch={patch}
+                  categoryOptions={categoryOptions}
+                  categoryOptionsLoading={categoryOptionsLoading}
+                />
+              </div>
+            </div>
+          </aside>
         </div>
 
-        {/* 底部操作 */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '8px 16px', borderTop: '1px solid var(--ant-color-split)' }}>
-          <Space>
-            <Button onClick={handleSaveDraft} loading={saving}>
-              {t('saveDraft')}
-            </Button>
-            <Button type="primary" onClick={handlePublish} loading={saving}>
-              {t('publish')}
-            </Button>
+        {/* 底部操作栏：左辅助查看/分发，右核心保存/发布 */}
+        <div
+          style={{
+            alignItems: 'center',
+            background: 'var(--ant-color-bg-container)',
+            borderTop: '1px solid var(--ant-color-split)',
+            display: 'flex',
+            flexShrink: 0,
+            flexWrap: 'wrap',
+            gap: 8,
+            justifyContent: 'space-between',
+            padding: '10px 16px',
+          }}
+        >
+          <Space size={4}>
             <Button
-              icon={<ShareAltOutlined />}
-              disabled={!postId}
-              title={postId ? undefined : t('distributeNeedSave')}
-              onClick={() => setSocialDistOpen(true)}
-            >
-              {t('distributeToSocial')}
-            </Button>
-            <Button
+              type="text"
+              size="small"
               icon={<FileTextOutlined />}
               disabled={!formData.content?.trim()}
               title={t('draftPreviewTip')}
@@ -883,6 +1085,8 @@ ${content}` : content });
               {t('previewDraft')}
             </Button>
             <Button
+              type="text"
+              size="small"
               icon={<EyeOutlined />}
               disabled={!postId}
               loading={createPreviewToken.isPending}
@@ -904,6 +1108,8 @@ ${content}` : content });
               {t('previewOnCend')}
             </Button>
             <Button
+              type="text"
+              size="small"
               icon={<HistoryOutlined />}
               disabled={!postId}
               title={postId ? undefined : t('versionNeedSave')}
@@ -911,9 +1117,52 @@ ${content}` : content });
             >
               {t('versionHistory')}
             </Button>
+            <Button
+              type="text"
+              size="small"
+              icon={<ShareAltOutlined />}
+              disabled={!postId}
+              title={postId ? undefined : t('distributeNeedSave')}
+              onClick={() => setSocialDistOpen(true)}
+            >
+              {t('distributeToSocial')}
+            </Button>
+          </Space>
+
+          <Space size={8}>
+            <Button onClick={handleSaveDraft} loading={saving}>
+              {t('saveDraft')}
+            </Button>
+            <Button type="primary" onClick={handlePublish} loading={saving}>
+              {t('publish')}
+            </Button>
           </Space>
         </div>
       </div>
+
+      {/* 导入源文件（隐藏触发）：Word/Markdown 均在纯前端解析，零后端参与 */}
+      <input
+        ref={wordInputRef}
+        type="file"
+        accept=".docx"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) void handleWordImportFile(file);
+        }}
+      />
+      <input
+        ref={mdInputRef}
+        type="file"
+        accept=".md,.markdown,text/markdown"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) void handleMarkdownImportFile(file);
+        }}
+      />
 
       {/* 社交分发：以本文章为源帖预填新建分发 */}
       <SocialDistributionDrawer

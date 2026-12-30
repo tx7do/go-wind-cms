@@ -99,6 +99,8 @@ type OverviewCounts struct {
 	PendingCommentCount int64 // 待审评论数
 	DraftPostCount      int64 // 草稿帖子数
 	ScheduledPostCount  int64 // 定时发布帖子数
+	PublishedPostCount  int64 // 已发布帖子数
+	TotalViews          int64 // 全站浏览累计总量（VIEW 计数之和）
 }
 
 // DailyCountRow 单日计数点。
@@ -206,12 +208,14 @@ func (r *StatsRepo) GetOverview(ctx context.Context) (*OverviewCounts, error) {
 	pendingCommentQ := client.Comment.Query().Where(comment.StatusEQ(comment.StatusStatusPending))
 	draftPostQ := client.Post.Query().Where(post.StatusEQ(post.StatusPostStatusDraft))
 	scheduledPostQ := client.Post.Query().Where(post.StatusEQ(post.StatusPostStatusScheduled))
+	publishedPostQ := client.Post.Query().Where(post.StatusEQ(post.StatusPostStatusPublished))
 	if hasTenant {
 		mediaQ = mediaQ.Where(mediaasset.TenantIDEQ(tid))
 		media7Q = media7Q.Where(mediaasset.TenantIDEQ(tid))
 		pendingCommentQ = pendingCommentQ.Where(comment.TenantIDEQ(tid))
 		draftPostQ = draftPostQ.Where(post.TenantIDEQ(tid))
 		scheduledPostQ = scheduledPostQ.Where(post.TenantIDEQ(tid))
+		publishedPostQ = publishedPostQ.Where(post.TenantIDEQ(tid))
 	}
 	var mediaSumRows, mediaSum7Rows []struct {
 		Total int64 `json:"total"`
@@ -281,12 +285,17 @@ func (r *StatsRepo) GetOverview(ctx context.Context) (*OverviewCounts, error) {
 		r.log.Errorf("count scheduled posts failed: %s", err.Error())
 		return nil, statsV1.ErrorInternalServerError("count scheduled posts failed")
 	}
+	if counts.PublishedPostCount, err = countOf(ctx, publishedPostQ); err != nil {
+		r.log.Errorf("count published posts failed: %s", err.Error())
+		return nil, statsV1.ErrorInternalServerError("count published posts failed")
+	}
 
-	likes, watches, _, err := r.GetInteractionTotals(ctx)
+	likes, watches, views, err := r.GetInteractionTotals(ctx)
 	if err != nil {
 		return nil, err
 	}
 	counts.InteractionCount = likes + watches
+	counts.TotalViews = views
 
 	return counts, nil
 }

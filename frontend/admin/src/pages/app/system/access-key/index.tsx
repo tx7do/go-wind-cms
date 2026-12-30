@@ -75,7 +75,6 @@ export default function AccessKeyPage() {
       title: t('accessKey'),
       dataIndex: 'accessKey',
       width: 240,
-      copyable: true,
       ellipsis: true,
       render: (_, record) =>
         record.accessKey ? (
@@ -248,7 +247,7 @@ export default function AccessKeyPage() {
             </Button>,
           ]}
           size="middle"
-          bordered
+          cardBordered={false}
         />
       </div>
       <Modal

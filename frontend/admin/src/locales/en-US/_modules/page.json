@@ -5,6 +5,7 @@
   "status": "Status",
   "type": "Page Type",
   "editorType": "Editor Type",
+  "title": "Page Title",
   "slug": "Slug",
   "authorId": "Author ID",
   "authorName": "Author Name",
@@ -106,6 +107,8 @@
   "versionHistory": "Version History",
   "versionNeedSave": "Available after save",
   "previewOnCend": "Preview",
+  "expandAll": "Expand All",
+  "collapseAll": "Collapse All",
   "transfer": {
     "importJson": "Import JSON",
     "exportJson": "Export JSON",
@@ -119,9 +122,11 @@
   "review": {
     "submit": "Submit",
     "submitTitle": "Submit for review",
+    "submitConfirmDesc": "Submit this draft page for review?",
     "submitted": "Submitted for review",
     "approve": "Approve",
     "approveTitle": "Approve & publish",
+    "approveConfirmDesc": "Approve and publish this page immediately?",
     "approved": "Approved & published",
     "reject": "Reject",
     "rejectTitle": "Reject (back to draft)",

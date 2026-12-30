@@ -77,6 +77,26 @@ func (_u *LoginAuditLogUpdate) ClearUsername() *LoginAuditLogUpdate {
 	return _u
 }
 
+// SetSource sets the "source" field.
+func (_u *LoginAuditLogUpdate) SetSource(v string) *LoginAuditLogUpdate {
+	_u.mutation.SetSource(v)
+	return _u
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_u *LoginAuditLogUpdate) SetNillableSource(v *string) *LoginAuditLogUpdate {
+	if v != nil {
+		_u.SetSource(*v)
+	}
+	return _u
+}
+
+// ClearSource clears the value of the "source" field.
+func (_u *LoginAuditLogUpdate) ClearSource() *LoginAuditLogUpdate {
+	_u.mutation.ClearSource()
+	return _u
+}
+
 // SetIPAddress sets the "ip_address" field.
 func (_u *LoginAuditLogUpdate) SetIPAddress(v string) *LoginAuditLogUpdate {
 	_u.mutation.SetIPAddress(v)
@@ -484,6 +504,12 @@ func (_u *LoginAuditLogUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.UsernameCleared() {
 		_spec.ClearField(loginauditlog.FieldUsername, field.TypeString)
 	}
+	if value, ok := _u.mutation.Source(); ok {
+		_spec.SetField(loginauditlog.FieldSource, field.TypeString, value)
+	}
+	if _u.mutation.SourceCleared() {
+		_spec.ClearField(loginauditlog.FieldSource, field.TypeString)
+	}
 	if value, ok := _u.mutation.IPAddress(); ok {
 		_spec.SetField(loginauditlog.FieldIPAddress, field.TypeString, value)
 	}
@@ -654,6 +680,26 @@ func (_u *LoginAuditLogUpdateOne) SetNillableUsername(v *string) *LoginAuditLogU
 // ClearUsername clears the value of the "username" field.
 func (_u *LoginAuditLogUpdateOne) ClearUsername() *LoginAuditLogUpdateOne {
 	_u.mutation.ClearUsername()
+	return _u
+}
+
+// SetSource sets the "source" field.
+func (_u *LoginAuditLogUpdateOne) SetSource(v string) *LoginAuditLogUpdateOne {
+	_u.mutation.SetSource(v)
+	return _u
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_u *LoginAuditLogUpdateOne) SetNillableSource(v *string) *LoginAuditLogUpdateOne {
+	if v != nil {
+		_u.SetSource(*v)
+	}
+	return _u
+}
+
+// ClearSource clears the value of the "source" field.
+func (_u *LoginAuditLogUpdateOne) ClearSource() *LoginAuditLogUpdateOne {
+	_u.mutation.ClearSource()
 	return _u
 }
 
@@ -1093,6 +1139,12 @@ func (_u *LoginAuditLogUpdateOne) sqlSave(ctx context.Context) (_node *LoginAudi
 	}
 	if _u.mutation.UsernameCleared() {
 		_spec.ClearField(loginauditlog.FieldUsername, field.TypeString)
+	}
+	if value, ok := _u.mutation.Source(); ok {
+		_spec.SetField(loginauditlog.FieldSource, field.TypeString, value)
+	}
+	if _u.mutation.SourceCleared() {
+		_spec.ClearField(loginauditlog.FieldSource, field.TypeString)
 	}
 	if value, ok := _u.mutation.IPAddress(); ok {
 		_spec.SetField(loginauditlog.FieldIPAddress, field.TypeString, value)

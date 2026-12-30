@@ -7,7 +7,7 @@ import {
   ProFormText,
   ProFormTextArea,
 } from '@ant-design/pro-components';
-import { App } from 'antd';
+import { App, Col, Row } from 'antd';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
@@ -17,7 +17,11 @@ import AiGenerateButton from '@/components/common/AiGenerateButton';
 import { fetchListPosts } from '@/api/hooks/post';
 import { PaginationQuery } from '@/core';
 import { fetchListMediaAssets } from '@/api/hooks/media-asset';
-import { fetchListSocialAccounts, useCreateSocialDistribution, useUpdateSocialDistribution } from '@/api/hooks/social';
+import {
+  fetchListSocialAccounts,
+  useCreateSocialDistribution,
+  useUpdateSocialDistribution,
+} from '@/api/hooks/social';
 import type { socialservicev1_SocialDistribution } from '@/api/generated/admin/service/v1';
 import { MAX_POST_CHARS, getPlatformLabel, supportedPlatformOptions } from './constants';
 
@@ -33,7 +37,6 @@ const MEDIA_PLATFORMS = new Set([
 interface SocialDistributionDrawerProps {
   open: boolean;
   data?: socialservicev1_SocialDistribution | null;
-  /** 新建模式的预填（文章编辑页"分发到社交"/日历点日期入口带入） */
   prefill?: {
     postId?: number;
     postTitle?: string;
@@ -44,9 +47,22 @@ interface SocialDistributionDrawerProps {
   onSuccess: () => void;
 }
 
+const sectionCardStyle: React.CSSProperties = {
+  padding: '14px 16px 2px',
+  marginBottom: 14,
+  borderRadius: 10,
+  border: '1px solid var(--ant-color-border-secondary)',
+};
+
+const sectionTitleStyle: React.CSSProperties = {
+  fontSize: 13,
+  fontWeight: 600,
+  color: 'var(--ant-color-text)',
+  marginBottom: 12,
+};
+
 /**
  * 内容分发抽屉：选源帖（CMS 文章）+ 平台账号 + 覆盖文案 + 排期。
- * 发布时间留空 = 保存后立即发布；状态机与重试由后端发布引擎负责。
  */
 const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
   open,
@@ -66,13 +82,12 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
   const isEdit = !!data?.id;
   const prefillPostId = prefill?.postId;
   const prefillPostTitle = prefill?.postTitle;
-  // 已发布/发布中的记录不可编辑
   const immutable =
     isEdit && ['STATUS_PUBLISHED', 'STATUS_PUBLISHING'].includes(data?.status ?? '');
 
   useEffect(() => {
     if (open) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         setPlatform(data?.platform);
         formRef.current?.setFieldsValue({
           platform: data?.platform,
@@ -80,14 +95,19 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
           postId: data?.postId,
           title: data?.title || '',
           mediaIds: data?.mediaIds || [],
-          overrideText: data?.overrideText || '',
-          publishTime: data?.publishTime ? dayjs(data.publishTime) : undefined,
+          overrideText: data?.overrideText || prefill?.overrideText || '',
+          publishTime: data?.publishTime
+            ? dayjs(data.publishTime)
+            : prefill?.publishTime
+              ? dayjs(prefill.publishTime)
+              : undefined,
         });
       }, 0);
+      return () => clearTimeout(timer);
     }
-  }, [open, data]);
+    return undefined;
+  }, [open, data, prefill]);
 
-  // 账号下拉（已录入的社交账号，按平台分组；平台随账号带出，无需先选平台）
   const accountOptions = useMemo(() => {
     return async () => {
       const query = new PaginationQuery({
@@ -95,18 +115,19 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
         orderBy: ['-created_at'],
       });
       const resp = await fetchListSocialAccounts(query);
-      // 编辑回显时保留停用账号（仅作展示，select 本身已禁用）；新建只列启用中的
       const items = (resp.items || []).filter(
         (item: { isEnabled?: boolean }) => isEdit || item.isEnabled !== false,
       );
       const groups = new Map<string, { label: string; value: number; platform: string }[]>();
-      items.forEach((item: { id?: string | number; name?: string; handle?: string; platform?: string }) => {
-        const plt = item.platform ?? '';
-        const label = `${item.name ?? ''}（${item.handle || getPlatformLabel(t, plt)}）`;
-        const list = groups.get(plt) || [];
-        list.push({ label, value: Number(item.id), platform: plt });
-        groups.set(plt, list);
-      });
+      items.forEach(
+        (item: { id?: string | number; name?: string; handle?: string; platform?: string }) => {
+          const plt = item.platform ?? '';
+          const label = `${item.name ?? ''}（${item.handle || getPlatformLabel(t, plt)}）`;
+          const list = groups.get(plt) || [];
+          list.push({ label, value: Number(item.id), platform: plt });
+          groups.set(plt, list);
+        },
+      );
       return Array.from(groups.entries()).map(([plt, opts]) => ({
         label: getPlatformLabel(t, plt),
         title: getPlatformLabel(t, plt),
@@ -115,7 +136,6 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
     };
   }, [isEdit, t]);
 
-  // 配图下拉（媒体库中的图片资产）
   const mediaOptions = useMemo(() => {
     return async (keywords?: string) => {
       const query = new PaginationQuery({
@@ -133,7 +153,6 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
     };
   }, []);
 
-  // 源帖下拉（CMS 文章，取标题做选项文案）
   const postOptions = useMemo(() => {
     return async (keywords?: string) => {
       const query = new PaginationQuery({
@@ -142,15 +161,19 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
         orderBy: ['-created_at'],
       });
       const resp = await fetchListPosts(query);
-      const options = (resp.items || []).map((item: { id?: string | number; code?: string; translations?: Array<{ title?: string }> }) => {
-        const title = item.translations?.find((tr) => tr.title)?.title;
-        return {
-          label: `${title || item.code || `#${item.id}`}`,
-          value: item.id,
-        };
-      });
-      // 预填的源帖可能不在最近列表里，前置补一条保证回显有 label
-      if (prefillPostId && !options.some((o: { value?: string | number }) => Number(o.value) === prefillPostId)) {
+      const options = (resp.items || []).map(
+        (item: { id?: string | number; code?: string; translations?: Array<{ title?: string }> }) => {
+          const title = item.translations?.find((tr) => tr.title)?.title;
+          return {
+            label: `${title || item.code || `#${item.id}`}`,
+            value: item.id,
+          };
+        },
+      );
+      if (
+        prefillPostId &&
+        !options.some((o: { value?: string | number }) => Number(o.value) === prefillPostId)
+      ) {
         options.unshift({
           label: prefillPostTitle || `#${prefillPostId}`,
           value: prefillPostId,
@@ -192,7 +215,6 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
         : undefined;
 
       const mediaIdsVal = (values.mediaIds as string[] | undefined) ?? [];
-      // 配图仅支持特定平台：不支持时明确报错（后端也有同样校验兜底）
       if (mediaIdsVal.length && !MEDIA_PLATFORMS.has(String(values.platform ?? ''))) {
         message.error(t('mediaUnsupported'));
         return false;
@@ -231,7 +253,6 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
             title: values.title,
             mediaIds,
             overrideText: values.overrideText,
-            // 缺省 SCHEDULED：publishTime 为空时后端立即入队
             status: 'STATUS_SCHEDULED',
             publishTime,
           } as Parameters<typeof createMutation.mutateAsync>[0]['data'],
@@ -269,117 +290,135 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
         },
         resetButtonProps: { onClick: onClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose, size: 600 }}
+      drawerProps={{ destroyOnHidden: true, onClose, placement: 'right', width: 620 }}
     >
-      <ProFormSelect
-        name="accountId"
-        label={t('socialAccount')}
-        placeholder={t('socialAccountPlaceholder')}
-        rules={[{ required: true, message: t('requiredSocialAccount') }]}
-        extra={t('helpSocialAccount')}
-        request={() => accountOptions()}
-        disabled={isEdit}
-        fieldProps={{
-          showSearch: true,
-          optionFilterProp: 'label',
-          onChange: (
-            _: unknown,
-            option?: { platform?: string } | { platform?: string }[],
-          ) => {
-            const picked = Array.isArray(option) ? option[0] : option;
-            const plt = picked?.platform;
-            if (!plt || plt === platform) return;
-            setPlatform(plt);
-            formRef.current?.setFieldValue('platform', plt);
-            // 平台切换后清掉对新平台不生效的条件字段
-            if (!MEDIA_PLATFORMS.has(plt)) {
-              formRef.current?.setFieldValue('mediaIds', undefined);
-            }
-            if (plt !== 'PLATFORM_DEVTO') {
-              formRef.current?.setFieldValue('title', undefined);
-            }
-          },
-        }}
-      />
+      <div style={sectionCardStyle}>
+        <div style={sectionTitleStyle}>投放目标</div>
+        <Row gutter={12}>
+          <Col span={14}>
+            <ProFormSelect
+              name="accountId"
+              label={t('socialAccount')}
+              placeholder={t('socialAccountPlaceholder')}
+              rules={[{ required: true, message: t('requiredSocialAccount') }]}
+              tooltip={t('helpSocialAccount')}
+              request={() => accountOptions()}
+              disabled={isEdit}
+              fieldProps={{
+                showSearch: true,
+                optionFilterProp: 'label',
+                onChange: (
+                  _: unknown,
+                  option?: { platform?: string } | { platform?: string }[],
+                ) => {
+                  const picked = Array.isArray(option) ? option[0] : option;
+                  const plt = picked?.platform;
+                  if (!plt || plt === platform) return;
+                  setPlatform(plt);
+                  formRef.current?.setFieldValue('platform', plt);
+                  if (!MEDIA_PLATFORMS.has(plt)) {
+                    formRef.current?.setFieldValue('mediaIds', undefined);
+                  }
+                  if (plt !== 'PLATFORM_DEVTO') {
+                    formRef.current?.setFieldValue('title', undefined);
+                  }
+                },
+              }}
+            />
+          </Col>
+          <Col span={10}>
+            <ProFormSelect
+              name="platform"
+              label={t('platform')}
+              placeholder={t('platformDerivedPlaceholder')}
+              tooltip={t('helpPlatformDerived')}
+              options={supportedPlatformOptions(t)}
+              disabled
+            />
+          </Col>
+        </Row>
 
-      <ProFormSelect
-        name="platform"
-        label={t('platform')}
-        placeholder={t('platformDerivedPlaceholder')}
-        extra={t('helpPlatformDerived')}
-        options={supportedPlatformOptions(t)}
-        disabled
-      />
-
-      <ProFormSelect
-        name="postId"
-        label={t('sourcePost')}
-        placeholder={t('sourcePostPlaceholder')}
-        extra={t('helpSourcePost')}
-        request={() => postOptions()}
-        fieldProps={{ showSearch: true, optionFilterProp: 'label', allowClear: true }}
-      />
-
-      {platform === 'PLATFORM_DEVTO' && (
-        <ProFormText
-          name="title"
-          label={t('title')}
-          placeholder={t('titlePlaceholder')}
-          rules={[{ required: true, message: t('requiredTitle') }]}
-          extra={t('helpTitle')}
-          fieldProps={{ allowClear: true, maxLength: 128, showCount: true }}
-        />
-      )}
-
-      {MEDIA_PLATFORMS.has(platform || '') && (
         <ProFormSelect
-          name="mediaIds"
-          label={t('mediaIds')}
-          placeholder={t('mediaIdsPlaceholder')}
-          extra={t('helpMediaIds')}
-          request={() => mediaOptions()}
+          name="postId"
+          label={t('sourcePost')}
+          placeholder={t('sourcePostPlaceholder')}
+          tooltip={t('helpSourcePost')}
+          request={() => postOptions()}
+          fieldProps={{ showSearch: true, optionFilterProp: 'label', allowClear: true }}
+        />
+      </div>
+
+      <div style={sectionCardStyle}>
+        <div style={sectionTitleStyle}>发布内容</div>
+        {platform === 'PLATFORM_DEVTO' && (
+          <ProFormText
+            name="title"
+            label={t('title')}
+            placeholder={t('titlePlaceholder')}
+            rules={[{ required: true, message: t('requiredTitle') }]}
+            fieldProps={{ allowClear: true, maxLength: 128, showCount: true }}
+          />
+        )}
+
+        {MEDIA_PLATFORMS.has(platform || '') && (
+          <ProFormSelect
+            name="mediaIds"
+            label={t('mediaIds')}
+            placeholder={t('mediaIdsPlaceholder')}
+            tooltip={t('helpMediaIds')}
+            request={() => mediaOptions()}
+            fieldProps={{
+              mode: 'multiple',
+              showSearch: true,
+              optionFilterProp: 'label',
+              allowClear: true,
+              maxCount: 4,
+            }}
+          />
+        )}
+
+        <ProFormTextArea
+          name="overrideText"
+          label={
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              {t('overrideText')}
+              <AiGenerateButton
+                scene="SOCIAL_POST"
+                context={platform ? `${t('platform')}：${t(`platformMap.${platform}`)}` : undefined}
+                defaultTopic={data?.postTitle || undefined}
+                onGenerate={(content: string) =>
+                  formRef.current?.setFieldValue('overrideText', content)
+                }
+              />
+            </span>
+          }
+          placeholder={t('overrideTextPlaceholder')}
+          rules={[{ required: true, message: t('requiredOverrideText') }]}
+          extra={t('helpOverrideText', { max: MAX_POST_CHARS })}
           fieldProps={{
-            mode: 'multiple',
-            showSearch: true,
-            optionFilterProp: 'label',
+            rows: 5,
+            showCount: true,
+            maxLength: MAX_POST_CHARS,
             allowClear: true,
-            maxCount: 4,
           }}
         />
-      )}
+      </div>
 
-      <ProFormTextArea
-        name="overrideText"
-        label={
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            {t('overrideText')}
-            <AiGenerateButton
-              scene="SOCIAL_POST"
-              context={platform ? `${t('platform')}：${t(`platformMap.${platform}`)}` : undefined}
-              defaultTopic={data?.postTitle || undefined}
-              onGenerate={(content: string) => formRef.current?.setFieldValue('overrideText', content)}
-            />
-          </span>
-        }
-        placeholder={t('overrideTextPlaceholder')}
-        rules={[{ required: true, message: t('requiredOverrideText') }]}
-        extra={t('helpOverrideText', { max: MAX_POST_CHARS })}
-        fieldProps={{
-          rows: 5,
-          showCount: true,
-          maxLength: MAX_POST_CHARS,
-          allowClear: true,
-        }}
-      />
-
-      <ProFormDateTimePicker
-        name="publishTime"
-        label={t('publishTime')}
-        placeholder={t('publishTimePlaceholder')}
-        extra={t('helpPublishTime')}
-        fieldProps={{ style: { width: '100%' }, showTime: { format: 'HH:mm' }, format: 'YYYY-MM-DD HH:mm' }}
-        disabled={immutable}
-      />
+      <div style={sectionCardStyle}>
+        <div style={sectionTitleStyle}>发布排期</div>
+        <ProFormDateTimePicker
+          name="publishTime"
+          label={t('publishTime')}
+          placeholder={t('publishTimePlaceholder')}
+          extra={t('helpPublishTime')}
+          fieldProps={{
+            style: { width: '100%' },
+            showTime: { format: 'HH:mm' },
+            format: 'YYYY-MM-DD HH:mm',
+          }}
+          disabled={immutable}
+        />
+      </div>
     </DrawerForm>
   );
 };

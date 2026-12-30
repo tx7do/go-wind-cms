@@ -35,6 +35,9 @@
       "knowledge": "Knowledge",
       "llm": "LLM",
       "condition": "Condition",
+      "http": "HTTP Request",
+      "loop": "Loop",
+      "approval": "Human Approval",
       "end": "End"
     },
     "error": {

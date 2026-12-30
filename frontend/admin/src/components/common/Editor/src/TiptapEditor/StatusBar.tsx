@@ -7,7 +7,7 @@ interface StatusBarProps {
   isDark: boolean;
 }
 
-export const StatusBar: React.FC<StatusBarProps> = ({ words, chars, cursor, isDark }) => {
+export const StatusBar: React.FC<StatusBarProps> = ({ words, chars, cursor }) => {
   const { t } = useTranslation();
 
   return (
@@ -22,13 +22,6 @@ export const StatusBar: React.FC<StatusBarProps> = ({ words, chars, cursor, isDa
         </span>
         <span className="status-divider">|</span>
         <span className="status-item">Ln {cursor}</span>
-      </div>
-      <div className="status-mode">
-        <span className={`mode-badge${isDark ? ' mode-dark' : ''}`}>
-          {isDark
-            ? `🌙 ${t('preferences:appearance.darkMode', '深色')}`
-            : `☀️ ${t('preferences:appearance.lightMode', '浅色')}`}
-        </span>
       </div>
     </div>
   );

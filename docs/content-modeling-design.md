@@ -7,8 +7,8 @@
 ## 1. 背景与现状
 
 ### 1.1 README 声称
-- `README.md:99` / `README.en-US.md:99`：可视化自定义内容模型，支持文本、数字、富文本、图片、文件、关联等字段类型
-- `README.en-US.md:101`：分类支持绑定内容模型
+- `README.zh-CN.md:99` / `README.md:99`：可视化自定义内容模型，支持文本、数字、富文本、图片、文件、关联等字段类型
+- `README.md:101`：分类支持绑定内容模型
 
 ### 1.2 现状（全栈缺失）
 - 无 `field_definition` / `content_model` 实体、proto、服务、UI

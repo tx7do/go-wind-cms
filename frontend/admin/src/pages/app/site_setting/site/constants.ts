@@ -5,9 +5,9 @@
 type TFn = (key: string, options?: Record<string, unknown>) => string;
 
 const STATUS_COLOR_MAP: Record<string, string> = {
-  SITE_STATUS_ACTIVE: 'blue',
-  SITE_STATUS_INACTIVE: 'geekblue',
-  SITE_STATUS_MAINTENANCE: 'green',
+  SITE_STATUS_ACTIVE: 'green',
+  SITE_STATUS_INACTIVE: 'default',
+  SITE_STATUS_MAINTENANCE: 'orange',
   DEFAULT: 'default',
 };
 
@@ -22,7 +22,6 @@ export function getStatusColor(status: string): string {
 }
 
 export function getStatusLabel(t: TFn, status: string): string {
-  // i18next 未开 returnObjects，取对象需走点路径（对齐 dict 模块约定）
   return t(`statusMap.${status}`, { defaultValue: status });
 }
 

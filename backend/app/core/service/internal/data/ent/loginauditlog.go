@@ -28,6 +28,8 @@ type LoginAuditLog struct {
 	UserID *int64 `json:"user_id,omitempty"`
 	// 操作者账号名
 	Username *string `json:"username,omitempty"`
+	// 来源端（admin/app）
+	Source *string `json:"source,omitempty"`
 	// IP地址
 	IPAddress *string `json:"ip_address,omitempty"`
 	// 地理位置(来自IP库)
@@ -72,7 +74,7 @@ func (*LoginAuditLog) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case loginauditlog.FieldID, loginauditlog.FieldTenantID, loginauditlog.FieldUserID, loginauditlog.FieldRiskScore:
 			values[i] = new(sql.NullInt64)
-		case loginauditlog.FieldUsername, loginauditlog.FieldIPAddress, loginauditlog.FieldSessionID, loginauditlog.FieldRequestID, loginauditlog.FieldTraceID, loginauditlog.FieldActionType, loginauditlog.FieldStatus, loginauditlog.FieldLoginMethod, loginauditlog.FieldFailureReason, loginauditlog.FieldMfaStatus, loginauditlog.FieldRiskLevel, loginauditlog.FieldLogHash:
+		case loginauditlog.FieldUsername, loginauditlog.FieldSource, loginauditlog.FieldIPAddress, loginauditlog.FieldSessionID, loginauditlog.FieldRequestID, loginauditlog.FieldTraceID, loginauditlog.FieldActionType, loginauditlog.FieldStatus, loginauditlog.FieldLoginMethod, loginauditlog.FieldFailureReason, loginauditlog.FieldMfaStatus, loginauditlog.FieldRiskLevel, loginauditlog.FieldLogHash:
 			values[i] = new(sql.NullString)
 		case loginauditlog.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -124,6 +126,13 @@ func (_m *LoginAuditLog) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Username = new(string)
 				*_m.Username = value.String
+			}
+		case loginauditlog.FieldSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field source", values[i])
+			} else if value.Valid {
+				_m.Source = new(string)
+				*_m.Source = value.String
 			}
 		case loginauditlog.FieldIPAddress:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -292,6 +301,11 @@ func (_m *LoginAuditLog) String() string {
 	builder.WriteString(", ")
 	if v := _m.Username; v != nil {
 		builder.WriteString("username=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.Source; v != nil {
+		builder.WriteString("source=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

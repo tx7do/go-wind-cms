@@ -3,14 +3,15 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import ListTable from '@/components/common/ListTable';
 import TableActions from '@/components/common/TableActions';
-import { Button, Tag, App, Upload, type UploadProps } from 'antd';
+import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
+import { App, Button, Image, Tag, Tooltip, Typography, Upload, type UploadProps } from 'antd';
 import type { mediaservicev1_MediaAsset } from '@/api/generated/admin/service/v1';
 import {
-  EditOutlined,
-  DeleteOutlined,
-  UploadOutlined,
   CopyOutlined,
+  DeleteOutlined,
+  EditOutlined,
   LinkOutlined,
+  UploadOutlined,
 } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -21,8 +22,8 @@ import { TABLE } from '@/config/constants';
 import { formatBytes } from '@/utils';
 import {
   fetchListMediaAssets,
-  useDeleteMediaAsset,
   uploadMediaAsset,
+  useDeleteMediaAsset,
 } from '@/api/hooks/media-asset';
 import {
   assetTypeOptions,
@@ -35,6 +36,9 @@ import {
 import MediaAssetDrawer from './MediaAssetDrawer';
 import MediaAssetDuplicatesModal from './MediaAssetDuplicatesModal';
 import MediaAssetReferencesModal from './MediaAssetReferencesModal';
+import { MediaAssetIcon } from './MediaAssetIcon';
+
+const { Text } = Typography;
 
 /**
  * 媒体资源列表页
@@ -53,6 +57,12 @@ const MediaAssetList = () => {
     id?: string;
     filename?: string;
   } | null>(null);
+
+  const openEdit = (record: mediaservicev1_MediaAsset) => {
+    setEditingRow(record);
+    setDrawerMode('edit');
+    setDrawerOpen(true);
+  };
 
   const deleteMutation = useDeleteMediaAsset({
     onSuccess: () => {
@@ -118,12 +128,102 @@ const MediaAssetList = () => {
 
   const columns: ProColumns<mediaservicev1_MediaAsset>[] = [
     {
-      title: t('createdAt'),
-      dataIndex: 'createdAt',
-      search: false,
-      width: 150,
-      render: (_, record) =>
-        record.createdAt ? dayjs(record.createdAt).format('YYYY-MM-DD HH:mm') : '',
+      title: t('filename'),
+      dataIndex: 'filename',
+      width: 260,
+      fieldProps: {
+        allowClear: true,
+        placeholder: t('filenamePlaceholder'),
+      },
+      render: (_, record) => {
+        const previewSrc =
+          record.type === 'ASSET_TYPE_IMAGE' ? record.url : undefined;
+        return (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+            {previewSrc ? (
+              <Image
+                src={previewSrc}
+                width={36}
+                height={36}
+                style={{
+                  objectFit: 'cover',
+                  borderRadius: 8,
+                  border: '1px solid var(--ant-color-border-secondary)',
+                  flexShrink: 0,
+                }}
+                fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'/%3E"
+              />
+            ) : (
+              <MediaAssetIcon record={record} size={36} />
+            )}
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <a
+                onClick={() => openEdit(record)}
+                style={{
+                  display: 'block',
+                  color: 'var(--gowind-primary-text, var(--ant-color-primary))',
+                  fontWeight: 500,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {record.filename || '—'}
+              </a>
+              {record.title && record.title !== record.filename && (
+                <div
+                  style={{
+                    fontSize: 12,
+                    color: 'var(--ant-color-text-tertiary)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {record.title}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      title: t('type'),
+      dataIndex: 'type',
+      width: 96,
+      valueType: 'select',
+      fieldProps: {
+        options: assetTypeOptions(t),
+        allowClear: true,
+        showSearch: true,
+        placeholder: t('typePlaceholder'),
+      },
+      render: (_, record) => (
+        <Tag color={getAssetTypeColor(record.type ?? '')} style={{ marginInlineEnd: 0 }}>
+          {getAssetTypeLabel(t, record.type ?? '')}
+        </Tag>
+      ),
+    },
+    {
+      title: t('processingStatus'),
+      dataIndex: 'processingStatus',
+      width: 108,
+      valueType: 'select',
+      fieldProps: {
+        options: processingStatusOptions(t),
+        allowClear: true,
+        showSearch: true,
+        placeholder: t('processingStatusPlaceholder'),
+      },
+      render: (_, record) => (
+        <Tag
+          color={getProcessingStatusColor(record.processingStatus ?? '')}
+          style={{ marginInlineEnd: 0 }}
+        >
+          {getProcessingStatusLabel(t, record.processingStatus ?? '')}
+        </Tag>
+      ),
     },
     {
       // 搜索专用：时间范围 → created_at__gte/lte
@@ -144,76 +244,106 @@ const MediaAssetList = () => {
       },
     },
     {
-      title: t('filename'),
-      dataIndex: 'filename',
-    },
-    {
-      title: t('type'),
-      dataIndex: 'type',
-      valueType: 'select',
-      fieldProps: {
-        options: assetTypeOptions(t),
-        showSearch: true,
-      },
-      render: (_, record) => (
-        <Tag color={getAssetTypeColor(record.type ?? '')}>
-          {getAssetTypeLabel(t, record.type ?? '')}
-        </Tag>
-      ),
-    },
-    {
       title: t('size'),
       dataIndex: 'size',
       search: false,
-      width: 100,
-      render: (_, record) => formatBytes(Number(record.size || 0)),
+      width: 96,
+      align: 'right',
+      render: (_, record) => (
+        <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+          {formatBytes(Number(record.size || 0))}
+        </span>
+      ),
     },
     {
       title: t('storagePath'),
       dataIndex: 'storagePath',
       search: false,
+      width: 220,
       ellipsis: true,
-    },
-    {
-      title: t('title'),
-      dataIndex: 'title',
-      search: false,
+      render: (_, record) =>
+        record.storagePath ? (
+          <Text
+            copyable={{ text: record.storagePath }}
+            ellipsis={{ tooltip: record.storagePath }}
+            style={{
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              fontSize: 12,
+              color: 'var(--ant-color-text-secondary)',
+              maxWidth: '100%',
+            }}
+          >
+            {record.storagePath}
+          </Text>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ),
     },
     {
       title: t('caption'),
       dataIndex: 'caption',
       search: false,
+      width: 200,
       ellipsis: true,
-    },
-    {
-      title: t('processingStatus'),
-      dataIndex: 'processingStatus',
-      valueType: 'select',
-      fieldProps: {
-        options: processingStatusOptions(t),
-        showSearch: true,
-      },
-      render: (_, record) => (
-        <Tag color={getProcessingStatusColor(record.processingStatus ?? '')}>
-          {getProcessingStatusLabel(t, record.processingStatus ?? '')}
-        </Tag>
-      ),
+      render: (_, record) =>
+        record.caption ? (
+          <Tooltip title={record.caption}>
+            <span style={{ color: 'var(--ant-color-text-secondary)' }}>
+              {record.caption}
+            </span>
+          </Tooltip>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ),
     },
     {
       title: t('referenceCount'),
       dataIndex: 'referenceCount',
       search: false,
-      width: 100,
-      render: (_, record) => (
-        <a onClick={() => setReferencesRow(record)}>
-          {Number(record.referenceCount || 0)}
-        </a>
-      ),
+      width: 96,
+      align: 'center',
+      render: (_, record) => {
+        const count = Number(record.referenceCount || 0);
+        return (
+          <a
+            onClick={() => setReferencesRow(record)}
+            style={{
+              fontVariantNumeric: 'tabular-nums',
+              fontWeight: count > 0 ? 600 : 400,
+              color:
+                count > 0
+                  ? 'var(--gowind-primary-text, var(--ant-color-primary))'
+                  : 'var(--ant-color-text-quaternary)',
+            }}
+          >
+            {count}
+          </a>
+        );
+      },
+    },
+    {
+      title: t('createdAt'),
+      dataIndex: 'createdAt',
+      search: false,
+      width: 148,
+      render: (_, record) =>
+        record.createdAt ? (
+          <span
+            style={{
+              fontVariantNumeric: 'tabular-nums',
+              color: 'var(--ant-color-text-secondary)',
+            }}
+          >
+            {dayjs(record.createdAt).format('YYYY-MM-DD HH:mm')}
+          </span>
+        ) : (
+          <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>
+        ),
     },
     {
       title: t('action'),
       valueType: 'option',
-      width: 240,
+      width: 224,
       fixed: 'right',
       render: (_, record) => (
         <TableActions
@@ -223,11 +353,7 @@ const MediaAssetList = () => {
               key: 'edit',
               label: t('common:button.edit'),
               icon: <EditOutlined />,
-              onClick: () => {
-                setEditingRow(record);
-                setDrawerMode('edit');
-                setDrawerOpen(true);
-              },
+              onClick: () => openEdit(record),
             },
             {
               key: 'references',
@@ -253,84 +379,80 @@ const MediaAssetList = () => {
   ];
 
   return (
-    <>
-      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
-        <ListTable<mediaservicev1_MediaAsset>
-          actionRef={actionRef}
-          columns={columns}
-          headerTitle={t('assetList')}
-          request={async (params) => {
-            const query = new PaginationQuery({
-              paging: {
-                page: params.current || 1,
-                pageSize: params.pageSize || TABLE.DEFAULT_PAGE_SIZE,
-              },
-              formValues: Object.fromEntries(
-                Object.entries(params).filter(
-                  ([key]) => !['current', 'pageSize'].includes(key),
-                ),
+    <ContentContainer>
+      <ListTable<mediaservicev1_MediaAsset>
+        actionRef={actionRef}
+        columns={columns}
+        headerTitle={t('assetList')}
+        request={async (params) => {
+          const query = new PaginationQuery({
+            paging: {
+              page: params.current || 1,
+              pageSize: params.pageSize || TABLE.DEFAULT_PAGE_SIZE,
+            },
+            formValues: Object.fromEntries(
+              Object.entries(params).filter(
+                ([key]) => !['current', 'pageSize'].includes(key),
               ),
-              orderBy: ['-created_at'],
-            });
+            ),
+            orderBy: ['-created_at'],
+          });
 
-            const response = await fetchListMediaAssets(query);
+          const response = await fetchListMediaAssets(query);
 
-            return {
-              data: response.items || [],
-              total: Number(response.total ?? 0),
-              success: true,
-            };
-          
-}}
-          rowKey="id"
-          search={{
-            labelWidth: 'auto',
-            defaultCollapsed: true,
-            span: 12,
-          }}
-          pagination={{
-            defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
-            showSizeChanger: true,
-            showQuickJumper: true,
-          }}
-          toolBarRender={() => [
-            <Button
-              key="duplicates"
-              icon={<CopyOutlined />}
-              size="small"
-              onClick={() => setDuplicatesOpen(true)}
-            >
-              {t('duplicates.toolbar')}
-            </Button>,
-            <Upload
-              key="upload"
-              multiple={false}
-              customRequest={handleUploadMediaAsset}
-              showUploadList={false}
-            >
-              <Button type="primary" icon={<UploadOutlined />} size="small">
-                {t('upload')}
-              </Button>
-            </Upload>,
-            <TableExportButton
-              key="export"
-              fetcher={fetchListMediaAssets}
-              columns={columns}
-              filename="media-assets"
-            />,
-          ]}
-          options={{
-            density: false,
-            fullScreen: false,
-            setting: false,
-            reload: true,
-          }}
-          size="small"
-          bordered
-          cardBordered={false}
-          scroll={{ x: 1200 }}
-        />
-      </div>
+          return {
+            data: response.items || [],
+            total: Number(response.total ?? 0),
+            success: true,
+          };
+        }}
+        rowKey="id"
+        search={{
+          labelWidth: 'auto',
+          defaultCollapsed: false,
+          collapseRender: false,
+          span: 6,
+        }}
+        pagination={{
+          defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
+          showSizeChanger: true,
+          showQuickJumper: true,
+        }}
+        toolBarRender={() => [
+          <Button
+            key="duplicates"
+            icon={<CopyOutlined />}
+            onClick={() => setDuplicatesOpen(true)}
+          >
+            {t('duplicates.toolbar')}
+          </Button>,
+          <Upload
+            key="upload"
+            multiple={false}
+            customRequest={handleUploadMediaAsset}
+            showUploadList={false}
+          >
+            <Button type="primary" icon={<UploadOutlined />}>
+              {t('upload')}
+            </Button>
+          </Upload>,
+          <TableExportButton
+            key="export"
+            fetcher={fetchListMediaAssets}
+            columns={columns}
+            filename="media-assets"
+          />,
+        ]}
+        options={{
+          density: false,
+          fullScreen: false,
+          setting: false,
+          reload: true,
+        }}
+        size="small"
+        cardBordered={false}
+        scroll={{ x: 1320 }}
+      />
 
       <MediaAssetDrawer
         open={drawerOpen}
@@ -365,7 +487,7 @@ const MediaAssetList = () => {
         mediaAssetName={referencesRow?.filename}
         onClose={() => setReferencesRow(null)}
       />
-    </>
+    </ContentContainer>
   );
 };
 

@@ -421,6 +421,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			apiauditlog.FieldTenantID:       {Type: field.TypeInt64, Column: apiauditlog.FieldTenantID},
 			apiauditlog.FieldUserID:         {Type: field.TypeInt64, Column: apiauditlog.FieldUserID},
 			apiauditlog.FieldUsername:       {Type: field.TypeString, Column: apiauditlog.FieldUsername},
+			apiauditlog.FieldSource:         {Type: field.TypeString, Column: apiauditlog.FieldSource},
 			apiauditlog.FieldIPAddress:      {Type: field.TypeString, Column: apiauditlog.FieldIPAddress},
 			apiauditlog.FieldGeoLocation:    {Type: field.TypeJSON, Column: apiauditlog.FieldGeoLocation},
 			apiauditlog.FieldDeviceInfo:     {Type: field.TypeJSON, Column: apiauditlog.FieldDeviceInfo},
@@ -1139,6 +1140,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			loginauditlog.FieldTenantID:      {Type: field.TypeInt64, Column: loginauditlog.FieldTenantID},
 			loginauditlog.FieldUserID:        {Type: field.TypeInt64, Column: loginauditlog.FieldUserID},
 			loginauditlog.FieldUsername:      {Type: field.TypeString, Column: loginauditlog.FieldUsername},
+			loginauditlog.FieldSource:        {Type: field.TypeString, Column: loginauditlog.FieldSource},
 			loginauditlog.FieldIPAddress:     {Type: field.TypeString, Column: loginauditlog.FieldIPAddress},
 			loginauditlog.FieldGeoLocation:   {Type: field.TypeJSON, Column: loginauditlog.FieldGeoLocation},
 			loginauditlog.FieldSessionID:     {Type: field.TypeString, Column: loginauditlog.FieldSessionID},
@@ -4594,6 +4596,11 @@ func (f *ApiAuditLogFilter) WhereUsername(p entql.StringP) {
 	f.Where(p.Field(apiauditlog.FieldUsername))
 }
 
+// WhereSource applies the entql string predicate on the source field.
+func (f *ApiAuditLogFilter) WhereSource(p entql.StringP) {
+	f.Where(p.Field(apiauditlog.FieldSource))
+}
+
 // WhereIPAddress applies the entql string predicate on the ip_address field.
 func (f *ApiAuditLogFilter) WhereIPAddress(p entql.StringP) {
 	f.Where(p.Field(apiauditlog.FieldIPAddress))
@@ -7647,6 +7654,11 @@ func (f *LoginAuditLogFilter) WhereUserID(p entql.Int64P) {
 // WhereUsername applies the entql string predicate on the username field.
 func (f *LoginAuditLogFilter) WhereUsername(p entql.StringP) {
 	f.Where(p.Field(loginauditlog.FieldUsername))
+}
+
+// WhereSource applies the entql string predicate on the source field.
+func (f *LoginAuditLogFilter) WhereSource(p entql.StringP) {
+	f.Where(p.Field(loginauditlog.FieldSource))
 }
 
 // WhereIPAddress applies the entql string predicate on the ip_address field.

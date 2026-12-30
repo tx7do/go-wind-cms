@@ -421,6 +421,7 @@ var (
 		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
 		{Name: "user_id", Type: field.TypeInt64, Nullable: true, Comment: "操作者用户ID"},
 		{Name: "username", Type: field.TypeString, Nullable: true, Comment: "操作者账号名"},
+		{Name: "source", Type: field.TypeString, Nullable: true, Comment: "来源端（admin/app）"},
 		{Name: "ip_address", Type: field.TypeString, Nullable: true, Comment: "IP地址"},
 		{Name: "geo_location", Type: field.TypeJSON, Nullable: true, Comment: "地理位置(来自IP库)"},
 		{Name: "device_info", Type: field.TypeJSON, Nullable: true, Comment: "设备信息"},
@@ -455,12 +456,12 @@ var (
 			{
 				Name:    "uidx_sys_api_audit_logs_tenant_request_id",
 				Unique:  true,
-				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[16]},
+				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[17]},
 			},
 			{
 				Name:    "uidx_sys_api_audit_logs_tenant_log_hash",
 				Unique:  true,
-				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[26]},
+				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[27]},
 			},
 			{
 				Name:    "idx_sys_api_audit_logs_tenant_created_at",
@@ -471,6 +472,11 @@ var (
 				Name:    "idx_sys_api_audit_logs_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{SysAPIAuditLogsColumns[1]},
+			},
+			{
+				Name:    "idx_sys_api_audit_logs_tenant_source_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[5], SysAPIAuditLogsColumns[1]},
 			},
 			{
 				Name:    "idx_sys_api_audit_logs_tenant_user_created_at",
@@ -485,27 +491,27 @@ var (
 			{
 				Name:    "idx_sys_api_audit_logs_tenant_ip_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[5], SysAPIAuditLogsColumns[1]},
+				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[6], SysAPIAuditLogsColumns[1]},
 			},
 			{
 				Name:    "idx_sys_api_audit_logs_tenant_trace_id",
 				Unique:  false,
-				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[17]},
+				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[18]},
 			},
 			{
 				Name:    "idx_sys_api_audit_logs_tenant_api_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[13], SysAPIAuditLogsColumns[14], SysAPIAuditLogsColumns[1]},
+				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[14], SysAPIAuditLogsColumns[15], SysAPIAuditLogsColumns[1]},
 			},
 			{
 				Name:    "idx_sys_api_audit_logs_tenant_path_method_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[11], SysAPIAuditLogsColumns[10], SysAPIAuditLogsColumns[1]},
+				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[12], SysAPIAuditLogsColumns[11], SysAPIAuditLogsColumns[1]},
 			},
 			{
 				Name:    "idx_sys_api_audit_logs_tenant_status_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[21], SysAPIAuditLogsColumns[20], SysAPIAuditLogsColumns[1]},
+				Columns: []*schema.Column{SysAPIAuditLogsColumns[2], SysAPIAuditLogsColumns[22], SysAPIAuditLogsColumns[21], SysAPIAuditLogsColumns[1]},
 			},
 		},
 	}
@@ -1721,6 +1727,7 @@ var (
 		{Name: "tenant_id", Type: field.TypeInt64, Nullable: true, Comment: "租户ID", Default: 0},
 		{Name: "user_id", Type: field.TypeInt64, Nullable: true, Comment: "操作者用户ID"},
 		{Name: "username", Type: field.TypeString, Nullable: true, Comment: "操作者账号名"},
+		{Name: "source", Type: field.TypeString, Nullable: true, Comment: "来源端（admin/app）"},
 		{Name: "ip_address", Type: field.TypeString, Nullable: true, Comment: "IP地址"},
 		{Name: "geo_location", Type: field.TypeJSON, Nullable: true, Comment: "地理位置(来自IP库)"},
 		{Name: "session_id", Type: field.TypeString, Nullable: true, Comment: "会话ID"},
@@ -1758,32 +1765,37 @@ var (
 			{
 				Name:    "loginauditlog_ip_address",
 				Unique:  false,
-				Columns: []*schema.Column{SysLoginAuditLogsColumns[5]},
+				Columns: []*schema.Column{SysLoginAuditLogsColumns[6]},
 			},
 			{
 				Name:    "loginauditlog_ip_address_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{SysLoginAuditLogsColumns[5], SysLoginAuditLogsColumns[1]},
+				Columns: []*schema.Column{SysLoginAuditLogsColumns[6], SysLoginAuditLogsColumns[1]},
 			},
 			{
 				Name:    "loginauditlog_session_id",
 				Unique:  false,
-				Columns: []*schema.Column{SysLoginAuditLogsColumns[7]},
+				Columns: []*schema.Column{SysLoginAuditLogsColumns[8]},
 			},
 			{
 				Name:    "loginauditlog_request_id",
 				Unique:  false,
-				Columns: []*schema.Column{SysLoginAuditLogsColumns[9]},
+				Columns: []*schema.Column{SysLoginAuditLogsColumns[10]},
 			},
 			{
 				Name:    "loginauditlog_action_type",
 				Unique:  false,
-				Columns: []*schema.Column{SysLoginAuditLogsColumns[11]},
+				Columns: []*schema.Column{SysLoginAuditLogsColumns[12]},
 			},
 			{
 				Name:    "loginauditlog_status",
 				Unique:  false,
-				Columns: []*schema.Column{SysLoginAuditLogsColumns[12]},
+				Columns: []*schema.Column{SysLoginAuditLogsColumns[13]},
+			},
+			{
+				Name:    "loginauditlog_source",
+				Unique:  false,
+				Columns: []*schema.Column{SysLoginAuditLogsColumns[5]},
 			},
 			{
 				Name:    "loginauditlog_tenant_id",

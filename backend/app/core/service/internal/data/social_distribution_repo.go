@@ -114,6 +114,9 @@ func (r *SocialDistributionRepo) Get(ctx context.Context, req *socialV1.GetSocia
 	builder := r.entClient.Client().SocialDistribution.Query()
 
 	var whereConds []func(*sql.Selector)
+	whereConds = append(whereConds, func(sels *sql.Selector) {
+		sels.Where(sql.EQ(socialdistribution.FieldID, req.GetId()))
+	})
 	if tid, hasTenant := maybeTenantFromViewer(ctx); hasTenant {
 		whereConds = append(whereConds, func(sels *sql.Selector) {
 			sels.Where(sql.EQ(socialdistribution.FieldTenantID, tid))

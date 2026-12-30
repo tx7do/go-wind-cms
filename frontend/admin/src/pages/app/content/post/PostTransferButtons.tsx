@@ -4,12 +4,15 @@ import {
   ExportOutlined,
   ImportOutlined,
   FileExcelOutlined,
+  FileMarkdownOutlined,
   FileTextOutlined,
+  FileWordOutlined,
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { PaginationQuery } from '@/core';
 import ImportModal from '@/components/common/ImportModal';
 import type { ImportField } from '@/utils/import';
+import { parseDocxFile, parseMarkdownFile } from '@/utils/doc-import';
 import { fetchListPosts, useCreatePost } from '@/api/hooks/post';
 
 /**
@@ -31,7 +34,7 @@ const XLSX_FIELDS: ImportField[] = [
 ];
 
 const EXPORT_FIELD_MASK =
-  'id,status,sort_order,is_featured,author_name,created_at,code,editor_type,disallow_comment,thumbnail,custom_fields,publish_time,category_ids,tag_ids,translations.id,translations.post_id,translations.language_code,translations.title,translations.slug,translations.summary,translations.content';
+  'id,status,sort_order,is_featured,author_name,created_at,code,editor_type,disallow_comment,thumbnail,custom_fields,publish_time,translations.id,translations.post_id,translations.language_code,translations.title,translations.slug,translations.summary,translations.content';
 
 const PAGE_SIZE = 200;
 const MAX_ROWS = 10_000;
@@ -49,6 +52,8 @@ export default function PostTransferButtons({ onChanged }: PostTransferButtonsPr
   const [xlsxOpen, setXlsxOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const jsonInputRef = useRef<HTMLInputElement>(null);
+  const mdInputRef = useRef<HTMLInputElement>(null);
+  const wordInputRef = useRef<HTMLInputElement>(null);
 
   /** 全量迭代拉取（页大小 200，10000 条封顶） */
   const fetchAllPosts = async () => {
@@ -140,6 +145,90 @@ export default function PostTransferButtons({ onChanged }: PostTransferButtonsPr
     }
   };
 
+  /** Markdown (.md) 批量导入：逐文件 create（强制 DRAFT，EDITOR_TYPE_MARKDOWN） */
+  const handleImportMarkdownFiles = async (files: FileList) => {
+    setBusy(true);
+    try {
+      const lang = i18n.language || 'zh-CN';
+      let ok = 0;
+      const failed: number[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        try {
+          const parsed = await parseMarkdownFile(file);
+          await createMutation.mutateAsync({
+            editorType: 'EDITOR_TYPE_MARKDOWN',
+            status: 'POST_STATUS_DRAFT',
+            translations: [
+              {
+                languageCode: lang,
+                title: parsed.title,
+                content: parsed.markdown,
+              },
+            ],
+          });
+          ok += 1;
+        } catch (error) {
+          console.error(`Import markdown file "${file.name}" failed:`, error);
+          failed.push(i + 1);
+        }
+      }
+      if (failed.length > 0) {
+        message.warning(t('transfer.importPartial', { ok, failed: failed.join(',') }));
+      } else {
+        message.success(t('transfer.importSuccess', { count: ok }));
+      }
+      onChanged();
+    } catch (error) {
+      console.error('Import markdown files failed:', error);
+      message.error(t('transfer.importFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** Word (.docx) 批量导入：逐文件 create（强制 DRAFT，EDITOR_TYPE_RICH_TEXT） */
+  const handleImportWordFiles = async (files: FileList) => {
+    setBusy(true);
+    try {
+      const lang = i18n.language || 'zh-CN';
+      let ok = 0;
+      const failed: number[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        try {
+          const parsed = await parseDocxFile(file);
+          await createMutation.mutateAsync({
+            editorType: 'EDITOR_TYPE_RICH_TEXT',
+            status: 'POST_STATUS_DRAFT',
+            translations: [
+              {
+                languageCode: lang,
+                title: parsed.title,
+                content: parsed.html,
+              },
+            ],
+          });
+          ok += 1;
+        } catch (error) {
+          console.error(`Import word file "${file.name}" failed:`, error);
+          failed.push(i + 1);
+        }
+      }
+      if (failed.length > 0) {
+        message.warning(t('transfer.importPartial', { ok, failed: failed.join(',') }));
+      } else {
+        message.success(t('transfer.importSuccess', { count: ok }));
+      }
+      onChanged();
+    } catch (error) {
+      console.error('Import word files failed:', error);
+      message.error(t('transfer.importFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   /** Excel 行 → create 请求体：分类/标签逗号分隔解析，翻译挂当前语言，状态强制 DRAFT */
   const createFromXlsxRow = async (values: Record<string, unknown>) => {
     const lang = i18n.language || 'zh-CN';
@@ -172,10 +261,15 @@ export default function PostTransferButtons({ onChanged }: PostTransferButtonsPr
       <Dropdown
         menu={{
           items: [
+            { key: 'md', icon: <FileMarkdownOutlined />, label: t('transfer.importMarkdown') },
+            { key: 'word', icon: <FileWordOutlined />, label: t('transfer.importWord') },
+            { type: 'divider' },
             { key: 'xlsx', icon: <FileExcelOutlined />, label: t('transfer.importXlsx') },
             { key: 'json', icon: <FileTextOutlined />, label: t('transfer.importJson') },
           ],
           onClick: ({ key }) => {
+            if (key === 'md') mdInputRef.current?.click();
+            if (key === 'word') wordInputRef.current?.click();
             if (key === 'xlsx') setXlsxOpen(true);
             if (key === 'json') jsonInputRef.current?.click();
           },
@@ -204,6 +298,30 @@ export default function PostTransferButtons({ onChanged }: PostTransferButtonsPr
           const file = e.target.files?.[0];
           e.target.value = '';
           if (file) handleImportJsonFile(file);
+        }}
+      />
+      <input
+        ref={mdInputRef}
+        type="file"
+        multiple
+        accept=".md,.markdown,text/markdown"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          const files = e.target.files;
+          if (files && files.length > 0) handleImportMarkdownFiles(files);
+          e.target.value = '';
+        }}
+      />
+      <input
+        ref={wordInputRef}
+        type="file"
+        multiple
+        accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        style={{ display: 'none' }}
+        onChange={(e) => {
+          const files = e.target.files;
+          if (files && files.length > 0) handleImportWordFiles(files);
+          e.target.value = '';
         }}
       />
 

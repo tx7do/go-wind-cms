@@ -1,15 +1,16 @@
-import { useRef, useState } from 'react';
-import type { ActionType } from '@ant-design/pro-components';
+import { useMemo, useRef, useState } from 'react';
+import type { ActionType, ProColumns } from '@ant-design/pro-components';
 import {
   App,
   Button,
+  Drawer,
   Input,
-  Modal,
   Radio,
   Select,
   Space,
   Switch,
   Tag,
+  Tooltip,
   Typography,
 } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
@@ -390,6 +391,11 @@ const FlowRuleManagement = () => {
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<FlowRule | undefined>();
+  const [filters, setFilters] = useState<{
+    keyword?: string;
+    triggerType?: string;
+    enabled?: string;
+  }>({});
   const [form, setForm] = useState<{
     name: string;
     /** 触发方式：event=内容事件 / cron=定时（triggerCron 非空） */
@@ -422,7 +428,25 @@ const FlowRuleManagement = () => {
   const updateMutation = useUpdateFlowRule();
   const deleteMutation = useDeleteFlowRule();
 
-  const dataSource = (listQuery.data?.items ?? []) as FlowRule[];
+  const dataSource = useMemo(
+    () => (listQuery.data?.items ?? []) as FlowRule[],
+    [listQuery.data],
+  );
+
+  const filteredData = useMemo(() => {
+    const kw = (filters.keyword || '').trim().toLowerCase();
+    return dataSource.filter((item) => {
+      if (kw) {
+        const hay = `${item.name ?? ''} ${item.triggerEvent ?? ''} ${item.triggerCron ?? ''}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      if (filters.triggerType === 'cron' && !item.triggerCron) return false;
+      if (filters.triggerType === 'event' && item.triggerCron) return false;
+      if (filters.enabled === 'true' && !item.enabled) return false;
+      if (filters.enabled === 'false' && item.enabled) return false;
+      return true;
+    });
+  }, [dataSource, filters]);
 
   const reload = () => listQuery.refetch();
 
@@ -539,48 +563,132 @@ const FlowRuleManagement = () => {
         data: { enabled: checked },
         updateMask: 'enabled',
       });
+      message.success(checked ? '已启用' : '已停用');
       await reload();
     } catch (error) {
       console.error('Toggle flow rule failed:', error);
+      message.error('状态切换失败');
     }
   };
 
-  const columns = [
-    { title: 'ID', dataIndex: 'id', width: 60 },
-    { title: t('name'), dataIndex: 'name', ellipsis: true },
+  const columns: ProColumns<FlowRule>[] = [
+    {
+      title: 'ID',
+      dataIndex: 'id',
+      search: false,
+      width: 72,
+      render: (_, record) => (
+        <Typography.Text
+          type="secondary"
+          style={{
+            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+            fontSize: 12,
+          }}
+        >
+          #{record.id}
+        </Typography.Text>
+      ),
+    },
+    {
+      title: '关键词',
+      dataIndex: 'keyword',
+      hideInTable: true,
+      fieldProps: {
+        allowClear: true,
+        placeholder: '搜规则名称或触发事件',
+      },
+    },
+    {
+      title: t('name'),
+      dataIndex: 'name',
+      search: false,
+      width: 200,
+      ellipsis: true,
+      render: (_, record) => (
+        <a
+          onClick={() => openEdit(record)}
+          style={{
+            color: 'var(--gowind-primary-text, var(--ant-color-primary))',
+            fontWeight: 500,
+          }}
+        >
+          {record.name || '—'}
+        </a>
+      ),
+    },
     {
       title: t('trigger'),
-      dataIndex: 'triggerEvent',
+      dataIndex: 'triggerType',
       width: 190,
-      render: (_: unknown, record: FlowRule) =>
+      valueType: 'select',
+      fieldProps: {
+        allowClear: true,
+        placeholder: '全部触发方式',
+        options: [
+          { value: 'event', label: t('triggerTypeEvent') },
+          { value: 'cron', label: t('triggerTypeCron') },
+        ],
+      },
+      render: (_, record) =>
         record.triggerCron ? (
-          <Tag color="purple">{`cron: ${record.triggerCron}`}</Tag>
+          <Tag
+            color="purple"
+            style={{
+              marginInlineEnd: 0,
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              fontSize: 11,
+            }}
+          >
+            {`cron: ${record.triggerCron}`}
+          </Tag>
         ) : (
-          <Tag color="blue">{record.triggerEvent}</Tag>
+          <Tag
+            color="blue"
+            style={{
+              marginInlineEnd: 0,
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              fontSize: 11,
+            }}
+          >
+            {record.triggerEvent}
+          </Tag>
         ),
     },
     {
       title: t('conditionStatus'),
       dataIndex: 'conditionStatus',
+      search: false,
       width: 220,
-      render: (_: unknown, record: FlowRule) => {
+      render: (_, record) => {
+        const statusLabel =
+          FLOW_STATUS_CONDITION_OPTIONS.find((o) => o.value === record.conditionStatus)?.label ||
+          record.conditionStatus;
+        const statusColor = record.conditionStatus?.endsWith('_PUBLISHED')
+          ? 'green'
+          : record.conditionStatus?.endsWith('_SCHEDULED')
+            ? 'purple'
+            : record.conditionStatus?.endsWith('_DRAFT')
+              ? 'default'
+              : 'orange';
         const statusTag = record.conditionStatus ? (
-          <Tag key="status" color="orange">
-            {record.conditionStatus}
-          </Tag>
+          <Tooltip key="status" title={record.conditionStatus}>
+            <Tag color={statusColor} style={{ marginInlineEnd: 0 }}>
+              {statusLabel}
+            </Tag>
+          </Tooltip>
         ) : null;
         const condTags = deserializeConditions(record.conditions ?? '').map(
           (c, i) => (
-            <Tag key={`c${i}`} color="gold">
+            <Tag key={`c${i}`} color="gold" style={{ marginInlineEnd: 0 }}>
               {`${c.field} ${c.op} ${c.value}`}
             </Tag>
           ),
         );
         if (!statusTag && condTags.length === 0) {
-          return <Tag>{t('noCondition')}</Tag>;
+          return <Tag style={{ marginInlineEnd: 0 }}>{t('noCondition')}</Tag>;
         }
         return (
-          <Space wrap size={4}>
+          <Space wrap size={[4, 4]}>
             {statusTag}
             {condTags}
           </Space>
@@ -590,36 +698,53 @@ const FlowRuleManagement = () => {
     {
       title: t('actions'),
       dataIndex: 'actions',
+      search: false,
       ellipsis: true,
-      render: (_: unknown, record: FlowRule) => {
+      render: (_, record) => {
         const actions = deserializeActions(record.actions ?? '');
-        if (actions.length === 0 && !record.elseActions) return '-';
+        if (actions.length === 0 && !record.elseActions) {
+          return <span style={{ color: 'var(--ant-color-text-quaternary)' }}>—</span>;
+        }
         return (
-          <Space wrap size={4}>
-            {actions.map((a, i) => (
-              <Tag
-                key={i}
-                color={
-                  a.type === 'webhook'
-                    ? 'blue'
-                    : a.type === 'http'
-                      ? 'geekblue'
-                      : a.type === 'delay'
-                        ? 'purple'
-                        : 'green'
-                }
-                style={{ maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis' }}
-              >
-                {a.type === 'webhook'
+          <Space wrap size={[4, 4]}>
+            {actions.map((a, i) => {
+              const label =
+                a.type === 'webhook'
                   ? `${t('actionWebhook')}: ${a.url}`
                   : a.type === 'http'
                     ? `${t('actionHttp')}: ${a.url}`
                     : a.type === 'delay'
                       ? `${t('actionDelay')}: ${a.secondsText}s`
-                      : `${t('actionNotification')}: ${a.title}`}
+                      : `${t('actionNotification')}: ${a.title}`;
+              return (
+                <Tooltip key={i} title={label}>
+                  <Tag
+                    color={
+                      a.type === 'webhook'
+                        ? 'blue'
+                        : a.type === 'http'
+                          ? 'geekblue'
+                          : a.type === 'delay'
+                            ? 'purple'
+                            : 'green'
+                    }
+                    style={{
+                      marginInlineEnd: 0,
+                      maxWidth: 260,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {label}
+                  </Tag>
+                </Tooltip>
+              );
+            })}
+            {record.elseActions ? (
+              <Tag color="red" style={{ marginInlineEnd: 0 }}>
+                {t('elseBranchTag')}
               </Tag>
-            ))}
-            {record.elseActions ? <Tag color="red">{t('elseBranchTag')}</Tag> : null}
+            ) : null}
           </Space>
         );
       },
@@ -627,15 +752,33 @@ const FlowRuleManagement = () => {
     {
       title: t('matchCount'),
       dataIndex: 'matchCount',
-      width: 90,
-      render: (_: unknown, record: FlowRule) => Number(record.matchCount || 0),
+      search: false,
+      width: 96,
+      align: 'right',
+      render: (_, record) => (
+        <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>
+          {Number(record.matchCount || 0).toLocaleString()}
+        </span>
+      ),
     },
     {
       title: t('enabled'),
       dataIndex: 'enabled',
-      width: 90,
-      render: (_: unknown, record: FlowRule) => (
+      width: 92,
+      valueType: 'select',
+      fieldProps: {
+        allowClear: true,
+        placeholder: '全部状态',
+        options: [
+          { value: 'true', label: '已启用' },
+          { value: 'false', label: '已停用' },
+        ],
+      },
+      render: (_, record) => (
         <Switch
+          size="small"
+          checkedChildren="开"
+          unCheckedChildren="关"
           checked={record.enabled ?? false}
           onChange={(checked) => handleToggle(record, checked)}
         />
@@ -643,8 +786,10 @@ const FlowRuleManagement = () => {
     },
     {
       title: t('action'),
-      width: 150,
-      render: (_: unknown, record: FlowRule) => (
+      valueType: 'option',
+      width: 164,
+      fixed: 'right',
+      render: (_, record) => (
         <TableActions
           record={record}
           actions={[
@@ -670,75 +815,129 @@ const FlowRuleManagement = () => {
 
   return (
     <ContentContainer>
-      <ListTable
+      <ListTable<FlowRule>
         headerTitle={t('title')}
         actionRef={actionRef}
-        search={false}
         loading={listQuery.isPending}
         rowKey="id"
         columns={columns}
-        request={async () => {
-          const items = dataSource;
-          return { data: items, total: Number(listQuery.data?.total) || items.length, success: true };
+        search={{
+          labelWidth: 'auto',
+          defaultCollapsed: false,
+          collapseRender: false,
+          span: 6,
         }}
-        dataSource={dataSource}
+        onSubmit={(params) => {
+          setFilters({
+            keyword: params.keyword ? String(params.keyword) : undefined,
+            triggerType: params.triggerType ? String(params.triggerType) : undefined,
+            enabled:
+              params.enabled !== undefined && params.enabled !== null && params.enabled !== ''
+                ? String(params.enabled)
+                : undefined,
+          });
+        }}
+        onReset={() => setFilters({})}
+        request={async () => {
+          const resp = await listQuery.refetch();
+          const items = (resp.data?.items ?? []) as FlowRule[];
+          return { data: items, total: Number(resp.data?.total) || items.length, success: true };
+        }}
+        dataSource={filteredData}
         toolBarRender={() => [
           <Button key="create" type="primary" icon={<PlusOutlined />} onClick={openCreate}>
             {t('create')}
           </Button>,
         ]}
-        pagination={{ pageSize: 10 }}
+        options={{
+          density: false,
+          fullScreen: false,
+          setting: false,
+          reload: () => void reload(),
+        }}
+        size="small"
+        cardBordered={false}
+        scroll={{ x: 1180 }}
+        pagination={{ pageSize: 10, showSizeChanger: true }}
       />
 
-      <Modal
+      <Drawer
         open={formOpen}
         title={editing ? t('edit') : t('create')}
-        onCancel={() => setFormOpen(false)}
-        onOk={handleSave}
-        confirmLoading={createMutation.isPending || updateMutation.isPending}
-        width={620}
+        placement="right"
+        width={680}
+        onClose={() => setFormOpen(false)}
         destroyOnHidden
+        footer={
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <Button onClick={() => setFormOpen(false)}>
+              {t('common:button.cancel')}
+            </Button>
+            <Button
+              type="primary"
+              loading={createMutation.isPending || updateMutation.isPending}
+              onClick={handleSave}
+            >
+              {t('common:button.submit')}
+            </Button>
+          </div>
+        }
       >
-        <Space direction="vertical" style={{ width: '100%' }} size={12}>
-          <Input
-            placeholder={t('namePlaceholder')}
-            value={form.name}
-            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-          />
-          <Radio.Group
-            value={form.triggerType}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, triggerType: e.target.value }))
-            }
+        <Space orientation="vertical" style={{ width: '100%' }} size={14}>
+          <div
+            style={{
+              padding: '14px 16px',
+              borderRadius: 10,
+              border: '1px solid var(--ant-color-border-secondary)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+            }}
           >
-            <Radio.Button value="event">{t('triggerTypeEvent')}</Radio.Button>
-            <Radio.Button value="cron">{t('triggerTypeCron')}</Radio.Button>
-          </Radio.Group>
-          {form.triggerType === 'event' ? (
-            <Select
-              placeholder={t('triggerEventPlaceholder')}
-              value={form.triggerEvent}
-              options={FLOW_EVENT_OPTIONS}
-              onChange={(v: string) => setForm((f) => ({ ...f, triggerEvent: v }))}
-              style={{ width: '100%' }}
-            />
-          ) : (
+            <div style={{ fontSize: 13, fontWeight: 600 }}>基础与触发</div>
             <Input
-              placeholder={t('triggerCronPlaceholder')}
-              value={form.triggerCron}
-              onChange={(e) => setForm((f) => ({ ...f, triggerCron: e.target.value }))}
+              placeholder={t('namePlaceholder')}
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             />
-          )}
-          {form.triggerType === 'event' && (
-            <Select
-              allowClear
-              placeholder={t('conditionStatusPlaceholder')}
-              value={form.conditionStatus || undefined}
-              options={FLOW_STATUS_CONDITION_OPTIONS}
-              onChange={(v?: string) => setForm((f) => ({ ...f, conditionStatus: v ?? '' }))}
-              style={{ width: '100%' }}
-            />
-          )}
+            <Radio.Group
+              value={form.triggerType}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, triggerType: e.target.value }))
+              }
+            >
+              <Radio.Button value="event">{t('triggerTypeEvent')}</Radio.Button>
+              <Radio.Button value="cron">{t('triggerTypeCron')}</Radio.Button>
+            </Radio.Group>
+            {form.triggerType === 'event' ? (
+              <Select
+                placeholder={t('triggerEventPlaceholder')}
+                value={form.triggerEvent}
+                options={FLOW_EVENT_OPTIONS}
+                onChange={(v: string) => setForm((f) => ({ ...f, triggerEvent: v }))}
+                style={{ width: '100%' }}
+              />
+            ) : (
+              <Input
+                placeholder={t('triggerCronPlaceholder')}
+                value={form.triggerCron}
+                onChange={(e) => setForm((f) => ({ ...f, triggerCron: e.target.value }))}
+                style={{
+                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                }}
+              />
+            )}
+            {form.triggerType === 'event' && (
+              <Select
+                allowClear
+                placeholder={t('conditionStatusPlaceholder')}
+                value={form.conditionStatus || undefined}
+                options={FLOW_STATUS_CONDITION_OPTIONS}
+                onChange={(v?: string) => setForm((f) => ({ ...f, conditionStatus: v ?? '' }))}
+                style={{ width: '100%' }}
+              />
+            )}
+          </div>
 
           {form.triggerType === 'event' && (
             <div>
@@ -851,15 +1050,31 @@ const FlowRuleManagement = () => {
             </div>
           )}
 
-          <Space>
-            <span>{t('enabled')}</span>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '10px 14px',
+              borderRadius: 10,
+              border: '1px solid var(--ant-color-border-secondary)',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--ant-color-text)' }}>
+                {t('enabled')}
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 2 }}>
+                关闭后暂停该规则的触发与动作执行
+              </div>
+            </div>
             <Switch
               checked={form.enabled}
               onChange={(v) => setForm((f) => ({ ...f, enabled: v }))}
             />
-          </Space>
+          </div>
         </Space>
-      </Modal>
+      </Drawer>
     </ContentContainer>
   );
 };

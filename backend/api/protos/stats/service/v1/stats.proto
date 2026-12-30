@@ -57,6 +57,8 @@ message GetDashboardOverviewResponse {
   int64 pending_comment_count = 13;    // 待审评论数
   int64 draft_post_count = 14;         // 草稿帖子数
   int64 scheduled_post_count = 15;     // 定时发布帖子数
+  int64 total_views = 16;              // 全站浏览累计总量（真实 PV，来自 VIEW 计数）
+  int64 published_post_count = 17;     // 已发布帖子数
 }
 
 // 天数参数。服务端 clamp：缺省/非正数取 30，上限 90。
@@ -115,10 +117,13 @@ message GetLoginActivityResponse {
 message GetAiUsageTrendResponse {
   repeated DailyCount calls = 1; // 每日模型调用次数
   repeated DailyCount tokens = 2; // 每日 token 消耗总量
+  int64 total_calls = 3;         // 当前时间窗口内累计调用次数
+  int64 total_tokens = 4;        // 当前时间窗口内累计 token 消耗
 }
 
 message GetApiCallTrendResponse {
   repeated DailyCount calls = 1; // 每日 API 请求次数
+  int64 total_calls = 2;         // 当前时间窗口内累计请求次数
 }
 
 message GetPostStatusDistributionRequest {}

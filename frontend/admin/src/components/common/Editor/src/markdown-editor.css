@@ -1,10 +1,35 @@
 /* ============ md-editor-rt 主题对齐 ============
- * md-editor-rt 暗色默认 --md-bk-color:#000（纯黑），与应用深蓝灰表面
- * 割裂感很强（"编辑器是个黑洞"）。这里以更高优先级覆写其根元素上的
- * 变量声明，对齐 Tiptap 编辑器的 slate 色板；亮色保持默认白不动。
- * 变量声明在 .md-editor 根上会压过祖先继承，故必须命中该元素本身。 */
+ * 与 darkTheme.ts 的 DARK_PALETTE 严格对齐：
+ *   L0 #0B0F19  编辑画布（与 #111827 顶栏/底栏/设置栏拉开层级，避免整页发灰糊成一片）
+ *   L1 #111827  工具栏/突出背景
+ *   border      rgba(255, 255, 255, 0.08)（全局分隔线同档）
+ * 亮色保持 md-editor-rt 默认不动。 */
 .md-editor-wrapper .md-editor.md-editor-dark {
-  --md-bk-color: #0f172a;
-  --md-color: #e2e8f0;
-  --md-bk-color-outstand: #1e293b;
+  --md-bk-color: #0b0f19;
+  --md-bk-color-outstand: #111827;
+  --md-bk-hover-color: rgba(255, 255, 255, 0.05);
+  --md-border-color: rgba(255, 255, 255, 0.08);
+  --md-border-hover-color: rgba(255, 255, 255, 0.16);
+  --md-border-active-color: rgba(255, 255, 255, 0.24);
+  --md-color: #f8fafc;
+  --md-hover-color: #f8fafc;
+}
+
+/* 暗色预览表格偶数行/表头底色：消除默认 #1b1a1a 纯黑条纹 */
+.md-editor-wrapper .md-editor.md-editor-dark .md-editor-preview table thead tr {
+  background-color: #111827;
+}
+
+.md-editor-wrapper .md-editor.md-editor-dark .md-editor-preview table tbody tr:nth-child(2n) {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+/* 暗色下分屏拖拽分隔轨：收细为柔和 1px 细线，避免粗黑竖条 */
+.md-editor-wrapper .md-editor.md-editor-dark .md-editor-resize-operate {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  width: 1px !important;
+}
+
+.md-editor-wrapper .md-editor.md-editor-dark .md-editor-resize-operate:hover {
+  background-color: var(--ant-color-primary) !important;
 }

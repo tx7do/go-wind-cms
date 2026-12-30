@@ -137,6 +137,17 @@ const ApiAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerProps) => 
             </div>
 
             <div className="flex items-center gap-2">
+              {data?.source ? (
+                <Tag
+                  color={data.source === 'admin' ? 'blue' : data.source === 'app' ? 'green' : 'default'}
+                  variant="filled"
+                  className="!m-0"
+                >
+                  {data.source === 'admin' || data.source === 'app'
+                    ? t(`source.${data.source}`)
+                    : data.source}
+                </Tag>
+              ) : null}
               {isSuccess || isFailure ? (
                 <Tag
                   icon={isSuccess ? <CheckCircleOutlined /> : <CloseCircleOutlined />}

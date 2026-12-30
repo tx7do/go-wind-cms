@@ -109,6 +109,17 @@ const LoginAuditLogDetailDrawer = ({ open, data, onClose }: DetailDrawerProps) =
                 <span className="truncate text-base font-semibold text-slate-900 dark:text-slate-100">
                   {data?.username || '-'}
                 </span>
+                {data?.source ? (
+                  <Tag
+                    color={data.source === 'admin' ? 'blue' : data.source === 'app' ? 'green' : 'default'}
+                    variant="filled"
+                    className="!m-0"
+                  >
+                    {data.source === 'admin' || data.source === 'app'
+                      ? t(`source.${data.source}`)
+                      : data.source}
+                  </Tag>
+                ) : null}
                 {statusCfg ? (
                   <Tag color={statusCfg.color} variant="filled" className="!m-0">
                     {statusCfg.text}

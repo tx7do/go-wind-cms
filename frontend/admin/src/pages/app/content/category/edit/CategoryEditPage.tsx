@@ -1,22 +1,31 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Col, Form, Input, InputNumber, Row, Select, Switch, App } from 'antd';
-import AiGenerateButton from '@/components/common/AiGenerateButton';
+import {
+  App,
+  Button,
+  Card,
+  Col,
+  Divider,
+  Form,
+  Input,
+  InputNumber,
+  Row,
+  Select,
+  Switch,
+  Tooltip,
+} from 'antd';
 import {
   ArrowLeftOutlined,
-  CheckOutlined,
-  CloseOutlined,
   TranslationOutlined,
 } from '@ant-design/icons';
+import { Icon } from '@iconify/react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import { apiClient } from '@/api/client';
 import { PaginationQuery } from '@/core';
 import ContentContainer from '@/layouts/components/PageContainer/ContentContainer';
-import {
-  useCreateCategory,
-  useUpdateCategory,
-} from '@/api/hooks/category';
+import AiGenerateButton from '@/components/common/AiGenerateButton';
+import { useCreateCategory, useUpdateCategory } from '@/api/hooks/category';
 import {
   fetchListContentModels,
   fetchListFieldDefinitions,
@@ -63,11 +72,10 @@ function getDraftKey(categoryId: null | string, lang: string, isCreateMode: bool
 }
 
 /**
- * 分类编辑页（独立编辑页范式）：
- * 多语言翻译（✓/○ 标记 + 一键翻译）、本地草稿、内容模型绑定 + 动态字段、发布
+ * 分类编辑页：单行沉浸式顶栏 + 分组卡片表单（对齐文章/页面编辑页风格）
  */
 const CategoryEditPage = () => {
-  const { t } = useTranslation('category');
+  const { t, i18n } = useTranslation('category');
   const navigate = useNavigate();
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -76,7 +84,6 @@ const CategoryEditPage = () => {
 
   const initLang = searchParams.get('lang') || 'zh-CN';
   const isCreateMode = !id;
-  // 路由参数本就是字符串，uint64 id 直接透传
   const categoryId = isCreateMode ? null : id;
 
   const [lang, setLang] = useState(initLang);
@@ -92,14 +99,22 @@ const CategoryEditPage = () => {
   const createMutation = useCreateCategory();
   const updateMutation = useUpdateCategory();
 
+  const iconValue = Form.useWatch('icon', form) as string | undefined;
+  const nameValue = Form.useWatch('name', form) as string | undefined;
+  const contentModelId = Form.useWatch('contentModelId', form) as string | undefined;
+
   const goBack = () => navigate('/content/categories');
 
   const loadDraft = useCallback(
     (currentLang: string): CategoryEditProps | null => {
-      const raw = localStorage.getItem(
-        getDraftKey(categoryId, currentLang, isCreateMode),
-      );
-      return raw ? (JSON.parse(raw) as CategoryEditProps) : null;
+      const raw = localStorage.getItem(getDraftKey(categoryId, currentLang, isCreateMode));
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw) as CategoryEditProps;
+      } catch {
+        // 本地草稿格式损坏时忽略并回退服务端数据
+        return null;
+      }
     },
     [categoryId, isCreateMode],
   );
@@ -148,7 +163,6 @@ const CategoryEditPage = () => {
   };
 
   // 内容模型变化时拉取字段定义，驱动动态字段表单
-  const contentModelId = Form.useWatch('contentModelId', form);
   useEffect(() => {
     if (!contentModelId) {
       const timer = setTimeout(() => setFieldDefinitions([]), 0);
@@ -225,9 +239,7 @@ const CategoryEditPage = () => {
   useEffect(() => {
     (async () => {
       try {
-        const resp = await fetchListLanguages(
-          new PaginationQuery({ orderBy: ['sortOrder'] }),
-        );
+        const resp = await fetchListLanguages(new PaginationQuery({ orderBy: ['sortOrder'] }));
         setLanguageOptions(
           resp.items?.map((l: { nativeName?: string; languageCode?: string }) => ({
             label: l.nativeName || '',
@@ -243,10 +255,12 @@ const CategoryEditPage = () => {
           new PaginationQuery({ paging: { page: 1, pageSize: 100 } }),
         );
         setContentModelOptions(
-          models.items?.map((m: { id?: string; name?: string; translations?: Array<{ name?: string }> }) => ({
-            label: m.translations?.[0]?.name || m.name || `Model #${m.id}`,
-            value: m.id ?? '',
-          })) || [],
+          models.items?.map(
+            (m: { id?: string; name?: string; translations?: Array<{ name?: string }> }) => ({
+              label: m.translations?.[0]?.name || m.name || `Model #${m.id}`,
+              value: m.id ?? '',
+            }),
+          ) || [],
         );
       } catch (error) {
         console.error('Failed to load content models:', error);
@@ -337,7 +351,6 @@ const CategoryEditPage = () => {
         icon: values.icon,
         isNav: values.isNav,
         sortOrder: values.sortOrder,
-        // "发布"语义：未显式选择状态时默认启用，避免落库为空状态
         status: values.status || 'CATEGORY_STATUS_ACTIVE',
         contentModelId: values.contentModelId,
         customFields: values.customFields,
@@ -372,133 +385,256 @@ const CategoryEditPage = () => {
     }
   };
 
+  const isZh = (i18n.language || '').startsWith('zh');
+
   return (
-    <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
+    <ContentContainer heightMode="fixed" padding="0" bottomMargin={0}>
       <Form
         form={form}
         layout="vertical"
         style={{ height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
         initialValues={{ sortOrder: 0, isNav: false }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-          <Button type="text" icon={<ArrowLeftOutlined />} onClick={goBack} />
-          <Form.Item name="name" noStyle>
-            <Input placeholder={t('namePlaceholder')} size="large" style={{ flex: 1 }} />
-          </Form.Item>
-          <Select
-            value={lang}
-            style={{ width: 200 }}
-            onChange={handleLanguageChange}
-            options={languageOptions.map((option) => ({
-              label: (
-                <span>
-                  {option.label}
-                  {option.hasTranslation ? (
-                    <CheckOutlined style={{ marginLeft: 8, color: 'var(--ant-color-success)' }} title={t('hasTranslation')} />
-                  ) : (
-                    <CloseOutlined style={{ marginLeft: 8, color: 'var(--ant-color-warning)' }} title={t('noTranslation')} />
-                  )}
-                </span>
-              ),
-              value: option.value,
-            }))}
+        {/* 单行沉浸式编辑顶栏 */}
+        <div
+          style={{
+            alignItems: 'center',
+            background: 'var(--ant-color-bg-container)',
+            borderBottom: '1px solid var(--ant-color-split)',
+            display: 'flex',
+            flexShrink: 0,
+            gap: 10,
+            padding: '10px 16px',
+            position: 'relative',
+            zIndex: 2,
+          }}
+        >
+          <Button
+            type="text"
+            icon={<ArrowLeftOutlined />}
+            onClick={goBack}
+            style={{ flexShrink: 0 }}
           />
-          {needTranslate && (
-            <Button
-              type="primary"
-              icon={<TranslationOutlined />}
-              loading={translateMutation.isPending}
-              onClick={handleTranslate}
-            >
-              {t('oneClickTranslate')}
+          <Divider type="vertical" style={{ margin: 0, height: 18, flexShrink: 0 }} />
+          <Form.Item name="name" noStyle>
+            <Input
+              placeholder={t('namePlaceholder')}
+              variant="borderless"
+              style={{
+                flex: 1,
+                fontSize: 16,
+                fontWeight: 600,
+                minWidth: 160,
+                paddingInline: 6,
+              }}
+            />
+          </Form.Item>
+          <div style={{ alignItems: 'center', display: 'flex', flexShrink: 0, gap: 8 }}>
+            <Select
+              value={lang}
+              size="small"
+              style={{ width: 128 }}
+              onChange={handleLanguageChange}
+              options={languageOptions.map((option) => ({
+                label: (
+                  <span style={{ alignItems: 'center', display: 'inline-flex', gap: 6 }}>
+                    <span
+                      title={option.hasTranslation ? t('hasTranslation') : t('noTranslation')}
+                      style={{
+                        background: option.hasTranslation
+                          ? 'var(--ant-color-success)'
+                          : 'var(--ant-color-warning)',
+                        borderRadius: '50%',
+                        display: 'inline-block',
+                        flexShrink: 0,
+                        height: 6,
+                        width: 6,
+                      }}
+                    />
+                    <span>{option.label}</span>
+                  </span>
+                ),
+                value: option.value,
+              }))}
+            />
+            {needTranslate && (
+              <Tooltip title={t('oneClickTranslate')}>
+                <Button
+                  size="small"
+                  icon={<TranslationOutlined />}
+                  loading={translateMutation.isPending}
+                  onClick={handleTranslate}
+                />
+              </Tooltip>
+            )}
+            <Button size="small" onClick={handleSaveDraft}>
+              {t('saveDraft')}
             </Button>
-          )}
-          <Button onClick={handleSaveDraft}>{t('saveDraft')}</Button>
-          <Button type="primary" danger loading={saving} onClick={handlePublish}>
-            {t('publish')}
-          </Button>
+            <Button size="small" type="primary" loading={saving} onClick={handlePublish}>
+              {t('publish')}
+            </Button>
+          </div>
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, overflow: 'auto', maxWidth: 960, margin: '0 auto', width: '100%' }}>
-          <Row gutter={16}>
-            <Col span={12}>
+        {/* 主体：居中分组卡片 */}
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowX: 'hidden',
+            overflowY: 'auto',
+            padding: '20px 24px 32px',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 16,
+              margin: '0 auto',
+              maxWidth: 880,
+              width: '100%',
+            }}
+          >
+            {/* 基础信息 */}
+            <Card
+              size="small"
+              title={isZh ? '基础信息' : 'Basic Info'}
+              styles={{ body: { padding: '18px 20px 8px' } }}
+            >
+              <Row gutter={16}>
+                <Col xs={24} sm={12}>
+                  <Form.Item
+                    name="slug"
+                    label={t('slug')}
+                    rules={[{ required: true, message: t('requiredSlug') }]}
+                  >
+                    <Input placeholder={t('slugPlaceholder')} allowClear />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12}>
+                  <Form.Item name="icon" label={t('icon')}>
+                    <Input
+                      placeholder={t('iconPlaceholder')}
+                      allowClear
+                      prefix={
+                        iconValue ? (
+                          <Icon
+                            icon={iconValue}
+                            width={16}
+                            height={16}
+                            style={{ color: 'var(--gowind-primary-text)' }}
+                          />
+                        ) : undefined
+                      }
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
+
               <Form.Item
-                name="slug"
-                label={t('slugPlaceholder')}
-                rules={[{ required: true, message: t('requiredSlug') }]}
+                name="description"
+                label={
+                  <div
+                    style={{
+                      alignItems: 'center',
+                      display: 'flex',
+                      gap: 10,
+                      justifyContent: 'space-between',
+                      width: '100%',
+                    }}
+                  >
+                    <span style={{ whiteSpace: 'nowrap' }}>{t('description')}</span>
+                    <AiGenerateButton
+                      scene="DESCRIPTION"
+                      defaultTopic={nameValue}
+                      onGenerate={(content) => form.setFieldValue('description', content)}
+                    />
+                  </div>
+                }
               >
-                <Input placeholder={t('slugPlaceholder')} />
+                <Input.TextArea rows={4} placeholder={t('descriptionPlaceholder')} />
               </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="icon" label={t('iconPlaceholder')}>
-                <Input placeholder={t('iconPlaceholder')} />
-              </Form.Item>
-            </Col>
-          </Row>
+            </Card>
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item name="status" label={t('status')}>
-                <Select options={categoryStatusOptions(t)} placeholder={t('statusPlaceholder')} />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="contentModelId" label={t('contentModel')}>
-                <Select
-                  options={contentModelOptions}
-                  placeholder={t('contentModelPlaceholder')}
-                  allowClear
-                />
-              </Form.Item>
-            </Col>
-          </Row>
+            {/* 显示设置与内容模型 */}
+            <Card
+              size="small"
+              title={isZh ? '显示与模型' : 'Display & Model'}
+              styles={{ body: { padding: '18px 20px 12px' } }}
+            >
+              <Row gutter={16}>
+                <Col xs={24} sm={12}>
+                  <Form.Item name="status" label={t('status')}>
+                    <Select
+                      options={categoryStatusOptions(t)}
+                      placeholder={t('statusPlaceholder')}
+                      allowClear
+                    />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12}>
+                  <Form.Item name="contentModelId" label={t('contentModel')}>
+                    <Select
+                      options={contentModelOptions}
+                      placeholder={t('contentModelPlaceholder')}
+                      allowClear
+                    />
+                  </Form.Item>
+                </Col>
+              </Row>
 
-          <Row gutter={16}>
-            <Col span={8}>
-              <Form.Item name="sortOrder" label={t('sortOrder')}>
-                <InputNumber min={0} style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item name="isNav" label={t('isNav')} valuePropName="checked">
-                <Switch />
-              </Form.Item>
-            </Col>
-          </Row>
+              <Row gutter={16} align="bottom">
+                <Col xs={24} sm={12}>
+                  <Form.Item name="sortOrder" label={t('sortOrder')} style={{ marginBottom: 8 }}>
+                    <InputNumber min={0} precision={0} style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12}>
+                  <div
+                    style={{
+                      alignItems: 'center',
+                      background: 'var(--ant-color-fill-quaternary)',
+                      borderRadius: 8,
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      marginBottom: 8,
+                      padding: '5px 12px',
+                    }}
+                  >
+                    <span style={{ color: 'var(--ant-color-text-secondary)', fontSize: 13 }}>
+                      {t('isNav')}
+                    </span>
+                    <Form.Item name="isNav" valuePropName="checked" noStyle>
+                      <Switch size="small" />
+                    </Form.Item>
+                  </div>
+                </Col>
+              </Row>
 
-          <Form.Item
-            name="description"
-            label={
-              <div style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span>{t('descriptionPlaceholder')}</span>
-                <AiGenerateButton
-                  scene="DESCRIPTION"
-                  defaultTopic={form.getFieldValue('name')}
-                  onGenerate={(content) => form.setFieldValue('description', content)}
-                />
-              </div>
-            }
-          >
-            <Input.TextArea rows={4} placeholder={t('descriptionPlaceholder')} />
-          </Form.Item>
-
-          {/* 动态字段表单：由绑定的内容模型字段定义驱动 */}
-          <Form.Item
-            noStyle
-            shouldUpdate={(prev, cur) =>
-              prev.contentModelId !== cur.contentModelId ||
-              prev.customFields !== cur.customFields
-            }
-          >
-            {() => (
-              <CustomFieldsEditor
-                fields={fieldDefinitions}
-                value={form.getFieldValue('customFields')}
-                onChange={(next) => form.setFieldValue('customFields', next)}
-              />
-            )}
-          </Form.Item>
+              {/* 动态字段表单：由绑定的内容模型字段定义驱动 */}
+              {fieldDefinitions.length > 0 && (
+                <>
+                  <Divider style={{ margin: '12px 0' }} />
+                  <Form.Item
+                    noStyle
+                    shouldUpdate={(prev, cur) =>
+                      prev.contentModelId !== cur.contentModelId ||
+                      prev.customFields !== cur.customFields
+                    }
+                  >
+                    {() => (
+                      <CustomFieldsEditor
+                        fields={fieldDefinitions}
+                        value={form.getFieldValue('customFields')}
+                        onChange={(next) => form.setFieldValue('customFields', next)}
+                      />
+                    )}
+                  </Form.Item>
+                </>
+              )}
+            </Card>
+          </div>
         </div>
       </Form>
     </ContentContainer>

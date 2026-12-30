@@ -44,6 +44,24 @@ function successToName(t: (key: string) => string, success: boolean | undefined,
 }
 
 /**
+ * 来源端标签颜色
+ */
+function sourceToColor(source: string | undefined): string {
+  if (source === 'admin') return 'blue';
+  if (source === 'app') return 'green';
+  return 'default';
+}
+
+/**
+ * 来源端显示文本
+ */
+function sourceToName(t: (key: string) => string, source: string | undefined): string {
+  if (source === 'admin') return t('source.admin');
+  if (source === 'app') return t('source.app');
+  return source || '-';
+}
+
+/**
  * API审计日志页面
  */
 const ApiAuditLog = () => {
@@ -152,6 +170,25 @@ const ApiAuditLog = () => {
       title: t('username'),
       dataIndex: 'username',
       width: 120,
+    },
+    {
+      title: t('source'),
+      dataIndex: 'source',
+      width: 100,
+      valueType: 'select',
+      fieldProps: {
+        placeholder: t('sourcePlaceholder'),
+        options: [
+          { label: t('source.admin'), value: 'admin' },
+          { label: t('source.app'), value: 'app' },
+        ],
+      },
+      render: (_, record) =>
+        record.source ? (
+          <Tag color={sourceToColor(record.source)}>{sourceToName(t, record.source)}</Tag>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('httpMethod'),
@@ -358,7 +395,7 @@ const ApiAuditLog = () => {
             bordered
             cardBordered={false}
             scroll={{
-              x: 1400,
+              x: 1500,
             }}
           />
         </div>

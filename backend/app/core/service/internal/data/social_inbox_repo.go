@@ -78,23 +78,27 @@ func (r *SocialInboxRepo) platformPtrToEntity(p *socialV1.Platform) *socialinbox
 	return &v
 }
 
-// List 收件箱列表（租户隔离；可选账号/未读过滤；按发生时间倒序）。
+// List 收件箱列表（tid>0 租户隔离，tid<=0 平台视角可见全部；可选账号/未读过滤；按发生时间倒序）。
 func (r *SocialInboxRepo) List(ctx context.Context, tenantID int64, accountID int64, unreadOnly bool, limit int) ([]*ent.SocialInboxItem, int64, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
 
-	var conds []predicate.SocialInboxItem
-	conds = append(conds, socialinboxitem.TenantIDEQ(tenantID))
-	if accountID != 0 {
-		conds = append(conds, socialinboxitem.AccountIDEQ(accountID))
+	var baseConds []predicate.SocialInboxItem
+	if tenantID > 0 {
+		baseConds = append(baseConds, socialinboxitem.TenantIDEQ(tenantID))
 	}
+	if accountID != 0 {
+		baseConds = append(baseConds, socialinboxitem.AccountIDEQ(accountID))
+	}
+
+	listConds := append([]predicate.SocialInboxItem(nil), baseConds...)
 	if unreadOnly {
-		conds = append(conds, socialinboxitem.ReadAtIsNil())
+		listConds = append(listConds, socialinboxitem.ReadAtIsNil())
 	}
 
 	rows, err := r.entClient.Client().SocialInboxItem.Query().
-		Where(conds...).
+		Where(listConds...).
 		Order(socialinboxitem.ByOccurredAt(sql.OrderDesc())).
 		Limit(limit).
 		All(ctx)
@@ -103,8 +107,9 @@ func (r *SocialInboxRepo) List(ctx context.Context, tenantID int64, accountID in
 		return nil, 0, err
 	}
 
+	unreadConds := append(append([]predicate.SocialInboxItem(nil), baseConds...), socialinboxitem.ReadAtIsNil())
 	unread, err := r.entClient.Client().SocialInboxItem.Query().
-		Where(append(conds[:len(conds)-1], socialinboxitem.ReadAtIsNil())...).
+		Where(unreadConds...).
 		Count(ctx)
 	if err != nil {
 		r.log.Errorf("inbox unread count failed: %s", err.Error())

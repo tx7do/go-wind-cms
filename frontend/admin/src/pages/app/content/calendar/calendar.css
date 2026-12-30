@@ -1,0 +1,277 @@
+.content-calendar-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--ant-color-bg-container);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.content-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+.content-calendar-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.content-calendar-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ant-color-text);
+  white-space: nowrap;
+}
+
+.content-calendar-legend {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.content-calendar-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+  line-height: 1;
+  border-radius: 999px;
+  color: var(--ant-color-text-secondary);
+  border: 1px solid var(--ant-color-border-secondary);
+  background: transparent;
+  white-space: nowrap;
+}
+
+.content-calendar-legend-pill--link {
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.content-calendar-legend-pill--link:hover {
+  color: var(--gowind-primary-text, var(--ant-color-primary));
+  border-color: var(--ant-color-primary);
+}
+
+.content-calendar-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.content-calendar-dot--published {
+  background: #52c41a;
+}
+
+.content-calendar-dot--scheduled {
+  background: #a855f7;
+}
+
+.content-calendar-dot--muted {
+  background: var(--ant-color-text-quaternary);
+}
+
+.content-calendar-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.content-calendar-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.content-calendar-body .ant-picker-calendar {
+  background: transparent;
+}
+
+.content-calendar-body .ant-picker-panel {
+  background: transparent;
+  border-top: none;
+}
+
+.content-calendar-body .ant-picker-body {
+  padding: 0 16px 16px;
+}
+
+.content-calendar-body .ant-picker-content {
+  border-collapse: collapse;
+}
+
+.content-calendar-body .ant-picker-content th {
+  padding: 10px 8px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ant-color-text-tertiary);
+  text-align: right;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+.content-calendar-body .ant-picker-calendar-date {
+  margin: 0 !important;
+  padding: 6px 8px !important;
+  height: 112px;
+  border-top: 1px solid var(--ant-color-border-secondary) !important;
+  border-right: 1px solid var(--ant-color-border-secondary);
+  transition: background-color 0.15s ease;
+}
+
+.content-calendar-body .ant-picker-content tr td:last-child .ant-picker-calendar-date {
+  border-right: none;
+}
+
+.content-calendar-body .ant-picker-calendar-date:hover {
+  background: var(--ant-color-fill-quaternary);
+}
+
+/* 去除 antd 原生今日/选中态的刺眼纯色块，改为柔和底色 + 圆形日期徽标 */
+.content-calendar-body .ant-picker-cell-selected .ant-picker-calendar-date,
+.content-calendar-body .ant-picker-calendar-date-today {
+  background: rgba(22, 119, 255, 0.06) !important;
+  border-top-color: var(--ant-color-primary) !important;
+}
+
+.content-calendar-body .ant-picker-calendar-date-today .ant-picker-calendar-date-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ant-color-primary);
+  color: #fff !important;
+  font-weight: 600;
+}
+
+.content-calendar-body .ant-picker-calendar-date-value {
+  font-size: 12px;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ant-color-text);
+}
+
+.content-calendar-body .ant-picker-cell:not(.ant-picker-cell-in-view) .ant-picker-calendar-date-value {
+  color: var(--ant-color-text-quaternary);
+}
+
+.content-calendar-body .ant-picker-calendar-date-content {
+  height: calc(100% - 26px) !important;
+  overflow: hidden !important;
+  margin-top: 2px;
+}
+
+.content-calendar-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.content-calendar-event {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.content-calendar-event:hover {
+  opacity: 0.85;
+}
+
+.content-calendar-event--published {
+  background: rgba(82, 196, 26, 0.14);
+  color: #52c41a;
+}
+
+.content-calendar-event--scheduled {
+  background: rgba(168, 85, 247, 0.16);
+  color: #c084fc;
+}
+
+.content-calendar-event-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ant-color-text);
+}
+
+.content-calendar-event-time {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ant-color-text-tertiary);
+}
+
+.content-calendar-more {
+  padding-left: 6px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ant-color-text-secondary);
+  cursor: pointer;
+}
+
+.content-calendar-month-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.content-calendar-month-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ant-color-text-secondary);
+}
+
+.content-calendar-modal-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--ant-color-border-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.content-calendar-modal-item:last-child {
+  margin-bottom: 0;
+}
+
+.content-calendar-modal-item:hover {
+  border-color: var(--ant-color-primary);
+  background: var(--ant-color-fill-quaternary);
+}

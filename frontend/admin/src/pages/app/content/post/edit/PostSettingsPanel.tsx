@@ -1,5 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Button, Collapse, DatePicker, Form, Input, InputNumber, Select, Skeleton, Switch } from 'antd';
+import {
+  Button,
+  Col,
+  Collapse,
+  DatePicker,
+  Form,
+  Input,
+  InputNumber,
+  Row,
+  Select,
+  Skeleton,
+  Switch,
+} from 'antd';
 import CustomFieldsEditor from '@/components/content/CustomFieldsEditor';
 import { fetchListFieldDefinitions } from '@/api/hooks/content-model';
 import { apiClient } from '@/api/client';
@@ -56,8 +68,19 @@ interface PostSettingsPanelProps {
   categoryOptionsLoading: boolean;
 }
 
+const compactItemStyle: React.CSSProperties = { marginBottom: 12 };
+
+const toggleRowStyle: React.CSSProperties = {
+  alignItems: 'center',
+  background: 'var(--ant-color-fill-quaternary)',
+  borderRadius: 8,
+  display: 'flex',
+  justifyContent: 'space-between',
+  padding: '8px 10px',
+};
+
 /**
- * 右栏设置面板：分类（必选，常驻顶部）+ 基础/媒体与高级/SEO 三组折叠
+ * 右栏设置面板：紧凑分区布局，分类常驻顶部 + 基础/媒体与高级/SEO/自定义字段折叠
  */
 const PostSettingsPanel = ({
   formData,
@@ -112,14 +135,13 @@ const PostSettingsPanel = ({
     ? dayjs(formData.publishTime)
     : null;
 
-  // 默认展开基础与媒体组，SEO 组默认收起
   const collapseItems = [
     {
       key: 'base',
       label: t('settingsGroupBase'),
       children: (
-        <Form layout="vertical">
-          <Form.Item label={t('code')}>
+        <Form layout="vertical" size="small">
+          <Form.Item label={t('code')} style={compactItemStyle}>
             <Input
               value={formData.code}
               placeholder={t('codePlaceholder')}
@@ -128,7 +150,7 @@ const PostSettingsPanel = ({
             />
           </Form.Item>
 
-          <Form.Item label={t('slug')}>
+          <Form.Item label={t('slug')} style={compactItemStyle}>
             <Input
               value={formData.slug}
               placeholder={t('slugPlaceholder')}
@@ -138,20 +160,31 @@ const PostSettingsPanel = ({
           </Form.Item>
 
           <Form.Item
+            style={{ marginBottom: 4 }}
             label={
-              <div style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span>{t('summary')}</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <div
+                style={{
+                  alignItems: 'center',
+                  display: 'flex',
+                  gap: 10,
+                  justifyContent: 'space-between',
+                  width: '100%',
+                }}
+              >
+                <span style={{ whiteSpace: 'nowrap' }}>{t('summary')}</span>
+                <span style={{ alignItems: 'center', display: 'inline-flex', gap: 6 }}>
                   <AiGenerateButton
                     scene="POST_SUMMARY"
                     defaultTopic={formData.title}
-                    context={formData.content ? generateSummary(formData.content || '', 1200) : undefined}
+                    context={
+                      formData.content ? generateSummary(formData.content || '', 1200) : undefined
+                    }
                     onGenerate={(content) => patch({ summary: content })}
                   />
                   <Button
                     size="small"
                     type="link"
-                    style={{ padding: '0 4px' }}
+                    style={{ padding: '0 2px', fontSize: 12 }}
                     disabled={!formData.content}
                     onClick={() => patch({ summary: generateSummary(formData.content || '') })}
                   >
@@ -175,45 +208,77 @@ const PostSettingsPanel = ({
       key: 'media',
       label: t('settingsGroupMedia'),
       children: (
-        <Form layout="vertical">
-          <Form.Item label={<span>{t('thumbnail')} <span style={{ fontSize: 12, color: 'var(--ant-color-text-quaternary)' }}>{t('thumbnailSharedHint')}</span></span>}>
+        <Form layout="vertical" size="small">
+          <Form.Item
+            style={compactItemStyle}
+            label={
+              <span>
+                {t('thumbnail')}{' '}
+                <span style={{ fontSize: 11, color: 'var(--ant-color-text-quaternary)' }}>
+                  {t('thumbnailSharedHint')}
+                </span>
+              </span>
+            }
+          >
             <PostImageField value={formData.thumbnail} onChange={(v) => patch({ thumbnail: v })} />
           </Form.Item>
 
-          <Form.Item label={t('publishTime')}>
-            <DatePicker
-              showTime
-              style={{ width: '100%' }}
-              value={publishTimeValue}
-              onChange={(value) =>
-                patch({ publishTime: value ? value.toISOString() : undefined })
-              }
-            />
-          </Form.Item>
+          <Row gutter={8}>
+            <Col span={14}>
+              <Form.Item label={t('publishTime')} style={compactItemStyle}>
+                <DatePicker
+                  showTime
+                  style={{ width: '100%' }}
+                  value={publishTimeValue}
+                  onChange={(value) =>
+                    patch({ publishTime: value ? value.toISOString() : undefined })
+                  }
+                />
+              </Form.Item>
+            </Col>
+            <Col span={10}>
+              <Form.Item
+                label={<span style={{ whiteSpace: 'nowrap' }}>{t('sortOrder')}</span>}
+                style={compactItemStyle}
+              >
+                <InputNumber
+                  min={0}
+                  precision={0}
+                  style={{ width: '100%' }}
+                  value={formData.sortOrder}
+                  onChange={(v) => patch({ sortOrder: typeof v === 'number' ? v : 0 })}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
 
-          <Form.Item label={t('sortOrder')}>
-            <InputNumber
-              min={0}
-              precision={0}
-              style={{ width: '100%' }}
-              value={formData.sortOrder}
-              onChange={(v) => patch({ sortOrder: typeof v === 'number' ? v : 0 })}
-            />
-          </Form.Item>
-
-          <Form.Item label={t('isFeatured')}>
-            <Switch
-              checked={formData.isFeatured ?? false}
-              onChange={(checked) => patch({ isFeatured: checked })}
-            />
-          </Form.Item>
-
-          <Form.Item label={t('disallowComment')}>
-            <Switch
-              checked={formData.disallowComment ?? false}
-              onChange={(checked) => patch({ disallowComment: checked })}
-            />
-          </Form.Item>
+          {/* 开关改为双列紧凑卡片，节省垂直空间让 SEO 组更早可见 */}
+          <Row gutter={8} style={{ marginTop: 2 }}>
+            <Col span={12}>
+              <div style={toggleRowStyle}>
+                <span style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)' }}>
+                  {t('isFeatured')}
+                </span>
+                <Switch
+                  size="small"
+                  checked={formData.isFeatured ?? false}
+                  onChange={(checked) => patch({ isFeatured: checked })}
+                />
+              </div>
+            </Col>
+            <Col span={12}>
+              <div style={toggleRowStyle}>
+                <span style={{ fontSize: 12, color: 'var(--ant-color-text-secondary)' }}>
+                  {t('disallowComment')}
+                </span>
+                <Switch
+                  size="small"
+                  checked={formData.disallowComment ?? false}
+                  onChange={(checked) => patch({ disallowComment: checked })}
+                />
+              </div>
+            </Col>
+          </Row>
         </Form>
       ),
     },
@@ -221,9 +286,8 @@ const PostSettingsPanel = ({
       key: 'seo',
       label: t('seoGroup'),
       children: (
-        // 护栏：旧本地草稿/异常路径下 seo 可能为空，patchSeo 会从空对象起步
-        <Form layout="vertical">
-          <Form.Item label={t('seoTitle')}>
+        <Form layout="vertical" size="small">
+          <Form.Item label={t('seoTitle')} style={compactItemStyle}>
             <Input
               value={seo.seoTitle}
               allowClear
@@ -231,7 +295,7 @@ const PostSettingsPanel = ({
             />
           </Form.Item>
 
-          <Form.Item label={t('seoMetaKeywords')}>
+          <Form.Item label={t('seoMetaKeywords')} style={compactItemStyle}>
             <Input
               value={seo.metaKeywords}
               allowClear
@@ -239,15 +303,15 @@ const PostSettingsPanel = ({
             />
           </Form.Item>
 
-          <Form.Item label={t('seoMetaDescription')}>
+          <Form.Item label={t('seoMetaDescription')} style={compactItemStyle}>
             <Input.TextArea
-              rows={3}
+              rows={2}
               value={seo.metaDescription}
               onChange={(e) => patchSeo({ metaDescription: e.target.value })}
             />
           </Form.Item>
 
-          <Form.Item label={t('seoOgTitle')}>
+          <Form.Item label={t('seoOgTitle')} style={compactItemStyle}>
             <Input
               value={seo.ogTitle}
               allowClear
@@ -255,7 +319,7 @@ const PostSettingsPanel = ({
             />
           </Form.Item>
 
-          <Form.Item label={t('seoOgDescription')}>
+          <Form.Item label={t('seoOgDescription')} style={compactItemStyle}>
             <Input.TextArea
               rows={2}
               value={seo.ogDescription}
@@ -263,11 +327,11 @@ const PostSettingsPanel = ({
             />
           </Form.Item>
 
-          <Form.Item label={t('seoOgImage')}>
+          <Form.Item label={t('seoOgImage')} style={compactItemStyle}>
             <PostImageField value={seo.ogImage} onChange={(v) => patchSeo({ ogImage: v })} />
           </Form.Item>
 
-          <Form.Item label={t('seoCanonicalUrl')}>
+          <Form.Item label={t('seoCanonicalUrl')} style={{ marginBottom: 4 }}>
             <Input
               value={seo.canonicalUrl}
               allowClear
@@ -280,12 +344,13 @@ const PostSettingsPanel = ({
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {/* 分类（必选项，常驻侧栏顶部，不随手风琴收起） */}
-      <Form layout="vertical" style={{ marginBottom: 0 }}>
-        <Form.Item label={t('category')} required style={{ marginBottom: 8 }}>
+      <Form layout="vertical" size="small" style={{ marginBottom: 0 }}>
+        <Form.Item label={t('category')} required style={{ marginBottom: 4 }}>
           <Select
             mode="multiple"
+            maxTagCount="responsive"
             value={formData.categoryIds}
             options={categoryOptions}
             loading={categoryOptionsLoading}
@@ -298,6 +363,7 @@ const PostSettingsPanel = ({
 
       <Collapse
         ghost
+        size="small"
         defaultActiveKey={['base', 'media']}
         items={[
           ...collapseItems,

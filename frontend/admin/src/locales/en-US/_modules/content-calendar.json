@@ -1,6 +1,19 @@
 {
+  "title": "Content Calendar",
   "reload": "Reload",
+  "newPost": "New Post",
+  "today": "Today",
   "scheduled": "Scheduled",
   "published": "Published",
+  "monthMode": "Month",
+  "yearMode": "Year",
+  "yearSuffix": "",
+  "monthSuffix": "",
+  "unscheduledHint": "{{count}} without publish time",
+  "unscheduledTooltip": "{{count}} loaded published/scheduled posts have no publish time set. Click to manage posts.",
+  "moreItems": "+{{count}} more",
+  "dayCount": "{{count}} items",
+  "emptyDay": "No scheduled or published posts on this day",
+  "editPost": "Edit",
   "loadFailed": "Load failed"
 }

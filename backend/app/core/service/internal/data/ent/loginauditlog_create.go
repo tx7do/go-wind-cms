@@ -79,6 +79,20 @@ func (_c *LoginAuditLogCreate) SetNillableUsername(v *string) *LoginAuditLogCrea
 	return _c
 }
 
+// SetSource sets the "source" field.
+func (_c *LoginAuditLogCreate) SetSource(v string) *LoginAuditLogCreate {
+	_c.mutation.SetSource(v)
+	return _c
+}
+
+// SetNillableSource sets the "source" field if the given value is not nil.
+func (_c *LoginAuditLogCreate) SetNillableSource(v *string) *LoginAuditLogCreate {
+	if v != nil {
+		_c.SetSource(*v)
+	}
+	return _c
+}
+
 // SetIPAddress sets the "ip_address" field.
 func (_c *LoginAuditLogCreate) SetIPAddress(v string) *LoginAuditLogCreate {
 	_c.mutation.SetIPAddress(v)
@@ -407,6 +421,10 @@ func (_c *LoginAuditLogCreate) createSpec() (*LoginAuditLog, *sqlgraph.CreateSpe
 		_spec.SetField(loginauditlog.FieldUsername, field.TypeString, value)
 		_node.Username = &value
 	}
+	if value, ok := _c.mutation.Source(); ok {
+		_spec.SetField(loginauditlog.FieldSource, field.TypeString, value)
+		_node.Source = &value
+	}
 	if value, ok := _c.mutation.IPAddress(); ok {
 		_spec.SetField(loginauditlog.FieldIPAddress, field.TypeString, value)
 		_node.IPAddress = &value
@@ -562,6 +580,24 @@ func (u *LoginAuditLogUpsert) UpdateUsername() *LoginAuditLogUpsert {
 // ClearUsername clears the value of the "username" field.
 func (u *LoginAuditLogUpsert) ClearUsername() *LoginAuditLogUpsert {
 	u.SetNull(loginauditlog.FieldUsername)
+	return u
+}
+
+// SetSource sets the "source" field.
+func (u *LoginAuditLogUpsert) SetSource(v string) *LoginAuditLogUpsert {
+	u.Set(loginauditlog.FieldSource, v)
+	return u
+}
+
+// UpdateSource sets the "source" field to the value that was provided on create.
+func (u *LoginAuditLogUpsert) UpdateSource() *LoginAuditLogUpsert {
+	u.SetExcluded(loginauditlog.FieldSource)
+	return u
+}
+
+// ClearSource clears the value of the "source" field.
+func (u *LoginAuditLogUpsert) ClearSource() *LoginAuditLogUpsert {
+	u.SetNull(loginauditlog.FieldSource)
 	return u
 }
 
@@ -959,6 +995,27 @@ func (u *LoginAuditLogUpsertOne) UpdateUsername() *LoginAuditLogUpsertOne {
 func (u *LoginAuditLogUpsertOne) ClearUsername() *LoginAuditLogUpsertOne {
 	return u.Update(func(s *LoginAuditLogUpsert) {
 		s.ClearUsername()
+	})
+}
+
+// SetSource sets the "source" field.
+func (u *LoginAuditLogUpsertOne) SetSource(v string) *LoginAuditLogUpsertOne {
+	return u.Update(func(s *LoginAuditLogUpsert) {
+		s.SetSource(v)
+	})
+}
+
+// UpdateSource sets the "source" field to the value that was provided on create.
+func (u *LoginAuditLogUpsertOne) UpdateSource() *LoginAuditLogUpsertOne {
+	return u.Update(func(s *LoginAuditLogUpsert) {
+		s.UpdateSource()
+	})
+}
+
+// ClearSource clears the value of the "source" field.
+func (u *LoginAuditLogUpsertOne) ClearSource() *LoginAuditLogUpsertOne {
+	return u.Update(func(s *LoginAuditLogUpsert) {
+		s.ClearSource()
 	})
 }
 
@@ -1571,6 +1628,27 @@ func (u *LoginAuditLogUpsertBulk) UpdateUsername() *LoginAuditLogUpsertBulk {
 func (u *LoginAuditLogUpsertBulk) ClearUsername() *LoginAuditLogUpsertBulk {
 	return u.Update(func(s *LoginAuditLogUpsert) {
 		s.ClearUsername()
+	})
+}
+
+// SetSource sets the "source" field.
+func (u *LoginAuditLogUpsertBulk) SetSource(v string) *LoginAuditLogUpsertBulk {
+	return u.Update(func(s *LoginAuditLogUpsert) {
+		s.SetSource(v)
+	})
+}
+
+// UpdateSource sets the "source" field to the value that was provided on create.
+func (u *LoginAuditLogUpsertBulk) UpdateSource() *LoginAuditLogUpsertBulk {
+	return u.Update(func(s *LoginAuditLogUpsert) {
+		s.UpdateSource()
+	})
+}
+
+// ClearSource clears the value of the "source" field.
+func (u *LoginAuditLogUpsertBulk) ClearSource() *LoginAuditLogUpsertBulk {
+	return u.Update(func(s *LoginAuditLogUpsert) {
+		s.ClearSource()
 	})
 }
 

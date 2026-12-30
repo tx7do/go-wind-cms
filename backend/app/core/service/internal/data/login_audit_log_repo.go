@@ -160,6 +160,7 @@ func (r *LoginAuditLogRepo) Create(ctx context.Context, req *auditV1.CreateLogin
 		SetNillableTenantID(req.Data.TenantId).
 		SetNillableUserID(req.Data.UserId).
 		SetNillableUsername(req.Data.Username).
+		SetNillableSource(req.Data.Source).
 		SetNillableIPAddress(req.Data.IpAddress).
 		SetGeoLocation(req.Data.GeoLocation).
 		SetNillableSessionID(req.Data.SessionId).

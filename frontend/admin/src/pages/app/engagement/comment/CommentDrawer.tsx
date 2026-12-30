@@ -3,16 +3,23 @@ import type { ProFormInstance } from '@ant-design/pro-components';
 import {
   DrawerForm,
   ProFormSelect,
-  ProFormSwitch,
-  ProFormTextArea,
 } from '@ant-design/pro-components';
-import { App } from 'antd';
+import { App, Form, Switch, Tag, Typography } from 'antd';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import dayjs from 'dayjs';
 
 import { useUpdateComment } from '@/api/hooks/comment';
 import type { commentservicev1_Comment } from '@/api/generated/admin/service/v1';
-import { statusOptions } from './constants';
+import {
+  getAuthorTypeColor,
+  getAuthorTypeLabel,
+  getContentTypeColor,
+  getContentTypeLabel,
+  statusOptions,
+} from './constants';
+
+const { Text } = Typography;
 
 interface CommentDrawerProps {
   open: boolean;
@@ -41,15 +48,16 @@ const CommentDrawer: React.FC<CommentDrawerProps> = ({
   // 编辑模式下设置表单值（destroyOnHidden 时需延迟赋值）
   useEffect(() => {
     if (open && data) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         formRef.current?.setFieldsValue({
-          content: data.content || '',
           status: data.status,
           isSpam: data.isSpam ?? false,
           isSticky: data.isSticky ?? false,
         });
       }, 0);
+      return () => clearTimeout(timer);
     }
+    return undefined;
   }, [open, data]);
 
   // 更新 mutation
@@ -111,14 +119,93 @@ const CommentDrawer: React.FC<CommentDrawerProps> = ({
         },
         resetButtonProps: { onClick: onClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose, placement: 'left', size: 800 }}
+      drawerProps={{ destroyOnHidden: true, onClose, placement: 'right', width: 560 }}
     >
-      <ProFormTextArea
-        name="content"
-        label={t('content')}
-        rules={[{ required: true, message: t('requiredContent') }]}
-        fieldProps={{ rows: 4, allowClear: true, disabled: true }}
-      />
+      {data && (
+        <div
+          style={{
+            padding: 14,
+            marginBottom: 20,
+            borderRadius: 10,
+            border: '1px solid var(--ant-color-border-secondary)',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              flexWrap: 'wrap',
+              marginBottom: 10,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 600, fontSize: 14, color: 'var(--ant-color-text)' }}>
+                {data.authorName || '—'}
+              </span>
+              {data.authorType && (
+                <Tag
+                  color={getAuthorTypeColor(data.authorType)}
+                  style={{ marginInlineEnd: 0 }}
+                >
+                  {getAuthorTypeLabel(t, data.authorType)}
+                </Tag>
+              )}
+              {data.contentType && (
+                <Tag
+                  color={getContentTypeColor(data.contentType)}
+                  style={{ marginInlineEnd: 0 }}
+                >
+                  {getContentTypeLabel(t, data.contentType)}
+                </Tag>
+              )}
+            </div>
+            {data.createdAt && (
+              <Text
+                type="secondary"
+                style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums' }}
+              >
+                {dayjs(data.createdAt).format('YYYY-MM-DD HH:mm')}
+              </Text>
+            )}
+          </div>
+
+          <div
+            style={{
+              fontSize: 13,
+              lineHeight: 1.7,
+              color: 'var(--ant-color-text)',
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+            }}
+          >
+            {data.content || '—'}
+          </div>
+
+          {(data.ipAddress || data.location) && (
+            <div
+              style={{
+                marginTop: 10,
+                paddingTop: 8,
+                borderTop: '1px solid var(--ant-color-border-secondary)',
+                fontSize: 12,
+                color: 'var(--ant-color-text-tertiary)',
+                display: 'flex',
+                gap: 12,
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {data.ipAddress && (
+                <span style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace' }}>
+                  {data.ipAddress}
+                </span>
+              )}
+              {data.location && <span>{data.location}</span>}
+            </div>
+          )}
+        </div>
+      )}
 
       <ProFormSelect
         name="status"
@@ -129,17 +216,55 @@ const CommentDrawer: React.FC<CommentDrawerProps> = ({
         fieldProps={{ allowClear: true, showSearch: true, optionFilterProp: 'label' }}
       />
 
-      <ProFormSwitch
-        name="isSpam"
-        label={t('isSpam')}
-        help={t('helpIsSpam')}
-      />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            padding: '12px 14px',
+            borderRadius: 8,
+            border: '1px solid var(--ant-color-border-secondary)',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--ant-color-text)' }}>
+              {t('isSpam')}
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 2 }}>
+              {t('helpIsSpam')}
+            </div>
+          </div>
+          <Form.Item name="isSpam" valuePropName="checked" noStyle>
+            <Switch />
+          </Form.Item>
+        </div>
 
-      <ProFormSwitch
-        name="isSticky"
-        label={t('isSticky')}
-        help={t('helpIsSticky')}
-      />
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            padding: '12px 14px',
+            borderRadius: 8,
+            border: '1px solid var(--ant-color-border-secondary)',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--ant-color-text)' }}>
+              {t('isSticky')}
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 2 }}>
+              {t('helpIsSticky')}
+            </div>
+          </div>
+          <Form.Item name="isSticky" valuePropName="checked" noStyle>
+            <Switch />
+          </Form.Item>
+        </div>
+      </div>
     </DrawerForm>
   );
 };

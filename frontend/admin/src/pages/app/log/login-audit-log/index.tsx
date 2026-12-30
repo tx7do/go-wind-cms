@@ -26,6 +26,24 @@ import { searchOptionRender } from '@/components/common/searchSubmitter';
 import { ColumnSlidersIcon } from '@/components/common/columnSettingIcon';
 
 /**
+ * 来源端标签颜色
+ */
+function sourceToColor(source: string | undefined): string {
+  if (source === 'admin') return 'blue';
+  if (source === 'app') return 'green';
+  return 'default';
+}
+
+/**
+ * 来源端显示文本
+ */
+function sourceToName(t: (key: string) => string, source: string | undefined): string {
+  if (source === 'admin') return t('source.admin');
+  if (source === 'app') return t('source.app');
+  return source || '-';
+}
+
+/**
  * 登录审计日志页面
  */
 const LoginAuditLogPage = () => {
@@ -135,6 +153,25 @@ const LoginAuditLogPage = () => {
       title: t('username'),
       dataIndex: 'username',
       width: 120,
+    },
+    {
+      title: t('source'),
+      dataIndex: 'source',
+      width: 100,
+      valueType: 'select',
+      fieldProps: {
+        placeholder: t('sourcePlaceholder'),
+        options: [
+          { label: t('source.admin'), value: 'admin' },
+          { label: t('source.app'), value: 'app' },
+        ],
+      },
+      render: (_, record) =>
+        record.source ? (
+          <Tag color={sourceToColor(record.source)}>{sourceToName(t, record.source)}</Tag>
+        ) : (
+          '-'
+        ),
     },
     {
       title: t('actionType'),
@@ -335,7 +372,7 @@ const LoginAuditLogPage = () => {
             bordered
             cardBordered={false}
             scroll={{
-              x: 1300,
+              x: 1400,
             }}
           />
         </div>

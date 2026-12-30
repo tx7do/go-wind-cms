@@ -31,7 +31,6 @@ export function useListWebhooks(
         pageSize: 200,
         offset: 0,
         limit: 200,
-        sorting: [],
       } as never),
     ...options,
   });

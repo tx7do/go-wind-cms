@@ -190,6 +190,10 @@ func (m *GetDashboardOverviewResponse) validate(all bool) error {
 
 	// no validation rules for ScheduledPostCount
 
+	// no validation rules for TotalViews
+
+	// no validation rules for PublishedPostCount
+
 	if len(errors) > 0 {
 		return GetDashboardOverviewResponseMultiError(errors)
 	}
@@ -1570,6 +1574,10 @@ func (m *GetAiUsageTrendResponse) validate(all bool) error {
 
 	}
 
+	// no validation rules for TotalCalls
+
+	// no validation rules for TotalTokens
+
 	if len(errors) > 0 {
 		return GetAiUsageTrendResponseMultiError(errors)
 	}
@@ -1705,6 +1713,8 @@ func (m *GetApiCallTrendResponse) validate(all bool) error {
 		}
 
 	}
+
+	// no validation rules for TotalCalls
 
 	if len(errors) > 0 {
 		return GetApiCallTrendResponseMultiError(errors)

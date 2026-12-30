@@ -421,6 +421,7 @@ const NotificationChannelManagement = () => {
     {
       title: t('remark'),
       dataIndex: 'remark',
+      search: false,
       width: 140,
       ellipsis: true,
       hideInTable: hideRemarkColumn,
@@ -473,6 +474,7 @@ const NotificationChannelManagement = () => {
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
       <div className="page-container-content flex flex-col">
         <ListTable<NotificationChannel>
+          headerTitle={t('moduleName', { defaultValue: '通知渠道' })}
           actionRef={actionRef}
           columns={columns}
           request={async (params) => {
@@ -486,7 +488,12 @@ const NotificationChannelManagement = () => {
             return { data: response.items || [], total: Number(response.total) || 0, success: true };
           }}
           rowKey="id"
-          search={false}
+          search={{
+            labelWidth: 'auto',
+            defaultCollapsed: false,
+            collapseRender: false,
+            span: 6,
+          }}
           pagination={{
             defaultPageSize: TABLE.DEFAULT_PAGE_SIZE,
             showSizeChanger: true,

@@ -31,6 +31,8 @@ import type { AppRouteObject } from '@/core/router/types';
 interface LayoutRouteHandle {
   title?: string;
   icon?: string;
+  activeMenu?: string;
+  activePath?: string;
 }
 
 interface LayoutRouteMatch {
@@ -143,10 +145,49 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
     return () => window.removeEventListener('resize', checkMobile);
   }, [setIsMobile, setPreferences]);
 
-  // 根据当前路径计算选中的菜单项
+  // 解析当前应高亮/展开的菜单路径：
+  // 1) 优先取路由 handle.activeMenu / activePath（对齐 go-wind-admin）
+  // 2) 未显式配置时，若当前路径是 hideInMenu 子页（如 /content/posts/edit/12），
+  //    按菜单叶子节点最长前缀回退到父列表项（/content/posts），避免左侧菜单自动折叠。
+  const activeMenuPath = useMemo(() => {
+    for (let i = matches.length - 1; i >= 0; i--) {
+      const handle = matches[i]?.handle;
+      if (handle?.activeMenu) return handle.activeMenu;
+      if (handle?.activePath) return handle.activePath;
+    }
+
+    type MenuNode = { path?: string; key?: string; children?: MenuNode[] };
+    const collectPaths = (items: MenuNode[], parentPath = ''): string[] => {
+      const out: string[] = [];
+      for (const item of items) {
+        const itemPath = item.path?.startsWith('/')
+          ? item.path
+          : `${parentPath}/${item.path ?? ''}`.replace(/\/+/g, '/');
+        if (itemPath && itemPath !== '/') {
+          out.push(itemPath);
+        }
+        if (item.children && item.children.length > 0) {
+          out.push(...collectPaths(item.children, itemPath));
+        }
+      }
+      return out;
+    };
+
+    const allPaths = collectPaths(menuData as MenuNode[]);
+    const current = location.pathname;
+    if (allPaths.includes(current)) {
+      return current;
+    }
+    const bestPrefix = allPaths
+      .filter((p) => current.startsWith(`${p}/`))
+      .sort((a, b) => b.length - a.length)[0];
+    return bestPrefix || current;
+  }, [matches, menuData, location.pathname]);
+
+  // 根据当前路径（或回退后的菜单项）计算选中的菜单项
   const selectedKeys = useMemo(() => {
-    return [location.pathname];
-  }, [location.pathname]);
+    return [activeMenuPath];
+  }, [activeMenuPath]);
 
   // 根据当前路径和菜单数据计算应该展开的菜单项
   useEffect(() => {
@@ -195,9 +236,11 @@ export const MainLayout = ({ routes: dynamicRoutes }: MainLayoutProps) => {
       return [];
     };
 
-    const openKeys = calculateOpenKeys(menuData as MenuNode[], location.pathname);
-    setOpenKeys(openKeys);
-  }, [location.pathname, menuData, setOpenKeys]);
+    const nextOpenKeys = calculateOpenKeys(menuData as MenuNode[], activeMenuPath);
+    if (nextOpenKeys.length > 0) {
+      setOpenKeys(nextOpenKeys);
+    }
+  }, [activeMenuPath, menuData, setOpenKeys]);
 
   // 顶栏右侧
   const headerContentRender = useCallback(() => {

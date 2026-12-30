@@ -60,6 +60,8 @@ func (s *StatsService) GetDashboardOverview(ctx context.Context, _ *statsV1.GetD
 		PendingCommentCount:      counts.PendingCommentCount,
 		DraftPostCount:           counts.DraftPostCount,
 		ScheduledPostCount:       counts.ScheduledPostCount,
+		TotalViews:               counts.TotalViews,
+		PublishedPostCount:       counts.PublishedPostCount,
 	}, nil
 }
 
@@ -144,8 +146,10 @@ func (s *StatsService) GetAiUsageTrend(ctx context.Context, req *statsV1.TrendRe
 		return nil, err
 	}
 	return &statsV1.GetAiUsageTrendResponse{
-		Calls:  toDailyCounts(calls),
-		Tokens: toDailyCounts(tokens),
+		Calls:       toDailyCounts(calls),
+		Tokens:      toDailyCounts(tokens),
+		TotalCalls:  sumDailyCounts(calls),
+		TotalTokens: sumDailyCounts(tokens),
 	}, nil
 }
 
@@ -158,7 +162,8 @@ func (s *StatsService) GetApiCallTrend(ctx context.Context, req *statsV1.TrendRe
 		return nil, err
 	}
 	return &statsV1.GetApiCallTrendResponse{
-		Calls: toDailyCounts(calls),
+		Calls:      toDailyCounts(calls),
+		TotalCalls: sumDailyCounts(calls),
 	}, nil
 }
 
@@ -230,4 +235,13 @@ func toDailyCounts(rows []data.DailyCountRow) []*statsV1.DailyCount {
 		out = append(out, &statsV1.DailyCount{Date: row.Date, Value: row.Value})
 	}
 	return out
+}
+
+// sumDailyCounts 汇总序列中的计数值。
+func sumDailyCounts(rows []data.DailyCountRow) int64 {
+	var total int64
+	for _, row := range rows {
+		total += row.Value
+	}
+	return total
 }

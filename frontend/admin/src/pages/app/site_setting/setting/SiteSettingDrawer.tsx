@@ -1,15 +1,16 @@
-import { useRef, useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ProFormInstance } from '@ant-design/pro-components';
 import {
   DrawerForm,
-  ProFormText,
+  ProFormDependency,
   ProFormDigit,
   ProFormSelect,
   ProFormSwitch,
+  ProFormText,
   ProFormTextArea,
-  ProFormDependency,
 } from '@ant-design/pro-components';
-import { App } from 'antd';
+import { App, Col, Form, Row, Switch } from 'antd';
+import { LockOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
@@ -19,6 +20,7 @@ import {
   useUpdateSiteSetting,
 } from '@/api/hooks/site-setting';
 import { fetchListLanguages } from '@/api/hooks/language';
+import { fetchListSites } from '@/api/hooks/site';
 import { PaginationQuery } from '@/core';
 import { typeOptions } from './constants';
 
@@ -56,6 +58,20 @@ function parseSelectOptions(optionsJson: string): { label: string; value: string
   return Object.entries(parsed).map(([value, label]) => ({ label, value }));
 }
 
+const sectionCardStyle: React.CSSProperties = {
+  padding: '14px 16px 2px',
+  marginBottom: 14,
+  borderRadius: 10,
+  border: '1px solid var(--ant-color-border-secondary)',
+};
+
+const sectionTitleStyle: React.CSSProperties = {
+  fontSize: 13,
+  fontWeight: 600,
+  color: 'var(--ant-color-text)',
+  marginBottom: 12,
+};
+
 /**
  * 站点配置编辑/创建抽屉组件
  */
@@ -75,39 +91,68 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
   const [languageOptions, setLanguageOptions] = useState<
     { label: string; value: string }[]
   >([]);
+  const [siteOptions, setSiteOptions] = useState<
+    { label: string; value: number }[]
+  >([]);
 
   useEffect(() => {
     if (!open) return;
+    let active = true;
     (async () => {
       try {
-        const resp = await fetchListLanguages(
-          new PaginationQuery({ orderBy: ['sortOrder'] }),
-        );
+        const [langResp, siteResp] = await Promise.all([
+          fetchListLanguages(new PaginationQuery({ orderBy: ['sortOrder'] })),
+          fetchListSites(new PaginationQuery({ paging: { page: 1, pageSize: 100 } })),
+        ]);
+        if (!active) return;
         setLanguageOptions(
-          resp.items?.map((lang: { nativeName?: string; languageCode?: string }) => ({
-            label: lang.nativeName || lang.languageCode || '',
+          langResp.items?.map((lang: { nativeName?: string; languageCode?: string }) => ({
+            label: lang.nativeName
+              ? `${lang.nativeName} (${lang.languageCode || ''})`
+              : lang.languageCode || '',
             value: lang.languageCode || '',
           })) || [],
         );
+        const mappedSites =
+          siteResp.items?.map((site) => ({
+            label: site.slug
+              ? `${site.name || `#${site.id}`} (${site.slug})`
+              : site.name || `#${site.id}`,
+            value: Number(site.id),
+          })) || [];
+        setSiteOptions(mappedSites);
+        // 新建态默认选中首个真实站点，避免硬编码不存在的 siteId: 1
+        if (mode === 'create' && mappedSites.length > 0) {
+          const current = formRef.current?.getFieldValue('siteId');
+          if (!current || !mappedSites.some((opt) => opt.value === current)) {
+            formRef.current?.setFieldValue('siteId', mappedSites[0].value);
+          }
+        }
       } catch (error) {
-        console.error('Failed to load language list:', error);
+        console.error('Failed to load languages or sites:', error);
       }
     })();
-  }, [open]);
+    return () => {
+      active = false;
+    };
+  }, [open, mode]);
 
   // 编辑模式下设置表单值（destroyOnHidden 时需延迟赋值）。
   // value 在后端是 string，按类型还原为 number/boolean 供对应控件回显。
   useEffect(() => {
     if (open && mode === 'edit' && data) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         let value: unknown = data.value;
         if (data.type === 'SETTING_TYPE_NUMBER') {
-          value = data.value === '' || data.value == null ? undefined : Number(data.value);
+          value =
+            data.value === '' || data.value === null || data.value === undefined
+              ? undefined
+              : Number(data.value);
         } else if (data.type === 'SETTING_TYPE_BOOLEAN') {
           value = String(data.value) === 'true';
         }
         formRef.current?.setFieldsValue({
-          siteId: data.siteId ?? 1,
+          siteId: data.siteId ? Number(data.siteId) : 1,
           type: data.type,
           key: data.key || '',
           label: data.label || '',
@@ -118,11 +163,12 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
           description: data.description || '',
           isRequired: data.isRequired ?? false,
           value,
-          // 桥接回填：options map<string,string> → JSON 文本
           optionsJson: data.options ? JSON.stringify(data.options) : '',
         });
       }, 0);
+      return () => clearTimeout(timer);
     }
+    return undefined;
   }, [open, mode, data]);
 
   // 创建 mutation
@@ -156,7 +202,6 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
     try {
       setConfirmLoading(true);
 
-      // optionsJson 是 options 的字符串桥接（前端编辑用），提交前还原回 options 对象
       const payload: Record<string, unknown> = {
         siteId: values.siteId,
         type: values.type,
@@ -168,18 +213,19 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
         validationRegex: values.validationRegex,
         description: values.description,
         isRequired: values.isRequired ?? false,
-        options: values.type === 'SETTING_TYPE_SELECT'
-          ? parseOptionsJson(String(values.optionsJson ?? ''))
-          : {},
+        options:
+          values.type === 'SETTING_TYPE_SELECT'
+            ? parseOptionsJson(String(values.optionsJson ?? ''))
+            : {},
       };
 
-      // value 按类型归一为 string（后端 proto 为 string；BOOLEAN 用 'true'/'false'）
       switch (values.type) {
         case 'SETTING_TYPE_BOOLEAN':
           payload.value = values.value ? 'true' : 'false';
           break;
         case 'SETTING_TYPE_NUMBER':
-          payload.value = values.value == null ? '' : String(values.value);
+          payload.value =
+            values.value === null || values.value === undefined ? '' : String(values.value);
           break;
         default:
           payload.value = values.value ?? '';
@@ -194,7 +240,9 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
           ),
         });
       } else {
-        await createMutation.mutateAsync({ data: payload as unknown as siteservicev1_SiteSetting });
+        await createMutation.mutateAsync({
+          data: payload as unknown as siteservicev1_SiteSetting,
+        });
       }
       return true;
     } catch {
@@ -203,6 +251,8 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
       setConfirmLoading(false);
     }
   };
+
+  const isEdit = mode === 'edit';
 
   return (
     <DrawerForm
@@ -216,7 +266,6 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
         }
       }}
       initialValues={{
-        siteId: 1,
         locale: 'zh-CN',
         isRequired: false,
       }}
@@ -227,154 +276,235 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
           resetText: t('common:button.cancel'),
         },
         submitButtonProps: {
-          loading: confirmLoading || createMutation.isPending || updateMutation.isPending,
+          loading:
+            confirmLoading || createMutation.isPending || updateMutation.isPending,
         },
         resetButtonProps: { onClick: onClose },
       }}
-      drawerProps={{ destroyOnHidden: true, onClose, placement: 'left', size: 800 }}
+      drawerProps={{ destroyOnHidden: true, onClose, placement: 'right', width: 640 }}
     >
-      <ProFormDigit
-        name="siteId"
-        label={t('siteId')}
-        placeholder={t('siteIdPlaceholder')}
-        rules={[{ required: true, message: t('requiredSiteId') }]}
-        fieldProps={{ min: 1, precision: 0 }}
-      />
+      <div style={sectionCardStyle}>
+        <div style={sectionTitleStyle}>基础标识</div>
+        <Row gutter={12}>
+          <Col span={12}>
+            <ProFormSelect
+              name="siteId"
+              label="所属站点"
+              placeholder="请选择所属站点"
+              rules={[{ required: true, message: t('requiredSiteId') }]}
+              options={siteOptions}
+              fieldProps={{
+                allowClear: false,
+                showSearch: true,
+                optionFilterProp: 'label',
+                disabled: isEdit,
+              }}
+            />
+          </Col>
+          <Col span={12}>
+            <ProFormSelect
+              name="locale"
+              label={t('locale')}
+              placeholder={t('localePlaceholder')}
+              rules={[{ required: true, message: t('requiredLocale') }]}
+              options={languageOptions}
+              fieldProps={{ allowClear: !isEdit, disabled: isEdit }}
+            />
+          </Col>
+          <Col span={12}>
+            <ProFormText
+              name="key"
+              label={t('key')}
+              placeholder={t('keyPlaceholder')}
+              rules={[{ required: true, message: t('requiredKey') }]}
+              fieldProps={{
+                allowClear: !isEdit,
+                disabled: isEdit,
+                suffix: isEdit ? (
+                  <LockOutlined style={{ color: 'var(--ant-color-text-quaternary)' }} />
+                ) : undefined,
+                style: {
+                  fontFamily:
+                    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                },
+              }}
+            />
+          </Col>
+          <Col span={12}>
+            <ProFormSelect
+              name="type"
+              label={t('type')}
+              placeholder={t('typePlaceholder')}
+              rules={[{ required: true, message: t('requiredType') }]}
+              options={typeOptions(t)}
+              fieldProps={{ allowClear: true, showSearch: true, optionFilterProp: 'label' }}
+            />
+          </Col>
+        </Row>
+      </div>
 
-      <ProFormSelect
-        name="type"
-        label={t('type')}
-        placeholder={t('typePlaceholder')}
-        rules={[{ required: true, message: t('requiredType') }]}
-        options={typeOptions(t)}
-        fieldProps={{ allowClear: true, showSearch: true, optionFilterProp: 'label' }}
-      />
-
-      <ProFormText
-        name="key"
-        label={t('key')}
-        placeholder={t('keyPlaceholder')}
-        rules={[{ required: true, message: t('requiredKey') }]}
-        fieldProps={{ allowClear: true }}
-      />
-
-      <ProFormText
-        name="label"
-        label={t('label')}
-        placeholder={t('labelPlaceholder')}
-        rules={[{ required: true, message: t('requiredLabel') }]}
-        fieldProps={{ allowClear: true }}
-      />
-
-      <ProFormText
-        name="placeholder"
-        label={t('placeholderLabel')}
-        placeholder={t('placeholderFieldPlaceholder')}
-        fieldProps={{ allowClear: true }}
-      />
-
-      <ProFormText
-        name="group"
-        label={t('group')}
-        placeholder={t('groupPlaceholder')}
-        fieldProps={{ allowClear: true }}
-      />
-
-      <ProFormSelect
-        name="locale"
-        label={t('locale')}
-        placeholder={t('localePlaceholder')}
-        rules={[{ required: true, message: t('requiredLocale') }]}
-        options={languageOptions}
-        fieldProps={{ allowClear: true }}
-      />
-
-      <ProFormText
-        name="validationRegex"
-        label={t('validationRegex')}
-        placeholder={t('validationRegexPlaceholder')}
-        fieldProps={{ allowClear: true }}
-      />
-
-      <ProFormTextArea
-        name="description"
-        label={t('description')}
-        placeholder={t('descriptionPlaceholder')}
-        fieldProps={{ rows: 2, allowClear: true }}
-      />
-
-      <ProFormSwitch
-        name="isRequired"
-        label={t('isRequired')}
-        help={t('helpIsRequired')}
-      />
-
-      {/* value 按类型切换控件形态（对齐 vben 的 9 分支条件渲染） */}
       <ProFormDependency name={['type', 'optionsJson']}>
         {({ type, optionsJson }) => {
           if (!type) return null;
-          switch (type) {
-            case 'SETTING_TYPE_BOOLEAN':
-              return <ProFormSwitch name="value" label={t('value')} />;
-            case 'SETTING_TYPE_NUMBER':
-              return (
-                <ProFormDigit
-                  name="value"
-                  label={t('value')}
-                  fieldProps={{ precision: 0 }}
-                />
-              );
-            case 'SETTING_TYPE_TEXTAREA':
-            case 'SETTING_TYPE_JSON':
-              return (
+          return (
+            <div style={sectionCardStyle}>
+              <div style={sectionTitleStyle}>配置值</div>
+              {(() => {
+                switch (type) {
+                  case 'SETTING_TYPE_BOOLEAN':
+                    return <ProFormSwitch name="value" label={t('value')} />;
+                  case 'SETTING_TYPE_NUMBER':
+                    return (
+                      <ProFormDigit
+                        name="value"
+                        label={t('value')}
+                        fieldProps={{ precision: 0 }}
+                      />
+                    );
+                  case 'SETTING_TYPE_TEXTAREA':
+                  case 'SETTING_TYPE_JSON':
+                    return (
+                      <ProFormTextArea
+                        name="value"
+                        label={t('value')}
+                        placeholder={t('valuePlaceholder')}
+                        fieldProps={{
+                          rows: 4,
+                          allowClear: true,
+                          style:
+                            type === 'SETTING_TYPE_JSON'
+                              ? {
+                                  fontFamily:
+                                    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                                  fontSize: 12,
+                                }
+                              : undefined,
+                        }}
+                      />
+                    );
+                  case 'SETTING_TYPE_SELECT': {
+                    const options = parseSelectOptions(optionsJson ?? '');
+                    return (
+                      <ProFormSelect
+                        name="value"
+                        label={t('value')}
+                        options={options}
+                        help={t('helpSelectValue')}
+                        fieldProps={{ allowClear: true }}
+                      />
+                    );
+                  }
+                  default:
+                    return (
+                      <ProFormText
+                        name="value"
+                        label={t('value')}
+                        placeholder={t('valuePlaceholder')}
+                        fieldProps={{ allowClear: true }}
+                      />
+                    );
+                }
+              })()}
+
+              {type === 'SETTING_TYPE_SELECT' && (
                 <ProFormTextArea
-                  name="value"
-                  label={t('value')}
-                  placeholder={t('valuePlaceholder')}
-                  fieldProps={{ rows: 4, allowClear: true }}
+                  name="optionsJson"
+                  label={t('options')}
+                  placeholder={t('optionsPlaceholder')}
+                  help={t('helpOptions')}
+                  fieldProps={{
+                    rows: 3,
+                    allowClear: true,
+                    style: {
+                      fontFamily:
+                        'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                      fontSize: 12,
+                    },
+                  }}
                 />
-              );
-            case 'SETTING_TYPE_SELECT': {
-              const options = parseSelectOptions(optionsJson ?? '');
-              return (
-                <ProFormSelect
-                  name="value"
-                  label={t('value')}
-                  options={options}
-                  help={t('helpSelectValue')}
-                  fieldProps={{ allowClear: true }}
-                />
-              );
-            }
-            default:
-              return (
-                <ProFormText
-                  name="value"
-                  label={t('value')}
-                  placeholder={t('valuePlaceholder')}
-                  fieldProps={{ allowClear: true }}
-                />
-              );
-          }
+              )}
+            </div>
+          );
         }}
       </ProFormDependency>
 
-      <ProFormDependency name={['type']}>
-        {({ type }) =>
-          type === 'SETTING_TYPE_SELECT' ? (
-            <ProFormTextArea
-              name="optionsJson"
-              label={t('options')}
-              placeholder={t('optionsPlaceholder')}
-              help={t('helpOptions')}
-              fieldProps={{ rows: 3, allowClear: true }}
+      <div style={{ ...sectionCardStyle, paddingBottom: 14 }}>
+        <div style={sectionTitleStyle}>展示与校验</div>
+        <Row gutter={12}>
+          <Col span={12}>
+            <ProFormText
+              name="label"
+              label={t('label')}
+              placeholder={t('labelPlaceholder')}
+              rules={[{ required: true, message: t('requiredLabel') }]}
+              fieldProps={{ allowClear: true }}
             />
-          ) : null
-        }
-      </ProFormDependency>
+          </Col>
+          <Col span={12}>
+            <ProFormText
+              name="group"
+              label={t('group')}
+              placeholder={t('groupPlaceholder')}
+              fieldProps={{ allowClear: true }}
+            />
+          </Col>
+          <Col span={12}>
+            <ProFormText
+              name="placeholder"
+              label={t('placeholderLabel')}
+              placeholder={t('placeholderFieldPlaceholder')}
+              fieldProps={{ allowClear: true }}
+            />
+          </Col>
+          <Col span={12}>
+            <ProFormText
+              name="validationRegex"
+              label={t('validationRegex')}
+              placeholder={t('validationRegexPlaceholder')}
+              fieldProps={{
+                allowClear: true,
+                style: {
+                  fontFamily:
+                    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+                },
+              }}
+            />
+          </Col>
+        </Row>
+
+        <ProFormTextArea
+          name="description"
+          label={t('description')}
+          placeholder={t('descriptionPlaceholder')}
+          fieldProps={{ rows: 2, allowClear: true }}
+        />
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            padding: '10px 14px',
+            borderRadius: 8,
+            border: '1px solid var(--ant-color-border-secondary)',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--ant-color-text)' }}>
+              {t('isRequired')}
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 2 }}>
+              {t('helpIsRequired')}
+            </div>
+          </div>
+          <Form.Item name="isRequired" valuePropName="checked" noStyle>
+            <Switch />
+          </Form.Item>
+        </div>
+      </div>
     </DrawerForm>
   );
 };
 
 export default SiteSettingDrawer;
-

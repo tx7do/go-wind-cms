@@ -22,6 +22,8 @@ const (
 	FieldUserID = "user_id"
 	// FieldUsername holds the string denoting the username field in the database.
 	FieldUsername = "username"
+	// FieldSource holds the string denoting the source field in the database.
+	FieldSource = "source"
 	// FieldIPAddress holds the string denoting the ip_address field in the database.
 	FieldIPAddress = "ip_address"
 	// FieldGeoLocation holds the string denoting the geo_location field in the database.
@@ -65,6 +67,7 @@ var Columns = []string{
 	FieldTenantID,
 	FieldUserID,
 	FieldUsername,
+	FieldSource,
 	FieldIPAddress,
 	FieldGeoLocation,
 	FieldSessionID,
@@ -235,6 +238,11 @@ func ByUserID(opts ...sql.OrderTermOption) OrderOption {
 // ByUsername orders the results by the username field.
 func ByUsername(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUsername, opts...).ToFunc()
+}
+
+// BySource orders the results by the source field.
+func BySource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSource, opts...).ToFunc()
 }
 
 // ByIPAddress orders the results by the ip_address field.

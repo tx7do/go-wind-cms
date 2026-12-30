@@ -2750,6 +2750,7 @@ export type auditservicev1_ApiAuditLog = {
   requestUri?: string;
   response?: string;
   signature?: string;
+  source?: string;
   spanId?: string;
   statusCode?: number;
   success?: boolean;
@@ -7131,6 +7132,7 @@ export type auditservicev1_LoginAuditLog = {
   riskScore?: number;
   sessionId?: string;
   signature?: string;
+  source?: string;
   status?: auditservicev1_LoginAuditLog_Status;
   tenantId?: string;
   tenantName?: string;

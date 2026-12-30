@@ -13,24 +13,35 @@ const NavigationManagement = () => {
   const [currentNavigationId, setCurrentNavigationId] = useState<number | null>(
     null,
   );
+  const [currentNavigationName, setCurrentNavigationName] = useState<string>('');
+
+  const handleSelect = (id: number, name?: string) => {
+    setCurrentNavigationId(id);
+    setCurrentNavigationName(name ?? '');
+  };
 
   return (
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
       <SplitPane>
         <SplitPane.Panel
           collapsible
-          defaultSize="45%"
-          min="25%"
-          max="75%"
-          style={{ display: 'flex', flexDirection: 'column' }}
+          defaultSize="42%"
+          min="28%"
+          max="70%"
+          style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
         >
           <NavigationList
             currentNavigationId={currentNavigationId}
-            onNavigationSelect={setCurrentNavigationId}
+            onNavigationSelect={handleSelect}
           />
         </SplitPane.Panel>
-        <SplitPane.Panel style={{ display: 'flex', flexDirection: 'column' }}>
-          <NavigationItemList navigationId={currentNavigationId} />
+        <SplitPane.Panel
+          style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}
+        >
+          <NavigationItemList
+            navigationId={currentNavigationId}
+            navigationName={currentNavigationName}
+          />
         </SplitPane.Panel>
       </SplitPane>
     </ContentContainer>

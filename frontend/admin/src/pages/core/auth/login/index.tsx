@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Form, Input, Button, Checkbox, App, type InputRef } from 'antd';
+import { Form, Input, Button, Checkbox, App, Segmented, type InputRef } from 'antd';
 import {
+  ApartmentOutlined,
   UserOutlined,
   LockOutlined,
   SafetyOutlined,
@@ -46,7 +47,10 @@ const Login: React.FC = () => {
   const [searchParams] = useSearchParams();
   const { message } = App.useApp();
   const [form] = Form.useForm();
+  // 登录模式：默认平台登录（避免选填租户框干扰心智与浏览器自动填充）
+  const [loginMode, setLoginMode] = useState<'platform' | 'tenant'>('platform');
   const usernameRef = useRef<InputRef>(null);
+  const tenantRef = useRef<InputRef>(null);
 
   // 大写锁定开启提示（a11y：密码输入时避免大小写误输）
   const [capsLockOn, setCapsLockOn] = useState(false);
@@ -191,6 +195,17 @@ const Login: React.FC = () => {
     }
   };
 
+  const handleModeChange = (mode: 'platform' | 'tenant') => {
+    setLoginMode(mode);
+    if (mode === 'platform') {
+      form.setFieldValue('tenant_code', undefined);
+      setTenantBranding(null);
+      requestAnimationFrame(() => usernameRef.current?.focus());
+    } else {
+      requestAnimationFrame(() => tenantRef.current?.focus());
+    }
+  };
+
   const handleSubmit = async (values: {
     username: string;
     password: string;
@@ -214,7 +229,7 @@ const Login: React.FC = () => {
         {
           username: values.username,
           password: values.password,
-          tenant_code: values.tenant_code,
+          tenant_code: loginMode === 'tenant' ? values.tenant_code?.trim() : undefined,
           grant_type: 'password',
         },
         // onSuccess：store 检测到回调即跳过默认的 window.location.href 整页跳转，
@@ -313,6 +328,21 @@ const Login: React.FC = () => {
           )}
         </div>
 
+        {/* 平台登录 / 租户登录 分段切换 */}
+        <div className="mb-6">
+          <Segmented
+            block
+            size="middle"
+            className="login-mode-segmented"
+            value={loginMode}
+            onChange={(val) => handleModeChange(val as 'platform' | 'tenant')}
+            options={[
+              { label: t('platformLogin'), value: 'platform' },
+              { label: t('tenantLogin'), value: 'tenant' },
+            ]}
+          />
+        </div>
+
         <Form
           form={form}
           name="login"
@@ -323,15 +353,28 @@ const Login: React.FC = () => {
           initialValues={{ remember: true }}
           className="login-form"
         >
-          <Form.Item name="tenant_code" label={t('tenantCodeLabel')} className="login-form-item">
-            <Input
-              prefix={<UserOutlined />}
-              aria-label={t('tenantCodeLabel')}
-              placeholder={t('tenantCodePlaceholder')}
-              autoComplete="off"
-              onBlur={(e) => applyTenantBranding(e.target.value)}
-            />
-          </Form.Item>
+          {loginMode === 'tenant' && (
+            <Form.Item
+              name="tenant_code"
+              label={t('tenantCodeLabel')}
+              className="login-form-item"
+              rules={[
+                {
+                  required: true,
+                  message: t('tenantCodeRequired'),
+                },
+              ]}
+            >
+              <Input
+                ref={tenantRef}
+                prefix={<ApartmentOutlined />}
+                aria-label={t('tenantCodeLabel')}
+                placeholder={t('tenantCodePlaceholder')}
+                autoComplete="organization"
+                onBlur={(e) => applyTenantBranding(e.target.value)}
+              />
+            </Form.Item>
+          )}
 
           <Form.Item
             name="username"
@@ -389,6 +432,7 @@ const Login: React.FC = () => {
           {captchaRequired && (
             <Form.Item
               name="captcha"
+              label={t('captchaLabel')}
               rules={[
                 {
                   required: true,

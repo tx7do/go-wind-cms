@@ -393,6 +393,7 @@ const NotificationRulePage = () => {
     <ContentContainer heightMode="fixed" padding="16px" bottomMargin={0}>
       <div className="page-container-content flex flex-col">
         <ListTable<NotificationRule>
+          headerTitle={t('moduleName', { defaultValue: '通知规则' })}
           actionRef={actionRef}
           columns={columns}
           request={async (params) => {
@@ -415,8 +416,7 @@ const NotificationRulePage = () => {
           toolBarRender={() => [
             <Button
               key="create"
-              color="primary"
-              variant="outlined"
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setFormMode('create');

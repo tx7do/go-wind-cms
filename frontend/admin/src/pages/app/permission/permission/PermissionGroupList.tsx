@@ -3,13 +3,15 @@ import type { ProColumns, ActionType } from '@ant-design/pro-components';
 import TableExportButton from '@/components/common/TableExportButton';
 import TableActions from '@/components/common/TableActions';
 import ListTable from '@/components/common/ListTable';
-import { Button, Tag, App } from 'antd';
+import { App, Button, Input, Select, Tag } from 'antd';
 import {
-  EditOutlined,
   DeleteOutlined,
-  PlusOutlined,
-  NodeExpandOutlined,
+  EditOutlined,
   NodeCollapseOutlined,
+  NodeExpandOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  SearchOutlined,
 } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +20,6 @@ import { PaginationQuery } from '@/core';
 import { fetchListPermissionGroups, useDeletePermissionGroup } from '@/api/hooks/permission-group';
 import { getStatusMap, getStatusOptions } from './constants';
 import PermissionGroupDrawer from './PermissionGroupDrawer';
-import { searchOptionRender } from '@/components/common/searchSubmitter';
 
 interface PermissionGroupListProps {
   currentGroupId: string | null;
@@ -44,6 +45,31 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
   // 树形展开控制
   const [treeData, setTreeData] = useState<Array<Record<string, unknown>>>([]);
   const [expandedRowKeys, setExpandedRowKeys] = useState<readonly React.Key[]>([]);
+
+  // 受控搜索栏（避免 ProTable QueryFilter 在窄栏自动退化为垂直居中布局）
+  const [searchDraft, setSearchDraft] = useState<{
+    name?: string;
+    module?: string;
+    status?: string;
+  }>({});
+  const [searchParams, setSearchParams] = useState<{
+    name?: string;
+    module?: string;
+    status?: string;
+  }>({});
+
+  const handleSearch = () => {
+    setSearchParams({
+      name: searchDraft.name?.trim() || undefined,
+      module: searchDraft.module?.trim() || undefined,
+      status: searchDraft.status || undefined,
+    });
+  };
+
+  const handleReset = () => {
+    setSearchDraft({});
+    setSearchParams({});
+  };
 
   const statusMap = getStatusMap(t);
 
@@ -125,7 +151,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
         const status = record.status as keyof typeof statusMap;
         const config = statusMap[status] || { text: status, color: 'default' };
         return status ? (
-          <Tag color={config.color}>{config.text}</Tag>
+          <Tag color={config.color} style={{ marginInlineEnd: 0 }}>{config.text}</Tag>
         ) : (
           <span className="text-slate-400">-</span>
         );
@@ -169,11 +195,60 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
 
   return (
     <>
-      <div className="page-container-content flex flex-col" style={{ padding: '0 8px', height: '100%' }}>
+      <div
+        className="page-container-content flex flex-col"
+        style={{ padding: '0 8px', height: '100%', gap: 12 }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '12px 16px',
+            borderRadius: 10,
+            background: 'var(--ant-color-bg-container)',
+            border: '1px solid var(--ant-color-border-secondary)',
+            flexWrap: 'nowrap',
+            overflow: 'hidden',
+          }}
+        >
+          <Input
+            allowClear
+            placeholder={t('name')}
+            value={searchDraft.name}
+            onChange={(e) => setSearchDraft((s) => ({ ...s, name: e.target.value }))}
+            onPressEnter={handleSearch}
+            style={{ flex: 1, minWidth: 96 }}
+          />
+          <Input
+            allowClear
+            placeholder={t('module')}
+            value={searchDraft.module}
+            onChange={(e) => setSearchDraft((s) => ({ ...s, module: e.target.value }))}
+            onPressEnter={handleSearch}
+            style={{ flex: 1, minWidth: 96 }}
+          />
+          <Select
+            allowClear
+            placeholder={t('status')}
+            options={getStatusOptions(t)}
+            value={searchDraft.status}
+            onChange={(v) => setSearchDraft((s) => ({ ...s, status: v }))}
+            style={{ width: 104, flexShrink: 0 }}
+          />
+          <Button type="primary" icon={<SearchOutlined />} onClick={handleSearch}>
+            {t('common:button.search', { defaultValue: '搜索' })}
+          </Button>
+          <Button icon={<ReloadOutlined />} onClick={handleReset}>
+            重置
+          </Button>
+        </div>
+
         <ListTable<Record<string, unknown>>
           actionRef={actionRef}
           columns={columns}
           headerTitle={false}
+          params={searchParams}
           request={async (params) => {
             const query = new PaginationQuery({
               formValues: Object.fromEntries(
@@ -205,21 +280,15 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
               total: Number((response as { total?: string | number }).total ?? items.length),
               success: true,
             };
-          
-}}
-          rowKey="id"
-          search={{ optionRender: searchOptionRender,
-            labelWidth: 'auto',
-            defaultCollapsed: false, collapseRender: false,
-            span: 8,
           }}
+          rowKey="id"
+          search={false}
           pagination={false}
           toolBarRender={() => [
             <TableExportButton key="export" fetcher={fetchListPermissionGroups} columns={columns} filename="permission-groups" />,
             <Button
               key="expandAll"
               icon={<NodeExpandOutlined />}
-              size="small"
               onClick={() => handleExpandAll(treeData)}
             >
               {t('expandAll')}
@@ -227,7 +296,6 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
             <Button
               key="collapseAll"
               icon={<NodeCollapseOutlined />}
-              size="small"
               onClick={handleCollapseAll}
             >
               {t('collapseAll')}
@@ -252,7 +320,6 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
             reload: true,
           }}
           size="small"
-          bordered
           cardBordered={false}
           expandable={{
             expandedRowKeys,

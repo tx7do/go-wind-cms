@@ -12336,6 +12336,9 @@ components:
                 username:
                     type: string
                     description: 账号名
+                source:
+                    type: string
+                    description: 来源端（admin/app）
                 ipAddress:
                     type: string
                     description: IP地址
@@ -12698,6 +12701,9 @@ components:
                 username:
                     type: string
                     description: 账号名
+                source:
+                    type: string
+                    description: 来源端（admin/app）
                 ipAddress:
                     type: string
                     description: IP地址

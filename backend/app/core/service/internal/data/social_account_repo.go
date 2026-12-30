@@ -108,6 +108,9 @@ func (r *SocialAccountRepo) Get(ctx context.Context, req *socialV1.GetSocialAcco
 	builder := r.entClient.Client().SocialAccount.Query()
 
 	var whereConds []func(*sql.Selector)
+	whereConds = append(whereConds, func(sels *sql.Selector) {
+		sels.Where(sql.EQ(socialaccount.FieldID, req.GetId()))
+	})
 	if tid, hasTenant := maybeTenantFromViewer(ctx); hasTenant {
 		whereConds = append(whereConds, func(sels *sql.Selector) {
 			sels.Where(sql.EQ(socialaccount.FieldTenantID, tid))
