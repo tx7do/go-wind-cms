@@ -134,7 +134,15 @@ func (r *MediaAssetRepo) Get(ctx context.Context, req *mediaV1.GetMediaAssetRequ
 		return nil, mediaV1.ErrorBadRequest("invalid parameter")
 	}
 
-	entity, err := r.entClient.Client().MediaAsset.Get(ctx, req.GetId())
+	// 租户谓词与 List/Update/Delete 同规：viewer 带租户（含匿名 AnonymousTenantViewer）
+	// 只可见本租户资产；平台视角（SystemViewer，tid=0）不限制。ServeContent 的
+	// 可见性依赖此处——缺谓词即跨租户可读任意资产元数据（storagePath 等）。
+	conds := []predicate.MediaAsset{mediaasset.IDEQ(req.GetId())}
+	if tid, hasTenant := maybeTenantFromViewer(ctx); hasTenant {
+		conds = append(conds, mediaasset.TenantIDEQ(tid))
+	}
+
+	entity, err := r.entClient.Client().MediaAsset.Query().Where(conds...).First(ctx)
 	if err != nil {
 		if ent.IsNotFound(err) {
 			return nil, mediaV1.ErrorFileNotFound("media asset not found")

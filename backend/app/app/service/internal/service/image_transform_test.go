@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/disintegration/imaging"
+
+	"go-wind-cms/pkg/oss"
 )
 
 func TestParseTransformParams(t *testing.T) {
@@ -226,15 +228,18 @@ func TestDerivedObjectName(t *testing.T) {
 }
 
 func TestSplitStoragePath(t *testing.T) {
-	bucket, object, err := splitStoragePath("/images/assets/2026/abc.png")
-	if err != nil || bucket != "images" || object != "assets/2026/abc.png" {
-		t.Fatalf("splitStoragePath = (%q,%q,%v)", bucket, object, err)
+	// splitStoragePath 已上移 pkg/oss.SplitStorageBucket（含媒体桶白名单），
+	// 拆分/形态用例见 pkg/oss；此处只钉 ServeContent 关心的白名单语义：
+	// 非媒体桶（如 backups/任意租户名桶）必须拒绝，防止登记指向型越权读取。
+	bucket, object, ok := oss.SplitStorageBucket("/images/assets/2026/abc.png")
+	if !ok || bucket != "images" || object != "assets/2026/abc.png" {
+		t.Fatalf("SplitStorageBucket = (%q,%q,%v)", bucket, object, ok)
 	}
-	if _, _, err := splitStoragePath("no-slash"); err == nil {
-		t.Fatal("expected error for path without bucket")
+	if _, _, ok := oss.SplitStorageBucket("backups/gowind-cms/2026/12/30/dump.json.gz"); ok {
+		t.Fatal("backups bucket must be rejected")
 	}
-	if _, _, err := splitStoragePath("/only-bucket/"); err == nil {
-		t.Fatal("expected error for empty object name")
+	if _, _, ok := oss.SplitStorageBucket("tenant-b/secret.png"); ok {
+		t.Fatal("non-media bucket must be rejected")
 	}
 }
 

@@ -218,13 +218,5 @@ func derivedObjectName(objectName string, p TransformParams) string {
 	return fmt.Sprintf("%s-%s.jpg", base, p.cacheKey())
 }
 
-// splitStoragePath 媒体资产 storagePath 形如 "/{bucket}/{objectName}"
-// （JoinObjectUrl 空 endpoint 的产物），拆出桶与对象名。
-func splitStoragePath(storagePath string) (bucket, objectName string, err error) {
-	trimmed := strings.TrimPrefix(storagePath, "/")
-	slash := strings.Index(trimmed, "/")
-	if slash <= 0 || slash == len(trimmed)-1 {
-		return "", "", fmt.Errorf("bad storage path %q", storagePath)
-	}
-	return trimmed[:slash], trimmed[slash+1:], nil
-}
+// splitStoragePath 已上移 pkg/oss.SplitStorageBucket（带媒体桶白名单校验，
+// core Create 与 app ServeContent 共用同一实现）。

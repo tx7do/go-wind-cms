@@ -6,7 +6,8 @@
   3. ?w=400 → JPEG 400×300（等比）；再次请求字节一致；?w=200&h=200&fit=cover → 精确 200×200
   4. ?w=9999 钳位后不放大 → 原图直出（PNG 原样）；非法参数 400
   5. GIF 上传 → content 415（不支持变换的 MIME）
-  6. 派生对象落对象存储（weed shell fs.tree 验证）；软删资产 → content 404
+  6. 安全回归：storagePath 不可由调用方注入（Create 降级纯元数据登记 / Update 改指向被无视）
+  7. 派生对象落对象存储（weed shell fs.tree 验证）；软删资产 → content 404
 
 前置：core/admin(:6600)/app(:6700) 已启动且清代理；SeaweedFS 容器名 seaweedfs
 （S3 :9000；weed shell 访问，本机常驻容器名，compose 部署时按实际容器名调整）。
@@ -209,7 +210,49 @@ if gif_id:
     check("GIF 变换请求 → 415", st == 415, f"status={st} body={body[:80]!r}")
     api(f"/admin/v1/media-assets/{gif_id}", "DELETE")  # 清理，脚本可重复跑
 
-# ===== 6. 404 面 =====
+# ===== 6. 安全回归：storagePath 不可由调用方注入（登记指向型攻击面封死） =====
+# 修复语义：admin BFF Create/Update 剥离存储定位字段（指向降级为纯元数据登记）；
+# core Create 白名单 + app ServeContent 桶白名单为纵深防线（pkg/oss 单测钉语义）。
+r = api("/admin/v1/media-assets", "POST", {
+    "data": {"filename": f"e2e-poc-backup-{TS}.png",
+             "storagePath": f"backups/gowind-cms/poc-{TS}.json.gz",
+             "mimeType": "image/png"},
+})
+poc_id = int(r.get("id") or 0) if isinstance(r, dict) else 0
+check("Create 带 backups 指向仅登记元数据", bool(poc_id), f"resp={str(r)[:120]}")
+if poc_id:
+    r2 = api(f"/admin/v1/media-assets/{poc_id}", "GET")
+    check("登记记录 storagePath 被丢弃", not (r2.get("storagePath") or ""),
+          f"storagePath={r2.get('storagePath')!r}")
+    st, _, _ = app_request(f"/app/v1/media-assets/{poc_id}/content")
+    check("无存储定位记录 content 拒绝", st in (404, 415), f"status={st}")
+    api(f"/admin/v1/media-assets/{poc_id}", "DELETE")
+
+r = api("/admin/v1/media-assets", "POST", {
+    "data": {"filename": f"e2e-poc-xtenant-{TS}.png",
+             "storagePath": f"tenant-b/secret-{TS}.png",
+             "mimeType": "image/png"},
+})
+xt_id = int(r.get("id") or 0) if isinstance(r, dict) else 0
+if xt_id:
+    r2 = api(f"/admin/v1/media-assets/{xt_id}", "GET")
+    check("跨租户指向登记被丢弃", not (r2.get("storagePath") or ""),
+          f"storagePath={r2.get('storagePath')!r}")
+    api(f"/admin/v1/media-assets/{xt_id}", "DELETE")
+else:
+    check("跨租户指向登记被丢弃", isinstance(r, dict) and bool(r.get("_error")),
+          f"resp={str(r)[:120]}")
+
+# 正常资产的 Update 改指向 → 无视（BFF 字段置空 + UpdateMask 黑名单 + core 再剥）
+api(f"/admin/v1/media-assets/{asset_id}", "PUT", {
+    "data": {"storagePath": f"backups/gowind-cms/rewritten-{TS}.json.gz"},
+    "updateMask": {"paths": ["storage_path"]},
+})
+r2 = api(f"/admin/v1/media-assets/{asset_id}", "GET")
+check("Update 改指向被无视", "backups/" not in (r2.get("storagePath") or ""),
+      f"storagePath={r2.get('storagePath')!r}")
+
+# ===== 7. 404 面 =====
 st, _, _ = app_request("/app/v1/media-assets/99999999/content?w=100")
 check("不存在资产 404", st == 404, f"status={st}")
 

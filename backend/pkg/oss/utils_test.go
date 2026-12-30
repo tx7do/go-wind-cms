@@ -238,3 +238,63 @@ func TestGeneraTimeBaseFileName_Uniqueness(t *testing.T) {
 	}
 	t.Logf("Generated names: %q and %q", a, b)
 }
+
+func TestSplitStorageBucket(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name        string
+		storagePath string
+		wantBucket  string
+		wantObject  string
+		wantOK      bool
+	}{
+		// 合法媒体桶（上传流程产物形态：ContentTypeToBucketName + UUID 键）
+		{"plain image object", "images/abc123.jpg", "images", "abc123.jpg", true},
+		{"leading slash", "/images/abc123.jpg", "images", "abc123.jpg", true},
+		{"nested object", "files/dir/sub/abc.bin", "files", "dir/sub/abc.bin", true},
+		{"docs bucket", "docs/report.pdf", "docs", "report.pdf", true},
+		{"videos bucket", "videos/movie.mp4", "videos", "movie.mp4", true},
+		{"audios bucket", "audios/song.mp3", "audios", "song.mp3", true},
+
+		// 形态非法
+		{"missing bucket", "abc123.jpg", "", "", false},
+		{"no slash at all", "images", "", "", false},
+		{"trailing slash", "images/", "", "", false},
+		{"empty path", "", "", "", false},
+
+		// 非媒体桶（系统桶）一律拒绝：登记指向型攻击的主要目标
+		{"backups bucket", "backups/gowind-cms/2026/12/30/backup-000000-0123456789abcdef.json.gz", "", "", false},
+		{"tenant-named bucket", "tenant-b/secret.png", "", "", false},
+		{"lookalike bucket", "imagez/abc.jpg", "", "", false},
+	}
+
+	for _, tt := range tests {
+		tt := tt
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			bucket, object, ok := SplitStorageBucket(tt.storagePath)
+			if ok != tt.wantOK {
+				t.Fatalf("SplitStorageBucket(%q) ok = %v, want %v", tt.storagePath, ok, tt.wantOK)
+			}
+			if bucket != tt.wantBucket || object != tt.wantObject {
+				t.Fatalf("SplitStorageBucket(%q) = (%q, %q), want (%q, %q)",
+					tt.storagePath, bucket, object, tt.wantBucket, tt.wantObject)
+			}
+		})
+	}
+}
+
+func TestIsMediaBucketName(t *testing.T) {
+	t.Parallel()
+	for _, b := range []string{BucketImages, BucketVideos, BucketAudios, BucketDocs, BucketFiles} {
+		if !IsMediaBucketName(b) {
+			t.Errorf("IsMediaBucketName(%q) = false, want true", b)
+		}
+	}
+	// 系统桶与非媒体桶拒绝：backups（备份桶）、images 近邻拼写、大小写敏感、空串
+	for _, b := range []string{"backups", "", "image", "Image", "media", "public"} {
+		if IsMediaBucketName(b) {
+			t.Errorf("IsMediaBucketName(%q) = true, want false", b)
+		}
+	}
+}

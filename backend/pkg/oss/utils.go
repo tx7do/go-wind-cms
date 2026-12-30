@@ -27,6 +27,40 @@ const (
 	BucketFiles  = "files"
 )
 
+// mediaBucketAllowlist 媒体资产 storagePath 允许指向的桶集合
+// （ContentTypeToBucketName 的值域）。系统桶（如 backups 备份桶）明确不在列。
+var mediaBucketAllowlist = map[string]struct{}{
+	BucketImages: {},
+	BucketVideos: {},
+	BucketAudios: {},
+	BucketDocs:   {},
+	BucketFiles:  {},
+}
+
+// IsMediaBucketName 判断桶名是否属于媒体桶白名单。
+func IsMediaBucketName(bucket string) bool {
+	_, ok := mediaBucketAllowlist[bucket]
+	return ok
+}
+
+// SplitStorageBucket 从 storagePath（形如 "{bucket}/{objectName}"，可带前导斜杠，
+// 即 JoinObjectUrl 空 endpoint 的产物）拆出桶名与对象名，并校验桶名落在媒体桶
+// 白名单内。ok=false（形态非法或桶不在白名单）时 bucket/objectName 一律返回空串
+// ——调用方按资源不存在处理（宁缺毋滥，不泄露失败原因）；返回空值保证忽略 ok
+// 的误用也读不到任何对象。
+func SplitStorageBucket(storagePath string) (bucket, objectName string, ok bool) {
+	trimmed := strings.TrimPrefix(storagePath, "/")
+	slash := strings.Index(trimmed, "/")
+	if slash <= 0 || slash == len(trimmed)-1 {
+		return "", "", false
+	}
+	bucket, objectName = trimmed[:slash], trimmed[slash+1:]
+	if !IsMediaBucketName(bucket) {
+		return "", "", false
+	}
+	return bucket, objectName, true
+}
+
 // ContentTypeToBucketName 根据文件类型获取存储桶名称
 func ContentTypeToBucketName(contentType string) string {
 	if strings.TrimSpace(contentType) == "" {

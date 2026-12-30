@@ -14,6 +14,7 @@ import (
 	mediaV1 "go-wind-cms/api/gen/go/media/service/v1"
 
 	"go-wind-cms/app/core/service/internal/data"
+	"go-wind-cms/pkg/oss"
 	"go-wind-cms/pkg/task"
 )
 
@@ -136,6 +137,20 @@ func (s *MediaAssetService) FindByHash(ctx context.Context, req *mediaV1.FindMed
 }
 
 func (s *MediaAssetService) Create(ctx context.Context, req *mediaV1.CreateMediaAssetRequest) (*mediaV1.MediaAsset, error) {
+	if req == nil || req.Data == nil {
+		return nil, mediaV1.ErrorBadRequest("invalid parameter")
+	}
+
+	// 存储定位只能由上传流程写入，且只允许指向媒体桶：防登记指向 backups 等任意
+	// 桶/键的记录后，经公开 content 端点（app ServeContent 按 storagePath 直读对象）
+	// 跨租户/跨桶读任意 OSS 对象。正常上传键的桶来自 ContentTypeToBucketName，
+	// 恒在白名单内，不受影响。
+	if path := req.Data.GetStoragePath(); path != "" {
+		if _, _, ok := oss.SplitStorageBucket(path); !ok {
+			return nil, mediaV1.ErrorBadRequest("storage path must point to a media bucket")
+		}
+	}
+
 	dto, err := s.mediaAssetRepo.Create(ctx, req)
 	if err != nil {
 		return nil, err
@@ -148,6 +163,14 @@ func (s *MediaAssetService) Create(ctx context.Context, req *mediaV1.CreateMedia
 }
 
 func (s *MediaAssetService) Update(ctx context.Context, req *mediaV1.UpdateMediaAssetRequest) (*mediaV1.MediaAsset, error) {
+	if req == nil || req.Data == nil {
+		return nil, mediaV1.ErrorBadRequest("invalid parameter")
+	}
+
+	// 禁止通过 Update 修改存储定位字段：现有记录的定位只随上传流程产生，
+	// 改指向即绕过桶约束（与 Create 白名单同规的纵深防线）。
+	req.Data.StoragePath = nil
+
 	return s.mediaAssetRepo.Update(ctx, req)
 }
 

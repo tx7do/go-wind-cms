@@ -5,6 +5,7 @@ import (
 
 	"github.com/go-kratos/kratos/v2/log"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
+	sliceutil "github.com/tx7do/go-utils/sliceutil"
 	"github.com/tx7do/go-utils/trans"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -53,6 +54,33 @@ func (s *MediaAssetService) ListMediaAssetReferences(ctx context.Context, req *m
 }
 
 func (s *MediaAssetService) Create(ctx context.Context, req *mediaV1.CreateMediaAssetRequest) (*mediaV1.MediaAsset, error) {
+	if req == nil || req.Data == nil {
+		return nil, adminV1.ErrorBadRequest("invalid parameter")
+	}
+
+	// 获取操作人信息
+	operator, err := auth.FromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// 存储定位/内容指纹字段只能由上传流程（FileTransferService）写入，与 Update 同规：
+	// 否则登记一条指向任意桶/键的记录，经公开 content 端点即可跨租户/跨桶读任意 OSS 对象
+	//（同 FileService 的 GHSA-qw8r-2qvh-r8x4 修复）。
+	req.Data.Id = nil
+	req.Data.StoragePath = nil
+	req.Data.Url = nil
+	req.Data.Size = nil
+	req.Data.MimeType = nil
+	req.Data.FileHash = nil
+	req.Data.Width = nil
+	req.Data.Height = nil
+	req.Data.Duration = nil
+	req.Data.FileId = nil
+	req.Data.ProcessingStatus = nil
+	req.Data.UpdatedBy = nil
+	req.Data.CreatedBy = trans.Ptr(operator.GetUserId())
+
 	return s.mediaAssetServiceClient.Create(ctx, req)
 }
 
@@ -69,8 +97,32 @@ func (s *MediaAssetService) Update(ctx context.Context, req *mediaV1.UpdateMedia
 
 	req.Data.Id = trans.Ptr(req.GetId())
 
+	// 禁止修改不可变的存储定位/内容指纹字段（同 Create：改指向后经公开 content
+	// 端点即越权读），UpdateMask 同步黑名单过滤。
+	req.Data.StoragePath = nil
+	req.Data.Url = nil
+	req.Data.Size = nil
+	req.Data.MimeType = nil
+	req.Data.FileHash = nil
+	req.Data.Width = nil
+	req.Data.Height = nil
+	req.Data.Duration = nil
+	req.Data.FileId = nil
+	req.Data.ProcessingStatus = nil
 	req.Data.UpdatedBy = trans.Ptr(operator.GetUserId())
 	if req.UpdateMask != nil {
+		req.UpdateMask.Paths = sliceutil.FilterBlacklist(req.UpdateMask.Paths, []string{
+			"storage_path", "storagePath",
+			"url",
+			"size",
+			"mime_type", "mimeType",
+			"file_hash", "fileHash",
+			"width",
+			"height",
+			"duration",
+			"file_id", "fileId",
+			"processing_status", "processingStatus",
+		})
 		req.UpdateMask.Paths = append(req.UpdateMask.Paths, "updated_by")
 	}
 

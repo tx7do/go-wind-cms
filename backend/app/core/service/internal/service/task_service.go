@@ -8,10 +8,12 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/go-kratos/kratos/v2/log"
 	"github.com/hibiken/asynq"
+	"github.com/google/uuid"
 	paginationV1 "github.com/tx7do/go-crud/api/gen/go/pagination/v1"
 	"github.com/tx7do/go-utils/trans"
 	"github.com/tx7do/kratos-bootstrap/bootstrap"
@@ -816,12 +818,15 @@ func (s *TaskService) AsyncBackup(taskType string, taskData *task.BackupTaskData
 		return fmt.Errorf("gzip backup failed: %w", err)
 	}
 
-	// 4. 上传到 OSS（对象键：gowind-cms/YYYY/MM/DD/<name>-<time>.json.gz）
-	objectName := fmt.Sprintf("%s%s/%s-%s.json.gz",
+	// 4. 上传到 OSS（对象键：gowind-cms/YYYY/MM/DD/<name>-<time>-<rand>.json.gz）
+	// 附加 16 hex 随机后缀：备份含全租户敏感数据，纯时间戳键可被预测——
+	// 随机化键名防枚举（配合媒体桶白名单双保险，封死"登记指向型"读取）。
+	objectName := fmt.Sprintf("%s%s/%s-%s-%s.json.gz",
 		backupObjectPrefix,
 		time.Now().UTC().Format("2006/01/02"),
 		backupName,
 		time.Now().UTC().Format("150405"),
+		strings.ReplaceAll(uuid.New().String(), "-", "")[:16],
 	)
 
 	s.log.Infof("backup: uploading %s (%d bytes raw, %d bytes compressed) to bucket %q",

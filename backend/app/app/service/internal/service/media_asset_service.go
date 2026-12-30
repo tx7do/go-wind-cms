@@ -61,8 +61,11 @@ func (s *MediaAssetService) ServeContent(ctx context.Context, w http.ResponseWri
 	if !isTransformableImage(mimeType) {
 		return mediaV1.ErrorUnsupportedMediaType("media asset #%d is not a transformable image (%s)", assetID, mimeType)
 	}
-	bucket, objectName, err := splitStoragePath(asset.GetStoragePath())
-	if err != nil {
+	// 桶白名单是最后一道闸：即使存量记录被登记/篡改过 storagePath，也只允许读
+	// 媒体桶（backups 等系统桶一律按资源不存在处理）。派生缓存写回复用同一
+	// bucket 变量，此校验同时覆盖读与写。
+	bucket, objectName, ok := oss.SplitStorageBucket(asset.GetStoragePath())
+	if !ok {
 		return mediaV1.ErrorNotFound("media asset #%d storage missing", assetID)
 	}
 
