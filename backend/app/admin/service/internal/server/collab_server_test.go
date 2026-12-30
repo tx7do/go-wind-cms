@@ -47,7 +47,7 @@ func TestNewCollabYamlFirst(t *testing.T) {
 	t.Setenv("COLLAB_ADDR", ":7803")
 	ctx := writeCollabConfig(t, "  collab:\n    addr: \":7702\"\n")
 
-	svc, srv := NewCollab(ctx, nil, nil, nil)
+	svc, srv := NewCollab(ctx, nil, nil, nil, nil)
 	if svc == nil {
 		t.Fatal("service must not be nil")
 	}
@@ -61,7 +61,7 @@ func TestNewCollabEnvFallback(t *testing.T) {
 	t.Setenv("COLLAB_ADDR", ":7803")
 	ctx := writeCollabConfig(t, "")
 
-	_, srv := NewCollab(ctx, nil, nil, nil)
+	_, srv := NewCollab(ctx, nil, nil, nil, nil)
 	if srv == nil || srv.addr != ":7803" {
 		t.Fatalf("addr = %v, want env \":7803\"", srv)
 	}
@@ -72,7 +72,7 @@ func TestNewCollabEnvFallback(t *testing.T) {
 func TestNewCollabDisabled(t *testing.T) {
 	ctx := writeCollabConfig(t, "  collab:\n    addr: \"off\"\n")
 
-	svc, srv := NewCollab(ctx, nil, nil, nil)
+	svc, srv := NewCollab(ctx, nil, nil, nil, nil)
 	if srv != nil {
 		t.Fatalf("server should be nil when disabled, got %v", srv)
 	}

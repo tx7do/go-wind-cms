@@ -62,6 +62,7 @@ func NewCollab(
 	authenticationServiceClient authenticationV1.AuthenticationServiceClient,
 	collabDocStateServiceClient contentV1.CollabDocStateServiceClient,
 	postServiceClient contentV1.PostServiceClient,
+	pageServiceClient contentV1.PageServiceClient,
 ) (*collab.Service, *CollabServer) {
 	collabCfg := collabExtConfig(ctx)
 
@@ -71,7 +72,7 @@ func NewCollab(
 	}
 	switch strings.ToLower(addr) {
 	case "off", "disabled", "false", "0":
-		return collab.New(ctx, authenticationServiceClient, collabDocStateServiceClient, postServiceClient, nil), nil
+		return collab.New(ctx, authenticationServiceClient, collabDocStateServiceClient, postServiceClient, pageServiceClient, nil), nil
 	case "":
 		addr = defaultCollabAddr
 	}
@@ -85,7 +86,7 @@ func NewCollab(
 		origins = []string{"http://localhost:15999"}
 	}
 
-	svc := collab.New(ctx, authenticationServiceClient, collabDocStateServiceClient, postServiceClient, origins)
+	svc := collab.New(ctx, authenticationServiceClient, collabDocStateServiceClient, postServiceClient, pageServiceClient, origins)
 
 	l := ctx.NewLoggerHelper("collab-server/admin-service")
 	return svc, &CollabServer{

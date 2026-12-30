@@ -23,6 +23,7 @@ type Service struct {
 	authClient  authenticationV1.AuthenticationServiceClient
 	docStateCli contentV1.CollabDocStateServiceClient
 	postClient  contentV1.PostServiceClient
+	pageClient  contentV1.PageServiceClient
 	log         *log.Helper
 	ws          *websocket.Server
 	roomsMu     sync.Mutex
@@ -32,11 +33,12 @@ type Service struct {
 // New 构造协同服务：upgrade 前经 ValidateToken 准入；传入 docStateClient 时
 // 房间状态持久化到 core（重启可恢复）；传入 postClient 时 post 房间由服务端
 // 从内容权威种子化（HTML→yjs 受控转换，仅当恢复后文档仍为空）。
-func New(ctx *bootstrap.Context, authClient authenticationV1.AuthenticationServiceClient, docStateClient contentV1.CollabDocStateServiceClient, postClient contentV1.PostServiceClient, allowedOrigins []string) *Service {
+func New(ctx *bootstrap.Context, authClient authenticationV1.AuthenticationServiceClient, docStateClient contentV1.CollabDocStateServiceClient, postClient contentV1.PostServiceClient, pageClient contentV1.PageServiceClient, allowedOrigins []string) *Service {
 	s := &Service{
 		authClient:  authClient,
 		docStateCli: docStateClient,
 		postClient:  postClient,
+		pageClient:  pageClient,
 		log:         ctx.NewLoggerHelper("collab/admin-service"),
 		liveRooms:   make(map[string]struct{}),
 	}
@@ -193,8 +195,10 @@ func (s *Service) CloseRoomsByPrefix(prefix string) {
 }
 
 // authenticate ws upgrade 准入：query token → core ValidateToken（admin 端），
-// 并对 post:{id}:{locale} 房间按调用方租户视角校验帖子可见性，防止跨租户
-// 接入他人协同编辑房间读写草稿（seedRoom 走无 viewer 的后台上下文）。
+// 并对 post:{id}:{locale} / page:{id}:{locale} 房间按调用方租户视角校验目标
+// 可见性，防止跨租户接入他人协同编辑房间读写草稿（房间状态的持久化读写都在
+// 准入之后，此处是唯一的租户闸门；seedRoom 走无 viewer 的后台上下文）。
+// 房间类型白名单外的房间一律拒绝。
 func (s *Service) authenticate(r *http.Request) bool {
 	token := r.URL.Query().Get("token")
 	if token == "" {
@@ -228,19 +232,30 @@ func (s *Service) authenticate(r *http.Request) bool {
 		s.log.Warnf("collab upgrade rejected: invalid room %q", room)
 		return false
 	}
-	if targetType == "post" && s.postClient != nil {
-		payload := resp.GetPayload()
-		scopedCtx := ctx
-		if payload != nil {
-			op := metadata.NewUserOperator(
-				payload.GetUserId(),
-				payload.GetTenantId(),
-				payload.GetOrgUnitId(),
-				payload.GetDataScope(),
-			)
-			if mctx, merr := metadata.NewContext(ctx, op); merr == nil {
-				scopedCtx = mctx
-			}
+
+	payload := resp.GetPayload()
+	if payload == nil {
+		// 无令牌载体则无法确定租户视角，fail-closed（此前会以全零 operator
+		// 放行，租户过滤失效；合法令牌恒有 payload）。
+		s.log.Warnf("collab upgrade rejected: token payload missing for room %q", room)
+		return false
+	}
+	scopedCtx, merr := metadata.NewContext(ctx, metadata.NewUserOperator(
+		payload.GetUserId(),
+		payload.GetTenantId(),
+		payload.GetOrgUnitId(),
+		payload.GetDataScope(),
+	))
+	if merr != nil {
+		s.log.Errorf("collab upgrade rejected: build operator context failed: %v", merr)
+		return false
+	}
+
+	switch targetType {
+	case "post":
+		if s.postClient == nil {
+			s.log.Warnf("collab upgrade rejected: post client unavailable")
+			return false
 		}
 		if _, gerr := s.postClient.Get(scopedCtx, &contentV1.GetPostRequest{
 			QueryBy: &contentV1.GetPostRequest_Id{Id: targetID},
@@ -249,6 +264,21 @@ func (s *Service) authenticate(r *http.Request) bool {
 				targetID, payload.GetUserId(), payload.GetTenantId(), gerr)
 			return false
 		}
+	case "page":
+		if s.pageClient == nil {
+			s.log.Warnf("collab upgrade rejected: page client unavailable")
+			return false
+		}
+		if _, gerr := s.pageClient.Get(scopedCtx, &contentV1.GetPageRequest{
+			QueryBy: &contentV1.GetPageRequest_Id{Id: targetID},
+		}); gerr != nil {
+			s.log.Warnf("collab upgrade rejected: page %d not accessible for user %d (tenant %d): %v",
+				targetID, payload.GetUserId(), payload.GetTenantId(), gerr)
+			return false
+		}
+	default:
+		s.log.Warnf("collab upgrade rejected: unknown room type %q", targetType)
+		return false
 	}
 	return true
 }

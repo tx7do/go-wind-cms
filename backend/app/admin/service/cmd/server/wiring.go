@@ -157,7 +157,7 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	collabDocStateServiceClient := data.NewCollabDocStateServiceClient(ctx, discovery)
 
 	// 协同服务（COLLAB_ADDR，默认 :6602；off 时仅 service 供删除踢房 no-op）
-	collabSvc, collabServer := server.NewCollab(ctx, authenticationServiceClient, collabDocStateServiceClient, postServiceClient)
+	collabSvc, collabServer := server.NewCollab(ctx, authenticationServiceClient, collabDocStateServiceClient, postServiceClient, pageServiceClient)
 
 	// 通知域（渠道花名册 / 投递台账 / 路由规则 / 模板 / 用户偏好）
 	notificationServiceClient := data.NewNotificationServiceClient(ctx, discovery)
