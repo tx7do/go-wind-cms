@@ -85,6 +85,10 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 	siteServiceClient := data.NewSiteServiceClient(ctx, discovery)
 	navigationServiceClient := data.NewNavigationServiceClient(ctx, discovery)
 
+	// 审计（logging 中间件写函数的落库通道）
+	apiAuditLogServiceClient := data.NewApiAuditLogServiceClient(ctx, discovery)
+	loginAuditLogServiceClient := data.NewLoginAuditLogServiceClient(ctx, discovery)
+
 	// ── register:client ── 新模块服务客户端在此行后注册(make register 工具锚点,勿删)
 
 	// ═══════════════════════ 三、服务层(internal/service) ═══════════════════════
@@ -121,7 +125,8 @@ func initApp(ctx *bootstrap.Context) (*kratos.App, func(), error) {
 
 	// ═══════════════════════ 四、传输层(internal/server) ═══════════════════════
 
-	restMiddlewares := server.NewRestMiddleware(ctx, accessTokenChecker, engine, tenantResolver)
+	restMiddlewares := server.NewRestMiddleware(ctx, accessTokenChecker, engine, tenantResolver,
+		apiAuditLogServiceClient, loginAuditLogServiceClient)
 
 	httpServer := server.NewRestServer(ctx, restMiddlewares,
 		accessTokenChecker,

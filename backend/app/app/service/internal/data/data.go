@@ -21,6 +21,7 @@ import (
 	bRegistry "github.com/tx7do/kratos-bootstrap/registry"
 	"github.com/tx7do/kratos-bootstrap/rpc"
 
+	auditV1 "go-wind-cms/api/gen/go/audit/service/v1"
 	authenticationV1 "go-wind-cms/api/gen/go/authentication/service/v1"
 	commentV1 "go-wind-cms/api/gen/go/comment/service/v1"
 	contentV1 "go-wind-cms/api/gen/go/content/service/v1"
@@ -295,6 +296,27 @@ func NewMediaAssetServiceClient(ctx *bootstrap.Context, r registry.Discovery) me
 	}
 
 	return mediaV1.NewMediaAssetServiceClient(cli)
+}
+
+// 审计日志（API 访问/登录事件写 core 的 api_audit_logs / login_audit_logs，
+// 经 logging 中间件的写函数回调消费；admin 服务同款模式）
+
+func NewApiAuditLogServiceClient(ctx *bootstrap.Context, r registry.Discovery) auditV1.ApiAuditLogServiceClient {
+	cli, err := rpc.CreateGrpcClient(ctx.Context(), r, serviceid.NewDiscoveryName(serviceid.CoreService), ctx.GetConfig())
+	if err != nil {
+		return nil
+	}
+
+	return auditV1.NewApiAuditLogServiceClient(cli)
+}
+
+func NewLoginAuditLogServiceClient(ctx *bootstrap.Context, r registry.Discovery) auditV1.LoginAuditLogServiceClient {
+	cli, err := rpc.CreateGrpcClient(ctx.Context(), r, serviceid.NewDiscoveryName(serviceid.CoreService), ctx.GetConfig())
+	if err != nil {
+		return nil
+	}
+
+	return auditV1.NewLoginAuditLogServiceClient(cli)
 }
 
 // NewCaptcha 图形验证码客户端（渐进式登录验证码：生成/存取/校验）。

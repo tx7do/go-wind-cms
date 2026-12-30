@@ -23,8 +23,10 @@ import (
 	appV1 "go-wind-cms/api/gen/go/app/service/v1"
 	auditV1 "go-wind-cms/api/gen/go/audit/service/v1"
 	authenticationV1 "go-wind-cms/api/gen/go/authentication/service/v1"
+	identityV1 "go-wind-cms/api/gen/go/identity/service/v1"
 	mediaV1 "go-wind-cms/api/gen/go/media/service/v1"
 
+	"go-wind-cms/pkg/metadata"
 	"go-wind-cms/pkg/middleware/auth"
 	entmiddleware "go-wind-cms/pkg/middleware/ent"
 	applogging "go-wind-cms/pkg/middleware/logging"
@@ -50,6 +52,8 @@ func NewRestMiddleware(
 	accessTokenChecker auth.AccessTokenChecker,
 	authorizer authzEngine.Engine,
 	tenantResolver entmiddleware.TenantResolver,
+	apiAuditLogServiceClient auditV1.ApiAuditLogServiceClient,
+	loginAuditLogServiceClient auditV1.LoginAuditLogServiceClient,
 ) []middleware.Middleware {
 	var ms []middleware.Middleware
 	ms = append(ms, logging.Server(ctx.GetLogger()))
@@ -149,12 +153,27 @@ func NewRestMiddleware(
 		OperationSeoServiceRobots,
 	)
 
+	// C 端登录/登出操作名必须显式传入：中间件默认值是 adminV1 的操作名，
+	// 不覆盖则 C 端登录事件不会被识别、LoginAuditLog 恒不落。
 	ms = append(ms, applogging.Server(
+		applogging.WithLoginOperation(appV1.OperationAuthenticationServiceLogin),
+		applogging.WithLogoutOperation(appV1.OperationAuthenticationServiceLogout),
 		applogging.WithWriteApiLogFunc(func(ctx context.Context, data *auditV1.ApiAuditLog) error {
-			return nil
+			// 匿名 GET 是公开页浏览的批量流量（nginx 访问日志 + RecordView PV
+			// 已覆盖），落 api_audit_logs 只会灌表；其余全记——登录用户的全部
+			// 请求、匿名写操作（如表单提交）留痕。
+			if data.GetUserId() == 0 && data.GetHttpMethod() == "GET" {
+				return nil
+			}
+			// 与 admin 服务同款：注入平台级操作者身份走 core 的 Create 落库。
+			ctx, _ = metadata.NewContext(ctx, metadata.NewUserOperator(0, 0, 0, identityV1.DataScope_ALL))
+			_, err := apiAuditLogServiceClient.Create(ctx, &auditV1.CreateApiAuditLogRequest{Data: data})
+			return err
 		}),
 		applogging.WithWriteLoginLogFunc(func(ctx context.Context, data *auditV1.LoginAuditLog) error {
-			return nil
+			ctx, _ = metadata.NewContext(ctx, metadata.NewUserOperator(0, 0, 0, identityV1.DataScope_ALL))
+			_, err := loginAuditLogServiceClient.Create(ctx, &auditV1.CreateLoginAuditLogRequest{Data: data})
+			return err
 		}),
 	))
 
