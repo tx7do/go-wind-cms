@@ -119,29 +119,103 @@ function configSummary(nodeType: AgentNodeType, config: Record<string, unknown> 
 
 const nodeTypes = { agent: AgentFlowNode };
 
+/**
+ * 兜底分层布局（BFS）：种子数据或手工导入的图 JSON 可能不含 position，
+ * 全节点会堆叠在 (0, 0)。仅当节点数 > 1 且全部坐标重合时触发，不覆盖用户已保存的排版。
+ */
+function autoLayoutNodes(nodes: Node[], edges: Edge[]): Node[] {
+  if (nodes.length <= 1) return nodes;
+  const distinct = new Set(nodes.map((n) => `${n.position.x},${n.position.y}`));
+  if (distinct.size > 1) return nodes;
+
+  const children = new Map<string, string[]>();
+  const inDegree = new Map<string, number>();
+  for (const n of nodes) {
+    children.set(n.id, []);
+    inDegree.set(n.id, 0);
+  }
+  for (const e of edges) {
+    if (children.has(e.source) && inDegree.has(e.target)) {
+      children.get(e.source)?.push(e.target);
+      inDegree.set(e.target, (inDegree.get(e.target) ?? 0) + 1);
+    }
+  }
+
+  const level = new Map<string, number>();
+  const queue: string[] = [];
+  for (const n of nodes) {
+    if ((n.data as CanvasNodeData).nodeType === 'start' || (inDegree.get(n.id) ?? 0) === 0) {
+      level.set(n.id, 0);
+      queue.push(n.id);
+    }
+  }
+  while (queue.length > 0) {
+    const id = queue.shift();
+    if (!id) continue;
+    const nextLv = (level.get(id) ?? 0) + 1;
+    for (const childId of children.get(id) ?? []) {
+      const prev = level.get(childId);
+      if (prev === undefined || nextLv > prev) {
+        level.set(childId, nextLv);
+        if (nextLv <= nodes.length) queue.push(childId);
+      }
+    }
+  }
+
+  const maxLv = Math.max(0, ...level.values());
+  const layers = new Map<number, Node[]>();
+  for (const n of nodes) {
+    const lv = level.get(n.id) ?? maxLv + 1;
+    const bucket = layers.get(lv) ?? [];
+    bucket.push(n);
+    layers.set(lv, bucket);
+  }
+
+  const colGap = 240;
+  const rowGap = 130;
+  const centerX = 320;
+  const posMap = new Map<string, { x: number; y: number }>();
+  for (const [lv, bucket] of layers.entries()) {
+    const totalW = (bucket.length - 1) * colGap;
+    bucket.forEach((n, idx) => {
+      posMap.set(n.id, {
+        x: Math.round(centerX - totalW / 2 + idx * colGap),
+        y: 60 + lv * rowGap,
+      });
+    });
+  }
+
+  return nodes.map((n) => ({
+    ...n,
+    position: posMap.get(n.id) ?? n.position,
+  }));
+}
+
 /** 图 DSL ↔ ReactFlow 状态的互转（唯一两处，别处不得各写一份）。 */
 function graphToFlow(graphJson: string): { nodes: Node[]; edges: Edge[] } {
   if (!graphJson) return { nodes: [], edges: [] };
   try {
     const g = JSON.parse(graphJson);
+    const rawNodes: Node[] = ((g.nodes ?? []) as Array<{ id: string; type: AgentNodeType; position?: { x: number; y: number }; data?: Record<string, unknown> }>).map((n) => ({
+      id: n.id,
+      type: 'agent',
+      position: n.position ?? { x: 0, y: 0 },
+      data: {
+        nodeType: n.type,
+        label: `${n.id}`,
+        config: n.data ?? {},
+      } satisfies CanvasNodeData,
+    }));
+    const rawEdges: Edge[] = ((g.edges ?? []) as Array<{ id?: string; source: string; target: string; branch?: string }>).map((e, i: number) => ({
+      id: e.id ?? `edge_${i}`,
+      source: e.source,
+      target: e.target,
+      label: e.branch,
+      animated: e.branch === 'true',
+    }));
     return {
-      nodes: ((g.nodes ?? []) as Array<{ id: string; type: AgentNodeType; position?: { x: number; y: number }; data?: Record<string, unknown> }>).map((n) => ({
-        id: n.id,
-        type: 'agent',
-        position: n.position ?? { x: 0, y: 0 },
-        data: {
-          nodeType: n.type,
-          label: `${n.id}`,
-          config: n.data ?? {},
-        } satisfies CanvasNodeData,
-      })),
-      edges: ((g.edges ?? []) as Array<{ id?: string; source: string; target: string; branch?: string }>).map((e, i: number) => ({
-        id: e.id ?? `edge_${i}`,
-        source: e.source,
-        target: e.target,
-        label: e.branch,
-        animated: e.branch === 'true',
-      })),
+      nodes: autoLayoutNodes(rawNodes, rawEdges),
+      edges: rawEdges,
     };
   } catch {
     // 画布 JSON 解析失败时兜底为空画布

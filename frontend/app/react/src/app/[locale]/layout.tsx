@@ -4,8 +4,6 @@ import {setRequestLocale} from 'next-intl/server';
 
 import {isSupportedLocale, routing} from './routing';
 import ClientLocaleLayout from './ClientLocaleLayout';
-import DevToolsClient from '@/components/dev/DevToolsClient';
-import initThemeScript from '@/utils/init-theme-script';
 import getRequestConfig from '@/i18n/request';
 
 type SupportedLocale = (typeof routing.locales)[number];
@@ -63,25 +61,8 @@ export default async function LocaleLayout({children, params}: {
     const requestLocale = Promise.resolve(validLocale);
     const {messages} = await getRequestConfig({requestLocale});
     return (
-        <html
-            lang={validLocale}
-            dir={dir}
-            suppressHydrationWarning
-            data-scroll-behavior="smooth"
-        >
-        <head>
-            <script
-                dangerouslySetInnerHTML={{
-                    __html: `(${initThemeScript.toString()})()`,
-                }}
-            />
-        </head>
-        <body>
-            <ClientLocaleLayout locale={validLocale} messages={messages ?? {}}>
-                {children}
-            </ClientLocaleLayout>
-            <DevToolsClient/>
-        </body>
-        </html>
+        <ClientLocaleLayout locale={validLocale} dir={dir} messages={messages ?? {}}>
+            {children}
+        </ClientLocaleLayout>
     );
 }

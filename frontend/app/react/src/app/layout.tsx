@@ -7,21 +7,35 @@ import {env} from "@/config";
 import StoreProvider from '@/store/StoreProvider';
 import ThemeClientProvider from '@/components/layout/ThemeClientProvider';
 import DevToolsClient from '@/components/dev/DevToolsClient';
+import initThemeScript from '@/utils/init-theme-script';
 
 export const metadata: Metadata = {
     title: env.appTitle,
     description: env.appDescription,
 }
 
-// 注意：<html>/<head>/<body> 由 [locale]/layout.tsx 渲染。
-// 静态导出 + [locale] 段下，locale 信息只在 [locale]/layout.tsx 可用（那里的
-// setRequestLocale 已执行，next-intl 的 locale API 可用）。若在根布局调用
-// getLocale()，会因 setRequestLocale 尚未执行而回落到 headers()，触发静态
-// 导出报错。因此根布局只保留全局 providers，不再输出 <html>。
+// 根布局必须输出 <html>/<head>/<body>（Next.js 16 强要求，否则 dev 模式报运行时错误）。
+// lang/dir 的初始值取默认语言，进入 [locale] 段后由 ClientLocaleLayout 按实际 locale 同步。
 export default function RootLayout({children}: { children: React.ReactNode }) {
     return (
-        <StoreProvider>
-            <ThemeClientProvider>{children}</ThemeClientProvider>
-        </StoreProvider>
+        <html
+            lang={env.defaultLocale || 'zh-CN'}
+            suppressHydrationWarning
+            data-scroll-behavior="smooth"
+        >
+        <head>
+            <script
+                dangerouslySetInnerHTML={{
+                    __html: `(${initThemeScript.toString()})()`,
+                }}
+            />
+        </head>
+        <body>
+            <StoreProvider>
+                <ThemeClientProvider>{children}</ThemeClientProvider>
+            </StoreProvider>
+            <DevToolsClient/>
+        </body>
+        </html>
     );
 }

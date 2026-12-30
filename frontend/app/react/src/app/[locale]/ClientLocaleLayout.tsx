@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, {useEffect} from "react";
 import {NextIntlClientProvider} from "next-intl";
 import {usePathname} from 'next/navigation';
 
@@ -14,12 +14,19 @@ import {cn} from "@/lib/utils";
 
 interface ClientLocaleLayoutProps {
     locale: string;
+    dir: 'ltr' | 'rtl';
     messages: Record<string, unknown>;
     children: React.ReactNode;
 }
 
-const ClientLocaleLayout: React.FC<ClientLocaleLayoutProps> = ({locale, messages, children}) => {
+const ClientLocaleLayout: React.FC<ClientLocaleLayoutProps> = ({locale, dir, messages, children}) => {
     const pathname = usePathname();
+
+    // 同步当前语言与文字方向到根 <html>（根布局已持有 <html>/<body>）
+    useEffect(() => {
+        document.documentElement.lang = locale;
+        document.documentElement.dir = dir;
+    }, [locale, dir]);
 
     // 检查是否是认证页面（register, login 等）
     const isAuthPage = pathname?.includes('/register') || pathname?.includes('/login');
