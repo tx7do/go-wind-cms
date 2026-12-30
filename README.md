@@ -49,82 +49,24 @@ Most content platforms stop at managing posts. **GoWind Content Hub** connects t
 
 ## Visual Preview
 
-### One Content Hub, Four Frontends
-
-| React (Next.js) | Taro (WeChat Mini Program / H5) | Flutter (iOS / Android) |
-|:---:|:---:|:---:|
-| <img src="./docs/images/react_app_homepage.png" alt="React homepage" width="320"/> | <img src="./docs/images/taro_app_homepage.png" alt="Taro homepage" width="180"/> | <img src="./docs/images/flutter_app_homepage.png" alt="Flutter homepage" width="320"/> |
-| <img src="./docs/images/react_app_post_detail.png" alt="React post detail" width="320"/> | <img src="./docs/images/taro_app_post_detail.png" alt="Taro post detail" width="180"/> | <img src="./docs/images/flutter_app_post_detail.png" alt="Flutter post detail" width="320"/> |
-
 ### Admin Workspace Highlights
 
-<table>
-    <tr>
-        <td><img src="./docs/images/admin_post_edit.png" alt="Admin post editor"/></td>
-        <td><img src="./docs/images/admin_analysis.png" alt="Admin analytics dashboard"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_post_list.png" alt="Admin post list"/></td>
-        <td><img src="./docs/images/admin_media_asset_list.png" alt="Admin media assets"/></td>
-    </tr>
-</table>
+| AI Agent Orchestration Canvas | Social Publishing Calendar |
+|:---:|:---:|
+| <img src="./docs/images/admin_ai_agent_canvas.png" alt="AI Agent orchestration canvas"/> | <img src="./docs/images/admin_social_calendar.png" alt="Social publishing calendar"/> |
+| **Post Editor (Markdown + AI Generate + Social Distribute)** | **Analytics Dashboard** |
+| <img src="./docs/images/admin_post_edit.png" alt="Post editor with AI generate and social distribution"/> | <img src="./docs/images/admin_analysis.png" alt="Admin analytics dashboard"/> |
 
-<details>
-<summary><b>More screenshots (CRUD management, login, mobile views)</b></summary>
+### One Content Hub, Four Frontends
 
-#### Admin Management Views
-<table>
-    <tr>
-        <td><img src="./docs/images/admin_login.png" alt="Admin login"/></td>
-        <td><img src="./docs/images/admin_forgot_password.png" alt="Admin password recovery"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_category_list.png" alt="Admin category list"/></td>
-        <td><img src="./docs/images/admin_category_edit.png" alt="Admin category edit"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_tag_list.png" alt="Admin tag list"/></td>
-        <td><img src="./docs/images/admin_tag_edit.png" alt="Admin tag edit"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_comment_list.png" alt="Admin comment list"/></td>
-        <td><img src="./docs/images/admin_site_list.png" alt="Admin site list"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_site_setting_list.png" alt="Admin site settings"/></td>
-        <td><img src="./docs/images/admin_navigation_list.png" alt="Admin navigation list"/></td>
-    </tr>
-</table>
+| React (Next.js) | Vue (Nuxt.js) |
+|:---:|:---:|
+| <img src="./docs/images/react_app_homepage.png" alt="React homepage"/> | <img src="./docs/images/vue_app_homepage.png" alt="Vue homepage"/> |
+| <img src="./docs/images/react_app_post_detail.png" alt="React post detail"/> | <img src="./docs/images/vue_app_post_detail.png" alt="Vue post detail"/> |
 
-#### React / Taro / Flutter Secondary Views
-<table>
-    <tr>
-        <td><img src="./docs/images/react_app_post_list.png" alt="React post list"/></td>
-        <td><img src="./docs/images/react_app_about.png" alt="React about page"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_category_list.png" alt="React category list"/></td>
-        <td><img src="./docs/images/react_app_category_detail.png" alt="React category detail"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_tag_list.png" alt="React tag list"/></td>
-        <td><img src="./docs/images/react_app_tag_detail.png" alt="React tag detail"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_login.png" alt="React login"/></td>
-        <td><img src="./docs/images/react_app_register.png" alt="React register"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/taro_app_post_list.png" alt="Taro post list"/></td>
-        <td><img src="./docs/images/taro_app_login.png" alt="Taro login"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/flutter_app_explore.png" alt="Flutter explore"/></td>
-        <td><img src="./docs/images/flutter_app_profile.png" alt="Flutter profile"/></td>
-    </tr>
-</table>
-
-</details>
+| Taro (WeChat Mini Program / H5) | Flutter (iOS / Android) |
+|:---:|:---:|
+| <img src="./docs/images/taro_app_homepage.png" alt="Taro homepage" width="220"/> <img src="./docs/images/taro_app_post_detail.png" alt="Taro post detail" width="220"/> | <img src="./docs/images/flutter_app_homepage.png" alt="Flutter homepage" width="320"/> <img src="./docs/images/flutter_app_post_detail.png" alt="Flutter post detail" width="320"/> |
 
 ## Pick Your Frontend (You Don't Need All Four)
 
@@ -213,7 +155,7 @@ make test      # Run tests
 
 | Feature | Description |
 |:---|:---|
-| AI Agent Orchestration | Visual canvas with 5 node types (`start / knowledge / LLM / condition / end`), live SSE node trace, run ledger & token metering |
+| AI Agent Orchestration | Visual canvas with 8 node types (`start / knowledge / LLM / condition / HTTP / loop / human approval / end`), live SSE node trace, run ledger & token metering |
 | Knowledge Base RAG | Upload `txt / md / docx / pdf` → auto-chunk & vectorize into `pgvector`, retrieved directly into chat context |
 | AI Query (Text-to-SQL) | Natural language → read-only SQL → structured results with table whitelist & fail-closed tenant predicates |
 | Model Providers | OpenAI-compatible endpoints (cloud APIs or local Ollama), encrypted API keys, usage metering |

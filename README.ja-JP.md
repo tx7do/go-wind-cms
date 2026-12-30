@@ -275,89 +275,26 @@ make test
 
 > 開発ワークフローの詳細は [バックエンドドキュメント](./backend/README.md) と [スクリプトガイド](./backend/scripts/WORKFLOWS_AND_BEST_PRACTICES.md) を参照してください。
 
-## バックエンドスクリーンショット
+## スクリーンショット
 
-<table>
-    <tr>
-        <td><img src="./docs/images/admin_login.png" alt="バックエンドログイン"/></td>
-        <td><img src="./docs/images/admin_forgot_password.png" alt="バックエンドパスワード復元"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_post_list.png" alt="バックエンド投稿リスト"/></td>
-        <td><img src="./docs/images/admin_post_edit.png" alt="バックエンド投稿編集"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_category_list.png" alt="バックエンドカテゴリリスト"/></td>
-        <td><img src="./docs/images/admin_category_edit.png" alt="バックエンドカテゴリ編集"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_tag_list.png" alt="バックエンドタグリスト"/></td>
-        <td><img src="./docs/images/admin_tag_edit.png" alt="バックエンドタグ編集"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_comment_list.png" alt="バックエンドコメントリスト"/></td>
-        <td><img src="./docs/images/admin_site_list.png" alt="バックエンドサイトリスト"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_site_setting_list.png" alt="バックエンドサイト設定"/></td>
-        <td><img src="./docs/images/admin_navigation_list.png" alt="バックエンドナビゲーションリスト"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_analysis.png" alt="バックエンドデータ分析"/></td>
-        <td><img src="./docs/images/admin_media_asset_list.png" alt="バックエンドメディア資産"/></td>
-    </tr>
-</table>
+### 管理画面ハイライト
 
-## フロントエンドスクリーンショット
+| AI Agent オーケストレーション | SNS 配信カレンダー |
+|:---:|:---:|
+| <img src="./docs/images/admin_ai_agent_canvas.png" alt="AI Agent オーケストレーションキャンバス"/> | <img src="./docs/images/admin_social_calendar.png" alt="SNS 配信カレンダー"/> |
+| **投稿エディタ（Markdown + AI 生成 + SNS 配信）** | **分析ダッシュボード** |
+| <img src="./docs/images/admin_post_edit.png" alt="投稿エディタ"/> | <img src="./docs/images/admin_analysis.png" alt="分析ダッシュボード"/> |
 
-<table>
-    <tr>
-        <td><img src="./docs/images/react_app_login.png" alt="React フロントエンドログイン"/></td>
-        <td><img src="./docs/images/react_app_register.png" alt="React フロントエンド登録"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_homepage.png" alt="React フロントエンドホーム"/></td>
-        <td><img src="./docs/images/react_app_about.png" alt="React フロントエンド概要"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_post_list.png" alt="React フロントエンド投稿リスト"/></td>
-        <td><img src="./docs/images/react_app_post_detail.png" alt="React フロントエンド投稿詳細"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_category_list.png" alt="React フロントエンドカテゴリリスト"/></td>
-        <td><img src="./docs/images/react_app_category_detail.png" alt="React フロントエンドカテゴリ詳細"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_tag_list.png" alt="React フロントエンドタグリスト"/></td>
-        <td><img src="./docs/images/react_app_tag_detail.png" alt="React フロントエンドタグ詳細"/></td>
-    </tr>
-</table>
+### 1 つのバックエンド、4 つのフロントエンド
 
-## ミニプログラムスクリーンショット（Taro · H5 プレビュー）
+| React（Next.js） | Vue（Nuxt.js） |
+|:---:|:---:|
+| <img src="./docs/images/react_app_homepage.png" alt="React フロントエンドホーム"/> | <img src="./docs/images/vue_app_homepage.png" alt="Vue フロントエンドホーム"/> |
+| <img src="./docs/images/react_app_post_detail.png" alt="React フロントエンド投稿詳細"/> | <img src="./docs/images/vue_app_post_detail.png" alt="Vue フロントエンド投稿詳細"/> |
 
-<table>
-    <tr>
-        <td><img src="./docs/images/taro_app_homepage.png" alt="ミニプログラムホーム"/></td>
-        <td><img src="./docs/images/taro_app_post_list.png" alt="ミニプログラム投稿リスト"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/taro_app_post_detail.png" alt="ミニプログラム投稿詳細"/></td>
-        <td><img src="./docs/images/taro_app_login.png" alt="ミニプログラムログイン"/></td>
-    </tr>
-</table>
-
-## Flutter スクリーンショット（Web プレビュー）
-
-<table>
-    <tr>
-        <td><img src="./docs/images/flutter_app_homepage.png" alt="Flutter ホーム"/></td>
-        <td><img src="./docs/images/flutter_app_explore.png" alt="Flutter 発見"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/flutter_app_post_detail.png" alt="Flutter 投稿詳細"/></td>
-        <td><img src="./docs/images/flutter_app_profile.png" alt="Flutter マイページ"/></td>
-    </tr>
-</table>
+| Taro（WeChat ミニプログラム / H5） | Flutter（iOS / Android） |
+|:---:|:---:|
+| <img src="./docs/images/taro_app_homepage.png" alt="ミニプログラムホーム" width="220"/> <img src="./docs/images/taro_app_post_detail.png" alt="ミニプログラム投稿詳細" width="220"/> | <img src="./docs/images/flutter_app_homepage.png" alt="Flutter ホーム" width="320"/> <img src="./docs/images/flutter_app_post_detail.png" alt="Flutter 投稿詳細" width="320"/> |
 
 ## お問い合わせ
 

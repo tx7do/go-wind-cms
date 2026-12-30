@@ -49,82 +49,24 @@
 
 ## 界面预览
 
-### 一套后端，多端同源
+### 管理后台核心亮点
 
-| React（Next.js） | Taro（微信小程序 / H5） | Flutter（iOS / Android） |
-|:---:|:---:|:---:|
-| <img src="./docs/images/react_app_homepage.png" alt="React 前台主页" width="320"/> | <img src="./docs/images/taro_app_homepage.png" alt="Taro 小程序首页" width="180"/> | <img src="./docs/images/flutter_app_homepage.png" alt="Flutter 首页" width="320"/> |
-| <img src="./docs/images/react_app_post_detail.png" alt="React 文章详情" width="320"/> | <img src="./docs/images/taro_app_post_detail.png" alt="Taro 文章详情" width="180"/> | <img src="./docs/images/flutter_app_post_detail.png" alt="Flutter 文章详情" width="320"/> |
+| AI Agent 编排画布 | 社交分发发布日历 |
+|:---:|:---:|
+| <img src="./docs/images/admin_ai_agent_canvas.png" alt="AI Agent 编排画布"/> | <img src="./docs/images/admin_social_calendar.png" alt="社交分发发布日历"/> |
+| **文章编辑器（双栏预览 + AI 生成 + 社交分发）** | **数据分析看板** |
+| <img src="./docs/images/admin_post_edit.png" alt="文章编辑器"/> | <img src="./docs/images/admin_analysis.png" alt="数据分析看板"/> |
 
-### 管理后台核心视图
+### 一套后端，四端同源
 
-<table>
-    <tr>
-        <td><img src="./docs/images/admin_post_edit.png" alt="后台文章编辑"/></td>
-        <td><img src="./docs/images/admin_analysis.png" alt="后台数据分析"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_post_list.png" alt="后台文章列表"/></td>
-        <td><img src="./docs/images/admin_media_asset_list.png" alt="后台媒体资源"/></td>
-    </tr>
-</table>
+| React（Next.js） | Vue（Nuxt.js） |
+|:---:|:---:|
+| <img src="./docs/images/react_app_homepage.png" alt="React 前台主页"/> | <img src="./docs/images/vue_app_homepage.png" alt="Vue 前台主页"/> |
+| <img src="./docs/images/react_app_post_detail.png" alt="React 文章详情"/> | <img src="./docs/images/vue_app_post_detail.png" alt="Vue 文章详情"/> |
 
-<details>
-<summary><b>展开更多截图（常规 CRUD 管理、登录、次级前台页面）</b></summary>
-
-#### 后台管理页
-<table>
-    <tr>
-        <td><img src="./docs/images/admin_login.png" alt="后台登录界面"/></td>
-        <td><img src="./docs/images/admin_forgot_password.png" alt="后台找回密码"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_category_list.png" alt="后台分类列表"/></td>
-        <td><img src="./docs/images/admin_category_edit.png" alt="后台分类编辑"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_tag_list.png" alt="后台标签列表"/></td>
-        <td><img src="./docs/images/admin_tag_edit.png" alt="后台标签编辑"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_comment_list.png" alt="后台评论列表"/></td>
-        <td><img src="./docs/images/admin_site_list.png" alt="后台站点列表"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/admin_site_setting_list.png" alt="后台站点配置"/></td>
-        <td><img src="./docs/images/admin_navigation_list.png" alt="后台导航列表"/></td>
-    </tr>
-</table>
-
-#### React / Taro / Flutter 次级页面
-<table>
-    <tr>
-        <td><img src="./docs/images/react_app_post_list.png" alt="React 文章列表"/></td>
-        <td><img src="./docs/images/react_app_about.png" alt="React 关于页面"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_category_list.png" alt="React 分类列表"/></td>
-        <td><img src="./docs/images/react_app_category_detail.png" alt="React 分类详情"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_tag_list.png" alt="React 标签列表"/></td>
-        <td><img src="./docs/images/react_app_tag_detail.png" alt="React 标签详情"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/react_app_login.png" alt="React 登录界面"/></td>
-        <td><img src="./docs/images/react_app_register.png" alt="React 注册界面"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/taro_app_post_list.png" alt="Taro 文章列表"/></td>
-        <td><img src="./docs/images/taro_app_login.png" alt="Taro 登录页"/></td>
-    </tr>
-    <tr>
-        <td><img src="./docs/images/flutter_app_explore.png" alt="Flutter 发现页"/></td>
-        <td><img src="./docs/images/flutter_app_profile.png" alt="Flutter 个人中心"/></td>
-    </tr>
-</table>
-
-</details>
+| Taro（微信小程序 / H5） | Flutter（iOS / Android） |
+|:---:|:---:|
+| <img src="./docs/images/taro_app_homepage.png" alt="Taro 小程序首页" width="220"/> <img src="./docs/images/taro_app_post_detail.png" alt="Taro 文章详情" width="220"/> | <img src="./docs/images/flutter_app_homepage.png" alt="Flutter 首页" width="320"/> <img src="./docs/images/flutter_app_post_detail.png" alt="Flutter 文章详情" width="320"/> |
 
 ## 如何选择前台（不必全装）
 
@@ -213,7 +155,7 @@ make test      # 运行测试
 
 | 功能 | 说明 |
 |:---|:---|
-| AI Agent 编排 | 可视化画布编排五类节点（开始 / 知识检索 / LLM / 条件 / 结束），支持同步 trace + SSE 实时轨迹、运行台账与用量记账 |
+| AI Agent 编排 | 可视化画布编排八类节点（开始 / 知识检索 / LLM / 条件 / HTTP / 循环 / 人工审批 / 结束），支持同步 trace + SSE 实时轨迹、运行台账与用量记账 |
 | 知识库 RAG | 上传 `txt / md / docx / pdf` 自动切片向量化入 `pgvector`，对话自动检索注入 |
 | 智能问数 | 自然语言 → 只读 SQL → 结构化结果，表白名单 + 租户谓词 fail-closed 防注入护栏 |
 | 模型提供商 | 兼容 OpenAI 协议（云端 API / 本地 Ollama），Key 加密存储，用量统计 |
