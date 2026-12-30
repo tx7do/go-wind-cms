@@ -159,5 +159,15 @@
       "empty": "No content available"
     }
   },
+  "footer": {
+    "links": "Footer links",
+    "social_links": "Social links"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "go_to_previous_page": "Go to previous page",
+    "go_to_next_page": "Go to next page"
+  },
   "copyright": "© 2026 GoWind Team"
 }

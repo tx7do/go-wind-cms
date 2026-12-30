@@ -37,9 +37,9 @@ interface InboxItem {
   occurredAt?: string;
 }
 
-const TYPE_LABEL_MAP: Record<string, { label: string; color: string }> = {
-  reply: { label: '回复', color: 'blue' },
-  mention: { label: '提及', color: 'purple' },
+const TYPE_LABEL_MAP: Record<string, { labelKey: string; color: string }> = {
+  reply: { labelKey: 'inboxTypeReply', color: 'blue' },
+  mention: { labelKey: 'inboxTypeMention', color: 'purple' },
 };
 
 /**
@@ -66,12 +66,12 @@ const SocialInboxList = () => {
 
   const markRead = useMarkSocialInboxRead({
     onSuccess: () => {
-      message.success('已标记为已读');
+      message.success(t('inboxMarkReadSuccess'));
       invalidate();
     },
     onError: (err: Error) => {
       console.error('Mark inbox item read failed:', err);
-      message.error(err.message || '操作失败');
+      message.error(err.message || t('inboxActionFailed'));
     },
   });
 
@@ -117,7 +117,7 @@ const SocialInboxList = () => {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--ant-color-text)' }}>
-              社交收件箱
+              {t('inboxTitle')}
             </span>
             <Segmented
               value={filter}
@@ -147,7 +147,7 @@ const SocialInboxList = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <Select
               allowClear
-              placeholder="全部平台"
+              placeholder={t('allPlatforms')}
               style={{ width: 140 }}
               value={platformFilter}
               onChange={setPlatformFilter}
@@ -156,7 +156,7 @@ const SocialInboxList = () => {
             <Input
               allowClear
               prefix={<SearchOutlined style={{ color: 'var(--ant-color-text-quaternary)' }} />}
-              placeholder="搜作者或内容关键词"
+              placeholder={t('inboxSearchPlaceholder')}
               style={{ width: 220 }}
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
@@ -166,7 +166,7 @@ const SocialInboxList = () => {
               loading={isFetching}
               onClick={() => void refetch()}
             >
-              刷新
+              {t('refresh')}
             </Button>
           </div>
         </div>
@@ -191,10 +191,10 @@ const SocialInboxList = () => {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {filteredItems.map((item) => {
                 const isUnread = !item.readAt;
-                const typeMeta = TYPE_LABEL_MAP[item.type || ''] ?? {
-                  label: item.type || '消息',
-                  color: 'default',
-                };
+                const rawMeta = TYPE_LABEL_MAP[item.type || ''];
+                const typeMeta = rawMeta
+                  ? { label: t(rawMeta.labelKey), color: rawMeta.color }
+                  : { label: item.type || t('inboxTypeMessage'), color: 'default' };
                 return (
                   <div
                     key={item.id}

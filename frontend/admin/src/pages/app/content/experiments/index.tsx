@@ -91,7 +91,6 @@ const ExperimentManagement = () => {
   const navigate = useNavigate();
   const { message } = App.useApp();
   const actionRef = useRef<ActionType>(null);
-  const isZh = (i18n.language || '').startsWith('zh');
 
   const [items, setItems] = useState<Experiment[]>([]);
   const [filterParams, setFilterParams] = useState<{
@@ -355,7 +354,7 @@ const ExperimentManagement = () => {
       ),
     },
     {
-      title: isZh ? '目标页面' : t('pageId'),
+      title: t('targetPage'),
       dataIndex: 'pageId',
       valueType: 'select',
       width: 190,
@@ -364,7 +363,7 @@ const ExperimentManagement = () => {
         showSearch: true,
         allowClear: true,
         optionFilterProp: 'label',
-        placeholder: isZh ? '选择页面' : 'Select page',
+        placeholder: t('selectPage'),
       },
       render: (_, record) => {
         if (!record.pageId) {
@@ -539,7 +538,7 @@ const ExperimentManagement = () => {
               icon: <CaretRightOutlined />,
               success: true,
               confirm: {
-                title: isZh ? '确认上线该实验并开始分流吗？' : 'Start this experiment?',
+                title: t('startConfirm'),
               },
               hidden: !(
                 record.status === 'EXPERIMENT_STATUS_DRAFT' ||
@@ -694,7 +693,7 @@ const ExperimentManagement = () => {
               <Col span={12}>
                 <Form.Item
                   name="pageId"
-                  label={isZh ? '目标页面' : t('pageId')}
+                  label={t('targetPage')}
                   rules={[{ required: true }]}
                   style={{ marginBottom: 12 }}
                 >
@@ -703,7 +702,7 @@ const ExperimentManagement = () => {
                     allowClear
                     optionFilterProp="label"
                     options={pageOptions}
-                    placeholder={isZh ? '选择目标页面' : 'Select target page'}
+                    placeholder={t('selectTargetPage')}
                   />
                 </Form.Item>
               </Col>
@@ -755,7 +754,7 @@ const ExperimentManagement = () => {
                           marginInlineEnd: 0,
                         }}
                       >
-                        {isZh ? `总权重 ${totalWeight}%` : `Total ${totalWeight}%`}
+                        {t('totalWeight', { weight: totalWeight })}
                       </Tag>
                     )}
                   </Space>
@@ -775,7 +774,7 @@ const ExperimentManagement = () => {
                 {fields.length === 0 && (
                   <Empty
                     image={Empty.PRESENTED_IMAGE_SIMPLE}
-                    description={isZh ? '暂无实验变体' : 'No variants yet'}
+                    description={t('noVariants')}
                     style={{ padding: '16px 0' }}
                   />
                 )}
@@ -824,7 +823,7 @@ const ExperimentManagement = () => {
                       <Col span={6}>
                         <Form.Item
                           name={[field.name, 'weight']}
-                          label={isZh ? '权重' : t('weight')}
+                          label={t('weightLabel')}
                           style={{ marginBottom: 10 }}
                         >
                           <InputNumber min={0} max={100} suffix="%" style={{ width: '100%' }} />
@@ -909,7 +908,7 @@ const ExperimentManagement = () => {
               >
                 <div>
                   <div style={{ color: 'var(--ant-color-text-secondary)', fontSize: 11 }}>
-                    {isZh ? '累计参与' : 'Participants'}
+                    {t('participantsLabel')}
                   </div>
                   <div style={{ fontSize: 18, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
                     {totalParticipants.toLocaleString()}
@@ -917,7 +916,7 @@ const ExperimentManagement = () => {
                 </div>
                 <div style={{ borderLeft: '1px solid var(--ant-color-split)', borderRight: '1px solid var(--ant-color-split)' }}>
                   <div style={{ color: 'var(--ant-color-text-secondary)', fontSize: 11 }}>
-                    {isZh ? '累计转化' : 'Conversions'}
+                    {t('conversionsLabel')}
                   </div>
                   <div style={{ fontSize: 18, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
                     {totalConversions.toLocaleString()}
@@ -925,7 +924,7 @@ const ExperimentManagement = () => {
                 </div>
                 <div>
                   <div style={{ color: 'var(--ant-color-text-secondary)', fontSize: 11 }}>
-                    {isZh ? '整体转化率' : 'Overall Rate'}
+                    {t('overallRateLabel')}
                   </div>
                   <div style={{ color: '#10b981', fontSize: 18, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
                     {overallRate}%
@@ -973,7 +972,7 @@ const ExperimentManagement = () => {
                               paddingInline: 6,
                             }}
                           >
-                            {isZh ? '领先' : 'Winner'}
+                            {t('winner')}
                           </Tag>
                         )}
                       </Space>

@@ -141,5 +141,6 @@
   "seoOgTitle": "OG Title",
   "seoOgDescription": "OG Description",
   "seoOgImage": "OG Image",
-  "seoCanonicalUrl": "Canonical URL"
+  "seoCanonicalUrl": "Canonical URL",
+  "aiContextTitle": "Page title: {{title}}"
 }

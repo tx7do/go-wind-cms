@@ -51,5 +51,16 @@
   "stats": "Variant Stats",
   "loading": "Loading…",
   "noData": "No data",
-  "conversions": "{{count}} conversions ({{rate}}%)"
+  "conversions": "{{count}} conversions ({{rate}}%)",
+  "targetPage": "Target Page",
+  "selectPage": "Select page",
+  "selectTargetPage": "Select target page",
+  "startConfirm": "Start this experiment?",
+  "totalWeight": "Total {{weight}}%",
+  "noVariants": "No variants yet",
+  "weightLabel": "Weight",
+  "participantsLabel": "Participants",
+  "conversionsLabel": "Conversions",
+  "overallRateLabel": "Overall Rate",
+  "winner": "Winner"
 }

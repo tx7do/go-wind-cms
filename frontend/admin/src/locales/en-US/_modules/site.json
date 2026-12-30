@@ -45,5 +45,16 @@
   "boolMap": {
     "true": "Yes",
     "false": "No"
-  }
+  },
+  "sectionBasic": "Basic Info",
+  "sectionDomainTheme": "Domain & Theme",
+  "slugTooltip": "Unique English identifier for the site; lowercase letters, digits and hyphens (-) recommended, e.g. main-site, english-site",
+  "slugExample": "e.g. main-site",
+  "domainTooltip": "Must include http:// or https:// scheme, e.g. https://www.example.com",
+  "domainExample": "e.g. https://www.example.com",
+  "domainProtocolInvalid": "Primary domain must start with http:// or https://",
+  "templateTooltip": "Free-text identifier matched by C-end frontends to templates; common values: enterprise, promotion, ecommerce, mobile",
+  "templateExample": "e.g. enterprise",
+  "themeTooltip": "Free-text identifier for frontend theming, e.g. default-dark, default-light",
+  "themeExample": "e.g. default-dark"
 }

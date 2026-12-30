@@ -25,13 +25,6 @@ import {
 
 const { Text } = Typography;
 
-const STATUS_CODE_OPTIONS = [
-  { value: 301, label: '301 · 永久重定向' },
-  { value: 302, label: '302 · 临时重定向' },
-  { value: 307, label: '307 · 临时（保留方法）' },
-  { value: 308, label: '308 · 永久（保留方法）' },
-];
-
 const STATUS_CODE_COLOR: Record<number, string> = {
   301: 'blue',
   302: 'orange',
@@ -48,6 +41,16 @@ const RedirectManagement = () => {
   const { t } = useTranslation('redirect');
   const { message } = App.useApp();
   const actionRef = useRef<ActionType>(null);
+
+  const statusCodeOptions = useMemo(
+    () => [
+      { value: 301, label: t('code301') },
+      { value: 302, label: t('code302') },
+      { value: 307, label: t('code307') },
+      { value: 308, label: t('code308') },
+    ],
+    [t],
+  );
 
   const [items, setItems] = useState<Redirect[]>([]);
   const [filters, setFilters] = useState<{
@@ -123,7 +126,7 @@ const RedirectManagement = () => {
       return;
     }
     if (!fromPath.startsWith('/')) {
-      message.warning('源路径需以 / 开头，例如 /old-blog');
+      message.warning(t('fromPathLeadingSlash'));
       return;
     }
     try {
@@ -143,7 +146,7 @@ const RedirectManagement = () => {
       await loadItems();
     } catch (error) {
       console.error('Save redirect failed:', error);
-      message.error('保存失败');
+      message.error(t('saveFailed'));
     }
   };
 
@@ -155,7 +158,7 @@ const RedirectManagement = () => {
       await loadItems();
     } catch (error) {
       console.error('Delete redirect failed:', error);
-      message.error('删除失败');
+      message.error(t('deleteFailed'));
     }
   };
 
@@ -188,12 +191,12 @@ const RedirectManagement = () => {
       ),
     },
     {
-      title: '关键词',
+      title: t('keyword'),
       dataIndex: 'keyword',
       hideInTable: true,
       fieldProps: {
         allowClear: true,
-        placeholder: '搜源路径 / 目标地址 / 备注',
+        placeholder: t('keywordPlaceholder'),
       },
     },
     {
@@ -259,8 +262,8 @@ const RedirectManagement = () => {
       valueType: 'select',
       fieldProps: {
         allowClear: true,
-        placeholder: '全部状态码',
-        options: STATUS_CODE_OPTIONS,
+        placeholder: t('allStatusCodes'),
+        options: statusCodeOptions,
       },
       render: (_, record) => {
         const code = Number(record.statusCode ?? 301);
@@ -285,17 +288,17 @@ const RedirectManagement = () => {
       valueType: 'select',
       fieldProps: {
         allowClear: true,
-        placeholder: '全部状态',
+        placeholder: t('allStatuses'),
         options: [
-          { value: 'true', label: '已启用' },
-          { value: 'false', label: '已禁用' },
+          { value: 'true', label: t('statusEnabled') },
+          { value: 'false', label: t('statusDisabled') },
         ],
       },
       render: (_, record) => (
         <Switch
           size="small"
-          checkedChildren="开"
-          unCheckedChildren="关"
+          checkedChildren={t('switchOn')}
+          unCheckedChildren={t('switchOff')}
           checked={record.enabled ?? false}
           onChange={async (checked) => {
             if (!record.id) return;
@@ -305,11 +308,11 @@ const RedirectManagement = () => {
                 data: { enabled: checked },
                 updateMask: 'enabled',
               });
-              message.success(checked ? '已启用' : '已禁用');
+              message.success(checked ? t('statusEnabled') : t('statusDisabled'));
               await loadItems();
             } catch (error) {
               console.error('Toggle redirect failed:', error);
-              message.error('状态更新失败');
+              message.error(t('statusUpdateFailed'));
             }
           }}
         />
@@ -404,7 +407,7 @@ const RedirectManagement = () => {
             icon={<DownloadOutlined />}
             onClick={() => {
               download(
-                redirectsToNginxMap(items),
+                redirectsToNginxMap(items, t('nginxIncludeComment')),
                 'redirects-nginx.conf',
                 'text/plain;charset=utf-8',
               );
@@ -470,7 +473,7 @@ const RedirectManagement = () => {
               {t('fromPath')}
             </div>
             <Input
-              placeholder="如 /old-blog（需以 / 开头）"
+              placeholder={t('fromPlaceholder')}
               value={form.fromPath}
               onChange={(e) => setForm((f) => ({ ...f, fromPath: e.target.value }))}
               style={{
@@ -485,7 +488,7 @@ const RedirectManagement = () => {
               {t('toUrl')}
             </div>
             <Input
-              placeholder="如 /posts 或 https://example.com/target"
+              placeholder={t('toPlaceholder')}
               value={form.toUrl}
               onChange={(e) => setForm((f) => ({ ...f, toUrl: e.target.value }))}
               style={{
@@ -500,7 +503,7 @@ const RedirectManagement = () => {
             </div>
             <Select
               value={form.statusCode}
-              options={STATUS_CODE_OPTIONS}
+              options={statusCodeOptions}
               onChange={(v: number) => setForm((f) => ({ ...f, statusCode: v }))}
               style={{ width: '100%' }}
             />
@@ -512,7 +515,7 @@ const RedirectManagement = () => {
             </div>
             <Input.TextArea
               rows={2}
-              placeholder="简要说明跳转原因，如 SEO 迁移或活动短链"
+              placeholder={t('descriptionPlaceholder')}
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             />
@@ -533,7 +536,7 @@ const RedirectManagement = () => {
                 {t('enabled')}
               </div>
               <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 2 }}>
-                关闭后该规则暂存不生效，也不会进入 nginx 导出映射
+                {t('enabledHint')}
               </div>
             </div>
             <Switch

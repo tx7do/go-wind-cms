@@ -28,7 +28,7 @@ const SENTENCE_END_REGEX = /[。！？；.!?;]/g;
  * 与后端 summary.GenerateSummaryByRule 对齐的摘要生成：
  * 剥离HTML/Markdown语法 → 合并空白 → 按句子边界截断（100字）→ 补省略号
  */
-export function generateSummary(content: string, maxLength = 100): string {
+export function generateSummary(content: string, maxLength = 100, fallback = ''): string {
   let text = content.replace(/<[^>]+>/g, ' ');
   text = text.replace(/```[\s\S]*?```/g, ' ');
   text = text.replace(/`[^`]*`/g, ' ');
@@ -44,7 +44,7 @@ export function generateSummary(content: string, maxLength = 100): string {
   text = text.replace(/\s+/g, ' ').trim();
 
   if (!text) {
-    return '暂无摘要';
+    return fallback;
   }
 
   const runes = Array.from(text);
@@ -186,7 +186,11 @@ const PostSettingsPanel = ({
                     type="link"
                     style={{ padding: '0 2px', fontSize: 12 }}
                     disabled={!formData.content}
-                    onClick={() => patch({ summary: generateSummary(formData.content || '') })}
+                    onClick={() =>
+                      patch({
+                        summary: generateSummary(formData.content || '', 100, t('noSummaryFallback')),
+                      })
+                    }
                   >
                     {t('autoSummary')}
                   </Button>

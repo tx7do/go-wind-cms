@@ -133,7 +133,7 @@ const WebhookManagement = () => {
       return;
     }
     if (!/^https?:\/\/.+/i.test(url)) {
-      message.warning('回调地址需以 http:// 或 https:// 开头');
+      message.warning(t('urlProtocolInvalid'));
       return;
     }
     try {
@@ -153,7 +153,7 @@ const WebhookManagement = () => {
       await loadItems();
     } catch (error) {
       console.error('Save webhook failed:', error);
-      message.error('保存失败');
+      message.error(t('saveFailed'));
     }
   };
 
@@ -165,7 +165,7 @@ const WebhookManagement = () => {
       await loadItems();
     } catch (error) {
       console.error('Delete webhook failed:', error);
-      message.error('删除失败');
+      message.error(t('deleteFailed'));
     }
   };
 
@@ -177,11 +177,11 @@ const WebhookManagement = () => {
         data: { events: record.events ?? [], enabled: checked },
         updateMask: 'enabled',
       });
-      message.success(checked ? '已启用' : '已停用');
+      message.success(checked ? t('statusEnabled') : t('statusDisabled'));
       await loadItems();
     } catch (error) {
       console.error('Toggle webhook failed:', error);
-      message.error('状态切换失败');
+      message.error(t('statusToggleFailed'));
     }
   };
 
@@ -197,7 +197,7 @@ const WebhookManagement = () => {
       }
     } catch (error) {
       console.error('Ping webhook failed:', error);
-      message.error('测试投递失败');
+      message.error(t('pingError'));
     } finally {
       setPingLoadingId(undefined);
     }
@@ -222,12 +222,12 @@ const WebhookManagement = () => {
       ),
     },
     {
-      title: '关键词',
+      title: t('keyword'),
       dataIndex: 'keyword',
       hideInTable: true,
       fieldProps: {
         allowClear: true,
-        placeholder: '搜回调地址或备注',
+        placeholder: t('keywordPlaceholder'),
       },
     },
     {
@@ -265,7 +265,7 @@ const WebhookManagement = () => {
       fieldProps: {
         allowClear: true,
         showSearch: true,
-        placeholder: '全部事件',
+        placeholder: t('allEvents'),
         options: WEBHOOK_EVENT_OPTIONS as unknown as { value: string; label: string }[],
       },
       render: (_, record) => {
@@ -304,17 +304,17 @@ const WebhookManagement = () => {
       valueType: 'select',
       fieldProps: {
         allowClear: true,
-        placeholder: '全部状态',
+        placeholder: t('allStatuses'),
         options: [
-          { value: 'true', label: '已启用' },
-          { value: 'false', label: '已停用' },
+          { value: 'true', label: t('statusEnabled') },
+          { value: 'false', label: t('statusDisabled') },
         ],
       },
       render: (_, record) => (
         <Switch
           size="small"
-          checkedChildren="开"
-          unCheckedChildren="关"
+          checkedChildren={t('switchOn')}
+          unCheckedChildren={t('switchOff')}
           checked={record.enabled ?? false}
           onChange={(checked) => handleToggle(record, checked)}
         />
@@ -453,7 +453,7 @@ const WebhookManagement = () => {
               {t('url')}
             </div>
             <Input
-              placeholder="如 https://hooks.example.com/cms/events"
+              placeholder={t('urlPlaceholderExample')}
               value={form.url}
               onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
               style={{
@@ -464,7 +464,7 @@ const WebhookManagement = () => {
 
           <div>
             <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 6 }}>
-              签名密钥 (Secret)
+              {t('secretLabel')}
             </div>
             <Input.Password
               placeholder={t('secretPlaceholder')}
@@ -472,7 +472,7 @@ const WebhookManagement = () => {
               onChange={(e) => setForm((f) => ({ ...f, secret: e.target.value }))}
             />
             <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 4 }}>
-              投递请求将附带 X-Webhook-Signature: sha256=HMAC(body) 签名头
+              {t('secretHint')}
             </div>
           </div>
 
@@ -483,7 +483,7 @@ const WebhookManagement = () => {
             <Select
               mode="multiple"
               allowClear
-              placeholder="留空则默认订阅全部事件"
+              placeholder={t('eventsEmptyAll')}
               value={form.events}
               options={WEBHOOK_EVENT_OPTIONS as unknown as { value: string; label: string }[]}
               onChange={(v: string[]) => setForm((f) => ({ ...f, events: v }))}
@@ -518,7 +518,7 @@ const WebhookManagement = () => {
                 {t('enabled')}
               </div>
               <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 2 }}>
-                关闭后暂停该订阅的所有事件外发
+                {t('enabledHint')}
               </div>
             </div>
             <Switch

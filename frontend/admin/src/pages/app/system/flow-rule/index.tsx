@@ -563,11 +563,11 @@ const FlowRuleManagement = () => {
         data: { enabled: checked },
         updateMask: 'enabled',
       });
-      message.success(checked ? '已启用' : '已停用');
+      message.success(checked ? t('statusEnabled') : t('statusDisabled'));
       await reload();
     } catch (error) {
       console.error('Toggle flow rule failed:', error);
-      message.error('状态切换失败');
+      message.error(t('statusToggleFailed'));
     }
   };
 
@@ -590,12 +590,12 @@ const FlowRuleManagement = () => {
       ),
     },
     {
-      title: '关键词',
+      title: t('keyword'),
       dataIndex: 'keyword',
       hideInTable: true,
       fieldProps: {
         allowClear: true,
-        placeholder: '搜规则名称或触发事件',
+        placeholder: t('keywordPlaceholder'),
       },
     },
     {
@@ -623,7 +623,7 @@ const FlowRuleManagement = () => {
       valueType: 'select',
       fieldProps: {
         allowClear: true,
-        placeholder: '全部触发方式',
+        placeholder: t('allTriggerTypes'),
         options: [
           { value: 'event', label: t('triggerTypeEvent') },
           { value: 'cron', label: t('triggerTypeCron') },
@@ -660,9 +660,10 @@ const FlowRuleManagement = () => {
       search: false,
       width: 220,
       render: (_, record) => {
-        const statusLabel =
-          FLOW_STATUS_CONDITION_OPTIONS.find((o) => o.value === record.conditionStatus)?.label ||
-          record.conditionStatus;
+        const statusOpt = FLOW_STATUS_CONDITION_OPTIONS.find(
+          (o) => o.value === record.conditionStatus,
+        );
+        const statusLabel = statusOpt ? t(statusOpt.labelKey) : record.conditionStatus;
         const statusColor = record.conditionStatus?.endsWith('_PUBLISHED')
           ? 'green'
           : record.conditionStatus?.endsWith('_SCHEDULED')
@@ -768,17 +769,17 @@ const FlowRuleManagement = () => {
       valueType: 'select',
       fieldProps: {
         allowClear: true,
-        placeholder: '全部状态',
+        placeholder: t('allStatuses'),
         options: [
-          { value: 'true', label: '已启用' },
-          { value: 'false', label: '已停用' },
+          { value: 'true', label: t('statusEnabled') },
+          { value: 'false', label: t('statusDisabled') },
         ],
       },
       render: (_, record) => (
         <Switch
           size="small"
-          checkedChildren="开"
-          unCheckedChildren="关"
+          checkedChildren={t('switchOn')}
+          unCheckedChildren={t('switchOff')}
           checked={record.enabled ?? false}
           onChange={(checked) => handleToggle(record, checked)}
         />
@@ -894,7 +895,7 @@ const FlowRuleManagement = () => {
               gap: 12,
             }}
           >
-            <div style={{ fontSize: 13, fontWeight: 600 }}>基础与触发</div>
+            <div style={{ fontSize: 13, fontWeight: 600 }}>{t('basicAndTrigger')}</div>
             <Input
               placeholder={t('namePlaceholder')}
               value={form.name}
@@ -932,7 +933,10 @@ const FlowRuleManagement = () => {
                 allowClear
                 placeholder={t('conditionStatusPlaceholder')}
                 value={form.conditionStatus || undefined}
-                options={FLOW_STATUS_CONDITION_OPTIONS}
+                options={FLOW_STATUS_CONDITION_OPTIONS.map((o) => ({
+                  value: o.value,
+                  label: t(o.labelKey),
+                }))}
                 onChange={(v?: string) => setForm((f) => ({ ...f, conditionStatus: v ?? '' }))}
                 style={{ width: '100%' }}
               />
@@ -1065,7 +1069,7 @@ const FlowRuleManagement = () => {
                 {t('enabled')}
               </div>
               <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 2 }}>
-                关闭后暂停该规则的触发与动作执行
+                {t('enabledHint')}
               </div>
             </div>
             <Switch

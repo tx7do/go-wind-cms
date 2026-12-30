@@ -58,5 +58,9 @@
   },
   "componentSelect": "Select component",
   "componentRepeatable": "Repeatable (instance array)",
-  "allowedComponents": "Allowed components (dynamic zone whitelist)"
+  "allowedComponents": "Allowed components (dynamic zone whitelist)",
+  "fieldCount": "{{count}} fields",
+  "collapseAll": "Collapse All",
+  "expandAll": "Expand All",
+  "requiredShort": "Req"
 }

@@ -133,7 +133,7 @@ function EmailRegisterEnterCodePage({email}: { email: string }) {
                     autoCorrect="off"
                     spellCheck="false"
                     className="w-full rounded-lg border border-border bg-background px-4 py-3 text-center text-lg tracking-widest text-foreground transition-colors hover:border-primary focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15"
-                    placeholder="请输入验证码"
+                    placeholder={t('register.input_code')}
                 />
             </div>
 

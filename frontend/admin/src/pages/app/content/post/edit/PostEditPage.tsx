@@ -976,7 +976,7 @@ const PostEditPage = () => {
                 </span>
                 <AiGenerateButton
                   scene="POST_BODY"
-                  context={formData.title ? `文章标题：${formData.title}` : undefined}
+                  context={formData.title ? t('aiContextTitle', { title: formData.title }) : undefined}
                   onGenerate={(content) => {
                     const base = formData.content?.trim();
                     patch({ content: base ? `${base}\n\n${content}` : content });
@@ -996,7 +996,7 @@ const PostEditPage = () => {
                 toolbarExtra={
                   <AiGenerateButton
                     scene="POST_BODY"
-                    context={formData.title ? `文章标题：${formData.title}` : undefined}
+                    context={formData.title ? t('aiContextTitle', { title: formData.title }) : undefined}
                     onGenerate={(content) => {
                       const base = formData.content?.trim();
                       patch({ content: base ? `${base}\n\n${content}` : content });

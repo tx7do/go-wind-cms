@@ -435,7 +435,7 @@ const CommentList = () => {
               icon={isAllExpanded ? <MinusSquareOutlined /> : <PlusSquareOutlined />}
               onClick={toggleExpandAll}
             >
-              {isAllExpanded ? '全部折叠' : '全部展开'}
+              {isAllExpanded ? t('collapseAll') : t('expandAll')}
             </Button>
           ),
           <TableExportButton
@@ -529,11 +529,11 @@ const CommentList = () => {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <span style={{ fontWeight: 500, color: 'var(--ant-color-text)' }}>
-              回复内容
+              {t('replyContent')}
             </span>
             <AiGenerateButton
               scene="REPLY"
-              context={replyRow?.content ? `用户评论原文：${replyRow.content}` : undefined}
+              context={replyRow?.content ? t('replyContextPrefix', { content: replyRow.content }) : undefined}
               onGenerate={(content) => setReplyContent(content)}
             />
           </div>
@@ -542,7 +542,7 @@ const CommentList = () => {
             autoFocus
             showCount
             maxLength={1000}
-            placeholder={replyRow ? `回复 ${replyRow.authorName ?? ''}...` : undefined}
+            placeholder={replyRow ? t('replyPlaceholder', { authorName: replyRow.authorName ?? '' }) : undefined}
             value={replyContent}
             onChange={(e) => setReplyContent(e.target.value)}
           />

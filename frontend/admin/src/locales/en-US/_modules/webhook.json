@@ -24,5 +24,22 @@
   "pingFailed": "Test delivery failed: {{error}}",
   "noDeliveries": "No deliveries yet",
   "statusSuccess": "Success",
-  "statusFailed": "Failed"
+  "statusFailed": "Failed",
+  "urlProtocolInvalid": "Callback URL must start with http:// or https://",
+  "saveFailed": "Failed to save",
+  "deleteFailed": "Failed to delete",
+  "statusEnabled": "Enabled",
+  "statusDisabled": "Disabled",
+  "statusToggleFailed": "Failed to toggle status",
+  "pingError": "Test delivery failed",
+  "keyword": "Keyword",
+  "keywordPlaceholder": "Search callback URL or note",
+  "allStatuses": "All statuses",
+  "switchOn": "On",
+  "switchOff": "Off",
+  "urlPlaceholderExample": "e.g. https://hooks.example.com/cms/events",
+  "secretLabel": "Signing Secret",
+  "secretHint": "Requests include header X-Webhook-Signature: sha256=HMAC(body)",
+  "eventsEmptyAll": "Leave empty to subscribe to all events",
+  "enabledHint": "When disabled, all outbound events for this subscription are paused"
 }

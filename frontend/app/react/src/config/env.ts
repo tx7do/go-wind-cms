@@ -70,6 +70,6 @@ export const env = {
  */
 export function validateEnv(): void {
     if (env.isProd && !process.env.NEXT_PUBLIC_API_BASE_URL) {
-        throw new Error('生产环境必须配置 NEXT_PUBLIC_API_BASE_URL');
+        throw new Error('NEXT_PUBLIC_API_BASE_URL must be configured in production');
     }
 }

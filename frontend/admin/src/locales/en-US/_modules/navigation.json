@@ -34,5 +34,6 @@
     "MOBILE": "Mobile Navigation",
     "TOP_BAR": "Top Bar",
     "OFFCANVAS": "Offcanvas Navigation"
-  }
+  },
+  "isActiveHint": "When disabled, the frontend will no longer render this navigation"
 }

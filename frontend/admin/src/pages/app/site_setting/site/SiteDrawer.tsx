@@ -203,7 +203,7 @@ const SiteDrawer: React.FC<SiteDrawerProps> = ({
       drawerProps={{ destroyOnHidden: true, onClose, placement: 'right', width: 640 }}
     >
       <div style={{ ...sectionCardStyle, paddingBottom: 14 }}>
-        <div style={sectionTitleStyle}>基础信息</div>
+        <div style={sectionTitleStyle}>{t('sectionBasic')}</div>
         <Row gutter={12}>
           <Col span={12}>
             <ProFormText
@@ -218,8 +218,8 @@ const SiteDrawer: React.FC<SiteDrawerProps> = ({
             <ProFormText
               name="slug"
               label={t('slug')}
-              tooltip="站点唯一英文标识，建议使用小写字母、数字和连字符（-），例如 main-site、english-site"
-              placeholder="如 main-site"
+              tooltip={t('slugTooltip')}
+              placeholder={t('slugExample')}
               rules={[{ required: true, message: t('requiredSlug') }]}
               fieldProps={{
                 allowClear: true,
@@ -283,16 +283,16 @@ const SiteDrawer: React.FC<SiteDrawerProps> = ({
       </div>
 
       <div style={sectionCardStyle}>
-        <div style={sectionTitleStyle}>域名与主题</div>
+        <div style={sectionTitleStyle}>{t('sectionDomainTheme')}</div>
         <ProFormText
           name="domain"
           label={t('domain')}
-          tooltip="需包含 http:// 或 https:// 协议头，例如 https://www.example.com"
-          placeholder="如 https://www.example.com"
+          tooltip={t('domainTooltip')}
+          placeholder={t('domainExample')}
           rules={[
             {
               pattern: /^https?:\/\/.+/i,
-              message: '主域名需以 http:// 或 https:// 开头',
+              message: t('domainProtocolInvalid'),
             },
           ]}
           fieldProps={{
@@ -309,8 +309,8 @@ const SiteDrawer: React.FC<SiteDrawerProps> = ({
             <ProFormText
               name="template"
               label={t('template')}
-              tooltip="自由文本标识，由 C 端前端按约定匹配模板；常见值如 enterprise、promotion、ecommerce、mobile"
-              placeholder="如 enterprise"
+              tooltip={t('templateTooltip')}
+              placeholder={t('templateExample')}
               rules={[{ required: true, message: t('requiredTemplate') }]}
               fieldProps={{
                 allowClear: true,
@@ -325,8 +325,8 @@ const SiteDrawer: React.FC<SiteDrawerProps> = ({
             <ProFormText
               name="theme"
               label={t('theme')}
-              tooltip="自由文本标识，用于前端主题区分；如 default-dark、default-light"
-              placeholder="如 default-dark"
+              tooltip={t('themeTooltip')}
+              placeholder={t('themeExample')}
               fieldProps={{
                 allowClear: true,
                 style: {

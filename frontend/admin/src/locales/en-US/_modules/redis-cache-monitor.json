@@ -21,5 +21,12 @@
   "durationUsec": "Duration (μs)",
   "clientAddr": "Client Address",
   "clientName": "Client Name",
-  "args": "Command Arguments"
+  "args": "Command Arguments",
+  "usedMemory": "Used Memory",
+  "uptimeDays": "Uptime {{days}} days",
+  "connectedClients": "Active Connections",
+  "slowlogWarning": "Slow queries detected",
+  "statusHealthy": "Healthy",
+  "searchPlaceholder": "Search section or metric (e.g. memory / version / uptime)...",
+  "refresh": "Refresh"
 }

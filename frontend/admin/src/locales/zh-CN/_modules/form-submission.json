@@ -11,5 +11,17 @@
   "deleteSuccess": "已删除",
   "exportCsv": "导出 CSV",
   "nothingToExport": "暂无数据可导出",
-  "noData": "无数据"
+  "noData": "无数据",
+  "sourcePage": "来源页面",
+  "selectPage": "选择页面",
+  "sectionLabel": "区块",
+  "keywordLabel": "内容关键词",
+  "keywordPlaceholder": "搜邮箱 / 姓名 / 留言",
+  "jsonCopied": "已复制 JSON",
+  "copyJson": "复制 JSON",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "表单",
+    "SECTION_TYPE_RICH_TEXT": "富文本",
+    "SECTION_TYPE_CUSTOM": "自定义"
+  }
 }

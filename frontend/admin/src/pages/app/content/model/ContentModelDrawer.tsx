@@ -147,8 +147,7 @@ const ContentModelDrawer: React.FC<ContentModelDrawerProps> = ({
   onClose,
   onSuccess,
 }) => {
-  const { t, i18n } = useTranslation('content-model');
-  const isZh = (i18n.language || '').startsWith('zh');
+  const { t } = useTranslation('content-model');
 
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState<ModelFormData>({
@@ -370,7 +369,7 @@ const ContentModelDrawer: React.FC<ContentModelDrawerProps> = ({
           }}
         >
           <span style={{ color: 'var(--ant-color-text-secondary)', fontSize: 12 }}>
-            {isZh ? `共 ${formData.fields.length} 个字段` : `${formData.fields.length} fields`}
+            {t('fieldCount', { count: formData.fields.length })}
           </span>
           <Space size={8}>
             <Button onClick={onClose}>{t('common:button.cancel')}</Button>
@@ -459,13 +458,7 @@ const ContentModelDrawer: React.FC<ContentModelDrawerProps> = ({
                   setActiveKeys(allExpanded ? [] : formData.fields.map((f) => f.clientKey))
                 }
               >
-                {allExpanded
-                  ? isZh
-                    ? '全部收起'
-                    : 'Collapse All'
-                  : isZh
-                    ? '全部展开'
-                    : 'Expand All'}
+                {allExpanded ? t('collapseAll') : t('expandAll')}
               </Button>
             )}
             <Button size="small" icon={<PlusOutlined />} onClick={addField}>
@@ -543,7 +536,7 @@ const ContentModelDrawer: React.FC<ContentModelDrawerProps> = ({
                           paddingInline: 5,
                         }}
                       >
-                        {isZh ? '必填' : 'Req'}
+                        {t('requiredShort')}
                       </Tag>
                     )}
                   </div>

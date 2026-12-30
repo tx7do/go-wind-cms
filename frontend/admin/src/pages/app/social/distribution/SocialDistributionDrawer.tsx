@@ -293,7 +293,7 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
       drawerProps={{ destroyOnHidden: true, onClose, placement: 'right', width: 620 }}
     >
       <div style={sectionCardStyle}>
-        <div style={sectionTitleStyle}>投放目标</div>
+        <div style={sectionTitleStyle}>{t('sectionTarget')}</div>
         <Row gutter={12}>
           <Col span={14}>
             <ProFormSelect
@@ -349,7 +349,7 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
       </div>
 
       <div style={sectionCardStyle}>
-        <div style={sectionTitleStyle}>发布内容</div>
+        <div style={sectionTitleStyle}>{t('sectionContent')}</div>
         {platform === 'PLATFORM_DEVTO' && (
           <ProFormText
             name="title"
@@ -405,7 +405,7 @@ const SocialDistributionDrawer: React.FC<SocialDistributionDrawerProps> = ({
       </div>
 
       <div style={sectionCardStyle}>
-        <div style={sectionTitleStyle}>发布排期</div>
+        <div style={sectionTitleStyle}>{t('sectionSchedule')}</div>
         <ProFormDateTimePicker
           name="publishTime"
           label={t('publishTime')}

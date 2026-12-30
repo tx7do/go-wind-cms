@@ -29,5 +29,11 @@
   "fieldTypeFile": "File",
   "deleteConfirm": "Delete this component? Deletion is rejected while referenced by model fields.",
   "saveSuccess": "Saved",
-  "deleteSuccess": "Deleted"
+  "deleteSuccess": "Deleted",
+  "fieldCountLabel": "{{count}} fields",
+  "codeImmutableTooltip": "Code is immutable after creation",
+  "collapseAll": "Collapse All",
+  "expandAll": "Expand All",
+  "fieldTypeRichText": "Rich Text",
+  "requiredShort": "Req"
 }

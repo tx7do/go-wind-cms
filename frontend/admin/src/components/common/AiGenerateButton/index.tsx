@@ -22,13 +22,13 @@ interface AiGenerateButtonProps {
   disabled?: boolean;
 }
 
-const SCENE_TAG_MAP: Record<string, { zh: string; en: string }> = {
-  POST_TITLE: { zh: '标题', en: 'Title' },
-  POST_SUMMARY: { zh: '摘要', en: 'Summary' },
-  POST_BODY: { zh: '正文', en: 'Content' },
-  DESCRIPTION: { zh: '描述', en: 'Description' },
-  ANNOUNCEMENT: { zh: '公告', en: 'Announcement' },
-  REPLY: { zh: '回复', en: 'Reply' },
+const SCENE_TAG_KEYS: Record<string, string> = {
+  POST_TITLE: 'scenes.POST_TITLE',
+  POST_SUMMARY: 'scenes.POST_SUMMARY',
+  POST_BODY: 'scenes.POST_BODY',
+  DESCRIPTION: 'scenes.DESCRIPTION',
+  ANNOUNCEMENT: 'scenes.ANNOUNCEMENT',
+  REPLY: 'scenes.REPLY',
 };
 
 /**
@@ -83,9 +83,8 @@ export default function AiGenerateButton({
     }
   };
 
-  const sceneInfo = SCENE_TAG_MAP[scene];
-  const isZh = (i18n.language || '').startsWith('zh');
-  const sceneLabel = sceneInfo ? (isZh ? sceneInfo.zh : sceneInfo.en) : undefined;
+  const sceneKey = SCENE_TAG_KEYS[scene];
+  const sceneLabel = sceneKey ? t(sceneKey) : undefined;
 
   return (
     <Popover
@@ -174,7 +173,7 @@ export default function AiGenerateButton({
                 fontSize: 11,
               }}
             >
-              {isZh ? '↵ Enter 快速生成' : '↵ Enter to generate'}
+              {t('enterToGenerate')}
             </span>
             <Button
               type="primary"

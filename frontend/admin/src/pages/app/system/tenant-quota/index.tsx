@@ -54,14 +54,14 @@ const errMessage = (error: unknown, fallback: string): string => {
 
 const QUOTA_TYPES = ['USER_LIMIT', 'STORAGE', 'API_CALL', 'AI_TOKENS'] as const;
 
-const QUOTA_TYPE_META: Record<string, { label: string; color: string; unit: string }> = {
-  USER_LIMIT: { label: '用户上限', color: 'blue', unit: '人' },
-  STORAGE: { label: '存储空间', color: 'cyan', unit: '' },
-  API_CALL: { label: 'API 调用', color: 'geekblue', unit: '次' },
-  AI_TOKENS: { label: 'AI Tokens', color: 'purple', unit: 'tokens' },
+const QUOTA_TYPE_META: Record<string, { labelKey: string; color: string; unitKey?: string; rawUnit?: string }> = {
+  USER_LIMIT: { labelKey: 'quotaTypeMap.USER_LIMIT', color: 'blue', unitKey: 'unitUser' },
+  STORAGE: { labelKey: 'quotaTypeMap.STORAGE', color: 'cyan' },
+  API_CALL: { labelKey: 'quotaTypeMap.API_CALL', color: 'geekblue', unitKey: 'unitCall' },
+  AI_TOKENS: { labelKey: 'quotaTypeMap.AI_TOKENS', color: 'purple', rawUnit: 'tokens' },
 };
 
-function formatQuotaLimit(type: string, value: number) {
+function formatQuotaLimit(type: string, value: number, unit?: string) {
   if (type === 'STORAGE') {
     return (
       <Tooltip title={`${value.toLocaleString()} B`}>
@@ -71,7 +71,6 @@ function formatQuotaLimit(type: string, value: number) {
       </Tooltip>
     );
   }
-  const unit = QUOTA_TYPE_META[type]?.unit;
   return (
     <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 500 }}>
       {value.toLocaleString()}
@@ -210,7 +209,7 @@ export default function TenantQuotaPage() {
 
   const quotaTypeOptions = QUOTA_TYPES.map((value) => ({
     value,
-    label: QUOTA_TYPE_META[value].label,
+    label: t(QUOTA_TYPE_META[value].labelKey),
   }));
 
   const columns: ProColumns<TenantQuota>[] = [
@@ -223,7 +222,7 @@ export default function TenantQuotaPage() {
         allowClear: true,
         showSearch: true,
         optionFilterProp: 'label',
-        placeholder: '请选择租户',
+        placeholder: t('tenantIdPlaceholder'),
         options: tenantOptions,
       },
       render: (_, record) => {
@@ -246,14 +245,14 @@ export default function TenantQuotaPage() {
       valueType: 'select',
       fieldProps: {
         allowClear: true,
-        placeholder: '全部类型',
+        placeholder: t('allTypes'),
         options: quotaTypeOptions,
       },
       render: (_, record) => {
         const meta = QUOTA_TYPE_META[String(record.quotaType ?? '')];
         return (
           <Tag color={meta?.color ?? 'default'} style={{ marginInlineEnd: 0 }}>
-            {meta?.label ?? record.quotaType}
+            {meta ? t(meta.labelKey) : record.quotaType}
           </Tag>
         );
       },
@@ -264,8 +263,12 @@ export default function TenantQuotaPage() {
       search: false,
       width: 180,
       align: 'right',
-      render: (_, record) =>
-        formatQuotaLimit(String(record.quotaType ?? ''), Number(record.quotaValue ?? 0)),
+      render: (_, record) => {
+        const type = String(record.quotaType ?? '');
+        const meta = QUOTA_TYPE_META[type];
+        const unit = meta?.unitKey ? t(meta.unitKey) : meta?.rawUnit;
+        return formatQuotaLimit(type, Number(record.quotaValue ?? 0), unit);
+      },
     },
     {
       title: t('updatedAt'),
@@ -410,7 +413,7 @@ export default function TenantQuotaPage() {
           }}
         >
           <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 12 }}>
-            新建套餐模板
+            {t('createPlanTitle')}
           </div>
           <Form form={planForm} layout="vertical" onFinish={submitPlan}>
             <Row gutter={12}>
@@ -420,23 +423,23 @@ export default function TenantQuotaPage() {
                   label={t('planName')}
                   rules={[{ required: true, message: t('planNameRequired') }]}
                 >
-                  <Input placeholder="如 标准版" />
+                  <Input placeholder={t('planNameExample')} />
                 </Form.Item>
               </Col>
               <Col span={14}>
                 <Form.Item name="description" label={t('planDescription')}>
-                  <Input placeholder="可选：套餐适用场景" />
+                  <Input placeholder={t('planDescExample')} />
                 </Form.Item>
               </Col>
             </Row>
             <Row gutter={12}>
               {QUOTA_TYPES.map((type) => (
                 <Col span={12} key={type}>
-                  <Form.Item name={type} label={QUOTA_TYPE_META[type].label}>
+                  <Form.Item name={type} label={t(QUOTA_TYPE_META[type].labelKey)}>
                     <InputNumber
                       min={0}
                       style={{ width: '100%' }}
-                      placeholder={type === 'STORAGE' ? '字节数，如 10737418240' : '0'}
+                      placeholder={type === 'STORAGE' ? t('storageBytesExample') : '0'}
                     />
                   </Form.Item>
                 </Col>
@@ -479,7 +482,7 @@ export default function TenantQuotaPage() {
                     {t('apply')}
                   </Button>
                   <Popconfirm
-                    title={`确定删除套餐「${p.name}」吗？`}
+                    title={t('deletePlanConfirm', { name: p.name })}
                     onConfirm={() => deletePlanMutation.mutate({ id: String(p.id) })}
                   >
                     <Button size="small" danger icon={<DeleteOutlined />} />
@@ -492,7 +495,7 @@ export default function TenantQuotaPage() {
                   const val = Number(item.limit ?? 0);
                   return (
                     <Tag key={item.quotaType} color={meta?.color ?? 'default'} style={{ marginInlineEnd: 0 }}>
-                      {meta?.label ?? item.quotaType}:{' '}
+                      {meta ? t(meta.labelKey) : item.quotaType}:{' '}
                       {item.quotaType === 'STORAGE' ? formatBytes(val) : val.toLocaleString()}
                     </Tag>
                   );

@@ -44,7 +44,7 @@ const handleSocialClick = (name: string) => {
 <template>
   <footer class="w-full bg-card flex justify-center">
     <div class="flex w-full max-w-300 items-center justify-between gap-4 border-t border-border px-6 py-4 text-muted-foreground min-h-18 max-md:flex-col max-md:items-start max-md:gap-3 max-md:py-4 max-md:pb-5">
-      <nav class="flex flex-wrap items-center gap-1" aria-label="Footer links">
+      <nav class="flex flex-wrap items-center gap-1" :aria-label="t('ui.footer.links')">
         <UiButton
           v-for="link in footerLinks"
           :key="link.key"
@@ -61,7 +61,7 @@ const handleSocialClick = (name: string) => {
           {{ t('ui.copyright') }}
         </span>
         <UiSeparator class="h-3.5 w-px bg-border max-md:hidden" />
-        <div class="flex items-center gap-1" aria-label="Social links">
+        <div class="flex items-center gap-1" :aria-label="t('ui.footer.social_links')">
           <UiButton
             v-for="social in socialLinks"
             :key="social.key"

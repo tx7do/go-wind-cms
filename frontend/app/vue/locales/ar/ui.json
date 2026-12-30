@@ -159,5 +159,15 @@
       "empty": "No content available"
     }
   },
+  "footer": {
+    "links": "روابط التذييل",
+    "social_links": "روابط التواصل الاجتماعي"
+  },
+  "pagination": {
+    "previous": "السابق",
+    "next": "التالي",
+    "go_to_previous_page": "الانتقال إلى الصفحة السابقة",
+    "go_to_next_page": "الانتقال إلى الصفحة التالية"
+  },
   "copyright": "© 2026 GoWind Team"
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import {useTranslations} from 'next-intl';
 import {Globe} from 'lucide-react';
 import {Button} from '@/components/ui/button';
 import {
@@ -13,6 +14,7 @@ import {
 import {useI18n} from '@/i18n';
 
 export const LocaleSwitcher: React.FC = () => {
+    const t = useTranslations('navbar');
     const {locale, changeLocale} = useI18n('menu');
 
     const localeOptions: { key: string; label: string }[] = [
@@ -27,7 +29,7 @@ export const LocaleSwitcher: React.FC = () => {
                     variant="ghost"
                     size="icon"
                     className="h-10 min-w-10 rounded-lg"
-                    aria-label="Language switcher"
+                    aria-label={t('aria.language_switcher')}
                 >
                     <Globe className="h-4 w-4"/>
                 </Button>

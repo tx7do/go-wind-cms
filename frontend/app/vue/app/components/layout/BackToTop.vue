@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { cn } from '@/lib/utils'
 
+const { t } = useI18n()
 const props = defineProps<{
   scrollThreshold?: number
   onClick?: () => void
@@ -43,7 +44,7 @@ const scrollToTop = () => {
       'active:-translate-y-0.5',
       props.class,
     )"
-    aria-label="Back to top"
+    :aria-label="t('common.back_to_top')"
     @click="scrollToTop"
   >
     <XIcon icon="carbon:arrow-up" />

@@ -240,7 +240,7 @@ const PermissionGroupList: React.FC<PermissionGroupListProps> = ({
             {t('common:button.search', { defaultValue: '搜索' })}
           </Button>
           <Button icon={<ReloadOutlined />} onClick={handleReset}>
-            重置
+            {t('common:button.reset')}
           </Button>
         </div>
 

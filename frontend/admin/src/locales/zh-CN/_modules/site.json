@@ -45,5 +45,16 @@
   "boolMap": {
     "true": "是",
     "false": "否"
-  }
+  },
+  "sectionBasic": "基础信息",
+  "sectionDomainTheme": "域名与主题",
+  "slugTooltip": "站点唯一英文标识，建议使用小写字母、数字和连字符（-），例如 main-site、english-site",
+  "slugExample": "如 main-site",
+  "domainTooltip": "需包含 http:// 或 https:// 协议头，例如 https://www.example.com",
+  "domainExample": "如 https://www.example.com",
+  "domainProtocolInvalid": "主域名需以 http:// 或 https:// 开头",
+  "templateTooltip": "自由文本标识，由 C 端前端按约定匹配模板；常见值如 enterprise、promotion、ecommerce、mobile",
+  "templateExample": "如 enterprise",
+  "themeTooltip": "自由文本标识，用于前端主题区分；如 default-dark、default-light",
+  "themeExample": "如 default-dark"
 }

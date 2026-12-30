@@ -1,6 +1,7 @@
 'use client';
 
 import React, {useEffect, useState} from 'react';
+import {useTranslations} from 'next-intl';
 import XIcon from '@/plugins/xicon';
 
 import {cn} from '@/lib/utils';
@@ -26,6 +27,7 @@ const BackToTop: React.FC<BackToTopProps> = ({
                                                  className = '',
                                                  visible: controlledVisible
                                              }) => {
+    const t = useTranslations('common');
     const [showBackToTop, setShowBackToTop] = useState(false);
 
     // 监听滚动事件
@@ -63,7 +65,7 @@ const BackToTop: React.FC<BackToTopProps> = ({
                 'active:-translate-y-0.5',
                 className,
             )}
-            aria-label="Back to top"
+            aria-label={t('back_to_top')}
         >
             <XIcon name="carbon:arrow-up"/>
         </button>

@@ -79,27 +79,27 @@ export default function BackupManagement() {
 
   const kpiCards = [
     {
-      label: '档案总数',
+      label: t('kpiTotalArchives'),
       value: stats.count.toLocaleString(),
       icon: <DatabaseOutlined style={{ fontSize: 18, color: '#3b82f6' }} />,
       bg: 'rgba(59, 130, 246, 0.12)',
     },
     {
-      label: '总占用空间',
+      label: t('kpiTotalSize'),
       value: stats.totalBytes > 0 ? formatBytes(stats.totalBytes) : '0 B',
       icon: <FileZipOutlined style={{ fontSize: 18, color: '#f59e0b' }} />,
       bg: 'rgba(245, 158, 11, 0.12)',
     },
     {
-      label: '最近备份时间',
+      label: t('kpiLatestBackup'),
       value: stats.latestTime,
       icon: <ClockCircleOutlined style={{ fontSize: 18, color: '#22c55e' }} />,
       bg: 'rgba(34, 197, 94, 0.12)',
       small: true,
     },
     {
-      label: '自动清理保留策略',
-      value: '30 天',
+      label: t('kpiRetentionPolicy'),
+      value: t('kpiRetentionDays', { days: 30 }),
       icon: <HistoryOutlined style={{ fontSize: 18, color: '#a855f7' }} />,
       bg: 'rgba(168, 85, 247, 0.12)',
     },
@@ -133,7 +133,7 @@ export default function BackupManagement() {
                 icon={<SafetyCertificateOutlined />}
                 style={{ marginInlineEnd: 0, flexShrink: 0, fontSize: 11 }}
               >
-                最新·受保护
+                {t('latestProtected')}
               </Tag>
             )}
           </span>
@@ -219,8 +219,8 @@ export default function BackupManagement() {
           backgroundColor: 'var(--ant-color-bg-container)',
           borderColor: 'rgba(59, 130, 246, 0.35)',
         }}
-        title="平台核心表逻辑备份（仅平台超级管理员可见）"
-        description="本页展示对象存储 backups 桶 gowind-cms/ 前缀下的 JSON.GZ 逻辑备份（涵盖 24 张核心身份/权限/组织配置表）。为防止误操作，页面不提供在线恢复入口，恢复仅允许在空库上通过 CLI 与演练文档执行；过期清理默认保留 30 天（由 BACKUP_RETENTION_DAYS 控制）。"
+        title={t('alertTitle')}
+        description={t('alertDescription')}
       />
 
       <Row gutter={12} style={{ marginBottom: 12 }}>
@@ -300,7 +300,7 @@ export default function BackupManagement() {
             key="search"
             allowClear
             prefix={<SearchOutlined style={{ color: 'var(--ant-color-text-quaternary)' }} />}
-            placeholder="搜索备份文件名或路径"
+            placeholder={t('searchPlaceholder')}
             style={{ width: 220 }}
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}

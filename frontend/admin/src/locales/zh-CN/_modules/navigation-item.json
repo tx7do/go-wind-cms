@@ -42,5 +42,7 @@
     "LINK_TYPE_PAGE": "关联页面",
     "LINK_TYPE_CATEGORY": "关联分类",
     "LINK_TYPE_EXTERNAL": "外部链接"
-  }
+  },
+  "openNewTabHint": "点击链接时在浏览器新窗口/标签页中打开",
+  "isInvalidHint": "标记为无效后会在列表中高亮提示，前台可跳过渲染"
 }

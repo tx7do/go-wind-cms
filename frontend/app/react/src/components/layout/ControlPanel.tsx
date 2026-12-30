@@ -1,6 +1,7 @@
 'use client';
 
 import {useMemo} from 'react';
+import {useTranslations} from 'next-intl';
 
 import XIcon from '@/plugins/xicon';
 import {usePreferences} from '@/core/preferences';
@@ -9,6 +10,7 @@ import {useI18n} from '@/i18n';
 import {cn} from '@/lib/utils';
 
 export default function ControlPanel() {
+    const t = useTranslations('navbar');
     const {isDark, toggleTheme} = usePreferences();
     const {locale, changeLocale} = useI18n();
 
@@ -55,7 +57,7 @@ export default function ControlPanel() {
                     'max-md:min-w-8 max-md:h-8 max-md:text-sm',
                 )}
                 onClick={toggleTheme}
-                aria-label="Toggle theme"
+                aria-label={t('aria.toggle_theme')}
             >
                 <XIcon key={isDark ? 'sun' : 'moon'} name={isDark ? 'carbon:sun' : 'carbon:moon'} size={18} className="theme-icon-animate"/>
             </button>

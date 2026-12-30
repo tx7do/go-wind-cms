@@ -17,5 +17,6 @@
   "breakdownCompletion": "输出 tokens",
   "breakdownTotal": "总 tokens",
   "breakdownCalls": "调用次数",
-  "breakdownEmpty": "当月暂无用量记录"
+  "breakdownEmpty": "当月暂无用量记录",
+  "usageLogsTitle": "用量流水"
 }

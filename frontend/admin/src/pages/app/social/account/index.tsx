@@ -143,7 +143,7 @@ const SocialAccountList = () => {
       width: 96,
       fieldProps: {
         allowClear: true,
-        placeholder: '全部状态',
+        placeholder: t('allStatuses'),
         options: [
           { label: t('enabled'), value: 'true' },
           { label: t('disabled'), value: 'false' },

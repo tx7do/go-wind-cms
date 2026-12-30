@@ -25,12 +25,12 @@ import { fetchListPosts, useCreatePost } from '@/api/hooks/post';
  */
 
 /** Excel 导入字段（label 即模板表头） */
-const XLSX_FIELDS: ImportField[] = [
-  { label: '标题', prop: 'title' },
-  { label: '摘要', prop: 'summary' },
-  { label: '正文(Markdown)', prop: 'content' },
-  { label: '分类ID(逗号分隔)', prop: 'categoryIds' },
-  { label: '标签ID(逗号分隔)', prop: 'tagIds' },
+const XLSX_FIELD_DEFS: { labelKey: string; prop: string }[] = [
+  { labelKey: 'xlsxFields.title', prop: 'title' },
+  { labelKey: 'xlsxFields.summary', prop: 'summary' },
+  { labelKey: 'xlsxFields.content', prop: 'content' },
+  { labelKey: 'xlsxFields.categoryIds', prop: 'categoryIds' },
+  { labelKey: 'xlsxFields.tagIds', prop: 'tagIds' },
 ];
 
 const EXPORT_FIELD_MASK =
@@ -327,7 +327,7 @@ export default function PostTransferButtons({ onChanged }: PostTransferButtonsPr
 
       <ImportModal
         open={xlsxOpen}
-        fields={XLSX_FIELDS}
+        fields={XLSX_FIELD_DEFS.map((f) => ({ label: t(f.labelKey), prop: f.prop }) as ImportField)}
         createRow={createFromXlsxRow}
         onClose={() => setXlsxOpen(false)}
         onSuccess={() => onChanged()}

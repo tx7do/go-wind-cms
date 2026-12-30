@@ -15,7 +15,7 @@ class ResponseInterceptor extends Interceptor {
             requestOptions: response.requestOptions,
             response: response,
             type: DioExceptionType.badResponse,
-            error: '业务错误: ${data['message']}',
+            error: 'Business error: ${data['message']}',
           ),
         );
       }

@@ -82,7 +82,7 @@ export default function CategoryDetailPage() {
     }, [categoryId]);
 
     if (!categoryId) {
-        return <AppEmpty variant="error" description="Invalid category ID"/>;
+        return <AppEmpty variant="error" description={t('categories.invalid_id')}/>;
     }
 
     return (

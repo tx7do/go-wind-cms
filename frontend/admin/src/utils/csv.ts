@@ -158,8 +158,8 @@ export async function handleAuditExport(
     const count = await exportAuditLogsToCsv(options);
     successHint?.(count);
   } catch (error: unknown) {
-    console.error('审计日志导出失败', error);
+    console.error('Audit log export failed:', error);
     const msg = error instanceof Error && error.message ? error.message : String(error);
-    message.error(msg || `导出失败：${error}`);
+    message.error(msg || `Export failed: ${error}`);
   }
 }

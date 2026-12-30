@@ -154,5 +154,14 @@
   },
   "statusInReview": "审核中",
   "editLockHeld": "{{name}} 正在编辑此内容（{{since}}），同时保存可能互相覆盖",
-  "customFieldsGroup": "自定义字段"
+  "customFieldsGroup": "自定义字段",
+  "aiContextTitle": "文章标题：{{title}}",
+  "noSummaryFallback": "暂无摘要",
+  "xlsxFields": {
+    "title": "标题",
+    "summary": "摘要",
+    "content": "正文(Markdown)",
+    "categoryIds": "分类ID(逗号分隔)",
+    "tagIds": "标签ID(逗号分隔)"
+  }
 }

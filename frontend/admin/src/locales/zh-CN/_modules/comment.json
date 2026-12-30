@@ -58,5 +58,10 @@
     "AUTHOR_TYPE_USER": "普通用户",
     "AUTHOR_TYPE_ADMIN": "管理员",
     "AUTHOR_TYPE_MODERATOR": "审核员"
-  }
+  },
+  "collapseAll": "全部折叠",
+  "expandAll": "全部展开",
+  "replyContent": "回复内容",
+  "replyContextPrefix": "用户评论原文：{{content}}",
+  "replyPlaceholder": "回复 {{authorName}}..."
 }

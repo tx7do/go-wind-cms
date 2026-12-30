@@ -283,7 +283,7 @@ const NavigationItemDrawer: React.FC<NavigationItemDrawerProps> = ({
               {t('isOpenNewTab')}
             </div>
             <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 2 }}>
-              点击链接时在浏览器新窗口/标签页中打开
+              {t('openNewTabHint')}
             </div>
           </div>
           <Form.Item name="isOpenNewTab" valuePropName="checked" noStyle>
@@ -307,7 +307,7 @@ const NavigationItemDrawer: React.FC<NavigationItemDrawerProps> = ({
               {t('isInvalid')}
             </div>
             <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 2 }}>
-              标记为无效后会在列表中高亮提示，前台可跳过渲染
+              {t('isInvalidHint')}
             </div>
           </div>
           <Form.Item name="isInvalid" valuePropName="checked" noStyle>

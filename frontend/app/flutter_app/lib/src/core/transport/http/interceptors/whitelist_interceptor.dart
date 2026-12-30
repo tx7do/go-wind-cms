@@ -39,11 +39,11 @@ class WhitelistInterceptor extends Interceptor {
       RequestOptions options, RequestInterceptorHandler handler) async {
     // 检查请求路径是否在白名单中
     if (_isPathInWhitelist(options.path)) {
-      debug('[$_name] 跳过白名单路径: ${options.path}');
+      debug('[$_name] Skipping whitelist path: ${options.path}');
       return handler.next(options);
     }
 
-    debug('[$_name] 处理非白名单路径: ${options.path}');
+    debug('[$_name] Handling non-whitelist path: ${options.path}');
 
     // 执行拦截逻辑
     await _interceptor(options, handler);

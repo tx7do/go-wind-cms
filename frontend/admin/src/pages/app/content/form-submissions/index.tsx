@@ -65,11 +65,10 @@ function flattenPages(pages: PageItem[]): PageItem[] {
   return out;
 }
 
-const SECTION_TYPE_SHORT: Record<string, { zh: string; en: string }> = {
-  SECTION_TYPE_FORM: { zh: '表单', en: 'Form' },
-  SECTION_TYPE_RICH_TEXT: { zh: '富文本', en: 'Rich Text' },
-  SECTION_TYPE_MARKDOWN: { zh: 'Markdown', en: 'Markdown' },
-  SECTION_TYPE_CUSTOM: { zh: '自定义', en: 'Custom' },
+const SECTION_TYPE_SHORT_KEYS: Record<string, string> = {
+  SECTION_TYPE_FORM: 'sectionTypes.SECTION_TYPE_FORM',
+  SECTION_TYPE_RICH_TEXT: 'sectionTypes.SECTION_TYPE_RICH_TEXT',
+  SECTION_TYPE_CUSTOM: 'sectionTypes.SECTION_TYPE_CUSTOM',
 };
 
 /**
@@ -82,7 +81,6 @@ const FormSubmissionManagement = () => {
   const navigate = useNavigate();
   const { message } = App.useApp();
   const actionRef = useRef<ActionType>(null);
-  const isZh = (i18n.language || '').startsWith('zh');
 
   const [detail, setDetail] = useState<FormSubmission | undefined>();
   const [items, setItems] = useState<FormSubmission[]>([]);
@@ -274,9 +272,11 @@ const FormSubmissionManagement = () => {
       );
     }
     const typeLabel = info.type
-      ? isZh
-        ? SECTION_TYPE_SHORT[info.type]?.zh ?? info.type
-        : SECTION_TYPE_SHORT[info.type]?.en ?? info.type
+      ? info.type === 'SECTION_TYPE_MARKDOWN'
+        ? 'Markdown'
+        : SECTION_TYPE_SHORT_KEYS[info.type]
+          ? t(SECTION_TYPE_SHORT_KEYS[info.type])
+          : info.type
       : undefined;
     const primary = info.name || typeLabel;
     if (!primary) {
@@ -337,7 +337,7 @@ const FormSubmissionManagement = () => {
       ),
     },
     {
-      title: isZh ? '来源页面' : t('pageId'),
+      title: t('sourcePage'),
       dataIndex: 'pageId',
       valueType: 'select',
       width: 210,
@@ -345,13 +345,13 @@ const FormSubmissionManagement = () => {
         options: pageSelectOptions,
         showSearch: true,
         allowClear: true,
-        placeholder: isZh ? '选择页面' : 'Select page',
+        placeholder: t('selectPage'),
         optionFilterProp: 'label',
       },
       render: (_, record) => renderPageCell(record.pageId),
     },
     {
-      title: isZh ? '区块' : t('sectionId'),
+      title: t('sectionLabel'),
       dataIndex: 'sectionId',
       width: 130,
       fieldProps: {
@@ -362,12 +362,12 @@ const FormSubmissionManagement = () => {
     },
     {
       // 搜索专用：内容关键词
-      title: isZh ? '内容关键词' : 'Keyword',
+      title: t('keywordLabel'),
       dataIndex: 'keyword',
       hideInTable: true,
       fieldProps: {
         allowClear: true,
-        placeholder: isZh ? '搜邮箱 / 姓名 / 留言' : 'Search email / name / message',
+        placeholder: t('keywordPlaceholder'),
       },
     },
     {
@@ -527,7 +527,7 @@ const FormSubmissionManagement = () => {
                 </Button>
               </Popconfirm>
               <Button onClick={() => setDetail(undefined)}>
-                {t('common:button.close', { defaultValue: isZh ? '关闭' : 'Close' })}
+                {t('common:button.close')}
               </Button>
             </div>
           )
@@ -548,13 +548,13 @@ const FormSubmissionManagement = () => {
             >
               <div>
                 <div style={{ color: 'var(--ant-color-text-secondary)', fontSize: 11, marginBottom: 4 }}>
-                  {isZh ? '来源页面' : t('pageId')}
+                  {t('sourcePage')}
                 </div>
                 {renderPageCell(detail.pageId)}
               </div>
               <div>
                 <div style={{ color: 'var(--ant-color-text-secondary)', fontSize: 11, marginBottom: 4 }}>
-                  {isZh ? '区块' : t('sectionId')}
+                  {t('sectionLabel')}
                 </div>
                 {renderSectionCell(detail.sectionId)}
               </div>
@@ -600,13 +600,13 @@ const FormSubmissionManagement = () => {
                     onClick={() => {
                       navigator.clipboard
                         .writeText(JSON.stringify(detail.data ?? {}, null, 2))
-                        .then(() => message.success(isZh ? '已复制 JSON' : 'JSON copied'))
+                        .then(() => message.success(t('jsonCopied')))
                         .catch((err: unknown) => {
                           console.warn('Copy JSON failed:', err);
                         });
                     }}
                   >
-                    {isZh ? '复制 JSON' : 'Copy JSON'}
+                    {t('copyJson')}
                   </Button>
                 )}
               </div>

@@ -359,7 +359,7 @@ export default function AiUsagePage() {
 
         {/* 流水列表 */}
         <ListTable<UsageRow>
-          headerTitle="用量流水"
+          headerTitle={t('usageLogsTitle')}
           actionRef={actionRef}
           rowKey="id"
           search={false}

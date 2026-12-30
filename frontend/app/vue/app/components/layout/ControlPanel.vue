@@ -3,7 +3,7 @@ import { XIcon } from '@/plugins/xicon'
 import { usePreferences } from '@/core/preferences/use-preferences'
 
 const { isDark, toggleTheme } = usePreferences()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
 
 const languageOptions: { key: 'zh-CN' | 'en-US'; label: string }[] = [
@@ -30,7 +30,7 @@ const handleSelectLanguage = (key: string) => {
     <button
       class="flex min-w-9 h-9 items-center justify-center gap-1.5 rounded-lg bg-background border border-border text-foreground cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-primary hover:bg-card max-md:min-w-8 max-md:h-8 max-md:text-sm"
       @click="toggleTheme"
-      aria-label="Toggle theme"
+      :aria-label="t('navbar.aria.toggle_theme')"
     >
       <XIcon :icon="isDark ? 'carbon:sun' : 'carbon:moon'" :size="18" class="theme-icon-animate" />
     </button>

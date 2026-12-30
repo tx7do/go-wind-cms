@@ -154,5 +154,14 @@
   },
   "statusInReview": "In Review",
   "editLockHeld": "{{name}} is editing this content ({{since}}). Concurrent saves may overwrite each other",
-  "customFieldsGroup": "Custom Fields"
+  "customFieldsGroup": "Custom Fields",
+  "aiContextTitle": "Post title: {{title}}",
+  "noSummaryFallback": "No summary yet",
+  "xlsxFields": {
+    "title": "Title",
+    "summary": "Summary",
+    "content": "Content (Markdown)",
+    "categoryIds": "Category IDs (comma-separated)",
+    "tagIds": "Tag IDs (comma-separated)"
+  }
 }

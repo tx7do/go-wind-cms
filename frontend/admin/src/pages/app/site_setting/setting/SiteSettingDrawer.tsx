@@ -284,13 +284,13 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
       drawerProps={{ destroyOnHidden: true, onClose, placement: 'right', width: 640 }}
     >
       <div style={sectionCardStyle}>
-        <div style={sectionTitleStyle}>基础标识</div>
+        <div style={sectionTitleStyle}>{t('sectionBasic')}</div>
         <Row gutter={12}>
           <Col span={12}>
             <ProFormSelect
               name="siteId"
-              label="所属站点"
-              placeholder="请选择所属站点"
+              label={t('siteLabel')}
+              placeholder={t('selectSitePlaceholder')}
               rules={[{ required: true, message: t('requiredSiteId') }]}
               options={siteOptions}
               fieldProps={{
@@ -348,7 +348,7 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
           if (!type) return null;
           return (
             <div style={sectionCardStyle}>
-              <div style={sectionTitleStyle}>配置值</div>
+              <div style={sectionTitleStyle}>{t('sectionValue')}</div>
               {(() => {
                 switch (type) {
                   case 'SETTING_TYPE_BOOLEAN':
@@ -429,7 +429,7 @@ const SiteSettingDrawer: React.FC<SiteSettingDrawerProps> = ({
       </ProFormDependency>
 
       <div style={{ ...sectionCardStyle, paddingBottom: 14 }}>
-        <div style={sectionTitleStyle}>展示与校验</div>
+        <div style={sectionTitleStyle}>{t('sectionDisplayValidation')}</div>
         <Row gutter={12}>
           <Col span={12}>
             <ProFormText

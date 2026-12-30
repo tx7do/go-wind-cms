@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect} from 'react';
+import {useTranslations} from 'next-intl';
 import {useEditor, EditorContent} from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
@@ -24,15 +25,18 @@ export default function RichTextEditor({
                                            onChange,
                                            onSubmit,
                                            submitting = false,
-                                           placeholder = '写下你的评论...',
+                                           placeholder,
                                            maxLength = 1000,
-                                           submitLabel = '提交评论',
+                                           submitLabel,
                                        }: RichTextEditorProps) {
+    const t = useTranslations('comment');
+    const resolvedPlaceholder = placeholder ?? t('write_comment');
+    const resolvedSubmitLabel = submitLabel ?? t('submit_comment');
     const editor = useEditor({
         extensions: [
             StarterKit,
             Placeholder.configure({
-                placeholder,
+                placeholder: resolvedPlaceholder,
             }),
         ],
         content: value,
@@ -148,7 +152,7 @@ export default function RichTextEditor({
                     ) : (
                         <XIcon name="carbon:send-alt" className="h-4 w-4"/>
                     )}
-                    {submitLabel}
+                    {resolvedSubmitLabel}
                 </Button>
             </div>
         </div>

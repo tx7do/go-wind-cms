@@ -54,5 +54,10 @@
     "SETTING_TYPE_IMAGE": "图片",
     "SETTING_TYPE_SELECT": "下拉选择",
     "SETTING_TYPE_JSON": "JSON数据"
-  }
+  },
+  "sectionBasic": "基础标识",
+  "sectionValue": "配置值",
+  "sectionDisplayValidation": "展示与校验",
+  "siteLabel": "所属站点",
+  "selectSitePlaceholder": "请选择所属站点"
 }

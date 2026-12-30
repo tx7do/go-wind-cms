@@ -127,7 +127,7 @@ export default function MobileNav() {
             <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Open menu"
+                aria-label={t('aria.open_menu')}
                 onClick={() => setOpen(true)}
                 className="md:hidden"
             >

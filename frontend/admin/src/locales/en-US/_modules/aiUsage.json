@@ -17,5 +17,6 @@
   "breakdownCompletion": "Completion tokens",
   "breakdownTotal": "Total tokens",
   "breakdownCalls": "Calls",
-  "breakdownEmpty": "No usage records this month"
+  "breakdownEmpty": "No usage records this month",
+  "usageLogsTitle": "Usage Logs"
 }

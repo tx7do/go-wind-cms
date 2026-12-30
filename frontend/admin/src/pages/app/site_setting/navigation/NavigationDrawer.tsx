@@ -233,7 +233,7 @@ const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
             {t('isActive')}
           </div>
           <div style={{ fontSize: 12, color: 'var(--ant-color-text-tertiary)', marginTop: 2 }}>
-            关闭后前台站点将不再渲染此导航
+            {t('isActiveHint')}
           </div>
         </div>
         <Form.Item name="isActive" valuePropName="checked" noStyle>

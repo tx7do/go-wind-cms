@@ -49,7 +49,7 @@ export function useCollaboration(
       room: `${targetType}:${targetId}:${locale || 'zh-CN'}`,
       wsUrl: absolutizeWsUrl(import.meta.env.VITE_COLLAB_WS_URL || '/collab'),
       token,
-      userName: userName || `用户${userId ?? ''}`,
+      userName: userName || `User ${userId ?? ''}`,
       userColor: CURSOR_PALETTE[id % CURSOR_PALETTE.length],
     };
     return result;

@@ -12,5 +12,10 @@
   "deleted": "已删除",
   "saveFailed": "保存失败",
   "deleteFailed": "删除失败",
-  "hint": "搜索词命中触发词时，扩展词以「或」参与检索（同义词保存后即时生效，无需重建索引）。"
+  "hint": "搜索词命中触发词时，扩展词以「或」参与检索（同义词保存后即时生效，无需重建索引）。",
+  "keyword": "关键词",
+  "keywordPlaceholder": "搜触发词或扩展词",
+  "deleteConfirmTitle": "确认删除",
+  "deleteConfirmDesc": "确定要删除触发词「{{term}}」吗？",
+  "synonymsTagsPlaceholder": "输入扩展词后回车，支持粘贴逗号分隔"
 }

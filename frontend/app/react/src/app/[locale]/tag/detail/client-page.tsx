@@ -52,7 +52,7 @@ export default function TagDetailPage() {
     }, [tagId]);
 
     if (!tagId) {
-        return <AppEmpty variant="error" description="Invalid tag ID"/>;
+        return <AppEmpty variant="error" description={t('tags.invalid_id')}/>;
     }
 
     return (

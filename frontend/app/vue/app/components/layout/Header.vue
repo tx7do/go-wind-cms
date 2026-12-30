@@ -39,7 +39,7 @@ const handleClickLogout = async () => {
       <button
         type="button"
         class="flex shrink-0 items-center gap-2 rounded-lg p-1 transition-colors hover:bg-primary/10"
-        aria-label="Go to homepage"
+        :aria-label="t('navbar.aria.go_to_homepage')"
         @click="handleClickLogo"
       >
         <img src="/logo.png" alt="Logo" width="36" height="36" class="h-9 w-9 shrink-0 max-md:h-8 max-md:w-8" />
@@ -63,7 +63,7 @@ const handleClickLogout = async () => {
         <!-- 用户菜单 -->
         <UiDropdownMenu :modal="false">
           <UiDropdownMenuTrigger as-child>
-            <UiButton variant="ghost" size="icon" aria-label="User menu">
+            <UiButton variant="ghost" size="icon" :aria-label="t('navbar.aria.user_menu')">
               <XIcon icon="lucide:user" width="16" height="16" />
             </UiButton>
           </UiDropdownMenuTrigger>
@@ -99,7 +99,7 @@ const handleClickLogout = async () => {
         <!-- 语言菜单 -->
         <UiDropdownMenu :modal="false">
           <UiDropdownMenuTrigger as-child>
-            <UiButton variant="ghost" size="icon" aria-label="Language">
+            <UiButton variant="ghost" size="icon" :aria-label="t('navbar.aria.language')">
               <XIcon icon="lucide:globe" width="16" height="16" />
             </UiButton>
           </UiDropdownMenuTrigger>
@@ -116,7 +116,7 @@ const handleClickLogout = async () => {
         <!-- 主题菜单 -->
         <UiDropdownMenu :modal="false">
           <UiDropdownMenuTrigger as-child>
-            <UiButton variant="ghost" size="icon" aria-label="Toggle theme">
+            <UiButton variant="ghost" size="icon" :aria-label="t('navbar.aria.toggle_theme')">
               <XIcon                 :icon="currentMode === 'dark' ? 'lucide:moon' : currentMode === 'light' ? 'lucide:sun' : 'lucide:monitor'"
                 width="16" height="16"
                 class="theme-icon-animate"
@@ -144,7 +144,7 @@ const handleClickLogout = async () => {
       <div class="flex shrink-0 items-center gap-1 md:hidden">
         <UiDropdownMenu :modal="false">
           <UiDropdownMenuTrigger as-child>
-            <UiButton variant="ghost" size="icon" aria-label="Toggle theme">
+            <UiButton variant="ghost" size="icon" :aria-label="t('navbar.aria.toggle_theme')">
               <XIcon                 :icon="currentMode === 'dark' ? 'lucide:moon' : currentMode === 'light' ? 'lucide:sun' : 'lucide:monitor'"
                 width="16" height="16"
                 class="theme-icon-animate"

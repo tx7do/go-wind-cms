@@ -44,11 +44,11 @@ export interface SplitPaneProps {
 function readPanels(children: ReactNode, count: number): SplitPanePanelProps[] {
   const list = Children.toArray(children);
   if (list.length !== count) {
-    throw new Error(`SplitPane 需要且仅需要 ${count} 个 SplitPane.Panel，实际 ${list.length} 个`);
+    throw new Error(`SplitPane requires exactly ${count} SplitPane.Panel children, got ${list.length}`);
   }
   return list.map((child, index) => {
     if (!isValidElement(child) || child.type !== SplitPanePanel) {
-      throw new Error(`SplitPane 的第 ${index + 1} 个子项不是 SplitPane.Panel`);
+      throw new Error(`SplitPane child #${index + 1} is not a SplitPane.Panel`);
     }
     return child.props as SplitPanePanelProps;
   });
@@ -69,7 +69,7 @@ export const SplitPane = ({
 
   const leftSize = panels[0].defaultSize ?? panels[0].size;
   if (leftSize !== undefined && !leftSize.endsWith('%')) {
-    throw new Error(`SplitPane 左栏尺寸需为百分比字符串（收到 "${leftSize}"），否则右栏占比无从推算`);
+    throw new Error(`SplitPane left panel size must be a percentage string (received "${leftSize}")`);
   }
   const rightRatio = 1 - (leftSize === undefined ? 50 : Number.parseFloat(leftSize) / 100);
 

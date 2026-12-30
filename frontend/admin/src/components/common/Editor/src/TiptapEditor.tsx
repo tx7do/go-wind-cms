@@ -228,7 +228,7 @@ const TiptapEditor: React.FC<TiptapEditorProps> = ({
               Collaboration.configure({ document: yjsBundle.ydoc }),
               CollaborationCaret.configure({
                 provider: yjsBundle.provider,
-                user: { name: collaboration?.userName ?? '匿名', color: collaboration?.userColor ?? '#30b8db' },
+                user: { name: collaboration?.userName ?? 'Anonymous', color: collaboration?.userColor ?? '#30b8db' },
               }),
             ]
           : []),

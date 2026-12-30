@@ -144,7 +144,7 @@ export class SSEClient {
           this.status = 'connected';
           this.triggerHandler('open', undefined, new Event('open'));
         } else {
-          throw new Error(`SSE 连接失败 ${response.status}`);
+          throw new Error(`SSE connection failed: ${response.status}`);
         }
       },
 
@@ -187,7 +187,7 @@ export class SSEClient {
         // 交给 catch 分支，进而调用 onerror），由 onerror 返回 reconnectDelay
         // 实现带退避的重连。
         this.status = 'disconnected';
-        throw new Error('SSE 连接关闭，准备重连');
+        throw new Error('SSE connection closed, reconnecting');
       },
     });
   }
@@ -218,7 +218,7 @@ export class SSEClient {
   connect(url?: string): Error | null {
     if (this.status === 'connected' || this.status === 'connecting') {
       console.warn('SSE 连接已存在或正在建立中');
-      return new Error('SSE 连接已存在或正在建立中');
+      return new Error('SSE connection already exists or is connecting');
     }
 
     const targetUrl = url === undefined || url === '' ? this.config.url : url;

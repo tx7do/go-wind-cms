@@ -12,5 +12,10 @@
   "deleted": "Deleted",
   "saveFailed": "Save failed",
   "deleteFailed": "Delete failed",
-  "hint": "When a search query hits the term, synonyms join the search with OR. Takes effect immediately, no reindexing."
+  "hint": "When a search query hits the term, synonyms join the search with OR. Takes effect immediately, no reindexing.",
+  "keyword": "Keyword",
+  "keywordPlaceholder": "Search term or synonym",
+  "deleteConfirmTitle": "Confirm Delete",
+  "deleteConfirmDesc": "Delete trigger term \"{{term}}\"?",
+  "synonymsTagsPlaceholder": "Type a synonym and press Enter; comma-separated paste supported"
 }

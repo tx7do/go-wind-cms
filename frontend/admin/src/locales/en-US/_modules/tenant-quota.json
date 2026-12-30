@@ -46,5 +46,13 @@
   "tenantRequired": "Target tenant is required",
   "selectTenant": "Select tenant",
   "planApplied": "Applied {{count}} quota items",
-  "noPlans": "No quota plans yet"
+  "noPlans": "No quota plans yet",
+  "unitUser": "users",
+  "unitCall": "calls",
+  "allTypes": "All types",
+  "createPlanTitle": "New Quota Plan",
+  "planNameExample": "e.g. Standard",
+  "planDescExample": "Optional: intended use case",
+  "storageBytesExample": "Bytes, e.g. 10737418240",
+  "deletePlanConfirm": "Delete quota plan \"{{name}}\"?"
 }

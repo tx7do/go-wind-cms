@@ -189,7 +189,7 @@ const SocialAccountDrawer: React.FC<SocialAccountDrawerProps> = ({
       drawerProps={{ destroyOnHidden: true, onClose, placement: 'right', width: 580 }}
     >
       <div style={sectionCardStyle}>
-        <div style={sectionTitleStyle}>账号信息</div>
+        <div style={sectionTitleStyle}>{t('sectionAccountInfo')}</div>
         <Row gutter={12}>
           <Col span={12}>
             <ProFormSelect
@@ -240,7 +240,7 @@ const SocialAccountDrawer: React.FC<SocialAccountDrawerProps> = ({
 
       {credFields.length > 0 && (
         <div style={sectionCardStyle}>
-          <div style={sectionTitleStyle}>凭据配置</div>
+          <div style={sectionTitleStyle}>{t('sectionCredentials')}</div>
           {credFields.map((f) => {
             const name = credFormKey(f.key);
             const label = t(`credentialFields.${f.key}`);
@@ -285,7 +285,7 @@ const SocialAccountDrawer: React.FC<SocialAccountDrawerProps> = ({
       )}
 
       <div style={{ ...sectionCardStyle, paddingBottom: 14 }}>
-        <div style={sectionTitleStyle}>状态与备注</div>
+        <div style={sectionTitleStyle}>{t('sectionStatusRemark')}</div>
         <div
           style={{
             display: 'flex',
@@ -314,7 +314,7 @@ const SocialAccountDrawer: React.FC<SocialAccountDrawerProps> = ({
         <ProFormTextArea
           name="remark"
           label={t('remark')}
-          placeholder="可选：补充账号用途或运维说明"
+          placeholder={t('remarkPlaceholder')}
           fieldProps={{ rows: 3, allowClear: true }}
         />
       </div>

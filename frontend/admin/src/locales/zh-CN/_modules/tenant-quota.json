@@ -46,5 +46,13 @@
   "tenantRequired": "请选择目标租户",
   "selectTenant": "选择租户",
   "planApplied": "已套用 {{count}} 项配额",
-  "noPlans": "暂无套餐模板"
+  "noPlans": "暂无套餐模板",
+  "unitUser": "人",
+  "unitCall": "次",
+  "allTypes": "全部类型",
+  "createPlanTitle": "新建套餐模板",
+  "planNameExample": "如 标准版",
+  "planDescExample": "可选：套餐适用场景",
+  "storageBytesExample": "字节数，如 10737418240",
+  "deletePlanConfirm": "确定删除套餐「{{name}}」吗？"
 }

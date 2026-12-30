@@ -144,20 +144,22 @@ const RedisCacheMonitor = () => {
 
           <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span>已用内存</span>
+              <span>{t('usedMemory')}</span>
               <HddOutlined className="text-emerald-500" />
             </div>
             <div className="mt-2 font-mono text-2xl font-semibold text-slate-900 dark:text-slate-100">
               {usedMemory}
             </div>
             <div className="mt-1 text-xs text-slate-400">
-              {uptimeDays !== null && uptimeDays !== undefined ? `运行 ${uptimeDays} 天` : 'Memory'}
+              {uptimeDays !== null && uptimeDays !== undefined
+                ? t('uptimeDays', { days: uptimeDays })
+                : 'Memory'}
             </div>
           </div>
 
           <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-[#263349] dark:bg-[#111827]">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span>活跃连接</span>
+              <span>{t('connectedClients')}</span>
               <TeamOutlined className="text-sky-500" />
             </div>
             <div className="mt-2 font-mono text-2xl font-semibold text-slate-900 dark:text-slate-100">
@@ -183,7 +185,7 @@ const RedisCacheMonitor = () => {
               {slowlog.length}
             </div>
             <div className="mt-1 text-xs text-slate-400">
-              {slowlog.length > 0 ? '建议关注慢查询' : '运行正常'}
+              {slowlog.length > 0 ? t('slowlogWarning') : t('statusHealthy')}
             </div>
           </div>
         </div>
@@ -196,7 +198,7 @@ const RedisCacheMonitor = () => {
               allowClear
               size="small"
               prefix={<SearchOutlined className="text-slate-400" />}
-              placeholder="搜索分组或指标（如 memory / version / uptime）..."
+              placeholder={t('searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="min-w-[220px] max-w-[380px] flex-1"
@@ -213,7 +215,7 @@ const RedisCacheMonitor = () => {
                 icon={<ReloadOutlined spin={isFetching} />}
                 onClick={() => refetch()}
               >
-                刷新
+                {t('refresh')}
               </Button>
             </div>
           </div>

@@ -312,7 +312,7 @@ const SocialDistributionList = () => {
         options: statusOptions(t),
         allowClear: true,
         showSearch: true,
-        placeholder: '全部状态',
+        placeholder: t('allStatuses'),
       },
       render: (_, record) => (
         <Tooltip title={record.status === 'STATUS_FAILED' ? record.errorMessage : undefined}>
@@ -437,8 +437,10 @@ const SocialDistributionList = () => {
                 success: true,
                 hidden: !publishable,
                 confirm: {
-                  title: '确认立即发布',
-                  description: `确定将该内容立即发布到「${getPlatformLabel(t, record.platform ?? '')}」吗？`,
+                  title: t('publishNowConfirmTitle'),
+                  description: t('publishNowConfirmDesc', {
+                    platform: getPlatformLabel(t, record.platform ?? ''),
+                  }),
                 },
                 onClick: () => record.id && publishMutation.mutate({ id: record.id }),
               },

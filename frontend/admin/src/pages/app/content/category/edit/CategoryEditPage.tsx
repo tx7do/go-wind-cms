@@ -75,7 +75,7 @@ function getDraftKey(categoryId: null | string, lang: string, isCreateMode: bool
  * 分类编辑页：单行沉浸式顶栏 + 分组卡片表单（对齐文章/页面编辑页风格）
  */
 const CategoryEditPage = () => {
-  const { t, i18n } = useTranslation('category');
+  const { t } = useTranslation('category');
   const navigate = useNavigate();
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -385,8 +385,6 @@ const CategoryEditPage = () => {
     }
   };
 
-  const isZh = (i18n.language || '').startsWith('zh');
-
   return (
     <ContentContainer heightMode="fixed" padding="0" bottomMargin={0}>
       <Form
@@ -499,7 +497,7 @@ const CategoryEditPage = () => {
             {/* 基础信息 */}
             <Card
               size="small"
-              title={isZh ? '基础信息' : 'Basic Info'}
+              title={t('sectionBasicInfo')}
               styles={{ body: { padding: '18px 20px 8px' } }}
             >
               <Row gutter={16}>
@@ -560,7 +558,7 @@ const CategoryEditPage = () => {
             {/* 显示设置与内容模型 */}
             <Card
               size="small"
-              title={isZh ? '显示与模型' : 'Display & Model'}
+              title={t('sectionDisplayModel')}
               styles={{ body: { padding: '18px 20px 12px' } }}
             >
               <Row gutter={16}>

@@ -29,5 +29,11 @@
   "fieldTypeFile": "文件",
   "deleteConfirm": "确认删除该组件？被模型字段引用时会被拒绝。",
   "saveSuccess": "保存成功",
-  "deleteSuccess": "删除成功"
+  "deleteSuccess": "删除成功",
+  "fieldCountLabel": "共 {{count}} 个字段",
+  "codeImmutableTooltip": "编码创建后不可修改",
+  "collapseAll": "全部收起",
+  "expandAll": "全部展开",
+  "fieldTypeRichText": "富文本",
+  "requiredShort": "必填"
 }

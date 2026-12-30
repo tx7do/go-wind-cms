@@ -58,5 +58,9 @@
   },
   "componentSelect": "选择组件",
   "componentRepeatable": "可重复（实例数组）",
-  "allowedComponents": "允许的组件（动态区白名单）"
+  "allowedComponents": "允许的组件（动态区白名单）",
+  "fieldCount": "共 {{count}} 个字段",
+  "collapseAll": "全部收起",
+  "expandAll": "全部展开",
+  "requiredShort": "必填"
 }

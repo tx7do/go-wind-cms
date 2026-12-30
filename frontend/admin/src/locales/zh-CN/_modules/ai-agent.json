@@ -86,7 +86,10 @@
     "approvalLabelPlaceholder": "如：发布前审批",
     "approvalDesc": "审批说明",
     "approvalDescPlaceholder": "告知审批人这段流程做什么",
-    "approvalHint": "运行到该节点即挂起等待人工审批；批准后从下游继续（审批结论注入 {{节点id.approved}}/{{节点id.note}}，可配合条件节点做驳回分支）。"
+    "approvalHint": "运行到该节点即挂起等待人工审批；批准后从下游继续（审批结论注入 {{节点id.approved}}/{{节点id.note}}，可配合条件节点做驳回分支）。",
+    "loopItemsPlaceholder": "{{start_1.list}} 或 [\"a\",\"b\"] 或 a | b",
+    "llmUserPromptPlaceholder": "资料：{{kb_1.context}}\n问题：{{start_1.question}}",
+    "conditionExprPlaceholder": "llm_1.output contains \"退款\""
   },
   "test": {
     "title": "试运行",

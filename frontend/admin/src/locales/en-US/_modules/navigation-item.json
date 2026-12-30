@@ -42,5 +42,7 @@
     "LINK_TYPE_PAGE": "Linked Page",
     "LINK_TYPE_CATEGORY": "Linked Category",
     "LINK_TYPE_EXTERNAL": "External Link"
-  }
+  },
+  "openNewTabHint": "Opens the link in a new browser tab or window",
+  "isInvalidHint": "Highlighted in the list as invalid; the frontend may skip rendering it"
 }

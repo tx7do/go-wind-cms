@@ -58,5 +58,10 @@
     "AUTHOR_TYPE_USER": "User",
     "AUTHOR_TYPE_ADMIN": "Administrator",
     "AUTHOR_TYPE_MODERATOR": "Moderator"
-  }
+  },
+  "collapseAll": "Collapse all",
+  "expandAll": "Expand all",
+  "replyContent": "Reply content",
+  "replyContextPrefix": "Original comment: {{content}}",
+  "replyPlaceholder": "Reply to {{authorName}}..."
 }

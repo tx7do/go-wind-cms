@@ -51,5 +51,16 @@
   "stats": "参与统计",
   "loading": "加载中…",
   "noData": "暂无数据",
-  "conversions": "转化 {{count}}（{{rate}}%）"
+  "conversions": "转化 {{count}}（{{rate}}%）",
+  "targetPage": "目标页面",
+  "selectPage": "选择页面",
+  "selectTargetPage": "选择目标页面",
+  "startConfirm": "确认上线该实验并开始分流吗？",
+  "totalWeight": "总权重 {{weight}}%",
+  "noVariants": "暂无实验变体",
+  "weightLabel": "权重",
+  "participantsLabel": "累计参与",
+  "conversionsLabel": "累计转化",
+  "overallRateLabel": "整体转化率",
+  "winner": "领先"
 }

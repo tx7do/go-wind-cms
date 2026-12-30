@@ -54,5 +54,10 @@
     "SETTING_TYPE_IMAGE": "Image",
     "SETTING_TYPE_SELECT": "Select",
     "SETTING_TYPE_JSON": "JSON"
-  }
+  },
+  "sectionBasic": "Basic Info",
+  "sectionValue": "Value",
+  "sectionDisplayValidation": "Display & Validation",
+  "siteLabel": "Site",
+  "selectSitePlaceholder": "Select a site"
 }

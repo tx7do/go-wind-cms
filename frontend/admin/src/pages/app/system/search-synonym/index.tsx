@@ -104,12 +104,12 @@ export default function SearchSynonymPage() {
       ),
     },
     {
-      title: '关键词',
+      title: t('keyword'),
       dataIndex: 'keyword',
       hideInTable: true,
       fieldProps: {
         allowClear: true,
-        placeholder: '搜触发词或扩展词',
+        placeholder: t('keywordPlaceholder'),
       },
     },
     {
@@ -157,8 +157,8 @@ export default function SearchSynonymPage() {
               icon: <DeleteOutlined />,
               danger: true,
               confirm: {
-                title: '确认删除',
-                description: `确定要删除触发词「${record.term ?? ''}」吗？`,
+                title: t('deleteConfirmTitle'),
+                description: t('deleteConfirmDesc', { term: record.term ?? '' }),
               },
               onClick: () => record.id && deleteMutation.mutate(record.id),
             },
@@ -252,7 +252,7 @@ export default function SearchSynonymPage() {
             <Select
               mode="tags"
               tokenSeparators={[',', '，']}
-              placeholder="输入扩展词后回车，支持粘贴逗号分隔"
+              placeholder={t('synonymsTagsPlaceholder')}
               open={false}
             />
           </Form.Item>

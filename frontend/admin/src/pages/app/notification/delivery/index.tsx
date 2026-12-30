@@ -51,15 +51,10 @@ const statusOptions = (t: (key: string) => string) =>
     label: t(`statusMap.${value}`),
   }));
 
-const EVENT_TYPE_FALLBACKS: Record<string, string> = {
-  POST_PUBLISHED: '文章发布',
-  PAGE_PUBLISHED: '页面发布',
-};
-
 const eventTypeOptions = (t: (key: string, opts?: Record<string, unknown>) => string) =>
   (['INTERNAL_MESSAGE', 'CHANNEL_TEST_EMAIL', 'POST_PUBLISHED', 'PAGE_PUBLISHED'] as const).map((value) => ({
     value,
-    label: t(`eventTypeMap.${value}`, { defaultValue: EVENT_TYPE_FALLBACKS[value] ?? value }),
+    label: t(`eventTypeMap.${value}`),
   }));
 
 // 可筛渠道 = 有 Sender 实现、因此真能写出台账行的渠道。路由现在是数据库表
@@ -78,7 +73,7 @@ const NotificationDeliveryPage = () => {
 
   const formatEventType = (eventType?: string) =>
     eventType
-      ? t(`eventTypeMap.${eventType}`, { defaultValue: EVENT_TYPE_FALLBACKS[eventType] ?? eventType })
+      ? t(`eventTypeMap.${eventType}`, { defaultValue: eventType })
       : '-';
 
   const columns: ProColumns<NotificationDelivery>[] = [

@@ -86,7 +86,10 @@
     "approvalLabelPlaceholder": "e.g. Pre-publish review",
     "approvalDesc": "Description",
     "approvalDescPlaceholder": "Tell the approver what this stage does",
-    "approvalHint": "The run pauses here for human approval; after approval it continues downstream (verdict injected as {{nodeId.approved}}/{{nodeId.note}}, pair with a condition node for rejection branches)."
+    "approvalHint": "The run pauses here for human approval; after approval it continues downstream (verdict injected as {{nodeId.approved}}/{{nodeId.note}}, pair with a condition node for rejection branches).",
+    "loopItemsPlaceholder": "{{start_1.list}} or [\"a\",\"b\"] or a | b",
+    "llmUserPromptPlaceholder": "Context: {{kb_1.context}}\nQuestion: {{start_1.question}}",
+    "conditionExprPlaceholder": "llm_1.output contains \"refund\""
   },
   "test": {
     "title": "Test Run",

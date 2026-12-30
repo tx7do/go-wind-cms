@@ -76,6 +76,6 @@ export const env = {
  */
 export function validateEnv(): void {
     if (env.isProd && !env.apiBaseUrl) {
-        throw new Error('生产环境必须配置 TARO_APP_API_BASE_URL');
+        throw new Error('TARO_APP_API_BASE_URL must be configured in production');
     }
 }

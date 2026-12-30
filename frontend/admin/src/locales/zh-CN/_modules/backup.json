@@ -7,5 +7,14 @@
   "action": "操作",
   "download": "下载",
   "downloadFailed": "下载失败",
-  "reload": "刷新"
+  "reload": "刷新",
+  "kpiTotalArchives": "档案总数",
+  "kpiTotalSize": "总占用空间",
+  "kpiLatestBackup": "最近备份时间",
+  "kpiRetentionPolicy": "自动清理保留策略",
+  "kpiRetentionDays": "{{days}} 天",
+  "latestProtected": "最新·受保护",
+  "alertTitle": "平台核心表逻辑备份（仅平台超级管理员可见）",
+  "alertDescription": "本页展示对象存储 backups 桶 gowind-cms/ 前缀下的 JSON.GZ 逻辑备份（涵盖 24 张核心身份/权限/组织配置表）。为防止误操作，页面不提供在线恢复入口，恢复仅允许在空库上通过 CLI 与演练文档执行；过期清理默认保留 30 天（由 BACKUP_RETENTION_DAYS 控制）。",
+  "searchPlaceholder": "搜索备份文件名或路径"
 }

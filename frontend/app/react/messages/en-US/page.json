@@ -63,7 +63,8 @@
     "back_to_parent": "Back to Parent",
     "back_to_list": "Back to List",
     "articles_count": "articles",
-    "category_untitled": "Untitled Category"
+    "category_untitled": "Untitled Category",
+    "invalid_id": "Invalid category ID"
   },
   "tags": {
     "tags_list": "Tags",
@@ -72,7 +73,8 @@
     "no_tags": "No tags",
     "tag_untitled": "Untitled Tag",
     "popular_tags": "Popular Tags",
-    "view_all": "View All"
+    "view_all": "View All",
+    "invalid_id": "Invalid tag ID"
   },
   "post_detail": {
     "untitled": "Untitled",

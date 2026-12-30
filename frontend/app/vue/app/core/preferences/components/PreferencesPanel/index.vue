@@ -39,15 +39,16 @@ const isOpen = computed({
   set: (val) => emit('update:open', val),
 })
 
+const { t } = useI18n()
 const { locale } = usePreferences()
 const preferences = preferencesManager.getPreferences()
 
 // 主题模式选项
-const themeModes: { label: string; value: ThemeModeType; icon: typeof Monitor }[] = [
-  { label: '自动', value: 'auto', icon: Monitor },
-  { label: '浅色', value: 'light', icon: Sun },
-  { label: '深色', value: 'dark', icon: Moon },
-]
+const themeModes = computed<{ label: string; value: ThemeModeType; icon: typeof Monitor }[]>(() => [
+  { label: t('preferences.mode.auto'), value: 'auto', icon: Monitor },
+  { label: t('preferences.mode.light'), value: 'light', icon: Sun },
+  { label: t('preferences.mode.dark'), value: 'dark', icon: Moon },
+])
 
 // 语言选项
 const locales = [
@@ -57,12 +58,12 @@ const locales = [
 ]
 
 // 页面切换动画选项
-const transitionOptions = [
-  { label: '淡入淡出', value: 'fade' },
-  { label: '向下滑入', value: 'fade-down' },
-  { label: '滑入', value: 'fade-slide' },
-  { label: '向上滑入', value: 'fade-up' },
-]
+const transitionOptions = computed(() => [
+  { label: t('preferences.transition.fade'), value: 'fade' },
+  { label: t('preferences.transition.fade_down'), value: 'fade-down' },
+  { label: t('preferences.transition.fade_slide'), value: 'fade-slide' },
+  { label: t('preferences.transition.fade_up'), value: 'fade-up' },
+])
 
 // 响应式状态
 const currentMode = ref<ThemeModeType>(preferences.theme.mode)
@@ -113,14 +114,14 @@ function handleReset() {
   <Sheet v-model:open="isOpen">
     <SheetContent side="right" class="w-full sm:max-w-md overflow-y-auto">
       <SheetHeader>
-        <SheetTitle>偏好设置</SheetTitle>
-        <SheetDescription>自定义你的浏览体验</SheetDescription>
+        <SheetTitle>{{ t('preferences.title') }}</SheetTitle>
+        <SheetDescription>{{ t('preferences.description') }}</SheetDescription>
       </SheetHeader>
 
       <div class="mt-6 space-y-8">
         <!-- 主题模式 -->
         <div class="space-y-2">
-          <Label>主题模式</Label>
+          <Label>{{ t('preferences.theme.label') }}</Label>
           <div class="grid grid-cols-3 gap-3">
             <button
               v-for="item in themeModes"
@@ -141,7 +142,7 @@ function handleReset() {
 
         <!-- 主题色 -->
         <div class="space-y-2">
-          <Label>主题色</Label>
+          <Label>{{ t('preferences.color') }}</Label>
           <div class="flex flex-wrap gap-3">
             <button
               v-for="(preset, idx) in COLOR_PRESETS"
@@ -168,7 +169,7 @@ function handleReset() {
 
         <!-- 语言 -->
         <div class="space-y-2">
-          <Label>语言</Label>
+          <Label>{{ t('preferences.language') }}</Label>
           <div class="grid grid-cols-2 gap-3">
             <button
               v-for="item in locales"
@@ -188,13 +189,13 @@ function handleReset() {
 
         <!-- 页面切换动画 -->
         <div class="space-y-2">
-          <Label>页面切换动画</Label>
+          <Label>{{ t('preferences.transition.label') }}</Label>
           <Select
             :model-value="currentTransition"
             @update:model-value="applyTransition"
           >
             <SelectTrigger>
-              <SelectValue placeholder="选择动画效果" />
+              <SelectValue :placeholder="t('preferences.transition.placeholder')" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem
@@ -216,7 +217,7 @@ function handleReset() {
             @click="handleReset"
           >
             <RotateCcw class="size-4" />
-            恢复默认设置
+            {{ t('preferences.reset') }}
           </Button>
         </div>
       </div>

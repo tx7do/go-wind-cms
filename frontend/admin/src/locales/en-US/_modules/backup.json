@@ -7,5 +7,14 @@
   "action": "Action",
   "download": "Download",
   "downloadFailed": "Download failed",
-  "reload": "Reload"
+  "reload": "Reload",
+  "kpiTotalArchives": "Total Archives",
+  "kpiTotalSize": "Total Size",
+  "kpiLatestBackup": "Latest Backup",
+  "kpiRetentionPolicy": "Retention Policy",
+  "kpiRetentionDays": "{{days}} days",
+  "latestProtected": "Latest · Protected",
+  "alertTitle": "Platform Core Table Logical Backups (Super Admin Only)",
+  "alertDescription": "Displays JSON.GZ logical backups stored under the gowind-cms/ prefix in the backups bucket (24 core identity, permission, and organization tables). To prevent accidental overwrite, online restore is disabled; restore must run against an empty database via CLI and the runbook. Default retention is 30 days (BACKUP_RETENTION_DAYS).",
+  "searchPlaceholder": "Search backup filename or path"
 }

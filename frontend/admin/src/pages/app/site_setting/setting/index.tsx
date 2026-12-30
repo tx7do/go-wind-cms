@@ -275,7 +275,7 @@ const SiteSettingList = () => {
       ),
     },
     {
-      title: '所属站点',
+      title: t('siteLabel'),
       dataIndex: 'siteId',
       width: 150,
       valueType: 'select',
@@ -284,7 +284,7 @@ const SiteSettingList = () => {
         allowClear: true,
         showSearch: true,
         optionFilterProp: 'label',
-        placeholder: '请选择站点',
+        placeholder: t('selectSitePlaceholder'),
         options: siteOptions,
       },
       render: (_, record) => {

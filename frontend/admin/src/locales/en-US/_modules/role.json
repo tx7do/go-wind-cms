@@ -64,5 +64,12 @@
   "permCapHint": "Selectable permissions are limited to the parent role's grant",
   "permTrimConfirmTitle": "Permission Trim Confirmation",
   "permTrimConfirmContent": "{{count}} permission(s) of this role exceed the parent role's grant and will be removed on save. Continue?",
-  "reservedCode": "This role code is reserved by the system (platform: / template: / tenant:manager)"
+  "reservedCode": "This role code is reserved by the system (platform: / template: / tenant:manager)",
+  "permSearchPlaceholder": "Search permission group or name...",
+  "onlySelected": "Selected only ({{count}})",
+  "expandAll": "Expand all",
+  "collapseAll": "Collapse all",
+  "selectAll": "Select all",
+  "clearAll": "Clear",
+  "noMatchingPerms": "No matching permissions"
 }

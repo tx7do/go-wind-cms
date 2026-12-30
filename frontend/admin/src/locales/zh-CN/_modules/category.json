@@ -56,5 +56,7 @@
     "CATEGORY_STATUS_ACTIVE": "正常",
     "CATEGORY_STATUS_HIDDEN": "隐藏",
     "CATEGORY_STATUS_ARCHIVED": "归档"
-  }
+  },
+  "sectionBasicInfo": "基础信息",
+  "sectionDisplayModel": "显示与模型"
 }

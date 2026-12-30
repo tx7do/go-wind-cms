@@ -141,5 +141,6 @@
   "seoOgTitle": "OG 标题",
   "seoOgDescription": "OG 描述",
   "seoOgImage": "OG 图片",
-  "seoCanonicalUrl": "规范 URL"
+  "seoCanonicalUrl": "规范 URL",
+  "aiContextTitle": "页面标题：{{title}}"
 }

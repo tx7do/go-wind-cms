@@ -85,9 +85,8 @@ export default function ComponentDrawer({
   onClose,
   onSuccess,
 }: ComponentDrawerProps) {
-  const { t, i18n } = useTranslation('component-definition');
+  const { t } = useTranslation('component-definition');
   const { message } = App.useApp();
-  const isZh = (i18n.language || '').startsWith('zh');
 
   const isEdit = Boolean(record?.id && record.id !== '0');
   const [loadingFields, setLoadingFields] = useState(false);
@@ -267,7 +266,7 @@ export default function ComponentDrawer({
           }}
         >
           <span style={{ color: 'var(--ant-color-text-secondary)', fontSize: 12 }}>
-            {isZh ? `共 ${fields.length} 个字段` : `${fields.length} fields`}
+            {t('fieldCountLabel', { count: fields.length })}
           </span>
           <Space size={8}>
             <Button onClick={onClose}>{t('common:button.cancel')}</Button>
@@ -324,7 +323,7 @@ export default function ComponentDrawer({
                   {t('code')} {!isEdit && <span style={{ color: 'var(--ant-color-error)' }}>*</span>}
                 </span>
                 {isEdit && (
-                  <Tooltip title={isZh ? '编码创建后不可修改' : 'Code is immutable after creation'}>
+                  <Tooltip title={t('codeImmutableTooltip')}>
                     <LockOutlined style={{ fontSize: 11, opacity: 0.65 }} />
                   </Tooltip>
                 )}
@@ -394,7 +393,7 @@ export default function ComponentDrawer({
                   setActiveKeys(allExpanded ? [] : fields.map((f) => f.clientKey))
                 }
               >
-                {allExpanded ? (isZh ? '全部收起' : 'Collapse All') : (isZh ? '全部展开' : 'Expand All')}
+                {allExpanded ? t('collapseAll') : t('expandAll')}
               </Button>
             )}
             <Button size="small" type="default" icon={<PlusOutlined />} onClick={addField}>
@@ -413,7 +412,7 @@ export default function ComponentDrawer({
                 const fieldTypeLabels: Record<string, string> = {
                   FIELD_TYPE_TEXT: t('fieldTypeText'),
                   FIELD_TYPE_NUMBER: t('fieldTypeNumber'),
-                  FIELD_TYPE_RICHTEXT: isZh ? '富文本' : 'Rich Text',
+                  FIELD_TYPE_RICHTEXT: t('fieldTypeRichText'),
                   FIELD_TYPE_IMAGE: t('fieldTypeImage'),
                   FIELD_TYPE_FILE: t('fieldTypeFile'),
                 };
@@ -482,7 +481,7 @@ export default function ComponentDrawer({
                               paddingInline: 5,
                             }}
                           >
-                            {isZh ? '必填' : 'Req'}
+                            {t('requiredShort')}
                           </Tag>
                         )}
                       </div>
@@ -566,7 +565,7 @@ export default function ComponentDrawer({
                             options={[
                               { value: 'FIELD_TYPE_TEXT', label: t('fieldTypeText') },
                               { value: 'FIELD_TYPE_NUMBER', label: t('fieldTypeNumber') },
-                              { value: 'FIELD_TYPE_RICHTEXT', label: isZh ? '富文本' : 'Rich Text' },
+                              { value: 'FIELD_TYPE_RICHTEXT', label: t('fieldTypeRichText') },
                               { value: 'FIELD_TYPE_IMAGE', label: t('fieldTypeImage') },
                               { value: 'FIELD_TYPE_FILE', label: t('fieldTypeFile') },
                             ]}

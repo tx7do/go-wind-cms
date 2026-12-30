@@ -63,7 +63,8 @@
     "back_to_parent": "返回上一级",
     "back_to_list": "返回列表",
     "articles_count": "篇文章",
-    "category_untitled": "未命名分类"
+    "category_untitled": "未命名分类",
+    "invalid_id": "无效的分类 ID"
   },
   "tags": {
     "tags_list": "标签列表",
@@ -72,7 +73,8 @@
     "no_tags": "暂无标签",
     "tag_untitled": "未命名标签",
     "popular_tags": "热门标签",
-    "view_all": "查看全部"
+    "view_all": "查看全部",
+    "invalid_id": "无效的标签 ID"
   },
   "post_detail": {
     "untitled": "未命名",

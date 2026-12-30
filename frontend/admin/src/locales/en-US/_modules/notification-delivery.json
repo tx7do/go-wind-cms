@@ -19,7 +19,9 @@
   "eventTypeMap": {
     "CHANNEL_TEST_EMAIL": "Channel test email",
     "SYSTEM_NOTIFY": "System notify email",
-    "INTERNAL_MESSAGE": "In-app message"
+    "INTERNAL_MESSAGE": "In-app message",
+    "POST_PUBLISHED": "Post published",
+    "PAGE_PUBLISHED": "Page published"
   },
   "channelMap": {
     "EMAIL": "Email",

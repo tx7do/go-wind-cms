@@ -1,4 +1,5 @@
 import React, {useEffect, useMemo, useRef} from 'react';
+import {useTranslation} from 'react-i18next';
 import Taro from '@tarojs/taro';
 import {View} from '@tarojs/components';
 import {usePreferences} from '@/core/preferences';
@@ -13,6 +14,7 @@ import {usePreferences} from '@/core/preferences';
  */
 export default function ThemeClientProvider({children}: { children: React.ReactNode }) {
     const {theme, isDark} = usePreferences();
+    const {t, i18n} = useTranslation('navbar');
     const mode = theme.mode;
     const mqRef = useRef<MediaQueryList | null>(null);
     // H5 端：操作 document.documentElement
@@ -106,6 +108,21 @@ export default function ThemeClientProvider({children}: { children: React.ReactN
             borderStyle: 'black',
         }).catch(() => {});
     }, [isDark]);
+
+    // 同步 tabBar 文案（app.config.ts 在微信小程序中要求静态字符串，运行时按当前语言刷新）
+    useEffect(() => {
+        if (typeof Taro.setTabBarItem !== 'function') return;
+        const items = [
+            {index: 0, text: t('tabBar.home')},
+            {index: 1, text: t('tabBar.posts')},
+            {index: 2, text: t('tabBar.favorites')},
+            {index: 3, text: t('tabBar.mine')},
+        ];
+        items.forEach(({index, text}) => {
+            // 非 tab 页调用 setTabBarItem 会 reject，属正常路径
+            Taro.setTabBarItem({index, text}).catch(() => {});
+        });
+    }, [t, i18n.language]);
 
     // 根 View 必须自己带上 dark/light class：app.css 里 .dark .au-card、.dark .au-glass、
     // .dark .au-grad-text、.dark .au-page::before 等 6 条「高级感」规则靠后代选择器生效，

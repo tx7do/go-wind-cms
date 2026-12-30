@@ -11,5 +11,17 @@
   "deleteSuccess": "Deleted",
   "exportCsv": "Export CSV",
   "nothingToExport": "Nothing to export",
-  "noData": "No data"
+  "noData": "No data",
+  "sourcePage": "Source Page",
+  "selectPage": "Select page",
+  "sectionLabel": "Section",
+  "keywordLabel": "Keyword",
+  "keywordPlaceholder": "Search email / name / message",
+  "jsonCopied": "JSON copied",
+  "copyJson": "Copy JSON",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "Form",
+    "SECTION_TYPE_RICH_TEXT": "Rich Text",
+    "SECTION_TYPE_CUSTOM": "Custom"
+  }
 }

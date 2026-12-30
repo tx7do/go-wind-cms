@@ -24,5 +24,22 @@
   "pingFailed": "测试投递失败：{{error}}",
   "noDeliveries": "暂无投递记录",
   "statusSuccess": "成功",
-  "statusFailed": "失败"
+  "statusFailed": "失败",
+  "urlProtocolInvalid": "回调地址需以 http:// 或 https:// 开头",
+  "saveFailed": "保存失败",
+  "deleteFailed": "删除失败",
+  "statusEnabled": "已启用",
+  "statusDisabled": "已停用",
+  "statusToggleFailed": "状态切换失败",
+  "pingError": "测试投递失败",
+  "keyword": "关键词",
+  "keywordPlaceholder": "搜回调地址或备注",
+  "allStatuses": "全部状态",
+  "switchOn": "开",
+  "switchOff": "关",
+  "urlPlaceholderExample": "如 https://hooks.example.com/cms/events",
+  "secretLabel": "签名密钥 (Secret)",
+  "secretHint": "投递请求将附带 X-Webhook-Signature: sha256=HMAC(body) 签名头",
+  "eventsEmptyAll": "留空则默认订阅全部事件",
+  "enabledHint": "关闭后暂停该订阅的所有事件外发"
 }

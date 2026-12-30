@@ -95,7 +95,7 @@ const handleAction = (action: () => void) => {
 
 <template>
   <!-- 汉堡按钮 -->
-  <UiButton variant="ghost" size="icon" aria-label="Open menu" class="md:hidden" @click="open = true">
+  <UiButton variant="ghost" size="icon" :aria-label="t('navbar.aria.open_menu')" class="md:hidden" @click="open = true">
     <XIcon icon="lucide:menu" width="20" height="20" />
   </UiButton>
 

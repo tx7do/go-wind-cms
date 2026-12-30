@@ -2,5 +2,14 @@
   "button": "AI Generate",
   "generateNow": "Generate",
   "topicPlaceholder": "Enter topic or keywords",
-  "failed": "AI generation failed"
+  "failed": "AI generation failed",
+  "enterToGenerate": "↵ Enter to generate",
+  "scenes": {
+    "POST_TITLE": "Title",
+    "POST_SUMMARY": "Summary",
+    "POST_BODY": "Content",
+    "DESCRIPTION": "Description",
+    "ANNOUNCEMENT": "Announcement",
+    "REPLY": "Reply"
+  }
 }

@@ -683,7 +683,7 @@ function NodeConfigDrawer({
               tooltip={t('canvas.loopItemsHint')}
               rules={[{ required: true, message: t('canvas.loopItemsRequired') }]}
             >
-              <Input.TextArea rows={2} placeholder={'{{start_1.list}} 或 ["a","b"] 或 a | b'} />
+              <Input.TextArea rows={2} placeholder={t('canvas.loopItemsPlaceholder')} />
             </Form.Item>
             <Form.Item
               name="itemTemplate"
@@ -725,7 +725,7 @@ function NodeConfigDrawer({
               <Input.TextArea rows={3} />
             </Form.Item>
             <Form.Item name="userPrompt" label={t('canvas.userPrompt')} tooltip={t('canvas.templateHint')} rules={[{ required: true, message: t('canvas.requiredUserPrompt') }]}>
-              <Input.TextArea rows={4} placeholder={'资料：{{kb_1.context}}\n问题：{{start_1.question}}'} />
+              <Input.TextArea rows={4} placeholder={t('canvas.llmUserPromptPlaceholder')} />
             </Form.Item>
             <Form.Item name="temperature" label="temperature">
               <InputNumber min={0} max={2} step={0.1} style={{ width: '100%' }} />
@@ -740,7 +740,7 @@ function NodeConfigDrawer({
             tooltip={t('canvas.expressionHint')}
             rules={[{ required: true, message: t('canvas.requiredExpression') }]}
           >
-            <Input.TextArea rows={3} placeholder={'llm_1.output contains "退款"'} style={{ fontFamily: 'monospace' }} />
+            <Input.TextArea rows={3} placeholder={t('canvas.conditionExprPlaceholder')} style={{ fontFamily: 'monospace' }} />
           </Form.Item>
         )}
 

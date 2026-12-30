@@ -66,7 +66,7 @@ export default function Footer() {
     return (
         <footer className="w-full bg-card flex justify-center">
             <div className="flex w-full max-w-300 items-center justify-between gap-4 border-t border-border px-6 py-4 text-muted-foreground min-h-18 max-md:flex-col max-md:items-start max-md:gap-3 max-md:py-4 max-md:pb-5">
-                <nav className="flex flex-wrap items-center gap-1" aria-label="Footer links">
+                <nav className="flex flex-wrap items-center gap-1" aria-label={t('footer.links')}>
                     {footerLinks.map(link => (
                         <Button
                             key={link.key}
@@ -84,7 +84,7 @@ export default function Footer() {
                         {t('copyright')}
                     </span>
                     <Separator orientation="vertical" className="h-3.5 w-px bg-border max-md:hidden"/>
-                    <div className="flex items-center gap-1" aria-label="Social links">
+                    <div className="flex items-center gap-1" aria-label={t('footer.social_links')}>
                         {socialLinks.map(social => (
                             <Button
                                 key={social.key}
