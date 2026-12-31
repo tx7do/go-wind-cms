@@ -297,7 +297,7 @@ const Login: React.FC = () => {
   return (
     <div className="w-full max-w-[440px]">
       {/* 登录表单卡片 —— 标题与表单收拢为完整容器，24px 大圆角 + 实底表面色（docs/design-language.md §2.4） */}
-      <div className="rounded-3xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 sm:p-9 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+      <div className="login-card rounded-3xl border border-solid border-[color:var(--ant-color-border-secondary)] bg-[color:var(--ant-color-bg-container)] p-8 sm:p-9 shadow-[0_8px_30px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
         {/* 标题（租户白标命中时替换为租户 Logo/名称） */}
         <div className="mb-6">
           {tenantBranding ? (

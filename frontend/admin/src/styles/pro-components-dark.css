@@ -1260,3 +1260,71 @@ html[data-theme='dark'] .monaco-editor .decorationsOverviewRuler,
 html[data-theme='dark'] .monaco-editor .overview-ruler {
   background-color: transparent !important;
 }
+
+/* 暗黑模式 Notification / Message：静态调用脱离 ConfigProvider 时默认文字为黑，
+   此处统一冷海蓝表面 + 细边框 + 高对比浅色文字（同步自 go-wind-uba / go-wind-admin） */
+html[data-theme='dark'] .ant-notification .ant-notification-notice {
+  background-color: #161f30 !important;
+  border: 1px solid #263349 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+}
+html[data-theme='dark'] .ant-notification .ant-notification-notice-message {
+  color: #f8fafc !important;
+}
+html[data-theme='dark'] .ant-notification .ant-notification-notice-description {
+  color: #cbd5e1 !important;
+}
+html[data-theme='dark'] .ant-notification .ant-notification-notice-close {
+  color: #94a3b8 !important;
+}
+html[data-theme='dark'] .ant-notification .ant-notification-notice-close:hover {
+  color: #f8fafc !important;
+  background-color: rgba(148, 163, 184, 0.14) !important;
+}
+html[data-theme='dark'] .ant-message .ant-message-notice-content {
+  background-color: #161f30 !important;
+  border: 1px solid #263349 !important;
+  color: #f8fafc !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* 暗黑模式登录卡片 / 扁平冷海蓝阶梯（大底 #0B0F19 → 卡片 #0F1726 → 切换槽 #0B1220 → 输入框 #131E31 → 选中滑块 #1B2940） */
+html[data-theme='dark'] .login-card {
+  background-color: #0f1726 !important;
+  border-color: #1e2d45 !important;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+html[data-theme='dark'] .login-card .ant-segmented {
+  background-color: #0b1220 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html[data-theme='dark'] .login-card .ant-segmented .ant-segmented-item-selected,
+html[data-theme='dark'] .login-card .ant-segmented .ant-segmented-thumb {
+  background-color: #1b2940 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f8fafc !important;
+  box-shadow: none !important;
+}
+html[data-theme='dark'] .login-card .ant-input-affix-wrapper,
+html[data-theme='dark'] .login-card .ant-input:not(.ant-input-affix-wrapper .ant-input) {
+  background-color: #131e31 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f8fafc !important;
+}
+html[data-theme='dark'] .login-card .ant-input-affix-wrapper:hover,
+html[data-theme='dark'] .login-card .ant-input:not(.ant-input-affix-wrapper .ant-input):hover {
+  background-color: #16233a !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+html[data-theme='dark'] .login-card .ant-input-affix-wrapper-focused,
+html[data-theme='dark'] .login-card .ant-input:not(.ant-input-affix-wrapper .ant-input):focus {
+  background-color: #16233a !important;
+  border-color: #006be6 !important;
+  box-shadow: 0 0 0 3px rgba(0, 107, 230, 0.2) !important;
+}
+html[data-theme='dark'] .login-card input::placeholder {
+  color: #6b7f99 !important;
+}
