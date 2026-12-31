@@ -2,16 +2,21 @@
 
 <img src="docs/brand/vortex-tile.svg" width="120" alt="GoWind Content Hub" />
 
-# GoWind Content Hub
+# GoWind Content Hub（風行）
 
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Go Version](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
-[![React](https://img.shields.io/badge/React-19.x-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
-[![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?logo=go&logoColor=white)](https://go-kratos.dev/)
+**オープンソース・セルフホスト型の AI コンテンツハブ & マルチチャネル配信プラットフォーム。**<br/>
+1 つの Go バックエンドで **Web サイト**、**WeChat ミニプログラム**、**Flutter アプリ** を駆動。**リアルタイム共同編集**、**pgvector RAG / AI Agent オーケストレーション**、**10 プラットフォーム SNS 自動配信** を標準搭載。
+
+[![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
+[![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
+[![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?style=flat-square&logo=vue.js&logoColor=white)](https://vuejs.org/)
+[![React](https://img.shields.io/badge/React-19.x-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev/)
+[![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go-kratos.dev/)
 [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-cms?style=flat-square)](https://github.com/tx7do/go-wind-cms/commits/main)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
+
+[デモ](#デモ) · [選ばれる理由](#gowind-content-hub-が選ばれる理由) · [クイックスタート](#クイックスタート) · [機能一覧](#機能一覧) · [アーキテクチャ](#アーキテクチャgo-マイクロサービス設計)
 
 [English](./README.md) | [中文](./README.zh-CN.md) | **日本語**
 
@@ -19,200 +24,74 @@
 
 ---
 
-GoWind Content Hub（風行）は、すぐに使える企業向けの Golang フルスタック Headless コンテンツプラットフォームであり、柔軟で拡張性の高いコンテンツ管理と配信ソリューションを企業に提供します。
+## GoWind Content Hub が選ばれる理由
 
-**主な特徴：**
+多くの CMS は「記事管理」で終わります。**GoWind Content Hub** は MIT ライセンスの単一コードベースで、**AI 支援執筆 → リアルタイム共同編集 → マルチクライアント配信 → 10 プラットフォーム SNS 自動投稿** までを一気通貫でつなぎます。
 
-- **API ファースト** — 完全な RESTful / gRPC デュアルプロトコルインターフェース、OpenAPI ドキュメント自動生成
-- **マルチプラットフォーム** — Vue、React、Taro（ミニプログラム）、Flutter の 4 つのフロントエンドをサポート
-- **マルチテナント** — テナントデータの分離、ロール・管理者の自動初期化
-- **きめ細かい権限管理** — メニュー権限、API権限、データ権限の 3 レベル制御、ボタンレベルの制御に対応
-- **ネイティブ i18n** — コンテンツ、メニュー、UIテキストの統一翻訳管理
-- **マイクロサービス** — go-kratos ベース、サービスディスカバリ、分散トレーシング、分散トランザクション対応
+- **1 回の執筆で 10 の SNS へ配信** — Bluesky、Mastodon、DEV.to、Telegram、WordPress、WeChat 公式アカウント、Nostr、Weibo、LinkedIn、cnblogs（MetaWeblog）に対応。プラットフォーム別の文面オーバーライド、カレンダー予約、状態マシン再試行、エンゲージメント取得を内蔵。
+- **AI ワークスペース内蔵（クラウド / ローカル Ollama 対応）** — 8 種類ノードの **AI Agent オーケストレーション**キャンバス（開始 / 知識検索 / LLM / 条件 / HTTP / ループ / 人間承認 / 終了）＋ SSE リアルタイム軌跡、**pgvector RAG** ナレッジベース、ガードレール付き **AI SQL クエリ**、セマンティック検索（`Ctrl+K`）、ワンクリック記事生成。
+- **リアルタイム共同編集** — 組み込み Go CRDT エンジン（`ygo`）による競合なしマージとカーソル共有、編集ソフトロック、自動スナップショット＆行差分、署名付き下書きプレビュー、A/B コンテンツ実験。
+- **1 つの Go バックエンド、4 つのフロントエンド** — 同一コンテンツを **React (Next.js)**、**Vue (Nuxt.js)**、**Taro（WeChat ミニプログラム / H5）**、**Flutter（iOS / Android）** から利用可能。必要なものだけ選んでデプロイできます。
+- **本番品質の Go 基盤** — `go-kratos` + `Ent` + `Protobuf` ベース。マルチテナント、RBAC、AK/SK マシン認証情報、テナントクォータ、ログイン/パスワードポリシー、30 テーブルのバックアップ・リストアを搭載。
 
 ## デモ
 
-| デモタイプ | アクセスアドレス |
-|:---|:---|
-| 管理画面 | [https://admin.cms.gowind.cloud](https://admin.cms.gowind.cloud) |
-| 管理画面 API Swagger | [https://api.admin.cms.gowind.cloud/docs/](https://api.admin.cms.gowind.cloud/docs/) |
-| フロント API Swagger | [https://api.cms.gowind.cloud/docs/](https://api.cms.gowind.cloud/docs/) |
-| Vue フロントエンド | [https://vue.cms.gowind.cloud](https://vue.cms.gowind.cloud) |
-| React フロントエンド | [https://react.cms.gowind.cloud](https://react.cms.gowind.cloud) |
-| Taro フロントエンド | [https://taro.cms.gowind.cloud](https://taro.cms.gowind.cloud) |
-| Flutter フロントエンド | [https://flutter.cms.gowind.cloud](https://flutter.cms.gowind.cloud) |
+> 共通デモアカウント：`admin` / `admin`
 
-> すべてのデモサイトの共通アカウント：`admin` / `admin`
-
-## テクノロジースタック
-
-### バックエンド
-
-| レイヤー | 技術 | 説明 |
+| 種類 | URL | 技術スタック |
 |:---|:---|:---|
-| 言語 | [Go 1.25+](https://go.dev/) | 高性能コンパイル言語 |
-| フレームワーク | [go-kratos](https://go-kratos.dev/) | Bilibili オープンソースマイクロサービスフレームワーク |
-| DI | 手書き組み立て(`wiring.go`) | DIフレームワークなし、`make register`で新モジュールを登録 |
-| ORM | [Ent](https://entgo.io/) | Go エンティティフレームワーク |
-| データベース | [PostgreSQL](https://www.postgresql.org/) / [MySQL](https://www.mysql.com/) | リレーショナルデータベース |
-| キャッシュ | [Redis](https://redis.io/) | インメモリデータストア |
-| オブジェクトストレージ | [SeaweedFS](https://github.com/seaweedfs/seaweedfs) | S3 互換オブジェクトストレージ（保守終了した MinIO の代替） |
-| 検索エンジン | [OpenSearch](https://opensearch.org/) | 全文検索 |
-| サービスレジストリ | [Etcd](https://etcd.io/) / [Consul](https://www.consul.io/) | サービスディスカバリ & 設定管理 |
-| トレーシング | [Jaeger](https://www.jaegertracing.io/) + [OpenTelemetry](https://opentelemetry.io/) | 分散オブザーバビリティ |
-| API 定義 | [Protobuf](https://protobuf.dev/) + [buf.build](https://buf.build/) | コントラクトファースト API 設計 |
-| 認可エンジン | [Casbin](https://casbin.org/) / [OPA](https://www.openpolicyagent.org/) | ポリシーベース認可 |
+| **管理画面** | [admin.cms.gowind.cloud](https://admin.cms.gowind.cloud) | React 19 + Ant Design 6 + ProComponents |
+| **Vue Web** | [vue.cms.gowind.cloud](https://vue.cms.gowind.cloud) | Nuxt.js + shadcn-vue（SSR / SSG） |
+| **React Web** | [react.cms.gowind.cloud](https://react.cms.gowind.cloud) | Next.js + shadcn/ui（静的エクスポート） |
+| **Taro ミニプログラム / H5** | [taro.cms.gowind.cloud](https://taro.cms.gowind.cloud) | Taro + React + shadcn/ui |
+| **Flutter アプリ（Web プレビュー）** | [flutter.cms.gowind.cloud](https://flutter.cms.gowind.cloud) | Flutter + BLoC |
+| **API ドキュメント** | [管理画面 Swagger](https://api.admin.cms.gowind.cloud/docs/) · [フロント Swagger](https://api.cms.gowind.cloud/docs/) | Protobuf から自動生成 |
 
-### 管理画面フロントエンド
+## スクリーンショット
 
-| 技術 | 説明 |
-|:---|:---|
-| [React 19](https://react.dev/) | プログレッシブフロントエンドフレームワーク |
-| [TypeScript](https://www.typescriptlang.org/) | 型安全開発 |
-| [Ant Design](https://ant.design/) | エンタープライズ UI コンポーネントライブラリ |
-| [ProComponents](https://procomponents.ant.design/) | エンタープライズ管理画面コンポーネント |
+### 管理画面ハイライト
 
-### アプリケーションフロントエンド
+| AI Agent オーケストレーション | SNS 配信カレンダー |
+|:---:|:---:|
+| <img src="./docs/images/admin_ai_agent_canvas.png" alt="AI Agent オーケストレーションキャンバス"/> | <img src="./docs/images/admin_social_calendar.png" alt="SNS 配信カレンダー"/> |
 
-**まず「フロントエンド」の 2 種類を整理**：本プロジェクトにはユーザー向けインターフェースが 2 種類あります。**管理画面**は運用チーム向け——PC ブラウザで開き、記事の作成・コメント管理・サイト設定を行います。**アプリケーションフロントエンド**（下記 4 種）は読者・顧客向け——公開されたコンテンツを閲覧します。バックエンドは 1 つだけで、公開後のコンテンツは 4 つのフロントエンドすべてが同じデータを参照します。**読者の接点に合わせて 1 つ（または複数）を選べばよく、すべてをデプロイする必要はありません。**
+| 投稿エディタ（Markdown + AI 生成 + SNS 配信） | 分析ダッシュボード |
+|:---:|:---:|
+| <img src="./docs/images/admin_post_edit.png" alt="投稿エディタ"/> | <img src="./docs/images/admin_analysis.png" alt="分析ダッシュボード"/> |
 
-| バージョン | 技術スタック | 動作環境 | 典型的な用途 |
+### 1 つのバックエンド、4 つのフロントエンド
+
+| React（Next.js） | Vue（Nuxt.js） |
+|:---:|:---:|
+| <img src="./docs/images/react_app_homepage.png" alt="React フロントエンドホーム"/> | <img src="./docs/images/vue_app_homepage.png" alt="Vue フロントエンドホーム"/> |
+| <img src="./docs/images/react_app_post_detail.png" alt="React フロントエンド投稿詳細"/> | <img src="./docs/images/vue_app_post_detail.png" alt="Vue フロントエンド投稿詳細"/> |
+
+| Taro（WeChat ミニプログラム / H5） | Flutter（iOS / Android） |
+|:---:|:---:|
+| <img src="./docs/images/taro_app_homepage.png" alt="ミニプログラムホーム" width="220"/> <img src="./docs/images/taro_app_post_detail.png" alt="ミニプログラム投稿詳細" width="220"/> | <img src="./docs/images/flutter_app_homepage.png" alt="Flutter ホーム" width="320"/> <img src="./docs/images/flutter_app_post_detail.png" alt="Flutter 投稿詳細" width="320"/> |
+
+## フロントエンドを選ぶ（4 つ全部は不要）
+
+バックエンドは **1 つだけ** です。公開されたコンテンツは 4 つのフロントエンドすべてが同じデータを参照するため、読者の接点に合うものだけデプロイしてください。
+
+| フロントエンド | 技術スタック | 動作環境 | 備考 |
 |:---|:---|:---|:---|
-| Vue | [Nuxt.js](https://nuxt.com/) + [shadcn-vue](https://www.shadcn-vue.com/) | PC / スマホの**ブラウザ（Web ページ）** | 企業サイト、コンテンツポータル、ブログ、ニュースサイト。SEO に有利 |
-| React | [Next.js](https://nextjs.org/) + [shadcn/ui](https://ui.shadcn.com/) | PC / スマホの**ブラウザ（Web ページ）** | Vue 版と機能的に同等。チームの技術スタックに合わせてどちらかを選択 |
-| Taro | [Taro](https://docs.taro.zone/en/docs/) + React + [shadcn/ui](https://ui.shadcn.com/) | **WeChat ミニプログラム**、H5 モバイル Web にもビルド可 | WeChat 内での運用：QR コードや検索で即開け、インストール不要 |
-| Flutter | [Flutter](https://flutter.dev/) + [BLoC](https://bloclibrary.dev/) | **iOS / Android ネイティブアプリ**（アプリストアからインストール） | 独立アプリ：プッシュ通知・オフライン利用に対応。1 つのコードベースで両プラットフォームを生成 |
-
-#### 用語解説（フロントエンドに不慣れな方向け）
-
-- **Web ページ**：ブラウザで URL を開くだけでアクセスでき、PC・スマホ両対応、インストール不要。React 版と Vue 版がこれに該当し、どちらも **SSR**（サーバーサイドレンダリング：ページをサーバー側で組み立ててからブラウザへ送る方式。検索エンジンにクロールされやすく、**SEO** に有利）に対応しています。
-- **H5**：WeChat やモバイルブラウザ内で開くモバイル向け Web ページ。実態は Web ページで、インストール不要、タップして即閲覧できます。
-- **WeChat ミニプログラム**：WeChat 内で動く「ライトアプリ」。QR コードのスキャンや WeChat 内検索で開け、ダウンロード不要・ホーム画面も占有しません。公式アカウント導線・グループ共有・オフライン QR など、中国の WeChat エコシステムで最も一般的な接点です。
-- **ネイティブアプリ**：App Store / Android アプリストアからダウンロードし、スマホのホーム画面にインストールするアプリ。動作が最も滑らかで、プッシュ通知・カメラ・オフライン保存など端末機能を利用できます。Flutter の価値は**1 つのコードベースから iOS と Android の両アプリを生成できる**ことです。
-
-#### どれを選ぶべきか？
-
-- 読者がブラウザでアクセスする（公式サイト / ポータル / ブログ）→ **React** または **Vue** を選択。機能は同等なので、チームの得意なスタックでどうぞ。
-- ターゲットが WeChat ユーザー（公式アカウント、グループ共有、オフライン QR）→ **Taro**（WeChat ミニプログラム）。
-- アプリストアに自社アプリを出したい、プッシュ通知など端末機能が必要 → **Flutter**。
-- 組み合わせも可能：例えば公式サイトに React、ミニプログラムに Taro——両方とも同じコンテンツと設定を参照するため、二重入力は不要です。
-
-## コア機能
-
-### 組織 & 権限
-
-| 機能 | 説明 |
-|:---|:---|
-| マルチテナント管理 | テナントの追加、有効化/無効化、パッケージ設定、データ分離。新規テナントのロール、管理者を自動初期化 |
-| ユーザー管理 | ライフサイクル全体を管理、複数ロール/部署のバインディング、高度な検索 |
-| ロール管理 | ロール & ロールグループ管理、メニュー/API/データ権限のきめ細かい設定 |
-| 権限管理 | 権限グループ、メニューノード、権限ポイント、ボタンレベルの制御に対応 |
-| メニュー管理 | ディレクトリ/ページ/ボタンの 3 レベル設定、権限に基づく動的レンダリング |
-| OpenAPI 認証情報 | テナント単位の AK/SK マシン認証情報管理、トークン交換で短期 JWT 発行、IP+AK 総当たり制限 |
-| テナントクォータ | ユーザー/ストレージ/API 呼び出し/AI トークンの 4 種クォータをテナント別に設定、ハードゲート + 透過アラート、セルフサービス使用量パネル |
-| ログインポリシー | IP/時間/デバイス/地域の 4 軸ブラックリスト/ホワイトリスト、グローバル+ターゲット 2 段階執行；パスワード有効期限切れはログイン拒否 |
-| 部門管理 | 複数レベルの部門ツリー管理、ユーザーとの連携バインディング |
-
-### コンテンツ & サイト
-
-| 機能 | 説明 |
-|:---|:---|
-| コンテンツモデリング | テキスト、数値、リッチテキスト、画像、ファイル、関連フィールドを持つカスタムコンテンツモデル |
-| コンテンツ管理 | CRUD、公開/非公開、ピン留め、並べ替え、ゴミ箱、一括操作。リッチテキスト / Markdown 編集 |
-| カテゴリ管理 | 複数レベルのカテゴリツリー、コンテンツモデルのバインディング、フロントエンドフィルタリング |
-| タグ管理 | タグ CRUD、コンテンツ関連付け、検索 & 集約表示 |
-| コメント管理 | 審査、削除、返信、ブロック。コンテンツ/ユーザー/時間でフィルタリング |
-| 多言語管理 | 言語管理、コンテンツ/メニュー/UIテキストの統一翻訳 |
-| サイト管理 | 複数サイトの独立設定、ドメイン、タイトル、ロゴ、SEO、スタイル |
-| サイト設定 | 基本情報、SEO、アップロード制限、メール/SMS グローバル設定 |
-| ページビルダー | セクションベースのページエディター（14 種類のブロック）、3 つのフロントエンドで描画 |
-| 承認ワークフロー | 記事のレビュー申請→承認/却下、結果を作者に通知（サイト内メッセージ+メール）；権限ゲートは API ロールバインディング |
-| コンテンツ実験 | A/B ランダム分割とオーディエンスターゲティング（locale/デバイス/ログイン/パラメータ）、バリアント丸ごと置換、参加統計 |
-| 共同編集ロック | 記事/ページエディタで他ユーザー編集中のバナー表示（ハートビート付き Redis ソフトロック）、同時上書きを防止 |
-| リアルタイム共同編集 | リッチテキストの複数人同時編集を競合なくマージ、カーソル共有（ygo エンジン内蔵、コンテンツ+言語ごとのルーム）、保存は明示操作のまま |
-| コンテンツバージョン | 保存時に自動スナップショット、バージョン一覧・行差分・ワンクリック復元 |
-| 下書きプレビュー | エディターから新しいタブで下書きプレビュー（短命署名トークン） |
-| リダイレクト管理 | 301/302 リダイレクトルール、nginx map 設定のエクスポート |
-| フォーム送信 | ページ FORM セクションへの訪問者送信を収集、管理一覧/詳細/CSV エクスポート |
-
-### システム & 運用
-
-| 機能 | 説明 |
-|:---|:---|
-| ファイル管理 | 画像/ドキュメント/動画の管理、ローカルまたは OSS ストレージ、プレビュー、ダウンロード、グループ管理 |
-| 辞書管理 | データ辞書カテゴリ & アイテム、連携検索、並べ替え、インポート/エクスポート |
-| API 管理 | バックエンド API の保守 & 自動同期、ツリー表示 |
-| タスクスケジューリング | Cron ジョブ管理、開始/一時停止/即時実行、実行履歴 & ログ |
-| メッセージ通知 | 複数レベルのメッセージカテゴリ、対象ユーザーへの送信、既読ステータス追跡 |
-| 站内メッセージ | 個人受信トレイ、表示/削除、個別/一括既読 |
-| ログインログ | ログイン成功/失敗ログ、アカウント、IP、所在地、デバイス、時刻 |
-| 操作ログ | 全リンク監査証跡、操作者、IP、パラメータ & 結果 |
-| パーソナルセンター | プロフィール編集、アバター、パスワードリセット、ログイン履歴 |
-| Headless API | コンテンツ CRUD の完全な OpenAPI、マルチターミナル対応；加えて読み取り専用 GraphQL コンテンツ API（記事/ページ/カテゴリ/タグ、`:6702`） |
-| Webhook 配信 | コンテンツイベント（公開/更新/削除）を HMAC 署名付きで非同期配信、配信履歴とテスト送信対応 |
-| メール送信 | システム通知を非同期 SMTP で配信、SMTP 可視化設定（認証情報暗号化）+ テスト送信 |
-| API 同期 | OpenAPI 整合同期（空でないテーブルでも安全、ID 安定でロールバインディングを保護） |
-| バックアップ・リストア | 中核 ID/権限/組織 24 テーブルのワンクリック非同期バックアップ（オブジェクトストレージバケット + プロジェクト接頭辞分離）、空 DB 一括リストアで ID 保持、バケットライフサイクルクリーンアップ |
-| システムパラメータ | プラットフォーム全体の動的 KV 設定、パラメータ管理ページで視覚的に調整、プロセス内キャッシュ + Redis マルチインスタンス無効化ブロードキャスト；内蔵パスワードポリシーしきい値 |
-| オンラインセッション | 全オンラインセッション一覧と強制ログアウト、ユーザー名/IP フィルタ対応 |
-| サーバーモニター | Go ランタイム/DB 接続プール/ホスト情報の読み取り専用ダッシュボード（10 秒自動更新） |
-| Redis キャッシュモニター | INFO セクションツリー、DBSIZE とスローログの読み取り専用パネル |
-
-### ソーシャルディストリビューション
-
-| 機能 | 説明 |
-|:---|:---|
-| ソーシャルアカウント | 10 プラットフォームに接続 — Bluesky / Mastodon / DEV.to / Telegram / WordPress / WeChat公式アカウント / Nostr / Weibo / LinkedIn / cnblogs（MetaWeblog）（多くは審査不要）；保存時に認証情報を検証、AES-GCM で暗号化保存、読み取りはマスク表示のみ |
-| コンテンツ配信 | プラットフォーム別のテキスト・タイトル上書き、予約/即時投稿；ステートマシンで全体追跡、ワンクリック再試行 |
-| 投稿カレンダー | カレンダー/リストの切り替え、月次スケジュール表示、日付クリックで素早く予約 |
-| エンゲージメント統計 | いいね/返信/リポストのスナップショット取得、手動即時更新 + 定期自動同期 |
-
-### AI アシスタント
-
-| 機能 | 説明 |
-|:--------|:------------|
-| モデルプロバイダー | OpenAI 互換エンドポイント管理（クラウド API / ローカル Ollama）、API キー暗号化、利用量記録 |
-| チャットアシスタント | SSE ストリーミング対話、CMS 読み取り専用ツール（概览/投稿検索/コメント統計） |
-| ナレッジベース RAG | ドキュメント（txt/md/docx/pdf）自動チャンク＆pgvector へベクトル化、チャット検索注入 |
-| AI クエリ | 自然言語 → 読み取り専用 SQL → 構造化結果、テーブルホワイトリスト＆テナント fail-closed |
-| セマンティック検索 | 投稿タイトル/要約をグローバル検索にベクトル化、増分＆全再構築 |
-| 安全インサイト | 24h 監査異常パターンのルール検出＋LLM サマリー（プラットフォーム管理者） |
-| AI コンテンツ生成 | 投稿タイトル/要約/本文、ページタイトル、カテゴリ/タグ説明、コメント返信、ロール説明のワンクリック生成 |
-| 利用統計 | 対話/生成/embedding 全呼び出し記録、月次サマリー＆サーバーサイドエクスポート |
-| AI Agent オーケストレーション | 5 種類ノード（開始/知識検索/LLM/条件/終了）のビジュアルキャンバスオーケストレーション、同期テストランでノード毎トレース + SSE リアルタイム軌跡、実行台帳と使用量記録 |
-
-## プロジェクト構造
-
-```
-go-wind-cms/
-├── backend/                        # バックエンドサービス
-│   ├── api/                        # Protobuf API 定義 & 生成コード
-│   │   ├── protos/                 # .proto ソースファイル
-│   │   └── gen/                    # 生成コード (Go / TypeScript / OpenAPI)
-│   ├── app/
-│   │   ├── admin/service/          # 管理サービス (HTTP/gRPC)
-│   │   ├── app/service/            # アプリサービス (HTTP/gRPC)
-│   │   └── core/service/           # コアサービス (ビジネスロジック + データ層)
-│   ├── pkg/                        # 共通パッケージ (認可/暗号化/イベントバス/JWT/ミドルウェア/OSS...)
-│   └── scripts/                    # デプロイスクリプト (Docker/PM2/環境設定)
-├── frontend/
-│   ├── admin/                      # 管理画面フロントエンド (React 19 + Ant Design 6 + ProComponents)
-│   └── app/                        # アプリケーションフロントエンド
-│       ├── react/                  # React アプリ (Next.js)
-│       ├── vue/                    # Vue アプリ (Nuxt.js)
-│       ├── taro/                   # Taro アプリ (WeChat ミニプログラム / H5)
-│       └── flutter_app/            # Flutter アプリ (クロスプラットフォームネイティブ)
-└── docs/                           # ドキュメント & スクリーンショット
-```
+| **Vue** | [Nuxt.js](https://nuxt.com/) + [shadcn-vue](https://www.shadcn-vue.com/) | Web（PC / スマホ） | SSR / SSG 対応、SEO 重視のサイト向け |
+| **React** | [Next.js](https://nextjs.org/) + [shadcn/ui](https://ui.shadcn.com/) | Web（PC / スマホ） | Vue 版と機能同等。静的エクスポート（`output: 'export'`）で Nginx 直配信が容易 |
+| **Taro** | [Taro](https://docs.taro.zone/en/docs/) + React + [shadcn/ui](https://ui.shadcn.com/) | WeChat ミニプログラム / H5 | WeChat エコシステム（QR 流入・共有）向け |
+| **Flutter** | [Flutter](https://flutter.dev/) + [BLoC](https://bloclibrary.dev/) | iOS / Android ネイティブ | 単一コードベースで両ストア配信、オフライン・プッシュ通知対応 |
 
 ## クイックスタート
 
+ローカル試用に 4 つのフロントエンドすべてを起動する必要はありません。
+
 ### 前提条件
 
-- Go 1.25+
+- Go 1.26+
 - Docker & Docker Compose
-- Node.js 18+ & pnpm
-- buf (Protobuf ツールチェーン)
+- Node.js 20.19+ & pnpm（管理画面 Vite 開発サーバーで必須）
+- `gow` CLI（推奨）：`go install github.com/tx7do/go-wind-toolkit/gowind/cmd/gow@latest`
+- `buf`（`.proto` 変更時のみ必要）
 
 ### 1. 依存サービスの起動
 
@@ -228,91 +107,181 @@ cd backend
 
 ### 2. バックエンドの起動
 
+`backend/` で各サービスを**別々のターミナル**から起動します：
+
 ```bash
-# 推奨：gow CLI を使用
+# ターミナル 1：コアビジネス＆データサービス
+gow run core
+
+# ターミナル 2：管理画面 BFF (REST :6600, SSE :6601, 共同編集 WS :6602)
 gow run admin
 
-# または IDE で直接デバッグ
+# ターミナル 3（任意）：アプリ BFF (REST :6700, SSE :6701, GraphQL :6702)
+gow run app
 ```
 
-### 3. フロントエンドの起動
+### 3. 管理画面とフロントエンド 1 つの起動
 
 ```bash
-# 管理画面
+# 管理画面 (http://localhost:15999)
 cd frontend/admin
-pnpm install
-pnpm dev
+pnpm install && pnpm dev
 
-# React アプリ
+# 任意のフロントエンド 1 つ（例：React http://localhost:15001）
 cd frontend/app/react
-pnpm install
-pnpm dev
+pnpm install && pnpm dev
 ```
 
-### よく使うコマンド
+新規環境ではデフォルト管理者 `admin` / `admin` が自動作成されます。
+
+### よく使うコード生成コマンド
 
 ```bash
 cd backend
 
-# Protobuf API コードの生成
-make api
-
-# OpenAPI ドキュメントの生成
-make openapi
-
-# TypeScript コードの生成
-make ts
-
-# 全コードの生成 (ent + api + openapi)
-make gen
-
-# 全サービスのビルド
-make build
-
-# テストの実行
-make test
+make api       # Protobuf / HTTP / gRPC Go コード生成
+make openapi   # OpenAPI 仕様生成（API 同期用にバイナリへ埋め込み）
+make ts        # フロントエンド向け TypeScript クライアント生成
+make gen       # ent + api + openapi
+make test      # テスト実行
 ```
 
-> 開発ワークフローの詳細は [バックエンドドキュメント](./backend/README.md) と [スクリプトガイド](./backend/scripts/WORKFLOWS_AND_BEST_PRACTICES.md) を参照してください。
+> 詳細：[バックエンドドキュメント](./backend/README.md) · [スクリプトガイド](./backend/scripts/WORKFLOWS_AND_BEST_PRACTICES.md)
 
-## スクリーンショット
+## 機能一覧
 
-### 管理画面ハイライト
+### SNS 配信（10 プラットフォーム）
 
-| AI Agent オーケストレーション | SNS 配信カレンダー |
-|:---:|:---:|
-| <img src="./docs/images/admin_ai_agent_canvas.png" alt="AI Agent オーケストレーションキャンバス"/> | <img src="./docs/images/admin_social_calendar.png" alt="SNS 配信カレンダー"/> |
-| **投稿エディタ（Markdown + AI 生成 + SNS 配信）** | **分析ダッシュボード** |
-| <img src="./docs/images/admin_post_edit.png" alt="投稿エディタ"/> | <img src="./docs/images/admin_analysis.png" alt="分析ダッシュボード"/> |
+| 機能 | 説明 |
+|:---|:---|
+| ソーシャルアカウント | Bluesky、Mastodon、DEV.to、Telegram、WordPress、WeChat 公式アカウント、Nostr、Weibo、LinkedIn、cnblogs（MetaWeblog）— 保存時検証、AES-GCM 暗号化保存、読み取り時マスク |
+| コンテンツ配信 | プラットフォーム別タイトル・本文上書き、予約/即時投稿、状態マシン追跡＆ワンクリック再試行 |
+| 投稿カレンダー | カレンダー / リスト切替による月次スケジュール管理 |
+| エンゲージメント統計 | いいね・返信・リポストのスナップショット取得、手動更新＆定期同期 |
 
-### 1 つのバックエンド、4 つのフロントエンド
+### AI アシスタント & Agent オーケストレーション
 
-| React（Next.js） | Vue（Nuxt.js） |
-|:---:|:---:|
-| <img src="./docs/images/react_app_homepage.png" alt="React フロントエンドホーム"/> | <img src="./docs/images/vue_app_homepage.png" alt="Vue フロントエンドホーム"/> |
-| <img src="./docs/images/react_app_post_detail.png" alt="React フロントエンド投稿詳細"/> | <img src="./docs/images/vue_app_post_detail.png" alt="Vue フロントエンド投稿詳細"/> |
+| 機能 | 説明 |
+|:---|:---|
+| AI Agent オーケストレーション | 8 種類ノード（開始 / 知識検索 / LLM / 条件 / HTTP / ループ / 人間承認 / 終了）のビジュアルキャンバス、SSE リアルタイム軌跡、実行台帳＆トークン計測 |
+| ナレッジベース RAG | `txt / md / docx / pdf` を自動チャンク＆`pgvector` へベクトル化し、チャット文脈へ注入 |
+| AI クエリ（Text-to-SQL） | 自然言語 → 読み取り専用 SQL → 構造化結果（テーブルホワイトリスト＆テナント fail-closed） |
+| モデルプロバイダー | OpenAI 互換（クラウド API / ローカル Ollama）、API キー暗号化、利用量記録 |
+| チャットアシスタント | SSE ストリーミング対話、CMS 読み取り専用ツール連携 |
+| セマンティック検索 | グローバル `Ctrl+K` のベクトル投稿検索（増分＆全量再構築） |
+| AI コンテンツ生成 | 記事タイトル/要約/本文、ページタイトル、カテゴリ/タグ説明、コメント返信をワンクリック生成 |
+| 安全インサイト | 24h 監査異常のルール検出＋LLM サマリー（プラットフォーム管理者向け） |
+| 利用統計 | チャット/生成/embedding の全量計測、月次集計＆エクスポート |
 
-| Taro（WeChat ミニプログラム / H5） | Flutter（iOS / Android） |
-|:---:|:---:|
-| <img src="./docs/images/taro_app_homepage.png" alt="ミニプログラムホーム" width="220"/> <img src="./docs/images/taro_app_post_detail.png" alt="ミニプログラム投稿詳細" width="220"/> | <img src="./docs/images/flutter_app_homepage.png" alt="Flutter ホーム" width="320"/> <img src="./docs/images/flutter_app_post_detail.png" alt="Flutter 投稿詳細" width="320"/> |
+### コンテンツ・共同編集・グロース
 
-## お問い合わせ
+| 機能 | 説明 |
+|:---|:---|
+| リアルタイム共同編集 | 競合なしマージ＆カーソル共有（組み込み `ygo` エンジン、コンテンツ+言語ルーム） |
+| 共同編集ロック | Redis ハートビートソフトロックによる同時上書き防止 |
+| コンテンツバージョン | 保存時自動スナップショット、行差分比較＆ワンクリック復元 |
+| 下書きプレビュー | 短命署名トークンによる新規タブ下書きプレビュー |
+| ページビルダー | 14 種ブロック対応のセクションエディター（マルチフロントエンド描画） |
+| コンテンツ実験 | A/B ランダム分割・ターゲット配信（locale/デバイス/ログイン/パラメータ）＆コンバージョン計測 |
+| 承認ワークフロー | レビュー申請 → 承認/却下（受信箱＋メール通知＆API ロール制御） |
+| コンテンツモデリング | カスタムモデル（テキスト/数値/リッチテキスト/画像/ファイル/リレーション） |
+| コア CMS | 記事、カテゴリ、タグ、コメント、マルチサイト、ネイティブ i18n、リダイレクト（nginx map 出力）、フォーム送信 |
+| Headless & GraphQL API | RESTful OpenAPI + 読み取り専用 GraphQL（`:6702`）+ HMAC 署名非同期 Webhook |
 
-- WeChat 個人アカウント：`yang_lin_bo`（備考：`go-wind-cms`）
-- 掘金コラム：[go-wind-cms](https://juejin.cn/column/7541283508041826367)
+### セキュリティ・マルチテナント・運用
+
+| 機能 | 説明 |
+|:---|:---|
+| マルチテナント & RBAC | テナント分離と自動初期化、メニュー / API / データ 3 レベル権限 |
+| AccessKey（AK/SK） | テナント単位のマシン認証情報、短期 JWT 交換、IP+AK レート制限 |
+| テナントクォータ | ユーザー / ストレージ / API 呼び出し / AI トークンのハードゲート＆80% 警告 |
+| ログイン & パスワードポリシー | IP/時間/デバイス/地域の 4 軸許可/拒否リスト、パスワード複雑度・履歴・有効期限チェック |
+| バックアップ・リストア | 中核 30 テーブル（ID/権限/組織 24 + 監査ログ 6）を S3 互換ストレージへ非同期バックアップ（接頭辞分離）、空 DB ID 保持リストア |
+| 運用 & 監査 | ファイル/OSS、辞書、API 自動同期、Cron、オンラインセッション、サーバー/Redis モニター、ログイン/操作ログ |
+
+## アーキテクチャ：Go マイクロサービス設計
+
+**GoWind Content Hub** は、実務向けの **go-kratos** リファレンス実装としても活用できます。
+
+| レイヤー | 技術 | 役割 |
+|:---|:---|:---|
+| 言語 & フレームワーク | [Go 1.26+](https://go.dev/) + [go-kratos](https://go-kratos.dev/) | HTTP / gRPC デュアルサービス（`core`, `admin`, `app`） |
+| DI | 手書き `wiring.go` | リフレクション/Wire 不要（`make register` で新規登録） |
+| ORM & DB | [Ent](https://entgo.io/) + [PostgreSQL](https://www.postgresql.org/)（`pgvector`）/ [MySQL](https://www.mysql.com/) | 型安全スキーマ＆ベクトル検索 |
+| API 契約 | [Protobuf](https://protobuf.dev/) + [buf.build](https://buf.build/) | Go / OpenAPI / TypeScript の単一真源 |
+| ストレージ & キャッシュ | [Redis](https://redis.io/) + [SeaweedFS](https://github.com/seaweedfs/seaweedfs) | キャッシュ、ロック、キュー、S3 互換ストレージ |
+| 認可 | [Casbin](https://casbin.org/) / [OPA](https://www.openpolicyagent.org/) | ポリシーベース認可 |
+| オプション基盤 | [OpenSearch](https://opensearch.org/) · [Etcd](https://etcd.io/) / [Consul](https://www.consul.io/) · [Jaeger](https://www.jaegertracing.io/) + [OpenTelemetry](https://opentelemetry.io/) | スケールアウト時に有効化 |
+
+```mermaid
+flowchart LR
+    subgraph Clients["クライアント"]
+        A["管理画面<br/>React 19 + Ant Design 6"]
+        C1["React (Next.js)"]
+        C2["Vue (Nuxt.js)"]
+        C3["Taro (ミニプログラム / H5)"]
+        C4["Flutter (iOS / Android)"]
+    end
+
+    subgraph Services["Go バックエンド (go-kratos)"]
+        ADM["admin-service<br/>REST :6600 · SSE :6601 · Collab :6602"]
+        APP["app-service<br/>REST :6700 · SSE :6701 · GraphQL :6702"]
+        CORE["core-service<br/>Ent + ビジネスロジック"]
+    end
+
+    subgraph Infra["インフラ"]
+        PG[("PostgreSQL / pgvector")]
+        RD[("Redis")]
+        S3[("SeaweedFS (S3)")]
+    end
+
+    A --> ADM
+    C1 & C2 & C3 & C4 --> APP
+    ADM -->|"gRPC"| CORE
+    APP -->|"gRPC"| CORE
+    CORE --> PG & RD & S3
+```
+
+### プロジェクト構造
+
+```
+go-wind-cms/
+├── backend/
+│   ├── api/                        # .proto ソース＆生成 Go / TS / OpenAPI
+│   ├── app/
+│   │   ├── admin/service/          # 管理画面 BFF (REST :6600, SSE :6601, Collab WS :6602)
+│   │   ├── app/service/            # アプリ BFF (REST :6700, SSE :6701, GraphQL :6702)
+│   │   └── core/service/           # コアロジック＆Ent データ層
+│   ├── pkg/                        # 共通認証・暗号化・OSS・ミドルウェア・viewer...
+│   └── scripts/                    # Docker / デプロイスクリプト
+├── frontend/
+│   ├── admin/                      # React 19 + Ant Design 6 + ProComponents
+│   └── app/                        # react (Next.js) / vue (Nuxt) / taro / flutter_app
+└── docs/                           # 設計ドキュメント・訓練手順・スクリーンショット
+```
 
 ## コントリビューション
 
-以下のような貢献を歓迎します：
+以下のような**小さく完結した PR** を歓迎します：
 
-- [Issue](../../issues) の提出：バグ報告や機能提案
-- [Pull Request](../../pulls) の提出：修正や新機能の追加
-- ドキュメントや翻訳の改善
-- 利用経験の共有
+- 新しい **SNS 配信プラットフォームアダプター** の追加
+- 多言語翻訳（`en` / `zh-CN` / `ja-JP`）やドキュメントの改善
+- バグ報告、機能提案、フロントエンド UI 改善
+
+[Issues](https://github.com/tx7do/go-wind-cms/issues) や [Pull Requests](https://github.com/tx7do/go-wind-cms/pulls) をご確認ください。コード生成手順と規約は [CONTRIBUTING.md](./CONTRIBUTING.md) にまとめています。
+
+セキュリティ脆弱性の報告については [SECURITY.md](./SECURITY.md) をご覧ください。
+
+## お問い合わせ
+
+- Email: [yanglinbo@gmail.com](mailto:yanglinbo@gmail.com)
+- GitHub Discussions: [tx7do/go-wind-cms Discussions](https://github.com/tx7do/go-wind-cms/discussions)
+- WeChat 個人アカウント：`yang_lin_bo`（備考：`go-wind-cms`）
+- 掘金コラム：[go-wind-cms](https://juejin.cn/column/7541283508041826367)
 
 ## ライセンス
 
-このプロジェクトは [MIT License](./LICENSE) の下で公開されています。
+[MIT License](./LICENSE) の下で公開されています。
 
 ## 謝辞
 

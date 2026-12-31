@@ -7,12 +7,12 @@
 **开源、可自托管的 AI 内容创作 + 多端发布 + 10 平台社媒分发工作台。**<br/>
 一套 Go 后端，同时驱动 **Web 官网**、**微信小程序** 和 **Flutter App**；内置 **实时协同编辑**、**pgvector 知识库 / AI Agent 编排** 与 **多平台自动分发**。
 
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Go Version](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
-[![React](https://img.shields.io/badge/React-19.x-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
-[![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?logo=go&logoColor=white)](https://go-kratos.dev/)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
+[![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
+[![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?style=flat-square&logo=vue.js&logoColor=white)](https://vuejs.org/)
+[![React](https://img.shields.io/badge/React-19.x-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev/)
+[![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go-kratos.dev/)
 [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-cms?style=flat-square)](https://github.com/tx7do/go-wind-cms/commits/main)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
 
@@ -29,10 +29,10 @@
 大多数内容工具只做到“管文章”。**GoWind Content Hub** 用一套 MIT 开源代码，把 **AI 辅助创作 → 多人实时协同 → 多端同步渲染 → 10 平台社媒自动分发** 整条链路打通：
 
 - **写一次，自动分发到 10 个社交平台** — 支持 Bluesky / Mastodon / DEV.to / Telegram / WordPress / **微信公众号** / Nostr / 微博 / LinkedIn / **博客园**（MetaWeblog），支持分平台文案覆盖、发布日历排期、失败状态机重试与互动数据回拉。
-- **内置 AI 工作台（兼容云端 API 或本地 Ollama）** — 可视化五节点 **AI Agent 编排画布**（开始 / 知识检索 / LLM / 条件 / 结束）带 SSE 实时轨迹、**pgvector RAG 知识库**、带防注入护栏的**自然语言问数**、全局语义搜索（`Ctrl+K`）与表单一键 AI 生成。
+- **内置 AI 工作台（兼容云端 API 或本地 Ollama）** — 可视化八节点 **AI Agent 编排画布**（开始 / 知识检索 / LLM / 条件 / HTTP / 循环 / 人工审批 / 结束）带 SSE 实时轨迹、**pgvector RAG 知识库**、带防注入护栏的**自然语言问数**、全局语义搜索（`Ctrl+K`）与表单一键 AI 生成。
 - **内嵌实时协同编辑** — 基于 Go CRDT 引擎（`ygo`）实现富文本多人同编实时合并与在线光标；配套编辑软锁、版本自动快照与行级 diff、草稿签名预览与 A/B 内容实验。
 - **一套 Go 后端，驱动四套前台** — 同一份内容直接供 **React (Next.js)**、**Vue (Nuxt.js)**、**Taro（微信小程序 / H5）** 和 **Flutter（iOS / Android）** 消费，**按需选一套即可，不必全部部署**。
-- **底层是干净的 Go 微服务实战样板** — 基于 `go-kratos` + `Ent` + `Protobuf`，自带多租户、三级权限、AK/SK 机器凭证、租户配额、登录/口令策略与 24 表备份恢复。既是拿来即用的内容中枢，也是可落地的 Go 企业级参考实现。
+- **底层是干净的 Go 微服务实战样板** — 基于 `go-kratos` + `Ent` + `Protobuf`，自带多租户、三级权限、AK/SK 机器凭证、租户配额、登录/口令策略与 30 表备份恢复。既是拿来即用的内容中枢，也是可落地的 Go 企业级参考实现。
 
 ## 在线演示
 
@@ -54,7 +54,9 @@
 | AI Agent 编排画布 | 社交分发发布日历 |
 |:---:|:---:|
 | <img src="./docs/images/admin_ai_agent_canvas.png" alt="AI Agent 编排画布"/> | <img src="./docs/images/admin_social_calendar.png" alt="社交分发发布日历"/> |
-| **文章编辑器（双栏预览 + AI 生成 + 社交分发）** | **数据分析看板** |
+
+| 文章编辑器（双栏预览 + AI 生成 + 社交分发） | 数据分析看板 |
+|:---:|:---:|
 | <img src="./docs/images/admin_post_edit.png" alt="文章编辑器"/> | <img src="./docs/images/admin_analysis.png" alt="数据分析看板"/> |
 
 ### 一套后端，四端同源
@@ -85,9 +87,10 @@
 
 ### 环境要求
 
-- Go 1.25+
+- Go 1.26+
 - Docker & Docker Compose
 - Node.js 20.19+ & pnpm（管理后台 Vite 构建需要）
+- `gow` CLI（推荐安装）：`go install github.com/tx7do/go-wind-toolkit/gowind/cmd/gow@latest`
 - `buf`（仅在修改 `.proto` 文件时需要）
 
 ### 1. 启动基础依赖
@@ -104,11 +107,16 @@ cd backend
 
 ### 2. 启动后端服务
 
+请在 `backend/` 目录下**分别打开终端**启动各服务：
+
 ```bash
-# 推荐使用 gow CLI（自动发现 app/*/service）
+# 终端 1：核心业务与数据服务
 gow run core
+
+# 终端 2：管理后台服务 (REST :6600, SSE :6601, 协同 WS :6602)
 gow run admin
-# 可选：启动 C 端应用服务
+
+# 终端 3（可选）：C 端应用服务 (REST :6700, SSE :6701, GraphQL :6702)
 gow run app
 ```
 
@@ -188,7 +196,7 @@ make test      # 运行测试
 | OpenAPI 凭证 | 租户级 AK/SK 机器凭证，交换短期 JWT，IP+AK 防爆破限流 |
 | 租户配额 | 用户 / 存储 / API 调用 / AI Token 硬闸门 + 80% 水位告警 |
 | 登录与口令策略 | IP/时间/设备/地区四维度黑白名单；口令复杂度、历史查重与过期拒登 |
-| 备份恢复 | 24 张核心表一键异步备份到对象存储（前缀隔离），空库保留 ID 恢复 |
+| 备份恢复 | 30 张核心表（24 张身份/权限/组织表 + 6 张审计日志表）一键异步备份到对象存储（前缀隔离），空库保留 ID 恢复 |
 | 运维与审计 | 文件/OSS 管理、数据字典、接口自动同步、定时任务、在线会话、服务器/Redis 监控、登录与操作日志 |
 
 ## 底层架构：一套干净的 Go 微服务实战样板
@@ -197,13 +205,42 @@ make test      # 运行测试
 
 | 层级 | 技术 | 说明 |
 |:---|:---|:---|
-| 语言与框架 | [Go 1.25+](https://go.dev/) + [go-kratos](https://go-kratos.dev/) | HTTP / gRPC 双协议（`core` / `admin` / `app` 三服务） |
+| 语言与框架 | [Go 1.26+](https://go.dev/) + [go-kratos](https://go-kratos.dev/) | HTTP / gRPC 双协议（`core` / `admin` / `app` 三服务） |
 | 依赖注入 | 手写 `wiring.go` | 无 Wire/反射黑盒，`make register` 辅助新模块装配 |
 | ORM 与数据库 | [Ent](https://entgo.io/) + [PostgreSQL](https://www.postgresql.org/)（`pgvector`）/ [MySQL](https://www.mysql.com/) | 类型安全数据层与向量检索 |
 | 接口契约 | [Protobuf](https://protobuf.dev/) + [buf.build](https://buf.build/) | 单一真源自动生成 Go / OpenAPI / TypeScript 客户端 |
 | 缓存与对象存储 | [Redis](https://redis.io/) + [SeaweedFS](https://github.com/seaweedfs/seaweedfs) | 缓存、协同锁、队列、S3 兼容对象存储 |
 | 权限引擎 | [Casbin](https://casbin.org/) / [OPA](https://www.openpolicyagent.org/) | 策略驱动鉴权 |
 | 按需扩展组件 | [OpenSearch](https://opensearch.org/) · [Etcd](https://etcd.io/) / [Consul](https://www.consul.io/) · [Jaeger](https://www.jaegertracing.io/) + [OpenTelemetry](https://opentelemetry.io/) | 集群化时按需开启 |
+
+```mermaid
+flowchart LR
+    subgraph Clients["客户端"]
+        A["管理后台<br/>React 19 + Ant Design 6"]
+        C1["React (Next.js)"]
+        C2["Vue (Nuxt.js)"]
+        C3["Taro (小程序 / H5)"]
+        C4["Flutter (iOS / Android)"]
+    end
+
+    subgraph Services["Go 后端 (go-kratos)"]
+        ADM["admin-service<br/>REST :6600 · SSE :6601 · Collab :6602"]
+        APP["app-service<br/>REST :6700 · SSE :6701 · GraphQL :6702"]
+        CORE["core-service<br/>Ent + 核心业务"]
+    end
+
+    subgraph Infra["基础设施"]
+        PG[("PostgreSQL / pgvector")]
+        RD[("Redis")]
+        S3[("SeaweedFS (S3)")]
+    end
+
+    A --> ADM
+    C1 & C2 & C3 & C4 --> APP
+    ADM -->|"gRPC"| CORE
+    APP -->|"gRPC"| CORE
+    CORE --> PG & RD & S3
+```
 
 ### 目录结构
 
@@ -231,10 +268,14 @@ go-wind-cms/
 - 完善多语言翻译（`en` / `zh-CN` / `ja-JP`）与文档
 - 提交 Bug 反馈、功能建议或前台 UI 优化
 
-欢迎查看 [Issues](../../issues) 或直接发起 [Pull Request](../../pulls)。
+欢迎查看 [Issues](https://github.com/tx7do/go-wind-cms/issues) 或直接发起 [Pull Request](https://github.com/tx7do/go-wind-cms/pulls)。代码生成流程与提交规范请参考 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+
+安全漏洞反馈请参见 [SECURITY.md](./SECURITY.md)。
 
 ## 联系我们
 
+- 邮箱：[yanglinbo@gmail.com](mailto:yanglinbo@gmail.com)
+- GitHub Discussions：[tx7do/go-wind-cms Discussions](https://github.com/tx7do/go-wind-cms/discussions)
 - 微信个人号：`yang_lin_bo`（备注：`go-wind-cms`）
 - 掘金专栏：[go-wind-cms](https://juejin.cn/column/7541283508041826367)
 

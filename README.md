@@ -7,12 +7,12 @@
 **Open-source, self-hosted AI content hub & multi-channel publishing platform.**<br/>
 One Go backend powering **Web**, **WeChat Mini Program**, and **Flutter App** — with built-in **real-time co-editing**, **pgvector RAG / AI Agent orchestration**, and **10-platform social distribution**.
 
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![Go Version](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
-[![React](https://img.shields.io/badge/React-19.x-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)](https://flutter.dev/)
-[![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?logo=go&logoColor=white)](https://go-kratos.dev/)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](./LICENSE)
+[![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
+[![Vue](https://img.shields.io/badge/Vue-3.x-4FC08D?style=flat-square&logo=vue.js&logoColor=white)](https://vuejs.org/)
+[![React](https://img.shields.io/badge/React-19.x-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter&logoColor=white)](https://flutter.dev/)
+[![Kratos](https://img.shields.io/badge/Kratos-2.9-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go-kratos.dev/)
 [![Last Commit](https://img.shields.io/github/last-commit/tx7do/go-wind-cms?style=flat-square)](https://github.com/tx7do/go-wind-cms/commits/main)
 [![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-brightgreen?style=flat-square)](https://makeapullrequest.com)
 
@@ -29,10 +29,10 @@ One Go backend powering **Web**, **WeChat Mini Program**, and **Flutter App** �
 Most content platforms stop at managing posts. **GoWind Content Hub** connects the entire workflow — **from AI-assisted drafting and collaborative editing to multi-client delivery and automated social distribution** — in one self-hosted, MIT-licensed codebase.
 
 - **Write once, distribute to 10 social platforms** — Publish immediately or schedule via a visual calendar to Bluesky, Mastodon, DEV.to, Telegram, WordPress, WeChat Official Account, Nostr, Weibo, LinkedIn, and cnblogs (MetaWeblog). Per-platform copy overrides, full state-machine retries, and engagement snapshots included.
-- **Built-in AI Workspace (cloud or local Ollama)** — Visual 5-node **AI Agent orchestration** canvas (`start / knowledge / LLM / condition / end`) with live SSE trace, **pgvector RAG** knowledge base, natural-language **AI SQL query** with guardrails, semantic search (`Ctrl+K`), and one-click content generation.
+- **Built-in AI Workspace (cloud or local Ollama)** — Visual 8-node **AI Agent orchestration** canvas (`start / knowledge / LLM / condition / HTTP / loop / human approval / end`) with live SSE trace, **pgvector RAG** knowledge base, natural-language **AI SQL query** with guardrails, semantic search (`Ctrl+K`), and one-click content generation.
 - **Real-time collaborative editing** — Live conflict-free merging and shared cursors via an embedded Go CRDT engine (`ygo`), plus soft edit locks, automatic version snapshots with line diff, draft preview tokens, and A/B content experiments.
 - **One Go backend, four ready-to-use frontends** — Serve the same content to **React (Next.js)**, **Vue (Nuxt.js)**, **Taro (WeChat Mini Program / H5)**, and **Flutter (iOS / Android)** — pick just the one(s) you need.
-- **Production-ready Go foundation** — Built on `go-kratos`, `Ent`, and `Protobuf` with multi-tenancy, RBAC, AK/SK machine credentials, tenant quotas, login policies, and 24-table backup & restore. A clean full-stack blueprint when you outgrow a toy starter.
+- **Production-ready Go foundation** — Built on `go-kratos`, `Ent`, and `Protobuf` with multi-tenancy, RBAC, AK/SK machine credentials, tenant quotas, login policies, and 30-table backup & restore. A clean full-stack blueprint when you outgrow a toy starter.
 
 ## Live Demo
 
@@ -54,7 +54,9 @@ Most content platforms stop at managing posts. **GoWind Content Hub** connects t
 | AI Agent Orchestration Canvas | Social Publishing Calendar |
 |:---:|:---:|
 | <img src="./docs/images/admin_ai_agent_canvas.png" alt="AI Agent orchestration canvas"/> | <img src="./docs/images/admin_social_calendar.png" alt="Social publishing calendar"/> |
-| **Post Editor (Markdown + AI Generate + Social Distribute)** | **Analytics Dashboard** |
+
+| Post Editor (Markdown + AI Generate + Social Distribute) | Analytics Dashboard |
+|:---:|:---:|
 | <img src="./docs/images/admin_post_edit.png" alt="Post editor with AI generate and social distribution"/> | <img src="./docs/images/admin_analysis.png" alt="Admin analytics dashboard"/> |
 
 ### One Content Hub, Four Frontends
@@ -85,9 +87,10 @@ You don't need to deploy all four frontends or every optional observability comp
 
 ### Prerequisites
 
-- Go 1.25+
+- Go 1.26+
 - Docker & Docker Compose
 - Node.js 20.19+ & pnpm (required for the Admin Vite dev server)
+- `gow` CLI (recommended): `go install github.com/tx7do/go-wind-toolkit/gowind/cmd/gow@latest`
 - `buf` (only needed when modifying `.proto` files)
 
 ### 1. Start Local Dependencies
@@ -104,11 +107,16 @@ cd backend
 
 ### 2. Run the Backend
 
+Run each service in a **separate terminal** under `backend/`:
+
 ```bash
-# Recommended: gow CLI (auto-discovers app/*/service)
+# Terminal 1: core business & data service
 gow run core
+
+# Terminal 2: admin BFF (REST :6600, SSE :6601, Collab WS :6602)
 gow run admin
-# Optional C-end API service
+
+# Terminal 3 (optional): app BFF (REST :6700, SSE :6701, GraphQL :6702)
 gow run app
 ```
 
@@ -188,7 +196,7 @@ make test      # Run tests
 | AccessKey (AK/SK) | Tenant-level machine credentials, short-lived JWT token exchange, IP+AK rate limiting |
 | Tenant Quotas | Hard gates & 80% watermark alerts for users, storage, API calls, and AI tokens |
 | Login & Password Policy | Four-dimension IP/time/device/region allow/deny lists; password complexity, history & expiry checks |
-| Backup & Restore | Async backup of 24 core tables to S3-compatible storage (prefix-isolated) with ID-preserving empty-DB restore |
+| Backup & Restore | Async backup of 30 core tables (24 identity/RBAC/org + 6 audit logs) to S3-compatible storage (prefix-isolated) with ID-preserving empty-DB restore |
 | Operations & Audit | File/OSS manager, dictionaries, API auto-sync, cron scheduler, online sessions, server & Redis monitors, login/operation logs |
 
 ## Under the Hood: Go Microservice Blueprint
@@ -197,13 +205,42 @@ If you're here for the architecture — **GoWind Content Hub** also serves as a 
 
 | Layer | Technology | Role |
 |:---|:---|:---|
-| Language & Framework | [Go 1.25+](https://go.dev/) + [go-kratos](https://go-kratos.dev/) | Dual HTTP / gRPC services (`core`, `admin`, `app`) |
+| Language & Framework | [Go 1.26+](https://go.dev/) + [go-kratos](https://go-kratos.dev/) | Dual HTTP / gRPC services (`core`, `admin`, `app`) |
 | DI | Hand-written `wiring.go` | Zero reflection/Wire magic (`make register` scaffolds new modules) |
 | ORM & Database | [Ent](https://entgo.io/) + [PostgreSQL](https://www.postgresql.org/) (`pgvector`) / [MySQL](https://www.mysql.com/) | Type-safe schema & vector search |
 | API Contract | [Protobuf](https://protobuf.dev/) + [buf.build](https://buf.build/) | Single source of truth for Go, OpenAPI & TypeScript clients |
 | Storage & Cache | [Redis](https://redis.io/) + [SeaweedFS](https://github.com/seaweedfs/seaweedfs) | Caching, locks, queues, S3-compatible object storage |
 | AuthZ | [Casbin](https://casbin.org/) / [OPA](https://www.openpolicyagent.org/) | Policy-driven authorization |
 | Optional Enterprise Infra | [OpenSearch](https://opensearch.org/) · [Etcd](https://etcd.io/) / [Consul](https://www.consul.io/) · [Jaeger](https://www.jaegertracing.io/) + [OpenTelemetry](https://opentelemetry.io/) | Enable when scaling out |
+
+```mermaid
+flowchart LR
+    subgraph Clients["Clients"]
+        A["Admin Console<br/>React 19 + Ant Design 6"]
+        C1["React (Next.js)"]
+        C2["Vue (Nuxt.js)"]
+        C3["Taro (Mini Program / H5)"]
+        C4["Flutter (iOS / Android)"]
+    end
+
+    subgraph Services["Go Backend (go-kratos)"]
+        ADM["admin-service<br/>REST :6600 · SSE :6601 · Collab :6602"]
+        APP["app-service<br/>REST :6700 · SSE :6701 · GraphQL :6702"]
+        CORE["core-service<br/>Ent + Business Logic"]
+    end
+
+    subgraph Infra["Infrastructure"]
+        PG[("PostgreSQL / pgvector")]
+        RD[("Redis")]
+        S3[("SeaweedFS (S3)")]
+    end
+
+    A --> ADM
+    C1 & C2 & C3 & C4 --> APP
+    ADM -->|"gRPC"| CORE
+    APP -->|"gRPC"| CORE
+    CORE --> PG & RD & S3
+```
 
 ### Project Structure
 
@@ -231,10 +268,14 @@ Contributions are welcome — especially **small, self-contained PRs** like:
 - Improving translations (`en` / `zh-CN` / `ja-JP`) & docs
 - Submitting bug reports, feature requests, or frontend polish
 
-Check open [Issues](../../issues) or open a [Pull Request](../../pulls).
+Check open [Issues](https://github.com/tx7do/go-wind-cms/issues) or open a [Pull Request](https://github.com/tx7do/go-wind-cms/pulls). For local codegen workflows and PR conventions, see [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+To report a security vulnerability, please follow [SECURITY.md](./SECURITY.md).
 
 ## Contact
 
+- Email: [yanglinbo@gmail.com](mailto:yanglinbo@gmail.com)
+- GitHub Discussions: [tx7do/go-wind-cms Discussions](https://github.com/tx7do/go-wind-cms/discussions)
 - WeChat: `yang_lin_bo` (Note: `go-wind-cms`)
 - Juejin Column: [go-wind-cms](https://juejin.cn/column/7541283508041826367)
 
