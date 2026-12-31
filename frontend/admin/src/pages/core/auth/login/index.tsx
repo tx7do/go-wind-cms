@@ -263,8 +263,14 @@ const Login: React.FC = () => {
         refreshCaptcha();
       }
       console.error('login failed:', error);
-      // 弹出错误提示（与 CRUD 页面统一模式：优先用后端 message，兜底走 i18n）
-      message.error(err?.message || t('loginFailed'));
+      const reasonKeyMap: Record<string, string> = {
+        INVALID_PASSWORD: 'invalidPassword',
+        USER_NOT_FOUND: 'userNotFound',
+        USER_FREEZE: 'userFrozen',
+        USER_DISABLED: 'userDisabled',
+      };
+      const i18nKey = err?.reason ? reasonKeyMap[err.reason] : undefined;
+      message.error(i18nKey ? t(i18nKey) : err?.message || t('loginFailed'));
     }
   };
 
