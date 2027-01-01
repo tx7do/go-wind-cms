@@ -11,24 +11,6 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
 
-    # pkg/oss 与 pkg/dtmdriver-kratos 的测试是集成测试：
-    # MinIO 按 pkg/oss/minio_test.go 硬编码的 root/*Abcd123456 对齐，
-    # etcd 按 dtmdriver 注册端口 2379 对齐。
-    services:
-      minio:
-        image: bitnami/minio:latest
-        env:
-          MINIO_ROOT_USER: root
-          MINIO_ROOT_PASSWORD: '*Abcd123456'
-        ports:
-          - 9000:9000
-      etcd:
-        image: bitnami/etcd:latest
-        env:
-          ALLOW_NONE_AUTHENTICATION: "yes"
-        ports:
-          - 2379:2379
-
     defaults:
       run:
         working-directory: ./backend
@@ -36,6 +18,34 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      # pkg/oss 与 pkg/dtmdriver-kratos 的测试是集成测试，需要真实服务：
+      # MinIO 按 pkg/oss/minio_test.go 硬编码的 root/*Abcd123456 对齐，
+      # etcd 按 dtmdriver 注册端口 2379 对齐。
+      # （不用 services + bitnami 镜像：bitnami 已从 Docker Hub 迁走拉不动。）
+      - name: Start MinIO for pkg/oss tests
+        run: |
+          docker run -d --name minio-test -p 9000:9000 \
+            -e MINIO_ROOT_USER=root \
+            -e 'MINIO_ROOT_PASSWORD=*Abcd123456' \
+            minio/minio:latest server /data
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:9000/minio/health/live; then break; fi
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:9000/minio/health/live || { docker logs minio-test; exit 1; }
+
+      - name: Start etcd for pkg/dtmdriver-kratos tests
+        run: |
+          docker run -d --name etcd-test -p 2379:2379 \
+            quay.io/coreos/etcd:v3.5.16 \
+            etcd --advertise-client-urls=http://127.0.0.1:2379 \
+                 --listen-client-urls=http://0.0.0.0:2379
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:2379/health; then break; fi
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:2379/health || { docker logs etcd-test; exit 1; }
 
       - name: Setup Go
         uses: actions/setup-go@v5
