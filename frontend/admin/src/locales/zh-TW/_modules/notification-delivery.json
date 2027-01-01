@@ -1,0 +1,45 @@
+{
+  "title": "通知投遞記錄",
+  "createdAt": "投遞時間",
+  "eventType": "業務事件",
+  "channel": "通路",
+  "target": "投遞目標",
+  "targetMaskedHint": "台帳只儲存脫敏後的目標；排障時依此格式定位收件人",
+  "status": "結果",
+  "attempts": "嘗試次數",
+  "attemptsHint": "含首次。同步投遞恆為 1；非同步投遞每次撥號前先加一。所以「傳送中 + 0 次」表示仍在佇列中，「傳送中 + 1 次以上」表示已撥號但尚未定案",
+  "requestId": "派發請求",
+  "requestIdHint": "同一次業務呼叫產生的所有投遞共用此 ID；呼叫方未傳時由伺服器產生",
+  "recipientUserId": "收件者",
+  "channelId": "通路設定",
+  "relatedId": "關聯物件",
+  "relatedIdHint": "意義依事件而定：站內訊息 = 訊息 ID",
+  "sentAt": "完成時間",
+  "lastError": "失敗原因",
+  "eventTypeMap": {
+    "CHANNEL_TEST_EMAIL": "通路測試郵件",
+    "SYSTEM_NOTIFY": "系統通知郵件",
+    "INTERNAL_MESSAGE": "站內訊息",
+    "POST_PUBLISHED": "文章發佈",
+    "PAGE_PUBLISHED": "頁面發佈"
+  },
+  "channelMap": {
+    "EMAIL": "電子郵件",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "站內訊息"
+  },
+  "statusMap": {
+    "SENDING": "傳送中",
+    "SENT": "已送達",
+    "FAILED": "傳送失敗",
+    "SKIPPED": "未設定通路"
+  },
+  "receiptProviderId": "供應商訊息 ID",
+  "receiptProviderIdHint": "供應商端的訊息/請求 ID（如阿里雲 RequestId、IM 回應 ID），用於跨系統對帳",
+  "actions": "操作",
+  "detail": "詳情",
+  "detailTitle": "投遞詳情",
+  "sectionSummary": "投遞概覽",
+  "sectionMeta": "關聯中繼資料",
+  "sectionError": "失敗原因"
+}

@@ -34,7 +34,7 @@ export interface AuthLayoutProps {
 const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children, footerLink }) => {
   const { t } = useTranslation('auth');
   const { theme, toggleTheme, setThemeMode, copyright } = usePreferences();
-  const { locale, toggleLocale } = useLocale();
+  const { localeName, toggleLocale } = useLocale();
 
   // 切换主题
   const handleToggleTheme = () => {
@@ -69,7 +69,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children, f
             icon={<GlobalOutlined />}
             onClick={handleToggleLanguage}
           >
-            {locale === 'zh-CN' ? t('langZhCN') : t('langEnUS')}
+            {localeName}
           </Button>
         </Tooltip>
         <Tooltip

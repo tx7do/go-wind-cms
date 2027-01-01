@@ -173,46 +173,78 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
+  /// 语言原生名（不随界面语言变化），键为 BCP 47 语言标签；未登记的 locale 原样显示标签
+  static const Map<String, String> _localeLabels = {
+    'zh-CN': '简体中文',
+    'en-US': 'English',
+    'zh-TW': '繁體中文',
+    'ja-JP': '日本語',
+    'es-ES': 'Español',
+    'fr-FR': 'Français',
+  };
+
   Widget _buildLanguageSection(BuildContext context, bool isMobile) {
     final cubit = context.read<theme.AppThemeCubit>();
     final currentLocale = cubit.currentLocale;
     final supportedLocales = cubit.supportedLocales;
     final themeData = Theme.of(context);
+    final p = themeData.palette;
 
-    // 使用简短名称：中文(中国) / English
-    final localeLabels = <Locale, String>{
-      const Locale('zh', 'CN'): '中文(中国)',
-      const Locale('en', 'US'): 'English',
-    };
+    String labelOf(Locale locale) =>
+        _localeLabels[locale.toLanguageTag()] ?? locale.toLanguageTag();
 
+    // 语言有 6 种，分段按钮横排放不下（设置卡最宽 600px），改用下拉；
+    // 外框沿用分段控件的圆角描边，与上方主题模式行保持同一套视觉。
     return _SettingRow(
       icon: Icons.language,
       title: S.of(context).language,
       isMobile: isMobile,
       trailing: Container(
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           border: Border.all(
-            color: themeData.palette.borderStrong,
+            color: p.borderStrong,
             width: themeData.borderWidth.thin,
           ),
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: supportedLocales.asMap().entries.map((entry) {
-            final index = entry.key;
-            final locale = entry.value;
-            final label = localeLabels[locale] ?? locale.toLanguageTag();
-            final isSelected = currentLocale == locale;
-            
-            return _buildSegmentButton(
-              context,
-              label,
-              isSelected,
-              () => cubit.modifyLocale(locale),
-              isMobile,
-              isFirst: index == 0,
-              isLast: index == supportedLocales.length - 1,
+        child: PopupMenuButton<Locale>(
+          tooltip: S.of(context).language,
+          initialValue: currentLocale,
+          onSelected: cubit.modifyLocale,
+          position: PopupMenuPosition.under,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                labelOf(currentLocale),
+                style: themeData.textTheme.labelMedium?.copyWith(
+                  color: p.inkSecondary,
+                ),
+              ),
+              Icon(Icons.arrow_drop_down, size: 18, color: p.inkSecondary),
+            ],
+          ),
+          itemBuilder: (_) => supportedLocales.map((locale) {
+            final isSelected = locale == currentLocale;
+            return PopupMenuItem<Locale>(
+              value: locale,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isSelected) ...[
+                    Icon(Icons.check, size: 14, color: p.primaryOnSoft),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    labelOf(locale),
+                    style: themeData.textTheme.bodyMedium?.copyWith(
+                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
             );
           }).toList(),
         ),

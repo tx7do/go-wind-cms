@@ -1,0 +1,32 @@
+{
+  "title": "環境設定",
+  "description": "閲覧体験をカスタマイズします",
+  "theme": {
+    "label": "テーマモード",
+    "light": "ライトモード",
+    "dark": "ダークモード",
+    "auto": "システムに従う"
+  },
+  "mode": {
+    "auto": "自動",
+    "light": "ライト",
+    "dark": "ダーク"
+  },
+  "color": "テーマカラー",
+  "language": "言語",
+  "transition": {
+    "label": "ページ切り替えアニメーション",
+    "placeholder": "アニメーション効果を選択",
+    "fade": "フェード",
+    "fade_down": "下にスライド",
+    "fade_slide": "スライド",
+    "fade_up": "上にスライド"
+  },
+  "content": {
+    "hide_sensitive": "センシティブなコンテンツを非表示",
+    "compact_mode": "コンパクトモード",
+    "show_recommendations": "おすすめを表示"
+  },
+  "reset": "デフォルトに戻す",
+  "reset_btn": "リセット"
+}

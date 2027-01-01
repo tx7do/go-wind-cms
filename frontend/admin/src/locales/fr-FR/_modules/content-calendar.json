@@ -1,0 +1,19 @@
+{
+  "title": "Calendrier de contenu",
+  "reload": "Recharger",
+  "newPost": "Nouvel article",
+  "today": "Aujourd'hui",
+  "scheduled": "Programmé",
+  "published": "Publié",
+  "monthMode": "Mois",
+  "yearMode": "An",
+  "yearSuffix": "",
+  "monthSuffix": "",
+  "unscheduledHint": "{{count}} sans date de publication",
+  "unscheduledTooltip": "{{count}} articles publiés/programmés chargés n'ont pas de date de publication. Cliquez pour les gérer.",
+  "moreItems": "+{{count}} de plus",
+  "dayCount": "{{count}} éléments",
+  "emptyDay": "Aucun article programmé ou publié ce jour-là",
+  "editPost": "Modifier",
+  "loadFailed": "Échec du chargement"
+}

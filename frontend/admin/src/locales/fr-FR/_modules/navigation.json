@@ -1,0 +1,39 @@
+{
+  "pageTitle": "Gestion de la navigation",
+  "moduleName": "Navigation",
+  "name": "Nom de la navigation",
+  "namePlaceholder": "Saisissez le nom de la navigation",
+  "location": "Clé d'emplacement",
+  "locationPlaceholder": "Sélectionnez l'emplacement",
+  "locale": "Paramètres régionaux",
+  "localePlaceholder": "Sélectionnez les paramètres régionaux",
+  "isActive": "Activé",
+  "createdAt": "Date de création",
+  "action": "Action",
+  "create": "Créer une navigation",
+  "edit": "Modifier la navigation",
+  "requiredName": "Saisissez le nom de la navigation",
+  "requiredLocation": "Sélectionnez l'emplacement",
+  "requiredLocale": "Sélectionnez les paramètres régionaux",
+  "deleteConfirmTitle": "Confirmer la suppression",
+  "deleteConfirmDesc": "Voulez-vous vraiment supprimer ce {{moduleName}} ?",
+  "createSuccess": "Créé avec succès",
+  "createFailed": "Échec de la création",
+  "updateSuccess": "Mis à jour avec succès",
+  "updateFailed": "Échec de la mise à jour",
+  "deleteSuccess": "Supprimé avec succès",
+  "deleteFailed": "Échec de la suppression",
+  "boolMap": {
+    "true": "Oui",
+    "false": "Non"
+  },
+  "locationMap": {
+    "HEADER": "Navigation d'en-tête",
+    "FOOTER": "Navigation de pied de page",
+    "SIDEBAR": "Navigation latérale",
+    "MOBILE": "Navigation mobile",
+    "TOP_BAR": "Barre supérieure",
+    "OFFCANVAS": "Navigation offcanvas"
+  },
+  "isActiveHint": "Une fois désactivée, le site frontal n'affichera plus cette navigation"
+}

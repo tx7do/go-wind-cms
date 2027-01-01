@@ -1,0 +1,27 @@
+{
+  "title": "Envíos de formularios",
+  "pageId": "ID de página",
+  "sectionId": "ID de sección",
+  "dataSummary": "Resumen",
+  "submittedAt": "Fecha de envío",
+  "action": "Acciones",
+  "detail": "Detalle",
+  "delete": "Eliminar",
+  "deleteConfirm": "¿Eliminar este envío?",
+  "deleteSuccess": "Eliminado",
+  "exportCsv": "Exportar CSV",
+  "nothingToExport": "Nada que exportar",
+  "noData": "Sin datos",
+  "sourcePage": "Página de origen",
+  "selectPage": "Seleccionar página",
+  "sectionLabel": "Sección",
+  "keywordLabel": "Palabra clave del contenu",
+  "keywordPlaceholder": "Buscar correo / nombre / mensaje",
+  "jsonCopied": "JSON copiado",
+  "copyJson": "Copiar JSON",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "Formulario",
+    "SECTION_TYPE_RICH_TEXT": "Texto enriquecido",
+    "SECTION_TYPE_CUSTOM": "Personalizado"
+  }
+}

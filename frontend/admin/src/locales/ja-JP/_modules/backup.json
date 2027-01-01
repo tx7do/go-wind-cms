@@ -1,0 +1,20 @@
+{
+  "title": "バックアップアーカイブ",
+  "displayName": "ファイル名",
+  "size": "サイズ",
+  "lastModified": "アップロード日時",
+  "contentType": "形式",
+  "action": "操作",
+  "download": "ダウンロード",
+  "downloadFailed": "ダウンロードに失敗しました",
+  "reload": "再読み込み",
+  "kpiTotalArchives": "アーカイブ総数",
+  "kpiTotalSize": "合計サイズ",
+  "kpiLatestBackup": "最新バックアップ",
+  "kpiRetentionPolicy": "保持ポリシー",
+  "kpiRetentionDays": "{{days}} 日",
+  "latestProtected": "最新 · 保護済み",
+  "alertTitle": "プラットフォームコアテーブルの論理バックアップ（スーパー管理者のみ）",
+  "alertDescription": "このページには、オブジェクトストレージの backups バケット gowind-cms/ プレフィックス配下の JSON.GZ 論理バックアップが表示されます（24 のコア ID・権限・組織設定テーブルを対象）。誤操作を防ぐためオンライン復元は無効化されており、復元は空のデータベースに対して CLI と手順書を使って実行する必要があります。既定の保持期間は 30 日です（BACKUP_RETENTION_DAYS）。",
+  "searchPlaceholder": "バックアップのファイル名やパスを検索"
+}

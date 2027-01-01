@@ -9,6 +9,7 @@ import {
 } from '@/api/hooks/user-profile';
 import { useAuthStore, useUserStore } from '@/stores';
 import { formatDateTime } from '@/utils/date';
+import { supportedLocales, localeNativeNames } from '@/locales';
 import { getGenderOptions } from '../constants';
 import UserAvatar from '@/components/common/UserAvatar';
 
@@ -124,10 +125,8 @@ const BaseSetting = () => {
               <Select
                 placeholder={t('field.locale')}
                 allowClear
-                options={[
-                  { value: 'zh-CN', label: '简体中文' },
-                  { value: 'en-US', label: 'English' },
-                ]}
+                // 用户偏好语言：影响后端通知/邮件文案语言，选项与界面语言包保持同一份清单
+                options={supportedLocales.map((value) => ({ value, label: localeNativeNames[value] }))}
               />
             </Form.Item>
           </div>

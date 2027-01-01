@@ -1,0 +1,34 @@
+{
+  "top": {
+    "home": "首頁",
+    "mine": "我的",
+    "about": "關於",
+    "search_placeholder": "請輸入關鍵字搜尋",
+    "dark_mode": "深色",
+    "light_mode": "淺色",
+    "system_mode": "跟隨系統",
+    "language": "語言"
+  },
+  "user": {
+    "register": "註冊",
+    "login": "登入"
+  },
+  "theme": {
+    "title": "主題",
+    "dark": "深色",
+    "light": "淺色",
+    "system": "跟隨系統"
+  },
+  "language": {
+    "title": "語言",
+    "zh-CN": "简体中文",
+    "en-US": "English"
+  },
+  "aria": {
+    "go_to_homepage": "返回首頁",
+    "user_menu": "使用者選單",
+    "toggle_theme": "切換主題",
+    "open_menu": "開啟選單",
+    "language": "語言"
+  }
+}

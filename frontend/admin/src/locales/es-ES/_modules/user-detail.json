@@ -1,0 +1,55 @@
+{
+  "pageTitle": "Detalle de usuario",
+  "title": "Detalle de usuario",
+  "tab": {
+    "basicInfo": "Información básica",
+    "loginLog": "Registros de inicio de sesión",
+    "apiAuditLog": "Registro de auditoría de API",
+    "internalMessage": "Mensajes internos"
+  },
+  "section": {
+    "account": "Cuenta y contacto",
+    "org": "Organización y roles",
+    "time": "Acceso y tiempos",
+    "remark": "Observaciones"
+  },
+  "noRemark": "Sin observaciones",
+  "desc": {
+    "username": "Nombre de usuario",
+    "realname": "Nombre real",
+    "nickname": "Apodo",
+    "gender": "Género",
+    "roleNames": "Roles",
+    "mobile": "Teléfono móvil",
+    "email": "Correo electrónico",
+    "region": "Región",
+    "address": "Dirección",
+    "tenantName": "Inquilino",
+    "orgUnitName": "Organización",
+    "positionName": "Puesto",
+    "createdAt": "Fecha de creación",
+    "lastLoginAt": "Último inicio de sesión",
+    "lastLoginIp": "IP del último inicio de sesión"
+  },
+  "button": {
+    "banAccount": "Deshabilitar cuenta",
+    "unbanAccount": "Habilitar cuenta",
+    "editPassword": "Cambiar contraseña"
+  },
+  "banConfirmTitle": "Confirmar deshabilitación",
+  "banConfirmDesc": "¿Seguro que quieres deshabilitar a este usuario?",
+  "banSuccess": "Cuenta deshabilitada correctamente",
+  "banFailed": "Error al deshabilitar la cuenta",
+  "unbanConfirmTitle": "Confirmar habilitación",
+  "unbanConfirmDesc": "Tras habilitarlo, el usuario podrá iniciar sesión con normalidad.",
+  "unbanSuccess": "Cuenta habilitada correctamente",
+  "unbanFailed": "Error al habilitar la cuenta",
+  "editPasswordTitle": "Cambiar contraseña",
+  "newPassword": "Nueva contraseña",
+  "newPasswordPlaceholder": "Introduce la nueva contraseña",
+  "confirmPassword": "Confirmar contraseña",
+  "confirmPasswordPlaceholder": "Vuelve a introducir la nueva contraseña",
+  "passwordMismatch": "Las contraseñas no coinciden",
+  "editPasswordSuccess": "Contraseña cambiada correctamente",
+  "editPasswordFailed": "Error al cambiar la contraseña"
+}

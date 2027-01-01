@@ -1,0 +1,23 @@
+{
+    "title": "バージョン履歴",
+    "versionCount": "{{count}} バージョン",
+    "noVersions": "まだバージョンはありません",
+    "currentBadge": "現在",
+    "autosave": "自動保存",
+    "view": "表示",
+    "restore": "復元",
+    "restoreConfirm": "このバージョンに復元しますか？",
+    "restoreConfirmDesc": "現在のコンテンツはこのスナップショットで上書きされます。復元自体が新しいバージョンを作成するため、いつでも再び戻せます。",
+    "restoreSuccess": "復元し、新しいバージョンを作成しました",
+    "backToList": "一覧に戻る",
+    "snapshotTitle": "スナップショットタイトル",
+    "snapshotUnreadable": "スナップショットの内容を読み取れません",
+    "loadDetailFailed": "バージョン詳細の読み込みに失敗しました",
+    "operator": "操作者",
+    "diffLegend": "現在の編集内容との差分",
+    "diffOnlyCurrent": "現在の内容のみ",
+    "diffOnlyVersion": "このバージョンのみ",
+    "showUnchanged": "{{count}} 行の変更なしを表示",
+    "sectionCount": "{{count}} セクション",
+    "pageSectionRestoreNote": "ページのバージョンはセクション単位のスナップショットで復元されます。復元後、ページのセクション・翻訳・設定はスナップショットの内容に置き換えられます。"
+}

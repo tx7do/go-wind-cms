@@ -1,18 +1,17 @@
 <script setup lang="ts">
 import { XIcon } from '@/plugins/xicon'
 import { usePreferences } from '@/core/preferences/use-preferences'
+import type { SupportedLanguagesType } from '@/core/preferences/types'
 
 const { isDark, toggleTheme } = usePreferences()
 const { locale, t } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
 
-const languageOptions: { key: 'zh-CN' | 'en-US'; label: string }[] = [
-  { key: 'zh-CN', label: '中文' },
-  { key: 'en-US', label: 'English' },
-]
+// 语言选项（来自 nuxt.config 的 i18n.locales，单一事实源）
+const languageOptions = useLocaleOptions()
 
 const handleSelectLanguage = (key: string) => {
-  navigateTo(switchLocalePath(key as 'zh-CN' | 'en-US'))
+  navigateTo(switchLocalePath(key as SupportedLanguagesType))
 }
 </script>
 

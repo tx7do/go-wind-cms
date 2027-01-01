@@ -1,0 +1,40 @@
+{
+  "pageTitle": "ログインポリシー管理",
+  "moduleName": "ログインポリシー",
+  "serial": "#",
+  "targetId": "対象 ID",
+  "targetIdPlaceholder": "対象 ID を入力",
+  "type": "制限タイプ",
+  "typePlaceholder": "制限タイプを選択",
+  "method": "制限方法",
+  "methodPlaceholder": "制限方法を選択",
+  "value": "制限値",
+  "valuePlaceholder": "制限値を入力",
+  "reason": "理由",
+  "reasonPlaceholder": "理由を入力",
+  "createdAt": "作成日時",
+  "action": "操作",
+  "create": "ポリシーを作成",
+  "edit": "ポリシーを更新",
+  "deleteConfirmTitle": "削除の確認",
+  "deleteConfirmDesc": "この{{moduleName}}を削除しますか？",
+  "createSuccess": "作成しました",
+  "updateSuccess": "更新しました",
+  "deleteSuccess": "削除しました",
+  "createFailed": "作成に失敗しました",
+  "updateFailed": "更新に失敗しました",
+  "deleteFailed": "削除に失敗しました",
+  "requiredType": "制限タイプを選択してください",
+  "requiredMethod": "制限方法を選択してください",
+  "requiredValue": "制限値を入力してください",
+  "policyType": {
+    "BLACKLIST": "ブラックリスト",
+    "WHITELIST": "ホワイトリスト"
+  },
+  "policyMethod": {
+    "IP": "IP アドレス",
+    "REGION": "地域",
+    "TIME": "時間帯",
+    "DEVICE": "デバイス"
+  }
+}

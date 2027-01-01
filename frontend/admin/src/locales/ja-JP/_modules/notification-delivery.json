@@ -1,0 +1,45 @@
+{
+  "title": "通知配信記録",
+  "createdAt": "配信日時",
+  "eventType": "イベント",
+  "channel": "チャネル",
+  "target": "配信先",
+  "targetMaskedHint": "台帳にはマスク済みの配信先のみが保存されます。受信者を特定するにはこの形式を使ってください",
+  "status": "結果",
+  "attempts": "試行回数",
+  "attemptsHint": "初回を含みます。同期配信は常に 1 です。非同期配信は発信のたびに加算されます。つまり「送信中 + 0 回」はまだキュー内、「送信中 + 1 回以上」は発信済みで未確定です",
+  "requestId": "配信リクエスト",
+  "requestIdHint": "1 回のビジネス呼び出しで生成されたすべての配信で共有されます。呼び出し元が省略した場合はサーバー側で生成されます",
+  "recipientUserId": "受信者",
+  "channelId": "チャネル設定",
+  "relatedId": "関連オブジェクト",
+  "relatedIdHint": "意味はイベントによって異なります: アプリ内メッセージ = メッセージ ID",
+  "sentAt": "完了日時",
+  "lastError": "失敗理由",
+  "eventTypeMap": {
+    "CHANNEL_TEST_EMAIL": "チャネルテストメール",
+    "SYSTEM_NOTIFY": "システム通知メール",
+    "INTERNAL_MESSAGE": "アプリ内メッセージ",
+    "POST_PUBLISHED": "記事公開",
+    "PAGE_PUBLISHED": "ページ公開"
+  },
+  "channelMap": {
+    "EMAIL": "メール",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "アプリ内"
+  },
+  "statusMap": {
+    "SENDING": "送信中",
+    "SENT": "送信済み",
+    "FAILED": "送信失敗",
+    "SKIPPED": "チャネル未設定"
+  },
+  "receiptProviderId": "プロバイダーメッセージ ID",
+  "receiptProviderIdHint": "プロバイダー側のメッセージ/リクエスト ID（Alibaba Cloud の RequestId、IM のレスポンス ID など）。システム間の照合に使用します",
+  "actions": "操作",
+  "detail": "詳細",
+  "detailTitle": "配信の詳細",
+  "sectionSummary": "配信の概要",
+  "sectionMeta": "関連メタデータ",
+  "sectionError": "失敗理由"
+}

@@ -1,0 +1,272 @@
+{
+  "appName": "GoWind CMS",
+
+  "@@locale": "ja_JP",
+
+  "home": "ホーム",
+  "discover": "見つける",
+  "bookmarks": "ブックマーク",
+  "me": "マイページ",
+  "search": "検索",
+  "settings": "設定",
+  "login": "ログイン",
+
+  "latestPosts": "最新の記事",
+  "relatedArticles": "関連記事",
+  "allPosts": "すべての記事",
+  "allLoaded": "— すべて読み込み済み —",
+  "browseCategories": "カテゴリを見る",
+  "hotTags": "人気のタグ",
+  "recommend": "おすすめ",
+
+  "postsCount": "{count} 件",
+  "@postsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "postsCountFull": "{count} 記事",
+  "@postsCountFull": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "myBookmarks": "マイブックマーク",
+  "bookmarkedCount": "{count} 記事をブックマーク済み",
+  "@bookmarkedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noBookmarks": "まだブックマークした記事はありません",
+  "bookmarkHint": "記事を読みながらブックマークボタンをタップして保存できます",
+
+  "searchHint": "記事やタグを検索...",
+  "hotSearch": "人気の検索",
+  "recommendedReading": "おすすめの記事",
+  "noSearchResults": "「{query}」に関する結果が見つかりませんでした",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "relatedTags": "関連タグ",
+  "relatedPostsCount": "関連記事 ({count})",
+  "@relatedPostsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "commentsCount": "コメント ({count})",
+  "@commentsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "views": "閲覧数",
+  "likes": "いいね",
+  "comments": "コメント",
+  "share": "共有",
+  "reply": "返信",
+  "writeComment": "コメントを書く...",
+
+  "today": "今日",
+  "yesterday": "昨日",
+  "daysAgo": "{days} 日前",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "weeksAgo": "{weeks} 週間前",
+  "@weeksAgo": {
+    "placeholders": {
+      "weeks": {"type": "int"}
+    }
+  },
+  "monthDay": "{month}月{day}日",
+  "@monthDay": {
+    "placeholders": {
+      "month": {"type": "int"},
+      "day": {"type": "int"}
+    }
+  },
+  "yearMonthDay": "{year}年{month}月{day}日",
+  "@yearMonthDay": {
+    "placeholders": {
+      "year": {"type": "int"},
+      "month": {"type": "int"},
+      "day": {"type": "int"}
+    }
+  },
+
+  "relatedPostsCountFull": "関連記事 {count} 件",
+  "@relatedPostsCountFull": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noRelatedPosts": "関連記事はまだありません",
+
+  "guestUser": "ゲスト",
+  "loginForMore": "ログインするとさらに多くの機能を利用できます",
+  "appearance": "外観",
+  "language": "言語",
+  "themeColor": "テーマカラー",
+  "darkMode": "ダークモード",
+  "light": "ライト",
+  "followSystem": "システムに従う",
+  "dark": "ダーク",
+  "readingStats": "閲覧統計",
+  "browseHistory": "閲覧履歴",
+  "viewReadingHistory": "閲覧履歴を見る",
+  "myComments": "マイコメント",
+  "manageComments": "投稿したコメントを管理",
+  "notifications": "通知",
+  "noNewMessages": "新着メッセージはありません",
+  "themeLanguagePrefs": "テーマ、言語、その他の設定",
+  "about": "このアプリについて",
+  "versionInfo": "バージョン情報とヘルプ",
+  "readPosts": "読んだ記事",
+  "bookmarkedPostsLabel": "ブックマーク済み",
+  "readingTime": "読了時間",
+  "noCommentsYet": "まだコメントはありません",
+
+  "errorOccurred": "エラーが発生しました",
+
+  "pageNotFound": "ページが見つかりません",
+  "pageNotFoundDesc": "申し訳ありません。お探しのページは存在しないか、移動されました。",
+  "backToHome": "ホームに戻る",
+
+  "username": "ユーザー名",
+  "password": "パスワード",
+  "usernameHint": "ユーザー名を入力",
+  "passwordHint": "パスワードを入力",
+  "loginButton": "ログイン",
+  "loginSuccess": "ログインに成功しました",
+  "loginFailed": "ログインに失敗しました。ユーザー名とパスワードを確認してください",
+  "logout": "ログアウト",
+  "logoutConfirm": "ログアウトしますか？",
+  "cancel": "キャンセル",
+  "confirm": "確認",
+  "featureNotAvailable": "この機能は近日公開予定です",
+  "welcomeBack": "おかえりなさい",
+  "footerText": "© 2026 GoWind CMS  ·  Powered by Flutter",
+
+  "aboutSubtitle": "Go と Flutter で構築されたモダンなコンテンツ管理システム",
+  "aboutFeature1Title": "コンテンツ管理",
+  "aboutFeature1Desc": "直感的で強力なエディタでコンテンツの作成、編集、公開ができます",
+  "aboutFeature2Title": "多言語対応",
+  "aboutFeature2Desc": "国際化機能を内蔵し、世界中のユーザーに簡単に届けられます",
+  "aboutFeature3Title": "クロスプラットフォーム",
+  "aboutFeature3Desc": "Web、iOS、Android、デスクトップでシームレスな体験を提供します",
+  "aboutTechStack": "使用技術",
+
+  "contactUs": "お問い合わせ",
+  "contactEmail": "メール",
+  "contactEmailDesc": "ご質問、ご要望、フィードバックは support@gowind.dev までメールでお送りください。通常 1〜2 営業日以内に返信いたします。",
+  "contactWebsite": "ウェブサイト",
+  "contactWebsiteDesc": "最新情報、ドキュメント、コミュニティリソースは公式サイト gowind.dev をご覧ください。",
+  "contactCommunity": "コミュニティ",
+  "contactCommunityDesc": "GitHub の開発者コミュニティに参加して、問題の報告、アイデアの共有、プロジェクトへの貢献ができます。",
+
+  "disclaimer": "免責事項",
+  "disclaimerContent1Title": "コンテンツの正確性",
+  "disclaimerContent1Desc": "本プラットフォームの情報は一般的な参考情報として提供されるものであり、内容の完全性、正確性、信頼性について保証するものではありません。この情報に基づいて行った行動の結果は、すべてご自身の責任となります。",
+  "disclaimerContent2Title": "外部リンク",
+  "disclaimerContent2Desc": "本プラットフォームには外部サイトへのリンクが含まれる場合があります。これらのサイトの内容や性質については管理できず、閲覧や利用によって生じた損害について一切の責任を負いません。",
+  "disclaimerContent3Title": "責任の制限",
+  "disclaimerContent3Desc": "本プラットフォームの使用に起因または関連して生じた直接的、間接的、偶発的、結果的または特別な損害について、当社は一切の責任を負いません。",
+
+  "privacyPolicy": "プライバシーポリシー",
+  "privacyContent1Title": "情報の収集",
+  "privacyContent1Desc": "当社はサービス提供に必要最小限の個人情報のみを収集します。これにはメールアドレス、ユーザー名、利用設定が含まれる場合があります。当社がお客様の個人データを第三者に販売または共有することはありません。",
+  "privacyContent2Title": "データの保存",
+  "privacyContent2Desc": "お客様のデータは、業界標準の暗号化技術によって当社のサーバーに安全に保存されます。データは、サービスの提供に必要な期間、または法律で求められる期間のみ保持します。",
+  "privacyContent3Title": "Cookie とトラッキング",
+  "privacyContent3Desc": "本プラットフォームを正常に機能させるために、必須の Cookie を使用しています。ユーザー体験の向上のため分析 Cookie を使用する場合があり、ブラウザの設定で無効にできます。",
+  "privacyContent4Title": "ユーザーの権利",
+  "privacyContent4Desc": "ご自身の個人データにいつでもアクセス、訂正、削除する権利があります。プライバシーに関するご要望は、サポートチームまでお問い合わせください。",
+
+  "termsOfService": "利用規約",
+  "termsContent1Title": "利用規約への同意",
+  "termsContent1Desc": "本プラットフォームにアクセスして利用することにより、本利用規約に同意したものとみなされます。本規約のいずれかに同意できない場合、本プラットフォームをご利用になれません。",
+  "termsContent2Title": "ユーザーの責任",
+  "termsContent2Desc": "ご自身のアカウントの機密性を維持する責任を負います。違法、有害、脅迫的、侮辱的、またはその他不適切なコンテンツを投稿しないことに同意します。",
+  "termsContent3Title": "禁止行為",
+  "termsContent3Desc": "ユーザーは、当社のシステムへの不正アクセスを試みたり、プラットフォームの運営を妨げたり、許可なく自動化ツールを使用してデータを取得・収集したりしてはなりません。",
+  "termsContent4Title": "規約の変更",
+  "termsContent4Desc": "当社は本規約をいつでも変更する権利を有します。変更後もプラットフォームを継続して利用した場合、更新後の規約に同意したものとみなされます。",
+
+  "errorDefault": "操作に失敗しました。しばらくしてからもう一度お試しください。",
+  "errorNetworkError": "ネットワークエラーです。接続を確認してください。",
+  "errorTimeout": "リクエストがタイムアウトしました。しばらくしてからもう一度お試しください。",
+  "errorBadRequest": "無効なリクエスト",
+  "errorInvalidGrantType": "サポートされていない認可タイプです",
+  "errorInvalidUserid": "無効なユーザー ID です",
+  "errorInvalidToken": "無効なトークンです",
+  "errorInvalidPassword": "ユーザー名またはパスワードが正しくありません",
+  "errorUnauthorized": "未ログインか、セッションの有効期限が切れています",
+  "errorUserFreeze": "このアカウントは凍結されています",
+  "errorIncorrectAppSecret": "アプリシークレットが正しくありません",
+  "errorIncorrectAccessToken": "アクセストークンが正しくありません",
+  "errorIncorrectRefreshToken": "リフレッシュトークンが正しくありません",
+  "errorTokenExpired": "セッションの有効期限が切れました。再度ログインしてください",
+  "errorTokenNotExist": "トークンが存在しません",
+  "errorPaymentRequired": "支払いが必要です",
+  "errorForbidden": "この操作を実行する権限がありません",
+  "errorNotFound": "リソースが見つかりません",
+  "errorUserNotFound": "ユーザーが見つかりません",
+  "errorMethodNotAllowed": "許可されていない HTTP メソッドです",
+  "errorNotAcceptable": "リクエストを受け入れられません",
+  "errorProxyAuthenticationRequired": "プロキシ認証が必要です",
+  "errorRequestTimeout": "リクエストがタイムアウトしました",
+  "errorConflict": "データが競合しています。更新してもう一度お試しください",
+  "errorGone": "リソースは利用できなくなりました",
+  "errorLengthRequired": "Content-Length ヘッダーが必要です",
+  "errorPreconditionFailed": "前提条件が満たされていません",
+  "errorPayloadTooLarge": "リクエストデータが大きすぎます",
+  "errorUriTooLong": "リクエスト URI が長すぎます",
+  "errorUnsupportedMediaType": "サポートされていないメディアタイプです",
+  "errorRangeNotSatisfiable": "要求された範囲を満たせません",
+  "errorExpectationFailed": "期待された条件を満たせませんでした",
+  "errorImATeapot": "サーバーはリクエストの処理を拒否しました",
+  "errorMisdirectedRequest": "リクエストの宛先が誤っています",
+  "errorUnprocessableEntity": "リクエストデータを処理できません",
+  "errorLocked": "リソースがロックされています",
+  "errorFailedDependency": "依存する操作が失敗しました",
+  "errorTooEarly": "リクエストが早すぎます",
+  "errorUpgradeRequired": "アップグレードが必要です",
+  "errorPreconditionRequired": "前提条件が必要です",
+  "errorTooManyRequests": "リクエストが多すぎます。しばらくお待ちください",
+  "errorRequestHeaderFieldsTooLarge": "リクエストヘッダーフィールドが大きすぎます",
+  "errorUnavailableForLegalReasons": "法的な理由により利用できません",
+  "errorInternalServerError": "サーバー内部エラーです",
+  "errorNotImplemented": "まだ実装されていません",
+  "errorBadGateway": "不正なゲートウェイです",
+  "errorServiceUnavailable": "サービスは一時的に利用できません",
+  "errorGatewayTimeout": "ゲートウェイがタイムアウトしました",
+  "errorHttpVersionNotSupported": "サポートされていない HTTP バージョンです",
+  "errorVariantAlsoNegotiates": "バリントネゴシエーションエラーです",
+  "errorInsufficientStorage": "ストレージが不足しています",
+  "errorLoopDetected": "リクエストループを検出しました",
+  "errorNotExtended": "追加の拡張が必要です",
+  "errorNetworkAuthenticationRequired": "ネットワーク認証が必要です",
+  "errorNetworkReadTimeoutError": "ネットワーク読み取りがタイムアウトしました",
+  "errorNetworkConnectTimeoutError": "ネットワーク接続がタイムアウトしました",
+  "errorAccessTokenNotFound": "アクセストークンが見つかりません",
+  "errorRefreshTokenNotFound": "リフレッシュトークンが見つかりません",
+  "errorDeleteFailed": "削除に失敗しました",
+  "errorDepartmentNotFound": "部署が見つかりません",
+  "errorDownloadFailed": "ダウンロードに失敗しました",
+  "errorFileNotFound": "ファイルが見つかりません",
+  "errorFileTooLarge": "ファイルが大きすぎます",
+  "errorOrganizationNotFound": "組織が見つかりません",
+  "errorPositionNotFound": "役職が見つかりません",
+  "errorRoleNotFound": "ロールが見つかりません",
+  "errorTenantNotFound": "テナントが見つかりません",
+  "errorUploadFailed": "アップロードに失敗しました"
+}

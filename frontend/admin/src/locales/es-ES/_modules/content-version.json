@@ -1,0 +1,23 @@
+{
+    "title": "Historial de versiones",
+    "versionCount": "{{count}} versiones",
+    "noVersions": "Aún no hay versiones",
+    "currentBadge": "Actual",
+    "autosave": "Autoguardado",
+    "view": "Ver",
+    "restore": "Restaurar",
+    "restoreConfirm": "¿Restaurar esta versión?",
+    "restoreConfirmDesc": "El contenido actual será sobrescrito por esta instantánea. La restauración crea una nueva versión, así que siempre puedes volver atrás.",
+    "restoreSuccess": "Restaurado, se creó una nueva versión",
+    "backToList": "Volver a la lista",
+    "snapshotTitle": "Título de la instantánea",
+    "snapshotUnreadable": "El contenido de la instantánea es ilegible",
+    "loadDetailFailed": "Error al cargar el detalle de la versión",
+    "operator": "Operador",
+    "diffLegend": "Diferencias con el contenido actual del editor",
+    "diffOnlyCurrent": "solo en el contenido actual",
+    "diffOnlyVersion": "solo en esta versión",
+    "showUnchanged": "Mostrar {{count}} líneas sin cambios",
+    "sectionCount": "{{count}} secciones",
+    "pageSectionRestoreNote": "Las versiones de página se restauran por secciones completas: tras restaurar, las secciones, traducciones y ajustes de la página se sustituyen por la instantánea."
+}

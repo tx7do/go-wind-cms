@@ -1,0 +1,19 @@
+{
+  "title": "Consulta inteligente",
+  "ask": "Preguntar",
+  "inputPlaceholder": "Pregunta en lenguaje natural, p. ej.: ¿qué cuenta tuvo más inicios de sesión fallidos en las últimas 24 h?",
+  "emptyDesc": "Consulta datos en lenguaje natural. La IA genera SQL de solo lectura y devuelve resultados (los usuarios de inquilino solo ven los datos de su propio inquilino)",
+  "thinking": "Generando SQL y consultando…",
+  "noRows": "La consulta no devolvió datos.",
+  "answerTag": "Respuesta",
+  "failed": "Error en la consulta",
+  "generatedSql": "SQL generado (solo lectura)",
+  "samples": {
+    "sample1": "¿Cuántos usuarios hay en el sistema?",
+    "sample2": "¿Qué cuenta tuvo más inicios de sesión fallidos en las últimas 24 h?",
+    "sample3": "Cuenta usuarios por rol"
+  },
+  "viewChart": "Gráfico",
+  "viewTable": "Tabla",
+  "rowCount": "{{count}} filas"
+}

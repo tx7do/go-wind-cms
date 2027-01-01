@@ -1,0 +1,40 @@
+{
+  "pageTitle": "Gestión de políticas de inicio de sesión",
+  "moduleName": "Política de inicio de sesión",
+  "serial": "#",
+  "targetId": "ID de destino",
+  "targetIdPlaceholder": "Introduce el ID de destino",
+  "type": "Tipo de restricción",
+  "typePlaceholder": "Selecciona el tipo de restricción",
+  "method": "Método de restricción",
+  "methodPlaceholder": "Selecciona el método de restricción",
+  "value": "Valor de restricción",
+  "valuePlaceholder": "Introduce el valor de restricción",
+  "reason": "Motivo",
+  "reasonPlaceholder": "Introduce el motivo",
+  "createdAt": "Fecha de creación",
+  "action": "Acciones",
+  "create": "Crear política",
+  "edit": "Actualizar política",
+  "deleteConfirmTitle": "Confirmar eliminación",
+  "deleteConfirmDesc": "¿Seguro que quieres eliminar este {{moduleName}}?",
+  "createSuccess": "Creado correctamente",
+  "updateSuccess": "Actualizado correctamente",
+  "deleteSuccess": "Eliminado correctamente",
+  "createFailed": "Error al crear",
+  "updateFailed": "Error al actualizar",
+  "deleteFailed": "Error al eliminar",
+  "requiredType": "Selecciona el tipo de restricción",
+  "requiredMethod": "Selecciona el método de restricción",
+  "requiredValue": "Introduce el valor de restricción",
+  "policyType": {
+    "BLACKLIST": "Lista negra",
+    "WHITELIST": "Lista blanca"
+  },
+  "policyMethod": {
+    "IP": "Dirección IP",
+    "REGION": "Región",
+    "TIME": "Horario",
+    "DEVICE": "Dispositivo"
+  }
+}

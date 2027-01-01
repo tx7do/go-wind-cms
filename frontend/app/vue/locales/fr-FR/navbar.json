@@ -1,0 +1,34 @@
+{
+  "top": {
+    "home": "Accueil",
+    "mine": "Mon espace",
+    "about": "À propos",
+    "search_placeholder": "Saisissez des mots-clés à rechercher",
+    "dark_mode": "Sombre",
+    "light_mode": "Clair",
+    "system_mode": "Système",
+    "language": "Langue"
+  },
+  "user": {
+    "register": "S'inscrire",
+    "login": "Connexion"
+  },
+  "theme": {
+    "title": "Thème",
+    "dark": "Sombre",
+    "light": "Clair",
+    "system": "Système"
+  },
+  "language": {
+    "title": "Langue",
+    "zh-CN": "简体中文",
+    "en-US": "English"
+  },
+  "aria": {
+    "go_to_homepage": "Aller à la page d'accueil",
+    "user_menu": "Menu utilisateur",
+    "toggle_theme": "Changer de thème",
+    "open_menu": "Ouvrir le menu",
+    "language": "Langue"
+  }
+}

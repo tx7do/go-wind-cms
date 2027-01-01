@@ -1,3 +1,5 @@
+import type { SupportedLocale } from '@/locales';
+
 /**
  * 登录过期模式
  * modal 弹窗模式
@@ -14,9 +16,9 @@ export type AccessModeType = "backend" | "frontend";
 
 /**
  * 支持的语言类型
- * 与应用使用的语言值保持一致
+ * 与应用使用的语言值保持一致（单一事实源：@/locales supportedLocales）
  */
-export type SupportedLanguagesType = "zh-CN" | "en-US";
+export type SupportedLanguagesType = SupportedLocale;
 
 /**
  * 布局方式

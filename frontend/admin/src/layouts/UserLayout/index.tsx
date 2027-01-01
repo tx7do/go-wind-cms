@@ -31,7 +31,7 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
   const location = useLocation();
   const preferences = usePreferencesStore((state) => state.preferences);
   const baseThemeConfig = useThemeConfig();
-  const { locale, toggleLocale } = useLocale();
+  const { localeName, toggleLocale } = useLocale();
   const { t } = useTranslation('auth');
 
   // 根据主题模式判断当前是否为亮色模式
@@ -109,7 +109,7 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
               onClick={toggleLocale}
               className={isLightMode ? 'user-toolbar-btn-light' : 'user-toolbar-btn-dark'}
             >
-              {locale === 'zh-CN' ? '中文' : 'English'}
+              {localeName}
             </Button>
           </Tooltip>
           <Tooltip

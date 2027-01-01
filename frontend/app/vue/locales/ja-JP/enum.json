@@ -1,0 +1,10 @@
+{
+  "status": {
+    "ON": "有効",
+    "OFF": "無効"
+  },
+  "successStatus": {
+    "success": "成功",
+    "failed": "失敗"
+  }
+}

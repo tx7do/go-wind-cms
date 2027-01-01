@@ -13,7 +13,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-import {useI18n} from '@/i18n';
+import {useI18n, locales, localeNativeNames} from '@/i18n';
 import {useI18nRouter} from '@/i18n/helpers/useI18nRouter';
 import {usePreferences} from '@/core/preferences';
 
@@ -149,12 +149,11 @@ export default function Header() {
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => changeLocale('zh-CN')}>
-                                简体中文
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => changeLocale('en-US')}>
-                                English
-                            </DropdownMenuItem>
+                            {locales.map(lng => (
+                                <DropdownMenuItem key={lng} onClick={() => changeLocale(lng)}>
+                                    {localeNativeNames[lng]}
+                                </DropdownMenuItem>
+                            ))}
                         </DropdownMenuContent>
                     </DropdownMenu>
 

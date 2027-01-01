@@ -1,5 +1,6 @@
 ﻿import {useLocale as useNextLocale} from '@/lib/next-intl-compat';
 
+import {locales as localeCodes, localeNativeNames} from '@/i18n/config';
 import {usePreferences} from './usePreferences';
 import type {SupportedLanguagesType} from '../types/layout';
 
@@ -36,20 +37,18 @@ export function usePreferencesLocale() {
     // 切换到英文
     const setEnUS = () => setLocale('en-US');
 
-    // 在中英文之间切换
+    // 切换到列表中的下一种语言（循环点按即可遍历全部语言）
     const toggleLocale = () => {
-        const newLocale = locale === 'zh-CN' ? 'en-US' : 'zh-CN';
-        setLocale(newLocale);
+        const index = localeCodes.indexOf(locale);
+        const next = localeCodes[(index + 1) % localeCodes.length] ?? localeCodes[0];
+        setLocale(next);
     };
 
-    // 支持的语言列表
+    // 支持的语言列表（原生名，不随界面语言变化）
     const supportedLocales: Array<{
         value: SupportedLanguagesType;
         label: string;
-    }> = [
-        {value: 'zh-CN', label: '简体中文'},
-        {value: 'en-US', label: 'English'},
-    ];
+    }> = localeCodes.map(value => ({value, label: localeNativeNames[value]}));
 
     return {
         // 当前语言

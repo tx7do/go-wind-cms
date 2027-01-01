@@ -38,9 +38,9 @@ export const PREFERENCES_STORAGE_KEY = 'app-preferences'
 export const DEFAULT_TIME_ZONE = 'Asia/Shanghai'
 
 /**
- * 支持的语言列表
+ * 支持的语言列表（与 nuxt.config.ts 的 i18n.locales 保持一致；运行时清单请用 useLocaleOptions）
  */
-export const SUPPORTED_LOCALES = ['zh-CN', 'en-US'] as const
+export const SUPPORTED_LOCALES = ['zh-CN', 'en-US', 'zh-TW', 'ja-JP', 'es-ES', 'fr-FR', 'ar'] as const
 
 /**
  * 默认语言

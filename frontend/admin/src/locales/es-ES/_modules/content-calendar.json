@@ -1,0 +1,19 @@
+{
+  "title": "Calendario de contenido",
+  "reload": "Recargar",
+  "newPost": "Nueva publicación",
+  "today": "Hoy",
+  "scheduled": "Programado",
+  "published": "Publicado",
+  "monthMode": "Mes",
+  "yearMode": "Año",
+  "yearSuffix": "",
+  "monthSuffix": "",
+  "unscheduledHint": "{{count}} sin fecha de publicación",
+  "unscheduledTooltip": "{{count}} publicaciones publicadas/programadas cargadas no tienen fecha de publicación. Haz clic para gestionarlas.",
+  "moreItems": "+{{count}} más",
+  "dayCount": "{{count}} elementos",
+  "emptyDay": "Sin publicaciones programadas o publicadas este día",
+  "editPost": "Editar",
+  "loadFailed": "Error al cargar"
+}

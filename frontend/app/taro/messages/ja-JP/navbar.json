@@ -1,0 +1,33 @@
+{
+  "top": {
+    "home": "ホーム",
+    "mine": "マイページ",
+    "about": "このサイトについて",
+    "search_placeholder": "検索キーワードを入力",
+    "dark_mode": "ダーク",
+    "light_mode": "ライト",
+    "system_mode": "システム",
+    "language": "言語"
+  },
+  "user": {
+    "register": "新規登録",
+    "login": "ログイン"
+  },
+  "theme": {
+    "title": "テーマ",
+    "dark": "ダーク",
+    "light": "ライト",
+    "system": "システムに従う"
+  },
+  "language": {
+    "title": "言語",
+    "zh-CN": "简体中文",
+    "en-US": "English"
+  },
+  "tabBar": {
+    "home": "ホーム",
+    "posts": "記事",
+    "favorites": "お気に入り",
+    "mine": "マイページ"
+  }
+}

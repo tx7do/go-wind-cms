@@ -9,11 +9,20 @@ import SettingRow from '@/components/ui/setting-row';
 import XIcon from '@/plugins/xicon';
 
 import {usePreferences} from '@/core/preferences';
-import {useApiError, useI18n} from '@/i18n';
+import {useApiError, useI18n, locales} from '@/i18n';
 import type {ThemeModeType, SupportedLanguagesType} from '@/core/preferences';
 import {requestApi} from '@/core/transport/rest/request-api';
 import {encryptByAES} from '@/utils';
 import {useAccessStore} from '@/store/core/access/store';
+
+const LANGUAGE_NAME_KEYS: Record<SupportedLanguagesType, string> = {
+    'zh-CN': 'preference.language_chinese',
+    'en-US': 'preference.language_english',
+    'zh-TW': 'preference.language_chinese_traditional',
+    'ja-JP': 'preference.language_japanese',
+    'es-ES': 'preference.language_spanish',
+    'fr-FR': 'preference.language_french',
+};
 
 interface MenuItem {
     key: string;
@@ -122,10 +131,9 @@ export default function SettingsPage() {
         {value: 'auto' as ThemeModeType, label: t('preference.theme_auto')},
     ], [t]);
 
-    const languageOptions = useMemo(() => [
-        {value: 'zh-CN' as SupportedLanguagesType, label: t('preference.language_chinese')},
-        {value: 'en-US' as SupportedLanguagesType, label: t('preference.language_english')},
-    ], [t]);
+    // 语言选项：名称键 → settings.preference.*（值为语言原生名，各语言包一致）
+    const languageOptions = useMemo(() =>
+        locales.map(value => ({value, label: t(LANGUAGE_NAME_KEYS[value])})), [t]);
 
     const handleThemeChange = (mode: ThemeModeType) => {
         setThemeMode(mode);

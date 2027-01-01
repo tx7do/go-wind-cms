@@ -1,0 +1,6 @@
+{
+  "addInstance": "Ajouter une instance {{name}}",
+  "addBlock": "+ Ajouter un bloc...",
+  "mediaRefPlaceholder": "Référence média (media_asset:<id> ou https://…)",
+  "instance": "Instance"
+}

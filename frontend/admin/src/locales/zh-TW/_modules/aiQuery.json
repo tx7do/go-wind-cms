@@ -1,0 +1,19 @@
+{
+  "title": "智慧問數",
+  "ask": "提問",
+  "inputPlaceholder": "用自然語言提問，例如：最近 24 小時登入失敗最多的帳號是哪個？",
+  "emptyDesc": "用自然語言查詢資料，AI 會產生唯讀 SQL 並回傳結果（租戶使用者僅能查詢自己所屬租戶的資料）",
+  "thinking": "正在產生 SQL 並查詢…",
+  "noRows": "查詢沒有回傳資料。",
+  "answerTag": "結論",
+  "failed": "查詢失敗",
+  "generatedSql": "產生的 SQL（唯讀）",
+  "samples": {
+    "sample1": "系統裡有多少個使用者？",
+    "sample2": "最近 24 小時登入失敗最多的帳號是哪個？",
+    "sample3": "統計每個角色的使用者數量"
+  },
+  "viewChart": "圖表",
+  "viewTable": "表格",
+  "rowCount": "{{count}} 列"
+}

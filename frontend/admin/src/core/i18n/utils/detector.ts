@@ -1,9 +1,36 @@
-import type { SupportedLocale } from '@/locales';
+import { supportedLocales, type SupportedLocale } from '@/locales';
 
 // 配置常量（和你的 i18n 配置保持一致）
 const STORAGE_KEY = 'app_locale';
 const DEFAULT_LOCALE: SupportedLocale = 'zh-CN';
-const SUPPORTED_LOCALES: readonly SupportedLocale[] = ['zh-CN', 'en-US'] as const;
+const SUPPORTED_LOCALES: readonly SupportedLocale[] = supportedLocales;
+
+/**
+ * 按语言前缀归并到受支持的语言码。
+ * 中文按文字体系分流：简体（zh / zh-Hans / zh-CN / zh-SG / zh-MY）→ zh-CN，
+ * 繁体（zh-Hant / zh-TW / zh-HK / zh-MO）→ zh-TW；其余语言取前缀首个命中项
+ * （ja-JP → ja-JP，es-MX → es-ES，fr-CA → fr-FR）。
+ * @param lang 浏览器上报的 BCP 47 语言标签
+ */
+export const resolveBrowserLocale = (lang: string): SupportedLocale | null => {
+  const tag = lang.trim().toLowerCase();
+  if (!tag) return null;
+  // 完全匹配（zh-CN → zh-CN；大小写不敏感）
+  const exactMatch = SUPPORTED_LOCALES.find((supported) => supported.toLowerCase() === tag);
+  if (exactMatch) return exactMatch;
+
+  if (tag === 'zh' || tag.startsWith('zh-')) {
+    const isTraditional = tag.startsWith('zh-hant') || /^zh-(tw|hk|mo)\b/.test(tag);
+    return isTraditional ? 'zh-TW' : 'zh-CN';
+  }
+
+  // 前缀匹配（ja → ja-JP，es → es-ES，fr → fr-FR）
+  const primary = tag.split('-')[0];
+  const prefixMatch = SUPPORTED_LOCALES.find(
+    (supported) => supported.split('-')[0] === primary,
+  );
+  return prefixMatch ?? null;
+};
 
 /**
  * 从浏览器环境自动检测首选语言
@@ -14,15 +41,8 @@ export const detectBrowserLocale = (): SupportedLocale => {
   const browserLanguages = navigator.languages ?? [navigator.language];
 
   for (const lang of browserLanguages) {
-    // 完全匹配（zh-CN → zh-CN）
-    const exactMatch = SUPPORTED_LOCALES.find((supported) => supported === lang);
-    if (exactMatch) return exactMatch;
-
-    // 前缀匹配（zh → zh-CN，en → en-US）
-    const prefixMatch = SUPPORTED_LOCALES.find((supported) =>
-      supported.startsWith(lang.split('-')[0]),
-    );
-    if (prefixMatch) return prefixMatch;
+    const matched = resolveBrowserLocale(lang);
+    if (matched) return matched;
   }
 
   // 2. 无匹配时返回默认语言

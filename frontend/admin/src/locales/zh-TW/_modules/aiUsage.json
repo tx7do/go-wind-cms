@@ -1,0 +1,22 @@
+{
+  "model": "模型",
+  "promptTokens": "輸入 tokens",
+  "completionTokens": "輸出 tokens",
+  "totalTokens": "總 tokens",
+  "duration": "耗時",
+  "time": "呼叫時間",
+  "summary": {
+    "monthTokens": "本月已用 tokens",
+    "monthCalls": "本月呼叫次數",
+    "quota": "配額用量"
+  },
+  "breakdownTitle": "當月按 Provider × 模型 細分",
+  "breakdownProvider": "供應商",
+  "breakdownModel": "模型",
+  "breakdownPrompt": "輸入 tokens",
+  "breakdownCompletion": "輸出 tokens",
+  "breakdownTotal": "總 tokens",
+  "breakdownCalls": "呼叫次數",
+  "breakdownEmpty": "當月暫無用量記錄",
+  "usageLogsTitle": "用量明細"
+}

@@ -1,0 +1,39 @@
+{
+  "pageTitle": "ナビゲーション管理",
+  "moduleName": "ナビゲーション",
+  "name": "ナビゲーション名",
+  "namePlaceholder": "ナビゲーション名を入力",
+  "location": "表示位置キー",
+  "locationPlaceholder": "表示位置を選択",
+  "locale": "ロケール",
+  "localePlaceholder": "ロケールを選択",
+  "isActive": "有効",
+  "createdAt": "作成日時",
+  "action": "操作",
+  "create": "ナビゲーションを作成",
+  "edit": "ナビゲーションを編集",
+  "requiredName": "ナビゲーション名は必須です",
+  "requiredLocation": "表示位置を選択してください",
+  "requiredLocale": "ロケールを選択してください",
+  "deleteConfirmTitle": "削除の確認",
+  "deleteConfirmDesc": "この{{moduleName}}を削除しますか？",
+  "createSuccess": "作成しました",
+  "createFailed": "作成に失敗しました",
+  "updateSuccess": "更新しました",
+  "updateFailed": "更新に失敗しました",
+  "deleteSuccess": "削除しました",
+  "deleteFailed": "削除に失敗しました",
+  "boolMap": {
+    "true": "はい",
+    "false": "いいえ"
+  },
+  "locationMap": {
+    "HEADER": "ヘッダーナビゲーション",
+    "FOOTER": "フッターナビゲーション",
+    "SIDEBAR": "サイドバーナビゲーション",
+    "MOBILE": "モバイル専用ナビゲーション",
+    "TOP_BAR": "トップバー",
+    "OFFCANVAS": "オフキャンバスナビゲーション"
+  },
+  "isActiveHint": "無効にすると、フロントサイトでこのナビゲーションは表示されなくなります"
+}

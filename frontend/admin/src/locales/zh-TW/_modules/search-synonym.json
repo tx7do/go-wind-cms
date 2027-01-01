@@ -1,0 +1,21 @@
+{
+  "title": "搜尋同義詞",
+  "term": "觸發詞",
+  "synonyms": "擴充詞",
+  "action": "操作",
+  "termPlaceholder": "觸發詞，如：手機",
+  "synonymsPlaceholder": "擴充詞，以逗號分隔，如：行動電話, smartphone",
+  "termRequired": "請輸入觸發詞",
+  "synonymsRequired": "請輸入至少一個擴充詞",
+  "add": "新增",
+  "created": "已新增",
+  "deleted": "已刪除",
+  "saveFailed": "儲存失敗",
+  "deleteFailed": "刪除失敗",
+  "hint": "當搜尋字詞命中觸發詞時，擴充詞會以「或」加入檢索（同義詞儲存後立即生效，無需重建索引）。",
+  "keyword": "關鍵字",
+  "keywordPlaceholder": "搜尋觸發詞或擴充詞",
+  "deleteConfirmTitle": "確認刪除",
+  "deleteConfirmDesc": "確定要刪除觸發詞「{{term}}」嗎？",
+  "synonymsTagsPlaceholder": "輸入擴充詞後按 Enter，支援貼上逗號分隔內容"
+}

@@ -5,7 +5,7 @@ import {useTranslations} from 'next-intl';
 
 import XIcon from '@/plugins/xicon';
 import {usePreferences} from '@/core/preferences';
-import {useI18n} from '@/i18n';
+import {locales, localeNativeNames, useI18n} from '@/i18n';
 
 import {cn} from '@/lib/utils';
 
@@ -14,11 +14,9 @@ export default function ControlPanel() {
     const {isDark, toggleTheme} = usePreferences();
     const {locale, changeLocale} = useI18n();
 
-    // 语言选项
-    const languageOptions = useMemo(() => [
-        {key: 'zh-CN', label: '中文'},
-        {key: 'en-US', label: 'English'}
-    ], []);
+    // 语言选项：原生名，不随界面语言变化
+    const languageOptions = useMemo(() =>
+        locales.map(key => ({key, label: localeNativeNames[key]})), []);
 
     // 切换语言
     const handleSelectLanguage = (key: string) => {

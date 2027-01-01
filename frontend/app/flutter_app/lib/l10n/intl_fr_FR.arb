@@ -1,0 +1,272 @@
+{
+  "appName": "GoWind CMS",
+
+  "@@locale": "fr_FR",
+
+  "home": "Accueil",
+  "discover": "Explorer",
+  "bookmarks": "Favoris",
+  "me": "Profil",
+  "search": "Rechercher",
+  "settings": "Paramètres",
+  "login": "Connexion",
+
+  "latestPosts": "Derniers articles",
+  "relatedArticles": "Articles similaires",
+  "allPosts": "Tous les articles",
+  "allLoaded": "— Tout est chargé —",
+  "browseCategories": "Parcourir les catégories",
+  "hotTags": "Étiquettes populaires",
+  "recommend": "Recommandés",
+
+  "postsCount": "{count} publications",
+  "@postsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "postsCountFull": "{count} articles",
+  "@postsCountFull": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "myBookmarks": "Mes favoris",
+  "bookmarkedCount": "{count} articles dans les favoris",
+  "@bookmarkedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noBookmarks": "Aucun article dans les favoris pour le moment",
+  "bookmarkHint": "Touchez le bouton favori pendant la lecture pour enregistrer un article",
+
+  "searchHint": "Rechercher des articles, des étiquettes...",
+  "hotSearch": "Recherches populaires",
+  "recommendedReading": "À lire",
+  "noSearchResults": "Aucun résultat trouvé pour « {query} »",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "relatedTags": "Étiquettes similaires",
+  "relatedPostsCount": "Articles similaires ({count})",
+  "@relatedPostsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "commentsCount": "Commentaires ({count})",
+  "@commentsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "views": "Vues",
+  "likes": "J'aime",
+  "comments": "Commentaires",
+  "share": "Partager",
+  "reply": "Répondre",
+  "writeComment": "Écrivez votre commentaire...",
+
+  "today": "Aujourd'hui",
+  "yesterday": "Hier",
+  "daysAgo": "il y a {days} jours",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "weeksAgo": "il y a {weeks} semaines",
+  "@weeksAgo": {
+    "placeholders": {
+      "weeks": {"type": "int"}
+    }
+  },
+  "monthDay": "{day}/{month}",
+  "@monthDay": {
+    "placeholders": {
+      "month": {"type": "int"},
+      "day": {"type": "int"}
+    }
+  },
+  "yearMonthDay": "{day}/{month}/{year}",
+  "@yearMonthDay": {
+    "placeholders": {
+      "year": {"type": "int"},
+      "month": {"type": "int"},
+      "day": {"type": "int"}
+    }
+  },
+
+  "relatedPostsCountFull": "{count} articles similaires",
+  "@relatedPostsCountFull": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noRelatedPosts": "Aucun article similaire pour le moment",
+
+  "guestUser": "Invité",
+  "loginForMore": "Connectez-vous pour accéder à davantage de fonctionnalités",
+  "appearance": "Apparence",
+  "language": "Langue",
+  "themeColor": "Couleur du thème",
+  "darkMode": "Mode sombre",
+  "light": "Clair",
+  "followSystem": "Système",
+  "dark": "Sombre",
+  "readingStats": "Statistiques de lecture",
+  "browseHistory": "Historique de navigation",
+  "viewReadingHistory": "Voir l'historique de lecture",
+  "myComments": "Mes commentaires",
+  "manageComments": "Gérez vos commentaires",
+  "notifications": "Notifications",
+  "noNewMessages": "Aucun nouveau message",
+  "themeLanguagePrefs": "Thème, langue et préférences",
+  "about": "À propos",
+  "versionInfo": "Informations de version et aide",
+  "readPosts": "Articles lus",
+  "bookmarkedPostsLabel": "Favoris",
+  "readingTime": "Temps de lecture",
+  "noCommentsYet": "Aucun commentaire pour le moment",
+
+  "errorOccurred": "Une erreur est survenue !",
+
+  "pageNotFound": "Page introuvable",
+  "pageNotFoundDesc": "Désolé, la page que vous recherchez n'existe pas ou a été déplacée.",
+  "backToHome": "Retour à l'accueil",
+
+  "username": "Nom d'utilisateur",
+  "password": "Mot de passe",
+  "usernameHint": "Saisissez votre nom d'utilisateur",
+  "passwordHint": "Saisissez votre mot de passe",
+  "loginButton": "Se connecter",
+  "loginSuccess": "Connexion réussie",
+  "loginFailed": "Échec de la connexion, vérifiez votre nom d'utilisateur et votre mot de passe",
+  "logout": "Déconnexion",
+  "logoutConfirm": "Voulez-vous vraiment vous déconnecter ?",
+  "cancel": "Annuler",
+  "confirm": "Confirmer",
+  "featureNotAvailable": "Cette fonctionnalité arrive bientôt",
+  "welcomeBack": "Bon retour !",
+  "footerText": "© 2026 GoWind CMS  ·  Powered by Flutter",
+
+  "aboutSubtitle": "Un système de gestion de contenu moderne propulsé par Go et Flutter",
+  "aboutFeature1Title": "Gestion de contenu",
+  "aboutFeature1Desc": "Créez, modifiez et publiez du contenu avec un éditeur intuitif et puissant",
+  "aboutFeature2Title": "Prise en charge multilingue",
+  "aboutFeature2Desc": "Internationalisation intégrée pour toucher une audience mondiale sans effort",
+  "aboutFeature3Title": "Multiplateforme",
+  "aboutFeature3Desc": "Expérience fluide sur le web, iOS, Android et les ordinateurs de bureau",
+  "aboutTechStack": "Technologies utilisées",
+
+  "contactUs": "Nous contacter",
+  "contactEmail": "E-mail",
+  "contactEmailDesc": "Vous pouvez nous écrire à support@gowind.dev pour toute question, suggestion ou remarque. Nous répondons généralement sous 1 à 2 jours ouvrés.",
+  "contactWebsite": "Site web",
+  "contactWebsiteDesc": "Visitez notre site officiel gowind.dev pour les dernières actualités, la documentation et les ressources de la communauté.",
+  "contactCommunity": "Communauté",
+  "contactCommunityDesc": "Rejoignez notre communauté de développeurs sur GitHub pour signaler des problèmes, partager des idées et contribuer au projet.",
+
+  "disclaimer": "Avertissement",
+  "disclaimerContent1Title": "Exactitude du contenu",
+  "disclaimerContent1Desc": "Les informations fournies sur cette plateforme le sont à titre purement informatif. Nous ne garantissons ni l'exhaustivité, ni l'exactitude, ni la fiabilité du contenu. Toute action entreprise sur la base de ces informations l'est à vos propres risques.",
+  "disclaimerContent2Title": "Liens externes",
+  "disclaimerContent2Desc": "Cette plateforme peut contenir des liens vers des sites externes. Nous n'avons aucun contrôle sur le contenu et la nature de ces sites et déclinons toute responsabilité quant aux dommages résultant de leur consultation ou de leur utilisation.",
+  "disclaimerContent3Title": "Limitation de responsabilité",
+  "disclaimerContent3Desc": "En aucun cas, nous ne pourrons être tenus responsables des dommages directs, indirects, accessoires, consécutifs ou particuliers découlant de l'utilisation de cette plateforme ou liés à celle-ci.",
+
+  "privacyPolicy": "Politique de confidentialité",
+  "privacyContent1Title": "Collecte d'informations",
+  "privacyContent1Desc": "Nous ne collectons que les informations personnelles minimales nécessaires à la fourniture de nos services. Cela peut inclure votre adresse e-mail, votre nom d'utilisateur et vos préférences d'utilisation. Nous ne vendons ni ne partageons vos données personnelles avec des tiers.",
+  "privacyContent2Title": "Stockage des données",
+  "privacyContent2Desc": "Vos données sont stockées en sécurité sur nos serveurs grâce à un chiffrement conforme aux normes du secteur. Nous ne conservons vos données que pendant la durée nécessaire à la fourniture des services ou telle que l'exige la loi.",
+  "privacyContent3Title": "Cookies et suivi",
+  "privacyContent3Desc": "Nous utilisons des cookies essentiels pour assurer le bon fonctionnement de la plateforme. Des cookies analytiques peuvent être utilisés pour améliorer l'expérience utilisateur ; vous pouvez les désactiver dans les paramètres de votre navigateur.",
+  "privacyContent4Title": "Vos droits",
+  "privacyContent4Desc": "Vous avez le droit d'accéder à vos données personnelles, de les rectifier ou de les supprimer à tout moment. Contactez notre équipe d'assistance pour toute demande relative à la confidentialité.",
+
+  "termsOfService": "Conditions d'utilisation",
+  "termsContent1Title": "Acceptation des conditions",
+  "termsContent1Desc": "En accédant à cette plateforme et en l'utilisant, vous acceptez d'être lié par les présentes Conditions d'utilisation. Si vous n'acceptez pas tout ou partie de ces conditions, vous ne devez pas utiliser la plateforme.",
+  "termsContent2Title": "Responsabilités de l'utilisateur",
+  "termsContent2Desc": "Vous êtes responsable de la confidentialité de votre compte. Vous acceptez de ne publier aucun contenu illégal, nuisible, menaçant, abusif ou autrement répréhensible.",
+  "termsContent3Title": "Activités interdites",
+  "termsContent3Desc": "Les utilisateurs ne doivent pas tenter d'accéder sans autorisation à nos systèmes, perturber le fonctionnement de la plateforme ni utiliser d'outils automatisés pour extraire ou collecter des données sans autorisation.",
+  "termsContent4Title": "Modifications",
+  "termsContent4Desc": "Nous nous réservons le droit de modifier ces conditions à tout moment. L'utilisation continue de la plateforme après les modifications vaut acceptation des conditions mises à jour.",
+
+  "errorDefault": "L'opération a échoué. Veuillez réessayer plus tard.",
+  "errorNetworkError": "Erreur réseau. Vérifiez votre connexion.",
+  "errorTimeout": "La requête a expiré. Veuillez réessayer plus tard.",
+  "errorBadRequest": "Requête non valide",
+  "errorInvalidGrantType": "Type d'autorisation non pris en charge",
+  "errorInvalidUserid": "ID d'utilisateur non valide",
+  "errorInvalidToken": "Jeton non valide",
+  "errorInvalidPassword": "Nom d'utilisateur ou mot de passe incorrect",
+  "errorUnauthorized": "Vous n'êtes pas connecté ou la session a expiré",
+  "errorUserFreeze": "Ce compte a été suspendu",
+  "errorIncorrectAppSecret": "Secret d'application incorrect",
+  "errorIncorrectAccessToken": "Jeton d'accès incorrect",
+  "errorIncorrectRefreshToken": "Jeton d'actualisation incorrect",
+  "errorTokenExpired": "La session a expiré. Veuillez vous reconnecter",
+  "errorTokenNotExist": "Le jeton n'existe pas",
+  "errorPaymentRequired": "Paiement requis",
+  "errorForbidden": "Vous n'êtes pas autorisé à effectuer cette action",
+  "errorNotFound": "Ressource introuvable",
+  "errorUserNotFound": "Utilisateur introuvable",
+  "errorMethodNotAllowed": "Méthode HTTP non autorisée",
+  "errorNotAcceptable": "Requête non acceptable",
+  "errorProxyAuthenticationRequired": "Authentification proxy requise",
+  "errorRequestTimeout": "La requête a expiré",
+  "errorConflict": "Conflit de données. Actualisez et réessayez",
+  "errorGone": "La ressource n'est plus disponible",
+  "errorLengthRequired": "L'en-tête Content-Length est requis",
+  "errorPreconditionFailed": "Échec de la condition préalable",
+  "errorPayloadTooLarge": "La charge de la requête est trop volumineuse",
+  "errorUriTooLong": "L'URI de la requête est trop long",
+  "errorUnsupportedMediaType": "Type de média non pris en charge",
+  "errorRangeNotSatisfiable": "La plage demandée ne peut pas être satisfaite",
+  "errorExpectationFailed": "Échec de l'attente",
+  "errorImATeapot": "Le serveur a refusé de traiter la requête",
+  "errorMisdirectedRequest": "Requête mal dirigée",
+  "errorUnprocessableEntity": "Impossible de traiter les données de la requête",
+  "errorLocked": "La ressource est verrouillée",
+  "errorFailedDependency": "Échec de l'opération dépendante",
+  "errorTooEarly": "Requête envoyée trop tôt",
+  "errorUpgradeRequired": "Mise à niveau requise",
+  "errorPreconditionRequired": "Condition préalable requise",
+  "errorTooManyRequests": "Trop de requêtes. Veuillez ralentir",
+  "errorRequestHeaderFieldsTooLarge": "Les champs d'en-tête de la requête sont trop volumineux",
+  "errorUnavailableForLegalReasons": "Indisponible pour des raisons légales",
+  "errorInternalServerError": "Erreur interne du serveur",
+  "errorNotImplemented": "Pas encore implémenté",
+  "errorBadGateway": "Mauvaise passerelle",
+  "errorServiceUnavailable": "Service temporairement indisponible",
+  "errorGatewayTimeout": "Délai d'expiration de la passerelle dépassé",
+  "errorHttpVersionNotSupported": "Version HTTP non prise en charge",
+  "errorVariantAlsoNegotiates": "Erreur de négociation de variante",
+  "errorInsufficientStorage": "Espace de stockage insuffisant",
+  "errorLoopDetected": "Boucle de requête détectée",
+  "errorNotExtended": "Des extensions supplémentaires sont requises",
+  "errorNetworkAuthenticationRequired": "Authentification réseau requise",
+  "errorNetworkReadTimeoutError": "Délai de lecture réseau dépassé",
+  "errorNetworkConnectTimeoutError": "Délai de connexion réseau dépassé",
+  "errorAccessTokenNotFound": "Jeton d'accès introuvable",
+  "errorRefreshTokenNotFound": "Jeton d'actualisation introuvable",
+  "errorDeleteFailed": "Échec de la suppression",
+  "errorDepartmentNotFound": "Département introuvable",
+  "errorDownloadFailed": "Échec du téléchargement",
+  "errorFileNotFound": "Fichier introuvable",
+  "errorFileTooLarge": "Le fichier est trop volumineux",
+  "errorOrganizationNotFound": "Organisation introuvable",
+  "errorPositionNotFound": "Poste introuvable",
+  "errorRoleNotFound": "Rôle introuvable",
+  "errorTenantNotFound": "Tenant introuvable",
+  "errorUploadFailed": "Échec de l'envoi"
+}

@@ -1,0 +1,19 @@
+{
+  "title": "コンテンツカレンダー",
+  "reload": "再読み込み",
+  "newPost": "新しい記事",
+  "today": "今日",
+  "scheduled": "予約済み",
+  "published": "公開済み",
+  "monthMode": "月",
+  "yearMode": "年",
+  "yearSuffix": "年",
+  "monthSuffix": "月",
+  "unscheduledHint": "{{count}} 件に公開日時が未設定です",
+  "unscheduledTooltip": "読み込み済みの公開済み/予約済み記事のうち {{count}} 件に公開日時が設定されていません。クリックして記事管理で設定してください",
+  "moreItems": "+{{count}} 件",
+  "dayCount": "{{count}} 件",
+  "emptyDay": "この日は予約済み・公開済みの記事はありません",
+  "editPost": "編集",
+  "loadFailed": "読み込みに失敗しました"
+}

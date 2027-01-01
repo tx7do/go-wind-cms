@@ -1,0 +1,22 @@
+{
+  "model": "Modèle",
+  "promptTokens": "Tokens d'invite",
+  "completionTokens": "Tokens de complétion",
+  "totalTokens": "Tokens totaux",
+  "duration": "Durée",
+  "time": "Date d'appel",
+  "summary": {
+    "monthTokens": "Tokens ce mois-ci",
+    "monthCalls": "Appels ce mois-ci",
+    "quota": "Utilisation du quota"
+  },
+  "breakdownTitle": "Ce mois-ci par fournisseur × modèle",
+  "breakdownProvider": "Fournisseur",
+  "breakdownModel": "Modèle",
+  "breakdownPrompt": "Tokens d'invite",
+  "breakdownCompletion": "Tokens de complétion",
+  "breakdownTotal": "Tokens totaux",
+  "breakdownCalls": "Appels",
+  "breakdownEmpty": "Aucun enregistrement d'utilisation ce mois-ci",
+  "usageLogsTitle": "Journaux d'utilisation"
+}

@@ -1,0 +1,14 @@
+{
+  "theme": {
+    "light": "Mode clair",
+    "dark": "Mode sombre",
+    "auto": "Automatique"
+  },
+  "content": {
+    "hide_sensitive": "Masquer le contenu sensible",
+    "compact_mode": "Mode compact",
+    "show_recommendations": "Afficher les recommandations"
+  },
+  "reset": "Rétablir par défaut",
+  "reset_btn": "Réinitialiser"
+}

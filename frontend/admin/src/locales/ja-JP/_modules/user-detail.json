@@ -1,0 +1,55 @@
+{
+  "pageTitle": "ユーザー詳細",
+  "title": "ユーザー詳細",
+  "tab": {
+    "basicInfo": "基本情報",
+    "loginLog": "ログインログ",
+    "apiAuditLog": "API 監査ログ",
+    "internalMessage": "内部メッセージ"
+  },
+  "section": {
+    "account": "アカウントと連絡先",
+    "org": "組織とロール",
+    "time": "ログインと日時",
+    "remark": "備考"
+  },
+  "noRemark": "備考はありません",
+  "desc": {
+    "username": "ユーザー名",
+    "realname": "氏名",
+    "nickname": "ニックネーム",
+    "gender": "性別",
+    "roleNames": "ロール",
+    "mobile": "携帯電話番号",
+    "email": "メール",
+    "region": "地域",
+    "address": "住所",
+    "tenantName": "所属テナント",
+    "orgUnitName": "組織",
+    "positionName": "役職",
+    "createdAt": "作成日時",
+    "lastLoginAt": "最終ログイン",
+    "lastLoginIp": "最終ログイン IP"
+  },
+  "button": {
+    "banAccount": "アカウントを無効化",
+    "unbanAccount": "アカウントを有効化",
+    "editPassword": "パスワードを変更"
+  },
+  "banConfirmTitle": "無効化の確認",
+  "banConfirmDesc": "このユーザーを無効化しますか？",
+  "banSuccess": "アカウントを無効化しました",
+  "banFailed": "アカウントの無効化に失敗しました",
+  "unbanConfirmTitle": "有効化の確認",
+  "unbanConfirmDesc": "有効化すると、このユーザーは再びログインできるようになります。",
+  "unbanSuccess": "アカウントを有効化しました",
+  "unbanFailed": "アカウントの有効化に失敗しました",
+  "editPasswordTitle": "パスワードを変更",
+  "newPassword": "新しいパスワード",
+  "newPasswordPlaceholder": "新しいパスワードを入力",
+  "confirmPassword": "パスワードの確認",
+  "confirmPasswordPlaceholder": "新しいパスワードをもう一度入力",
+  "passwordMismatch": "入力されたパスワードが一致しません",
+  "editPasswordSuccess": "パスワードを変更しました",
+  "editPasswordFailed": "パスワードの変更に失敗しました"
+}

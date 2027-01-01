@@ -1,0 +1,166 @@
+{
+  "title": "偏好設定",
+  "subtitle": "自訂偏好設定與即時預覽",
+  "tabs": {
+    "appearance": "外觀",
+    "layout": "版面配置",
+    "shortcut": "快速鍵",
+    "general": "一般"
+  },
+  "actions": {
+    "reset": "重設",
+    "close": "關閉",
+    "copySettings": "複製設定",
+    "copyPreferencesSuccess": "已複製：偏好差異已寫入剪貼簿",
+    "copyPreferencesFailed": "複製失敗：剪貼簿無法使用",
+    "clearCacheAndLogout": "清除快取並登出"
+  },
+  "appearance": {
+    "theme": "主題",
+    "lightMode": "淺色",
+    "darkMode": "深色",
+    "followSystem": "跟隨系統",
+    "darkSidebar": "深色側邊欄",
+    "darkHeader": "深色頂欄",
+    "builtinThemes": "內建主題",
+    "themes": {
+      "default": "預設",
+      "violet": "紫羅蘭",
+      "pink": "櫻花粉",
+      "yellow": "檸檬黃",
+      "skyBlue": "天藍",
+      "green": "淺綠",
+      "zinc": "鋅灰",
+      "deepGreen": "深綠",
+      "deepBlue": "深藍",
+      "orange": "橙黃",
+      "rose": "玫瑰紅",
+      "neutral": "中性色",
+      "slate": "石板灰",
+      "gray": "中灰",
+      "custom": "自訂"
+    },
+    "radius": "圓角",
+    "other": "其他",
+    "colorWeakMode": "色弱模式",
+    "colorGrayMode": "灰階模式"
+  },
+  "layout": {
+    "layout": "版面配置",
+    "content": "內容",
+    "modes": {
+      "sidebarNav": "垂直",
+      "sidebarMixedNav": "雙欄選單",
+      "headerNav": "水平",
+      "mixedNav": "混合選單",
+      "fullContent": "內容全螢幕"
+    },
+    "content": "內容",
+    "contentModes": {
+      "wide": "流式",
+      "compact": "固定寬度"
+    },
+    "sidebar": "側邊欄",
+    "showSidebar": "顯示側邊欄",
+    "collapseMenu": "收合選單",
+    "collapseShowTitle": "收合時顯示選單名稱",
+    "width": "寬度",
+    "header": "頂欄",
+    "showHeader": "顯示頂欄",
+    "mode": "模式",
+    "headerModes": {
+      "fixed": "固定",
+      "auto": "自動",
+      "static": "靜態"
+    },
+    "navigationMenu": "導覽選單",
+    "menuStyle": "選單風格",
+    "menuStyles": {
+      "rounded": "圓潤",
+      "plain": "樸素"
+    },
+    "menuSplit": "選單分離",
+    "accordionMode": "手風琴模式",
+    "breadcrumb": "麵包屑導覽",
+    "enableBreadcrumb": "啟用麵包屑導覽",
+    "hideWhenOnlyOne": "僅一個時隱藏",
+    "showIcon": "顯示圖示",
+    "showHomeButton": "顯示首頁按鈕",
+    "breadcrumbStyle": "麵包屑風格",
+    "breadcrumbStyles": {
+      "normal": "標準",
+      "background": "背景"
+    },
+    "tabbar": "分頁列",
+    "enableTabbar": "啟用分頁列",
+    "persistTabs": "記住分頁",
+    "draggableSort": "啟用拖曳排序",
+    "showTabbarIcon": "顯示分頁圖示",
+    "showMoreButton": "顯示「更多」按鈕",
+    "showMaximizeButton": "顯示最大化按鈕",
+    "tabbarStyle": "分頁風格",
+    "tabbarStyles": {
+      "chrome": "Chrome",
+      "card": "卡片",
+      "brisk": "輕快",
+      "plain": "簡潔"
+    },
+    "widgets": "小工具",
+    "globalSearch": "啟用全域搜尋",
+    "themeToggle": "啟用主題切換",
+    "languageToggle": "啟用語言切換",
+    "fullscreen": "啟用全螢幕",
+    "notification": "啟用通知",
+    "lockScreen": "啟用鎖定螢幕",
+    "sidebarToggle": "啟用側邊欄切換",
+    "refresh": "啟用重新整理",
+    "preferencesPosition": "偏好設定位置",
+    "positions": {
+      "auto": "自動",
+      "fixed": "固定",
+      "hidden": "隱藏"
+    },
+    "footer": "底欄",
+    "showFooter": "顯示底欄",
+    "fixedAtBottom": "固定在底部",
+    "copyright": "版權",
+    "enableCopyright": "啟用版權",
+    "companyName": "公司名稱",
+    "companySite": "公司網站",
+    "date": "日期",
+    "icpNumber": "ICP 備案號",
+    "icpLink": "ICP 網站連結"
+  },
+  "shortcut": {
+    "global": "全域",
+    "shortcutKeys": "快速鍵",
+    "globalSearch": "全域搜尋",
+    "logout": "登出",
+    "lockScreen": "鎖定螢幕"
+  },
+  "general": {
+    "general": "一般",
+    "language": "語言",
+    "languages": {
+      "zhCN": "简体中文",
+      "enUS": "English",
+      "zhTW": "繁體中文",
+      "jaJP": "日本語",
+      "esES": "Español",
+      "frFR": "Français"
+    },
+    "dynamicTitle": "動態標題",
+    "watermark": "浮水印",
+    "checkUpdates": "定時檢查更新",
+    "animation": "動畫",
+    "progressBar": "頁面切換進度條",
+    "loading": "頁面切換載入",
+    "pageTransition": "頁面切換動畫",
+    "transitions": {
+      "fade": "淡入",
+      "fadeDown": "向下滑入",
+      "fadeSlide": "滑入",
+      "fadeUp": "向上滑入"
+    }
+  }
+}

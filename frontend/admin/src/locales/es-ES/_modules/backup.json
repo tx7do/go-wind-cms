@@ -1,0 +1,20 @@
+{
+  "title": "Archivos de copia de seguridad",
+  "displayName": "Nombre del archivo",
+  "size": "Tamaño",
+  "lastModified": "Subido el",
+  "contentType": "Formato",
+  "action": "Acción",
+  "download": "Descargar",
+  "downloadFailed": "Error al descargar",
+  "reload": "Recargar",
+  "kpiTotalArchives": "Total de archivos",
+  "kpiTotalSize": "Tamaño total",
+  "kpiLatestBackup": "Última copia de seguridad",
+  "kpiRetentionPolicy": "Política de retención",
+  "kpiRetentionDays": "{{days}} días",
+  "latestProtected": "Más reciente · Protegido",
+  "alertTitle": "Copias lógicas de las tablas centrales de la plataforma (solo superadministrador)",
+  "alertDescription": "Esta página muestra las copias lógicas JSON.GZ almacenadas bajo el prefijo gowind-cms/ del bucket backups (24 tablas centrales de identidad, permisos y organización). Para evitar sobrescrituras accidentales, la restauración en línea está deshabilitada; la restauración debe ejecutarse contra una base de datos vacía mediante CLI y el runbook. La retención por defecto es de 30 días (BACKUP_RETENTION_DAYS).",
+  "searchPlaceholder": "Buscar nombre o ruta de la copia de seguridad"
+}

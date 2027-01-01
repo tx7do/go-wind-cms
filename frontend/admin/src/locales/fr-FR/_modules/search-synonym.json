@@ -1,0 +1,21 @@
+{
+  "title": "Synonymes de recherche",
+  "term": "Terme déclencheur",
+  "synonyms": "Synonymes",
+  "action": "Action",
+  "termPlaceholder": "Terme, ex. téléphone",
+  "synonymsPlaceholder": "Synonymes séparés par des virgules, ex. portable, smartphone",
+  "termRequired": "Le terme est obligatoire",
+  "synonymsRequired": "Au moins un synonyme est requis",
+  "add": "Ajouter",
+  "created": "Ajouté",
+  "deleted": "Supprimé",
+  "saveFailed": "Échec de l'enregistrement",
+  "deleteFailed": "Échec de la suppression",
+  "hint": "Lorsqu'une requête correspond au terme, les synonymes s'ajoutent à la recherche avec un OU. Effective immédiatement, sans réindexation.",
+  "keyword": "Mot-clé",
+  "keywordPlaceholder": "Rechercher un terme ou un synonyme",
+  "deleteConfirmTitle": "Confirmer la suppression",
+  "deleteConfirmDesc": "Supprimer le terme « {{term}} » ?",
+  "synonymsTagsPlaceholder": "Saisissez un synonyme et appuyez sur Entrée ; le collage séparé par des virgules est pris en charge"
+}

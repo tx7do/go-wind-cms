@@ -1,0 +1,27 @@
+{
+  "title": "Soumissions de formulaires",
+  "pageId": "ID de page",
+  "sectionId": "ID de section",
+  "dataSummary": "Résumé",
+  "submittedAt": "Date d'envoi",
+  "action": "Actions",
+  "detail": "Détails",
+  "delete": "Supprimer",
+  "deleteConfirm": "Supprimer cette soumission ?",
+  "deleteSuccess": "Supprimé",
+  "exportCsv": "Exporter en CSV",
+  "nothingToExport": "Rien à exporter",
+  "noData": "Aucune donnée",
+  "sourcePage": "Page source",
+  "selectPage": "Sélectionner une page",
+  "sectionLabel": "Section",
+  "keywordLabel": "Mot-clé du contenu",
+  "keywordPlaceholder": "Rechercher e-mail / nom / message",
+  "jsonCopied": "JSON copié",
+  "copyJson": "Copier le JSON",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "Formulaire",
+    "SECTION_TYPE_RICH_TEXT": "Texte enrichi",
+    "SECTION_TYPE_CUSTOM": "Personnalisé"
+  }
+}

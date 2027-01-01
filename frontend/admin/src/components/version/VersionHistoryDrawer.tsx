@@ -22,8 +22,6 @@ import {
   UserOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
-import 'dayjs/locale/zh-cn';
 import type {
   contentservicev1_PageVersion,
   contentservicev1_PostVersion,
@@ -40,6 +38,7 @@ import {
 } from '@/api/hooks/content-version';
 import { useListUsers } from '@/api/hooks/user';
 import { PaginationQuery } from '@/core';
+import { fromNowLocalized } from '@/utils/date';
 import { diffLines, type DiffLine } from './lineDiff';
 
 /**
@@ -48,8 +47,6 @@ import { diffLines, type DiffLine } from './lineDiff';
  * 预览态：快照元信息 + 变更统计（+N −M）+ 行号 diff（连续未变更行折叠）→ 一键恢复。
  * 恢复走后端 RestoreVersion：恢复本身会生成一个新版本，版本链完整可回溯。
  */
-
-dayjs.extend(relativeTime);
 
 const ABSOLUTE_TIME_FORMAT = 'YYYY-MM-DD HH:mm';
 
@@ -115,9 +112,6 @@ export default function VersionHistoryDrawer({
 }: VersionHistoryDrawerProps) {
   const { t, i18n } = useTranslation('content-version');
   const { message } = App.useApp();
-
-  // dayjs 相对时间文案跟随界面语言（zh* → zh-cn）
-  dayjs.locale((i18n.language ?? '').startsWith('zh') ? 'zh-cn' : 'en');
 
   const postVersions = useListPostVersions(kind === 'post' ? targetId : null, {
     enabled: open && kind === 'post',
@@ -262,7 +256,7 @@ export default function VersionHistoryDrawer({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-[color:var(--ant-color-text)]">
-              {time?.isValid() ? time.fromNow() : '-'}
+              {fromNowLocalized(time, i18n.language)}
             </span>
             {isCurrent && (
               <Tag color="processing" className="!mr-0 !text-xs">
@@ -468,7 +462,7 @@ export default function VersionHistoryDrawer({
               {previewTime?.isValid() && (
                 <Tooltip title={previewTime.format(ABSOLUTE_TIME_FORMAT)}>
                   <span className="text-xs text-[color:var(--ant-color-text-secondary)]">
-                    {previewTime.fromNow()}
+                    {fromNowLocalized(previewTime, i18n.language)}
                   </span>
                 </Tooltip>
               )}

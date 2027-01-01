@@ -1,0 +1,23 @@
+{
+    "title": "版本歷程",
+    "versionCount": "{{count}} 個版本",
+    "noVersions": "尚無版本記錄",
+    "currentBadge": "目前",
+    "autosave": "自動儲存",
+    "view": "檢視",
+    "restore": "還原",
+    "restoreConfirm": "還原至此版本？",
+    "restoreConfirmDesc": "目前內容將被此版本快照覆寫；還原動作本身會產生一個新版本，因此您隨時可以再次回復。",
+    "restoreSuccess": "已還原，並產生新版本",
+    "backToList": "返回列表",
+    "snapshotTitle": "快照標題",
+    "snapshotUnreadable": "快照內容無法解析",
+    "loadDetailFailed": "版本詳情載入失敗",
+    "operator": "操作人",
+    "diffLegend": "與目前編輯內容的差異",
+    "diffOnlyCurrent": "僅目前內容有",
+    "diffOnlyVersion": "僅此版本有",
+    "showUnchanged": "展開 {{count}} 行未變更",
+    "sectionCount": "{{count}} 個區塊",
+    "pageSectionRestoreNote": "頁面版本以區塊 (Section) 整體快照還原：還原後，該頁的區塊、翻譯與設定將被快照內容整體取代。"
+}

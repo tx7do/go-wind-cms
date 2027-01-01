@@ -1,0 +1,166 @@
+{
+  "title": "環境設定",
+  "subtitle": "環境設定のカスタマイズとライブプレビュー",
+  "tabs": {
+    "appearance": "外観",
+    "layout": "レイアウト",
+    "shortcut": "ショートカット",
+    "general": "全般"
+  },
+  "actions": {
+    "reset": "リセット",
+    "close": "閉じる",
+    "copySettings": "設定をコピー",
+    "copyPreferencesSuccess": "コピーしました: 設定の差分がクリップボードに書き込まれました",
+    "copyPreferencesFailed": "コピー失敗: クリップボードが利用できません",
+    "clearCacheAndLogout": "キャッシュをクリアしてログアウト"
+  },
+  "appearance": {
+    "theme": "テーマ",
+    "lightMode": "ライト",
+    "darkMode": "ダーク",
+    "followSystem": "自動",
+    "darkSidebar": "ダークサイドバー",
+    "darkHeader": "ダークヘッダー",
+    "builtinThemes": "内蔵テーマ",
+    "themes": {
+      "default": "デフォルト",
+      "violet": "バイオレット",
+      "pink": "ピンク",
+      "yellow": "イエロー",
+      "skyBlue": "スカイブルー",
+      "green": "グリーン",
+      "zinc": "ジンク",
+      "deepGreen": "ディープグリーン",
+      "deepBlue": "ディープブルー",
+      "orange": "オレンジ",
+      "rose": "ローズ",
+      "neutral": "ニュートラル",
+      "slate": "スレート",
+      "gray": "グレー",
+      "custom": "カスタム"
+    },
+    "radius": "角丸",
+    "other": "その他",
+    "colorWeakMode": "色覚サポートモード",
+    "colorGrayMode": "グレーモード"
+  },
+  "layout": {
+    "layout": "レイアウト",
+    "content": "コンテンツ",
+    "modes": {
+      "sidebarNav": "垂直",
+      "sidebarMixedNav": "2 列メニュー",
+      "headerNav": "水平",
+      "mixedNav": "混合メニュー",
+      "fullContent": "全画面コンテンツ"
+    },
+    "content": "コンテンツ",
+    "contentModes": {
+      "wide": "ワイド",
+      "compact": "コンパクト"
+    },
+    "sidebar": "サイドバー",
+    "showSidebar": "サイドバーを表示",
+    "collapseMenu": "メニューを折りたたむ",
+    "collapseShowTitle": "折りたたみ時にタイトルを表示",
+    "width": "幅",
+    "header": "ヘッダー",
+    "showHeader": "ヘッダーを表示",
+    "mode": "モード",
+    "headerModes": {
+      "fixed": "固定",
+      "auto": "自動",
+      "static": "静的"
+    },
+    "navigationMenu": "ナビゲーションメニュー",
+    "menuStyle": "メニュースタイル",
+    "menuStyles": {
+      "rounded": "角丸",
+      "plain": "プレーン"
+    },
+    "menuSplit": "メニュー分割",
+    "accordionMode": "アコーディオンモード",
+    "breadcrumb": "パンくずリスト",
+    "enableBreadcrumb": "パンくずリストを有効化",
+    "hideWhenOnlyOne": "1 つのみの場合は非表示",
+    "showIcon": "アイコンを表示",
+    "showHomeButton": "ホームボタンを表示",
+    "breadcrumbStyle": "パンくずリストのスタイル",
+    "breadcrumbStyles": {
+      "normal": "標準",
+      "background": "背景"
+    },
+    "tabbar": "タブバー",
+    "enableTabbar": "タブバーを有効化",
+    "persistTabs": "タブを保持",
+    "draggableSort": "ドラッグ並べ替え",
+    "showTabbarIcon": "タブアイコンを表示",
+    "showMoreButton": "「もっと見る」ボタンを表示",
+    "showMaximizeButton": "最大化ボタンを表示",
+    "tabbarStyle": "タブスタイル",
+    "tabbarStyles": {
+      "chrome": "Chrome",
+      "card": "カード",
+      "brisk": "ブリスク",
+      "plain": "シンプル"
+    },
+    "widgets": "ウィジェット",
+    "globalSearch": "グローバル検索",
+    "themeToggle": "テーマ切り替え",
+    "languageToggle": "言語切り替え",
+    "fullscreen": "全画面",
+    "notification": "通知",
+    "lockScreen": "画面ロック",
+    "sidebarToggle": "サイドバー切り替え",
+    "refresh": "更新",
+    "preferencesPosition": "設定ボタンの位置",
+    "positions": {
+      "auto": "自動",
+      "fixed": "固定",
+      "hidden": "非表示"
+    },
+    "footer": "フッター",
+    "showFooter": "フッターを表示",
+    "fixedAtBottom": "下部に固定",
+    "copyright": "コピーライト",
+    "enableCopyright": "コピーライトを有効化",
+    "companyName": "会社名",
+    "companySite": "会社サイト",
+    "date": "日付",
+    "icpNumber": "ICP 登録番号",
+    "icpLink": "ICP サイトリンク"
+  },
+  "shortcut": {
+    "global": "グローバル",
+    "shortcutKeys": "ショートカット",
+    "globalSearch": "グローバル検索",
+    "logout": "ログアウト",
+    "lockScreen": "画面ロック"
+  },
+  "general": {
+    "general": "全般",
+    "language": "言語",
+    "languages": {
+      "zhCN": "简体中文",
+      "enUS": "English",
+      "zhTW": "繁體中文",
+      "jaJP": "日本語",
+      "esES": "Español",
+      "frFR": "Français"
+    },
+    "dynamicTitle": "動的タイトル",
+    "watermark": "透かし",
+    "checkUpdates": "更新を定期的に確認",
+    "animation": "アニメーション",
+    "progressBar": "ページ切り替えのプログレスバー",
+    "loading": "ページ切り替えのローディング",
+    "pageTransition": "ページ切り替えアニメーション",
+    "transitions": {
+      "fade": "フェード",
+      "fadeDown": "下へフェード",
+      "fadeSlide": "スライドフェード",
+      "fadeUp": "上へフェード"
+    }
+  }
+}

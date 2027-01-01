@@ -1,0 +1,155 @@
+{
+  "title": "Vue d'ensemble",
+  "analytics": {
+    "userCountTotal": "Total d'utilisateurs",
+    "postCountTotal": "Total d'articles",
+    "commentCountTotal": "Total de commentaires",
+    "interactionCountTotal": "Total d'interactions",
+    "interactionCountHint": "J'aime + favoris (hors vues)",
+    "viewsTotal": "Total de vues",
+    "viewsHint": "PV réels cumulés sur tout le site (compteur VIEW)",
+    "viewsFooter": "PV cumulés",
+    "publishedPostsCount": "Publiés {{count}}",
+    "storageFooter": "Stockage {{size}}",
+    "aiCallsTotal": "Appels IA",
+    "aiTokensFooter": "{{tokens}} tokens en {{days}} jours",
+    "apiCallsTotal": "Requêtes API",
+    "apiCallsFooter": "Requêtes passerelle sur {{days}} jours",
+    "contentHotTop": "Top des contenus",
+    "tabViews": "Vues",
+    "tabLikes": "J'aime",
+    "mediaCountTotal": "Médias totaux",
+    "storageUsed": "Stockage utilisé",
+    "weeklyNew": "Nouveautés sur 7 jours",
+    "weeklyLikes": "J'aime sur 7 jours",
+    "days7": "7 jours",
+    "days30": "30 jours",
+    "days90": "90 jours",
+    "refresh": "Actualiser",
+    "noData": "Aucune donnée",
+    "noTrendData": "Aucun enregistrement sur la période sélectionnée",
+    "noInteractionData": "Aucune interaction pour le moment (j'aime/favoris)",
+    "noViewData": "Aucune vue enregistrée pour le moment",
+    "todoTitle": "À faire",
+    "pendingComments": "Commentaires en attente",
+    "draftPosts": "Articles en brouillon",
+    "scheduledPosts": "Programmés",
+    "contentTrend": "Tendance du contenu",
+    "newUsers": "Nouveaux utilisateurs",
+    "newPosts": "Nouveaux articles",
+    "newComments": "Nouveaux commentaires",
+    "aiUsageTrend": "Utilisation IA",
+    "aiCalls": "Appels",
+    "aiTokens": "Tokens",
+    "apiCallTrend": "Appels API",
+    "apiCalls": "Requêtes",
+    "interactionTop": "Top des interactions",
+    "viewTop": "Top des vues",
+    "interactionDistribution": "Répartition des interactions",
+    "postStatusDistribution": "Statut des articles",
+    "statusDraft": "Brouillon",
+    "statusPublished": "Publié",
+    "statusScheduled": "Programmé",
+    "commentStatusDistribution": "Statut des commentaires",
+    "statusPending": "En attente",
+    "statusApproved": "Approuvé",
+    "statusRejected": "Rejeté",
+    "statusSpam": "Indésirable",
+    "mediaTypeDistribution": "Types de médias",
+    "assetImage": "Image",
+    "assetVideo": "Vidéo",
+    "assetDocument": "Document",
+    "assetAudio": "Audio",
+    "assetArchive": "Archive",
+    "assetOther": "Autre",
+    "unitPosts": "articles",
+    "unitComments": "commentaires",
+    "unitInteractions": "interactions/vues",
+    "unitAssets": "médias",
+    "totalLikes": "J'aime",
+    "totalWatches": "Favoris",
+    "totalViews": "Vues",
+    "loginActivity": "Activité de connexion",
+    "loginSuccess": "Connexion réussie",
+    "loginFailed": "Connexion échouée",
+    "activeUsers": "Utilisateurs actifs",
+    "titleFallback": "(sans titre)"
+  },
+  "aiInsights": {
+    "title": "Sécurité et anomalies",
+    "subtitle": "Piste d'audit sur 24 h · exploration des comportements",
+    "generate": "Analyser maintenant",
+    "regenerate": "Réanalyser",
+    "empty": "Cliquez sur « Analyser maintenant » pour détecter les anomalies dans les détails d'audit des dernières 24 h.",
+    "noAnomaly": "Aucun comportement anormal détecté au cours des dernières 24 heures.",
+    "failed": "Échec de l'analyse",
+    "assessment": "Évaluation IA",
+    "generatedAt": "Généré à {{time}}",
+    "alerts": {
+      "bruteForce": {
+        "title": "Tentative de devinette de mot de passe possible : {{count}} échecs de connexion pour le compte {{username}} en 24 h",
+        "detail": "Dernier échec depuis l'IP {{ip}}. Vérifiez qu'il s'agit du propriétaire du compte ; réinitialisez le mot de passe et bloquez temporairement la source si nécessaire."
+      },
+      "nightOps": {
+        "title": "Activité hors heures ouvrées : le compte {{username}} a effectué {{count}} opérations entre 00 h et 06 h (heure locale)",
+        "detail": "L'activité nocturne s'écarte des habitudes. S'il ne s'agit pas d'une fenêtre de maintenance planifiée, vérifiez auprès du propriétaire du compte."
+      },
+      "failedOps": {
+        "title": "Échecs groupés : le compte {{username}} a eu {{count}} opérations échouées ({{total}} au total) en 24 h",
+        "detail": "Les échecs répétés peuvent indiquer un manque de permissions ou des tentatives d'intrusion. Vérifiez les ressources en échec et les raisons dans le journal des opérations."
+      },
+      "sensitiveOps": {
+        "title": "{{count}} opérations sensibles détectées (suppression/exportation/modifications d'autorisation)"
+      }
+    }
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "Bonjour",
+      "afternoon": "Bon après-midi",
+      "evening": "Bonsoir",
+      "night": "Vous travaillez tard",
+      "morningWith": "Bonjour, {{name}}",
+      "afternoonWith": "Bon après-midi, {{name}}",
+      "eveningWith": "Bonsoir, {{name}}",
+      "nightWith": "Vous travaillez tard, {{name}}"
+    },
+    "today": "Nous sommes le {{date}}",
+    "quickAccess": {
+      "title": "Accès rapide",
+      "subtitle": "Accès en un clic aux pages courantes"
+    },
+    "actions": {
+      "newPost": "Nouvel article",
+      "viewAnalytics": "Analyses"
+    },
+    "pendingSummary": {
+      "title": "En attente",
+      "pendingComments": "Commentaires en attente",
+      "draftPosts": "Brouillons",
+      "scheduledPosts": "Programmés"
+    },
+    "contentPulse": {
+      "title": "Aperçu du contenu",
+      "published": "Publiés",
+      "drafts": "Brouillons",
+      "comments": "Commentaires en attente",
+      "media": "Médias"
+    },
+    "myMessages": {
+      "title": "Mes messages",
+      "unreadCount": "{{count}} non lus",
+      "viewAll": "Tout voir",
+      "empty": "Aucun message"
+    },
+    "mySessions": {
+      "title": "Mes sessions",
+      "count": "{{count}} en ligne",
+      "manage": "Gérer les sessions",
+      "empty": "Aucune session active",
+      "current": "Appareil actuel",
+      "clientAdmin": "Administration",
+      "clientApp": "Application"
+    }
+  }
+}

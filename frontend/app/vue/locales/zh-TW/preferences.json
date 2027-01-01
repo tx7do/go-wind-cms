@@ -1,0 +1,32 @@
+{
+  "title": "偏好設定",
+  "description": "自訂您的瀏覽體驗",
+  "theme": {
+    "label": "主題模式",
+    "light": "淺色模式",
+    "dark": "深色模式",
+    "auto": "跟隨系統"
+  },
+  "mode": {
+    "auto": "自動",
+    "light": "淺色",
+    "dark": "深色"
+  },
+  "color": "主題色",
+  "language": "語言",
+  "transition": {
+    "label": "頁面切換動畫",
+    "placeholder": "選擇動畫效果",
+    "fade": "淡入淡出",
+    "fade_down": "向下滑入",
+    "fade_slide": "滑入",
+    "fade_up": "向上滑入"
+  },
+  "content": {
+    "hide_sensitive": "隱藏敏感內容",
+    "compact_mode": "精簡模式",
+    "show_recommendations": "顯示推薦內容"
+  },
+  "reset": "恢復預設設定",
+  "reset_btn": "重設"
+}

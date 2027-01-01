@@ -3,6 +3,7 @@ import { XIcon } from '@/plugins/xicon'
 import { usePreferences } from '@/core/preferences/use-preferences'
 import { useAccessStore } from '@/stores/modules/core/access.state'
 import { useAuthStore } from '@/stores/modules/app/auth.state'
+import type { SupportedLanguagesType } from '@/core/preferences/types'
 
 const { t } = useI18n()
 const { themePreferences: themePref, setTheme: setThemeMode } = usePreferences()
@@ -11,7 +12,10 @@ const currentMode = computed(() => themePref.value.mode)
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 
-const changeLocale = (code: 'zh-CN' | 'en-US') => {
+// 语言选项（来自 nuxt.config 的 i18n.locales，单一事实源）
+const localeOptions = useLocaleOptions()
+
+const changeLocale = (code: SupportedLanguagesType) => {
   navigateTo(switchLocalePath(code))
 }
 const accessStore = useAccessStore()
@@ -104,11 +108,12 @@ const handleClickLogout = async () => {
             </UiButton>
           </UiDropdownMenuTrigger>
           <UiDropdownMenuContent align="end">
-            <UiDropdownMenuItem @click="changeLocale('zh-CN')">
-              简体中文
-            </UiDropdownMenuItem>
-            <UiDropdownMenuItem @click="changeLocale('en-US')">
-              English
+            <UiDropdownMenuItem
+              v-for="item in localeOptions"
+              :key="item.key"
+              @click="changeLocale(item.key)"
+            >
+              {{ item.label }}
             </UiDropdownMenuItem>
           </UiDropdownMenuContent>
         </UiDropdownMenu>

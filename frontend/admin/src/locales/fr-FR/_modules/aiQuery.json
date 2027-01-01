@@ -1,0 +1,19 @@
+{
+  "title": "Requête intelligente",
+  "ask": "Interroger",
+  "inputPlaceholder": "Posez votre question en langage naturel, p. ex. : quel compte a eu le plus d'échecs de connexion ces dernières 24 h ?",
+  "emptyDesc": "Interrogez les données en langage naturel. L'IA génère un SQL en lecture seule et renvoie les résultats (les utilisateurs de tenant ne voient que les données de leur propre tenant)",
+  "thinking": "Génération du SQL et interrogation…",
+  "noRows": "La requête n'a renvoyé aucune donnée.",
+  "answerTag": "Réponse",
+  "failed": "Échec de la requête",
+  "generatedSql": "SQL généré (lecture seule)",
+  "samples": {
+    "sample1": "Combien d'utilisateurs y a-t-il dans le système ?",
+    "sample2": "Quel compte a eu le plus d'échecs de connexion ces dernières 24 h ?",
+    "sample3": "Compter les utilisateurs par rôle"
+  },
+  "viewChart": "Graphique",
+  "viewTable": "Tableau",
+  "rowCount": "{{count}} lignes"
+}

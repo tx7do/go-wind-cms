@@ -1,0 +1,155 @@
+{
+  "title": "總覽",
+  "analytics": {
+    "userCountTotal": "使用者總數",
+    "postCountTotal": "文章總數",
+    "commentCountTotal": "留言總數",
+    "interactionCountTotal": "互動總數",
+    "interactionCountHint": "按讚 + 收藏累計（不含瀏覽）",
+    "viewsTotal": "瀏覽總數",
+    "viewsHint": "全站真實 PV 累計（VIEW 計數）",
+    "viewsFooter": "累計 PV",
+    "publishedPostsCount": "已發佈 {{count}}",
+    "storageFooter": "儲存空間 {{size}}",
+    "aiCallsTotal": "AI 呼叫",
+    "aiTokensFooter": "近 {{days}} 天消耗 {{tokens}} Tokens",
+    "apiCallsTotal": "API 請求",
+    "apiCallsFooter": "近 {{days}} 天閘道請求",
+    "contentHotTop": "內容熱門排行",
+    "tabViews": "瀏覽",
+    "tabLikes": "按讚",
+    "mediaCountTotal": "媒體總數",
+    "storageUsed": "已用儲存空間",
+    "weeklyNew": "近 7 天新增",
+    "weeklyLikes": "近 7 天按讚",
+    "days7": "近 7 天",
+    "days30": "近 30 天",
+    "days90": "近 90 天",
+    "refresh": "重新整理",
+    "noData": "暫無資料",
+    "noTrendData": "所選時間範圍內暫無記錄",
+    "noInteractionData": "暫無互動記錄（按讚/收藏）",
+    "noViewData": "暫無瀏覽記錄",
+    "todoTitle": "待辦提醒",
+    "pendingComments": "待審留言",
+    "draftPosts": "草稿文章",
+    "scheduledPosts": "已排程",
+    "contentTrend": "內容成長趨勢",
+    "newUsers": "新增使用者",
+    "newPosts": "新增文章",
+    "newComments": "新增留言",
+    "aiUsageTrend": "AI 用量",
+    "aiCalls": "呼叫次數",
+    "aiTokens": "Tokens",
+    "apiCallTrend": "API 呼叫",
+    "apiCalls": "請求次數",
+    "interactionTop": "互動排行",
+    "viewTop": "瀏覽排行",
+    "interactionDistribution": "互動類型分佈",
+    "postStatusDistribution": "文章狀態分佈",
+    "statusDraft": "草稿",
+    "statusPublished": "已發佈",
+    "statusScheduled": "已排程",
+    "commentStatusDistribution": "留言狀態分佈",
+    "statusPending": "待審",
+    "statusApproved": "已核准",
+    "statusRejected": "已拒絕",
+    "statusSpam": "垃圾",
+    "mediaTypeDistribution": "媒體類型分佈",
+    "assetImage": "圖片",
+    "assetVideo": "影片",
+    "assetDocument": "文件",
+    "assetAudio": "音訊",
+    "assetArchive": "壓縮檔",
+    "assetOther": "其他",
+    "unitPosts": "篇文章",
+    "unitComments": "則留言",
+    "unitInteractions": "次互動/瀏覽",
+    "unitAssets": "個媒體",
+    "totalLikes": "按讚",
+    "totalWatches": "收藏",
+    "totalViews": "瀏覽",
+    "loginActivity": "登入活躍",
+    "loginSuccess": "登入成功",
+    "loginFailed": "登入失敗",
+    "activeUsers": "活躍使用者",
+    "titleFallback": "（無標題）"
+  },
+  "aiInsights": {
+    "title": "安全與異常洞察",
+    "subtitle": "近 24 小時稽核明細 · 行為模式挖掘",
+    "generate": "開始掃描",
+    "regenerate": "重新掃描",
+    "empty": "點擊「開始掃描」，AI 將從近 24 小時的稽核明細中挖掘異常模式。",
+    "noAnomaly": "近 24 小時內未偵測到異常行為模式。",
+    "failed": "掃描失敗",
+    "assessment": "AI 評估",
+    "generatedAt": "產生於 {{time}}",
+    "alerts": {
+      "bruteForce": {
+        "title": "疑似密碼猜測：帳號 {{username}} 在 24 小時內登入失敗 {{count}} 次",
+        "detail": "最近一次失敗來源 IP：{{ip}}。請確認是否為本人操作，必要時重設密碼並暫時封鎖來源。"
+      },
+      "nightOps": {
+        "title": "非常規時段操作：帳號 {{username}} 在本地時間 00:00–06:00 間執行了 {{count}} 次操作",
+        "detail": "深夜時段的操作偏離常規作息；若非計畫內的變更或維運時段，建議與帳號持有人確認。"
+      },
+      "failedOps": {
+        "title": "操作失敗集中：帳號 {{username}} 在 24 小時內有 {{count}} 次操作失敗（共 {{total}} 次）",
+        "detail": "連續失敗可能意味著權限不足或越權嘗試，建議在操作日誌中核對失敗的資源與原因。"
+      },
+      "sensitiveOps": {
+        "title": "偵測到 {{count}} 項敏感操作（刪除/匯出/授權變更）"
+      }
+    }
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "早安",
+      "afternoon": "午安",
+      "evening": "晚安（傍晚）",
+      "night": "夜深了",
+      "morningWith": "早安，{{name}}",
+      "afternoonWith": "午安，{{name}}",
+      "eveningWith": "晚安（傍晚），{{name}}",
+      "nightWith": "夜深了，{{name}}"
+    },
+    "today": "今天是 {{date}}",
+    "quickAccess": {
+      "title": "快速入口",
+      "subtitle": "常用管理頁面一鍵直達"
+    },
+    "actions": {
+      "newPost": "新增文章",
+      "viewAnalytics": "資料分析"
+    },
+    "pendingSummary": {
+      "title": "待辦",
+      "pendingComments": "待審留言",
+      "draftPosts": "草稿文章",
+      "scheduledPosts": "已排程"
+    },
+    "contentPulse": {
+      "title": "內容概況",
+      "published": "已發佈",
+      "drafts": "草稿",
+      "comments": "待審留言",
+      "media": "媒體資產"
+    },
+    "myMessages": {
+      "title": "我的站內訊息",
+      "unreadCount": "{{count}} 則未讀",
+      "viewAll": "檢視全部",
+      "empty": "暫無訊息"
+    },
+    "mySessions": {
+      "title": "我的作用中工作階段",
+      "count": "{{count}} 個線上",
+      "manage": "管理工作階段",
+      "empty": "暫無作用中工作階段",
+      "current": "目前裝置",
+      "clientAdmin": "管理後台",
+      "clientApp": "應用程式"
+    }
+  }
+}

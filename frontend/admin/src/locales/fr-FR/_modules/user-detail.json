@@ -1,0 +1,55 @@
+{
+  "pageTitle": "Détail de l'utilisateur",
+  "title": "Détail de l'utilisateur",
+  "tab": {
+    "basicInfo": "Informations de base",
+    "loginLog": "Journaux de connexion",
+    "apiAuditLog": "Journal d'audit d'API",
+    "internalMessage": "Messages internes"
+  },
+  "section": {
+    "account": "Compte et contact",
+    "org": "Organisation et rôles",
+    "time": "Connexion et dates",
+    "remark": "Remarques"
+  },
+  "noRemark": "Aucune remarque",
+  "desc": {
+    "username": "Nom d'utilisateur",
+    "realname": "Nom réel",
+    "nickname": "Pseudonyme",
+    "gender": "Genre",
+    "roleNames": "Rôles",
+    "mobile": "Téléphone mobile",
+    "email": "E-mail",
+    "region": "Région",
+    "address": "Adresse",
+    "tenantName": "Tenant",
+    "orgUnitName": "Organisation",
+    "positionName": "Poste",
+    "createdAt": "Date de création",
+    "lastLoginAt": "Dernière connexion",
+    "lastLoginIp": "IP de la dernière connexion"
+  },
+  "button": {
+    "banAccount": "Désactiver le compte",
+    "unbanAccount": "Activer le compte",
+    "editPassword": "Modifier le mot de passe"
+  },
+  "banConfirmTitle": "Confirmer la désactivation",
+  "banConfirmDesc": "Voulez-vous vraiment désactiver cet utilisateur ?",
+  "banSuccess": "Compte désactivé avec succès",
+  "banFailed": "Échec de la désactivation du compte",
+  "unbanConfirmTitle": "Confirmer l'activation",
+  "unbanConfirmDesc": "Une fois activé, l'utilisateur pourra de nouveau se connecter normalement.",
+  "unbanSuccess": "Compte activé avec succès",
+  "unbanFailed": "Échec de l'activation du compte",
+  "editPasswordTitle": "Modifier le mot de passe",
+  "newPassword": "Nouveau mot de passe",
+  "newPasswordPlaceholder": "Saisissez le nouveau mot de passe",
+  "confirmPassword": "Confirmer le mot de passe",
+  "confirmPasswordPlaceholder": "Saisissez à nouveau le nouveau mot de passe",
+  "passwordMismatch": "Les mots de passe ne correspondent pas",
+  "editPasswordSuccess": "Mot de passe modifié avec succès",
+  "editPasswordFailed": "Échec de la modification du mot de passe"
+}

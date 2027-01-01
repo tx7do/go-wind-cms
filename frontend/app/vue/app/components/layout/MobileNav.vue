@@ -15,6 +15,8 @@ const { t } = useI18n()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const { locale } = useI18n()
+// 语言选项（来自 nuxt.config 的 i18n.locales，单一事实源）
+const localeOptions = useLocaleOptions()
 const { themePreferences: themePref, setTheme: setThemeMode } = usePreferences()
 const currentMode = computed(() => themePref.value.mode)
 const accessStore = useAccessStore()
@@ -224,34 +226,16 @@ const handleAction = (action: () => void) => {
         </div>
         <div class="space-y-0.5">
           <button
+            v-for="item in localeOptions"
+            :key="item.key"
             type="button"
             :class="cn(
               'flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-start text-sm font-medium transition-colors',
-              locale === 'zh-CN' ? 'bg-primary/10 text-primary' : 'text-foreground/80 hover:bg-primary/10 hover:text-primary',
+              locale === item.key ? 'bg-primary/10 text-primary' : 'text-foreground/80 hover:bg-primary/10 hover:text-primary',
             )"
-            @click="handleAction(() => navigateTo(switchLocalePath('zh-CN')))"
+            @click="handleAction(() => navigateTo(switchLocalePath(item.key)))"
           >
-            <span>简体中文</span>
-          </button>
-          <button
-            type="button"
-            :class="cn(
-              'flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-start text-sm font-medium transition-colors',
-              locale === 'en-US' ? 'bg-primary/10 text-primary' : 'text-foreground/80 hover:bg-primary/10 hover:text-primary',
-            )"
-            @click="handleAction(() => navigateTo(switchLocalePath('en-US')))"
-          >
-            <span>English</span>
-          </button>
-          <button
-            type="button"
-            :class="cn(
-              'flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-start text-sm font-medium transition-colors',
-              locale === 'ar' ? 'bg-primary/10 text-primary' : 'text-foreground/80 hover:bg-primary/10 hover:text-primary',
-            )"
-            @click="handleAction(() => navigateTo(switchLocalePath('ar')))"
-          >
-            <span>العربية</span>
+            <span>{{ item.label }}</span>
           </button>
         </div>
 

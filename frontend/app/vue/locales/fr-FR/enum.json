@@ -1,0 +1,10 @@
+{
+  "status": {
+    "ON": "Actif",
+    "OFF": "Inactif"
+  },
+  "successStatus": {
+    "success": "Succès",
+    "failed": "Échec"
+  }
+}

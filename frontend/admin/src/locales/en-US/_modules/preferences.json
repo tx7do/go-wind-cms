@@ -143,7 +143,11 @@
     "language": "Language",
     "languages": {
       "zhCN": "简体中文",
-      "enUS": "English"
+      "enUS": "English",
+      "zhTW": "繁體中文",
+      "jaJP": "日本語",
+      "esES": "Español",
+      "frFR": "Français"
     },
     "dynamicTitle": "Dynamic Title",
     "watermark": "Watermark",

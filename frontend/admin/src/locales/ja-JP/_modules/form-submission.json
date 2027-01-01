@@ -1,0 +1,27 @@
+{
+  "title": "フォーム送信",
+  "pageId": "ページ ID",
+  "sectionId": "セクション ID",
+  "dataSummary": "概要",
+  "submittedAt": "送信日時",
+  "action": "操作",
+  "detail": "詳細",
+  "delete": "削除",
+  "deleteConfirm": "この送信を削除しますか？",
+  "deleteSuccess": "削除しました",
+  "exportCsv": "CSV をエクスポート",
+  "nothingToExport": "エクスポートするデータがありません",
+  "noData": "データがありません",
+  "sourcePage": "元ページ",
+  "selectPage": "ページを選択",
+  "sectionLabel": "セクション",
+  "keywordLabel": "内容キーワード",
+  "keywordPlaceholder": "メール / 氏名 / メッセージを検索",
+  "jsonCopied": "JSON をコピーしました",
+  "copyJson": "JSON をコピー",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "フォーム",
+    "SECTION_TYPE_RICH_TEXT": "リッチテキスト",
+    "SECTION_TYPE_CUSTOM": "カスタム"
+  }
+}

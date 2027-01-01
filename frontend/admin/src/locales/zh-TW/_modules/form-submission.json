@@ -1,0 +1,27 @@
+{
+  "title": "表單提交",
+  "pageId": "頁面 ID",
+  "sectionId": "區塊 ID",
+  "dataSummary": "摘要",
+  "submittedAt": "提交時間",
+  "action": "操作",
+  "detail": "詳情",
+  "delete": "刪除",
+  "deleteConfirm": "確定刪除此提交？",
+  "deleteSuccess": "已刪除",
+  "exportCsv": "匯出 CSV",
+  "nothingToExport": "沒有可匯出的資料",
+  "noData": "無資料",
+  "sourcePage": "來源頁面",
+  "selectPage": "選擇頁面",
+  "sectionLabel": "區塊",
+  "keywordLabel": "內容關鍵字",
+  "keywordPlaceholder": "搜尋電子郵件 / 姓名 / 留言",
+  "jsonCopied": "已複製 JSON",
+  "copyJson": "複製 JSON",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "表單",
+    "SECTION_TYPE_RICH_TEXT": "富文字",
+    "SECTION_TYPE_CUSTOM": "自訂"
+  }
+}

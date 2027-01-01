@@ -1,5 +1,7 @@
 import {useLocale} from 'next-intl';
 
+import {locales, resolveLocale, DEFAULT_LANGUAGE} from './config';
+
 export * from './config';
 export * from './helpers/useI18n';
 export * from './helpers/useApiError';
@@ -8,12 +10,14 @@ export * from './helpers/useApiError';
 export {LocaleSwitcher} from '@/components/layout/LocaleSwitcher';
 
 
-// 获取当前语言代码（如 zh-CN、en-US）
+// URL 首段语言前缀（/zh-CN/... → zh-CN），只认受支持的语言码
+const PATH_LOCALE_RE = new RegExp(`^/(${locales.join('|')})(?:/|$)`);
+
+// 获取当前语言代码（如 zh-CN、en-US）：next-intl 的 URL locale 即内容语言，
+// 受支持的语言码原样透传给接口（内容语言字典与界面语言同一套码）
 export function useCurrentLocaleLanguageCode(): string {
     const locale = useLocale();
-    if (locale.startsWith('zh')) return 'zh-CN';
-    if (locale.startsWith('en')) return 'en-US';
-    return locale;
+    return resolveLocale(locale);
 }
 
 // 获取当前语言代码（如 zh-CN、en-US）
@@ -23,16 +27,14 @@ export function currentLocaleLanguageCode(): string {
         let locale = (window as Window & { __NEXT_LOCALE__?: unknown }).__NEXT_LOCALE__;
         // 如果没有，则尝试从 URL 路径获取
         if (!locale) {
-            const match = window.location.pathname.match(/^\/(zh-CN|en-US)/);
+            const match = window.location.pathname.match(PATH_LOCALE_RE);
             if (match) locale = match[1];
         }
         // fallback 到浏览器语言
-        if (!locale) locale = navigator.language || 'zh-CN';
+        if (!locale) locale = navigator.language || DEFAULT_LANGUAGE;
         if (typeof locale === 'string') {
-            if (locale.startsWith('zh')) return 'zh-CN';
-            if (locale.startsWith('en')) return 'en-US';
-            return locale;
+            return resolveLocale(locale);
         }
     }
-    return 'zh-CN';
+    return DEFAULT_LANGUAGE;
 }

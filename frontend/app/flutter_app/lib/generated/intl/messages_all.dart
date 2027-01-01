@@ -17,20 +17,36 @@ import 'package:intl/message_lookup_by_library.dart';
 import 'package:intl/src/intl_helpers.dart';
 
 import 'messages_en_US.dart' as messages_en_us;
+import 'messages_es_ES.dart' as messages_es_es;
+import 'messages_fr_FR.dart' as messages_fr_fr;
+import 'messages_ja_JP.dart' as messages_ja_jp;
 import 'messages_zh_CN.dart' as messages_zh_cn;
+import 'messages_zh_TW.dart' as messages_zh_tw;
 
 typedef Future<dynamic> LibraryLoader();
 Map<String, LibraryLoader> _deferredLibraries = {
   'en_US': () => new SynchronousFuture(null),
+  'es_ES': () => new SynchronousFuture(null),
+  'fr_FR': () => new SynchronousFuture(null),
+  'ja_JP': () => new SynchronousFuture(null),
   'zh_CN': () => new SynchronousFuture(null),
+  'zh_TW': () => new SynchronousFuture(null),
 };
 
 MessageLookupByLibrary? _findExact(String localeName) {
   switch (localeName) {
     case 'en_US':
       return messages_en_us.messages;
+    case 'es_ES':
+      return messages_es_es.messages;
+    case 'fr_FR':
+      return messages_fr_fr.messages;
+    case 'ja_JP':
+      return messages_ja_jp.messages;
     case 'zh_CN':
       return messages_zh_cn.messages;
+    case 'zh_TW':
+      return messages_zh_tw.messages;
     default:
       return null;
   }

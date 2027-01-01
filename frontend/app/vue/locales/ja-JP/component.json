@@ -1,0 +1,18 @@
+{
+  "editor": {
+    "markdown": "Markdown",
+    "richtext": "リッチテキスト",
+    "richText": "リッチテキスト",
+    "html": "HTML",
+    "code": "コード",
+    "json": "JSON",
+    "text": "プレーンテキスト",
+    "edit": "編集",
+    "preview": "プレビュー"
+  },
+  "viewer": {
+    "title": "コンテンツビューア"
+  }
+}
+
+

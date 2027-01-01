@@ -1,0 +1,22 @@
+{
+  "model": "モデル",
+  "promptTokens": "入力トークン",
+  "completionTokens": "出力トークン",
+  "totalTokens": "合計トークン",
+  "duration": "所要時間",
+  "time": "呼び出し日時",
+  "summary": {
+    "monthTokens": "今月のトークン使用量",
+    "monthCalls": "今月の呼び出し回数",
+    "quota": "クォータ使用量"
+  },
+  "breakdownTitle": "当月をプロバイダー × モデルで内訳",
+  "breakdownProvider": "プロバイダー",
+  "breakdownModel": "モデル",
+  "breakdownPrompt": "入力トークン",
+  "breakdownCompletion": "出力トークン",
+  "breakdownTotal": "合計トークン",
+  "breakdownCalls": "呼び出し回数",
+  "breakdownEmpty": "当月の利用記録はありません",
+  "usageLogsTitle": "利用ログ"
+}

@@ -1,0 +1,39 @@
+{
+  "pageTitle": "Gestión de navegación",
+  "moduleName": "Navegación",
+  "name": "Nombre de navegación",
+  "namePlaceholder": "Introduce el nombre de navegación",
+  "location": "Clave de ubicación",
+  "locationPlaceholder": "Selecciona la ubicación",
+  "locale": "Configuración regional",
+  "localePlaceholder": "Selecciona la configuración regional",
+  "isActive": "Habilitado",
+  "createdAt": "Fecha de creación",
+  "action": "Acción",
+  "create": "Crear navegación",
+  "edit": "Editar navegación",
+  "requiredName": "Introduce el nombre de navegación",
+  "requiredLocation": "Selecciona la ubicación",
+  "requiredLocale": "Selecciona la configuración regional",
+  "deleteConfirmTitle": "Confirmar eliminación",
+  "deleteConfirmDesc": "¿Seguro que quieres eliminar este {{moduleName}}?",
+  "createSuccess": "Creado correctamente",
+  "createFailed": "Error al crear",
+  "updateSuccess": "Actualizado correctamente",
+  "updateFailed": "Error al actualizar",
+  "deleteSuccess": "Eliminado correctamente",
+  "deleteFailed": "Error al eliminar",
+  "boolMap": {
+    "true": "Sí",
+    "false": "No"
+  },
+  "locationMap": {
+    "HEADER": "Navegación de encabezado",
+    "FOOTER": "Navegación de pie de página",
+    "SIDEBAR": "Navegación lateral",
+    "MOBILE": "Navegación móvil",
+    "TOP_BAR": "Barra superior",
+    "OFFCANVAS": "Navegación offcanvas"
+  },
+  "isActiveHint": "Al deshabilitar, el frontend dejará de mostrar esta navegación"
+}

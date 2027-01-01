@@ -11,16 +11,17 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-import {useI18n} from '@/i18n';
+import {locales, localeNativeNames, useI18n} from '@/i18n';
 
 export const LocaleSwitcher: React.FC = () => {
     const t = useTranslations('navbar');
     const {locale, changeLocale} = useI18n('menu');
 
-    const localeOptions: { key: string; label: string }[] = [
-        {key: 'zh-CN', label: '简体中文'},
-        {key: 'en-US', label: 'English'},
-    ];
+    // 语言选项：原生名，不随界面语言变化
+    const localeOptions: { key: string; label: string }[] = locales.map(key => ({
+        key,
+        label: localeNativeNames[key],
+    }));
 
     return (
         <DropdownMenu>

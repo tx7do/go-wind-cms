@@ -1,0 +1,15 @@
+{
+  "button": "AI 產生",
+  "generateNow": "產生",
+  "topicPlaceholder": "輸入主題或關鍵字",
+  "failed": "AI 產生失敗",
+  "enterToGenerate": "↵ Enter 快速產生",
+  "scenes": {
+    "POST_TITLE": "標題",
+    "POST_SUMMARY": "摘要",
+    "POST_BODY": "內文",
+    "DESCRIPTION": "描述",
+    "ANNOUNCEMENT": "公告",
+    "REPLY": "回覆"
+  }
+}

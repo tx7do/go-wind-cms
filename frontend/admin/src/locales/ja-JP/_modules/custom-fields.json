@@ -1,0 +1,6 @@
+{
+  "addInstance": "{{name}} インスタンスを追加",
+  "addBlock": "+ ブロックを追加...",
+  "mediaRefPlaceholder": "メディア参照（media_asset:<id> または https://…）",
+  "instance": "インスタンス"
+}

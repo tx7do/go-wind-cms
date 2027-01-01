@@ -1,0 +1,45 @@
+{
+  "title": "Livraisons de notifications",
+  "createdAt": "Date de livraison",
+  "eventType": "Événement",
+  "channel": "Canal",
+  "target": "Cible",
+  "targetMaskedHint": "Le registre ne conserve que des cibles masquées ; utilisez ce format pour retrouver un destinataire",
+  "status": "Résultat",
+  "attempts": "Tentatives",
+  "attemptsHint": "Tentative initiale incluse. La livraison synchrone vaut toujours 1 ; la livraison asynchrone s'incrémente avant chaque appel. Donc « Envoi + 0 » est encore en file, « Envoi + 1 ou plus » a déjà été tenté sans aboutir",
+  "requestId": "Requête d'envoi",
+  "requestIdHint": "Partagé par toutes les livraisons issues d'un même appel métier ; généré côté serveur si l'appelant l'omet",
+  "recipientUserId": "Destinataire",
+  "channelId": "Configuration du canal",
+  "relatedId": "Lié",
+  "relatedIdHint": "La signification dépend de l'événement : message in-app = ID du message",
+  "sentAt": "Date de fin",
+  "lastError": "Motif de l'échec",
+  "eventTypeMap": {
+    "CHANNEL_TEST_EMAIL": "E-mail de test du canal",
+    "SYSTEM_NOTIFY": "E-mail de notification système",
+    "INTERNAL_MESSAGE": "Message in-app",
+    "POST_PUBLISHED": "Article publié",
+    "PAGE_PUBLISHED": "Page publiée"
+  },
+  "channelMap": {
+    "EMAIL": "E-mail",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "In-app"
+  },
+  "statusMap": {
+    "SENDING": "Envoi",
+    "SENT": "Livré",
+    "FAILED": "Échec",
+    "SKIPPED": "Canal non configuré"
+  },
+  "receiptProviderId": "ID de message du fournisseur",
+  "receiptProviderIdHint": "ID de message/requête côté fournisseur (RequestId Alibaba Cloud, ID de réponse IM, etc.) pour le rapprochement inter-systèmes",
+  "actions": "Actions",
+  "detail": "Détail",
+  "detailTitle": "Détail de la livraison",
+  "sectionSummary": "Résumé de la livraison",
+  "sectionMeta": "Métadonnées associées",
+  "sectionError": "Motif de l'échec"
+}

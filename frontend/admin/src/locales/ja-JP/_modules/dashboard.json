@@ -1,0 +1,155 @@
+{
+  "title": "概要",
+  "analytics": {
+    "userCountTotal": "総ユーザー数",
+    "postCountTotal": "総記事数",
+    "commentCountTotal": "総コメント数",
+    "interactionCountTotal": "総インタラクション数",
+    "interactionCountHint": "いいね + お気に入りの累計（閲覧を除く）",
+    "viewsTotal": "総閲覧数",
+    "viewsHint": "サイト全体の実 PV 累計（VIEW カウンター）",
+    "viewsFooter": "累計 PV",
+    "publishedPostsCount": "公開済み {{count}}",
+    "storageFooter": "ストレージ {{size}}",
+    "aiCallsTotal": "AI 呼び出し",
+    "aiTokensFooter": "直近 {{days}} 日で {{tokens}} トークンを消費",
+    "apiCallsTotal": "API リクエスト",
+    "apiCallsFooter": "直近 {{days}} 日のゲートウェイリクエスト",
+    "contentHotTop": "コンテンツランキング",
+    "tabViews": "閲覧",
+    "tabLikes": "いいね",
+    "mediaCountTotal": "総メディア数",
+    "storageUsed": "使用ストレージ",
+    "weeklyNew": "7 日間の新規",
+    "weeklyLikes": "7 日間のいいね",
+    "days7": "7 日間",
+    "days30": "30 日間",
+    "days90": "90 日間",
+    "refresh": "更新",
+    "noData": "データがありません",
+    "noTrendData": "選択した期間の記録はありません",
+    "noInteractionData": "まだインタラクション（いいね/お気に入り）はありません",
+    "noViewData": "まだ閲覧記録はありません",
+    "todoTitle": "やることリスト",
+    "pendingComments": "承認待ちコメント",
+    "draftPosts": "下書き記事",
+    "scheduledPosts": "予約済み",
+    "contentTrend": "コンテンツ増加トレンド",
+    "newUsers": "新規ユーザー",
+    "newPosts": "新規記事",
+    "newComments": "新規コメント",
+    "aiUsageTrend": "AI 使用量",
+    "aiCalls": "呼び出し回数",
+    "aiTokens": "トークン",
+    "apiCallTrend": "API 呼び出し",
+    "apiCalls": "リクエスト数",
+    "interactionTop": "インタラクションランキング",
+    "viewTop": "閲覧ランキング",
+    "interactionDistribution": "インタラクション種別の分布",
+    "postStatusDistribution": "記事ステータスの分布",
+    "statusDraft": "下書き",
+    "statusPublished": "公開済み",
+    "statusScheduled": "予約済み",
+    "commentStatusDistribution": "コメントステータスの分布",
+    "statusPending": "承認待ち",
+    "statusApproved": "承認済み",
+    "statusRejected": "却下済み",
+    "statusSpam": "スパム",
+    "mediaTypeDistribution": "メディアタイプの分布",
+    "assetImage": "画像",
+    "assetVideo": "動画",
+    "assetDocument": "ドキュメント",
+    "assetAudio": "音声",
+    "assetArchive": "アーカイブ",
+    "assetOther": "その他",
+    "unitPosts": "記事",
+    "unitComments": "コメント",
+    "unitInteractions": "インタラクション/閲覧",
+    "unitAssets": "メディア",
+    "totalLikes": "いいね",
+    "totalWatches": "お気に入り",
+    "totalViews": "閲覧",
+    "loginActivity": "ログインアクティビティ",
+    "loginSuccess": "ログイン成功",
+    "loginFailed": "ログイン失敗",
+    "activeUsers": "アクティブユーザー",
+    "titleFallback": "（無題）"
+  },
+  "aiInsights": {
+    "title": "セキュリティと異常の洞察",
+    "subtitle": "過去 24 時間の監査記録 · 行動パターンのマイニング",
+    "generate": "今すぐスキャン",
+    "regenerate": "再スキャン",
+    "empty": "「今すぐスキャン」をクリックすると、AI が過去 24 時間の監査記録から異常パターンを検出します。",
+    "noAnomaly": "過去 24 時間に異常な行動パターンは検出されませんでした。",
+    "failed": "スキャンに失敗しました",
+    "assessment": "AI 評価",
+    "generatedAt": "{{time}} に生成",
+    "alerts": {
+      "bruteForce": {
+        "title": "認証情報の総当たり攻撃の可能性: アカウント {{username}} が 24 時間以内に {{count}} 回ログインに失敗",
+        "detail": "直近の失敗の送信元 IP: {{ip}}。本人の操作か確認し、必要に応じてパスワードを再設定し、送信元を一時的にブロックしてください。"
+      },
+      "nightOps": {
+        "title": "時間外のアクティビティ: アカウント {{username}} が現地時間 0〜6 時の間に {{count}} 回の操作を実行",
+        "detail": "深夜のアクティビティは通常のパターンから外れています。計画的な変更や運用ウィンドウでない場合は、アカウント所有者に確認してください。"
+      },
+      "failedOps": {
+        "title": "失敗の集中: アカウント {{username}} が 24 時間以内に {{count}} 回の操作に失敗（合計 {{total}} 回）",
+        "detail": "繰り返しの失敗は、権限不足や不正アクセスの試みを示している可能性があります。操作ログで失敗したリソースと理由を確認してください。"
+      },
+      "sensitiveOps": {
+        "title": "{{count}} 件の機微な操作を検出（削除/エクスポート/認可変更）"
+      }
+    }
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "おはようございます",
+      "afternoon": "こんにちは",
+      "evening": "こんばんは",
+      "night": "夜遅くまでお疲れ様です",
+      "morningWith": "おはようございます、{{name}}",
+      "afternoonWith": "こんにちは、{{name}}",
+      "eveningWith": "こんばんは、{{name}}",
+      "nightWith": "夜遅くまでお疲れ様です、{{name}}"
+    },
+    "today": "今日は {{date}}",
+    "quickAccess": {
+      "title": "クイックアクセス",
+      "subtitle": "よく使う管理ページにワンクリックでアクセス"
+    },
+    "actions": {
+      "newPost": "新しい記事",
+      "viewAnalytics": "分析"
+    },
+    "pendingSummary": {
+      "title": "保留中",
+      "pendingComments": "承認待ちコメント",
+      "draftPosts": "下書き記事",
+      "scheduledPosts": "予約済み"
+    },
+    "contentPulse": {
+      "title": "コンテンツスナップショット",
+      "published": "公開済み",
+      "drafts": "下書き",
+      "comments": "承認待ちコメント",
+      "media": "メディア"
+    },
+    "myMessages": {
+      "title": "マイメッセージ",
+      "unreadCount": "{{count}} 件の未読",
+      "viewAll": "すべて表示",
+      "empty": "メッセージはありません"
+    },
+    "mySessions": {
+      "title": "マイセッション",
+      "count": "{{count}} がオンライン",
+      "manage": "セッションを管理",
+      "empty": "アクティブなセッションはありません",
+      "current": "現在のデバイス",
+      "clientAdmin": "管理画面",
+      "clientApp": "アプリ"
+    }
+  }
+}

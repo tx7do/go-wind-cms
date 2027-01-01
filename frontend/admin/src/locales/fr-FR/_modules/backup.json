@@ -1,0 +1,20 @@
+{
+  "title": "Archives de sauvegarde",
+  "displayName": "Nom du fichier",
+  "size": "Taille",
+  "lastModified": "Téléversé le",
+  "contentType": "Format",
+  "action": "Action",
+  "download": "Télécharger",
+  "downloadFailed": "Échec du téléchargement",
+  "reload": "Recharger",
+  "kpiTotalArchives": "Total des archives",
+  "kpiTotalSize": "Taille totale",
+  "kpiLatestBackup": "Dernière sauvegarde",
+  "kpiRetentionPolicy": "Politique de rétention",
+  "kpiRetentionDays": "{{days}} jours",
+  "latestProtected": "Dernier · Protégé",
+  "alertTitle": "Sauvegardes logiques des tables centrales de la plateforme (super-administrateur uniquement)",
+  "alertDescription": "Cette page affiche les sauvegardes logiques JSON.GZ stockées sous le préfixe gowind-cms/ du bucket backups (24 tables centrales d'identité, de permissions et d'organisation). Pour éviter tout écrasement accidentel, la restauration en ligne est désactivée ; la restauration doit être exécutée sur une base de données vide via la CLI et le runbook. La rétention par défaut est de 30 jours (BACKUP_RETENTION_DAYS).",
+  "searchPlaceholder": "Rechercher un nom ou un chemin de sauvegarde"
+}

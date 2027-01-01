@@ -50,12 +50,8 @@ const themeModes = computed<{ label: string; value: ThemeModeType; icon: typeof 
   { label: t('preferences.mode.dark'), value: 'dark', icon: Moon },
 ])
 
-// 语言选项
-const locales = [
-  { label: '中文', value: 'zh-CN' },
-  { label: 'English', value: 'en-US' },
-  { label: 'العربية', value: 'ar' },
-]
+// 语言选项（来自 nuxt.config 的 i18n.locales，单一事实源）
+const localeOptions = useLocaleOptions()
 
 // 页面切换动画选项
 const transitionOptions = computed(() => [
@@ -170,17 +166,17 @@ function handleReset() {
         <!-- 语言 -->
         <div class="space-y-2">
           <Label>{{ t('preferences.language') }}</Label>
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-3 gap-3">
             <button
-              v-for="item in locales"
-              :key="item.value"
-              class="rounded-lg border-2 px-4 py-2 text-sm transition-colors hover:bg-accent"
+              v-for="item in localeOptions"
+              :key="item.key"
+              class="rounded-lg border-2 px-2 py-2 text-sm transition-colors hover:bg-accent"
               :class="
-                locale === item.value
+                locale === item.key
                   ? 'border-primary bg-primary/10'
                   : 'border-border'
               "
-              @click="applyLocale(item.value)"
+              @click="applyLocale(item.key)"
             >
               {{ item.label }}
             </button>

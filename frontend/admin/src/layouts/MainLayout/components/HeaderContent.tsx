@@ -17,9 +17,6 @@ import {
   CheckOutlined,
   CloseOutlined,
 } from '@ant-design/icons';
-import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
-import 'dayjs/locale/zh-cn';
 import { useMatches, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -30,6 +27,7 @@ import { SettingBoltIcon } from '@/components/common/settingBoltIcon';
 import { useI18n } from '@/core/i18n';
 import { usePreferencesStore } from '@/core/preferences/store';
 import type { SupportedLanguagesType } from '@/core/preferences/types/layout';
+import { supportedLocales, localeNativeNames, localeFlags } from '@/locales';
 import {
   getTelegramAvatarBackground,
   getUserAvatarInitial,
@@ -41,9 +39,8 @@ import { useQuery } from '@tanstack/react-query';
 import { PaginationQuery, queryClient } from '@/core';
 import { globalSSEClient, SSE_EVENT } from '@/core/transport/sse';
 import { useLockStore } from '@/stores';
+import { fromNowLocalized } from '@/utils/date';
 import { LockScreenModal } from './LockScreenModal';
-
-dayjs.extend(relativeTime);
 
 /**
  * 全屏按钮的四角括号图标（vben 同款 lucide Maximize/Minimize 内联复刻）。
@@ -232,12 +229,7 @@ const SearchRow = ({
 );
 
 /** 通知列表的相对时间（如"5 分钟前"）；跟随界面语言 */
-const fromNow = (value?: string, locale?: string): string => {
-  if (!value) return '-';
-  const d = dayjs(value);
-  if (!d.isValid()) return '-';
-  return locale?.startsWith('zh') ? d.locale('zh-cn').fromNow() : d.fromNow();
-};
+const fromNow = (value?: string, locale?: string): string => fromNowLocalized(value, locale);
 
 interface HeaderContentProps {
   userInfo: BasicUserInfo | null;
@@ -452,21 +444,13 @@ export const HeaderContent = ({
     setPreferences({ app: { locale: newLocale } });
   };
 
-  // 语言菜单
-  const languageMenuItems: MenuProps['items'] = [
-    {
-      key: 'zh-CN',
-      label: '简体中文',
-      icon: <span style={{ fontSize: 16 }}>🇨🇳</span>,
-      onClick: () => toggleLocale('zh-CN'),
-    },
-    {
-      key: 'en-US',
-      label: 'English',
-      icon: <span style={{ fontSize: 16 }}>🇺🇸</span>,
-      onClick: () => toggleLocale('en-US'),
-    },
-  ];
+  // 语言菜单（原生名 + 旗帜；列表来自 @/locales 单一事实源）
+  const languageMenuItems: MenuProps['items'] = supportedLocales.map((lng) => ({
+    key: lng,
+    label: localeNativeNames[lng],
+    ...(localeFlags[lng] ? { icon: <span style={{ fontSize: 16 }}>{localeFlags[lng]}</span> } : {}),
+    onClick: () => toggleLocale(lng),
+  }));
 
   // ===== 用户下拉菜单 =====
   // 条目口径三端统一（头部卡 / 个人中心 / 收件箱 / 锁定屏幕 / 退出登录），

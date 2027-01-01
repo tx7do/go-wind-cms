@@ -65,16 +65,38 @@ class _CMSAppState extends State<CMSApp> {
           return supportedLocales.first;
         }
         for (final locale in locales) {
-          // 精确匹配
-          if (supportedLocales.contains(locale)) return locale;
-          // 语言代码匹配（忽略国家代码差异，如 zh-CN → zh_CN）
-          final match = supportedLocales.where(
-            (sl) => sl.languageCode == locale.languageCode,
-          );
-          if (match.isNotEmpty) return match.first;
+          final match = _matchSupportedLocale(locale, supportedLocales);
+          if (match != null) return match;
         }
         return supportedLocales.first;
       },
     );
+  }
+
+  /// 把系统上报的 locale 归并到受支持的语言：
+  /// 1. 精确匹配（zh-CN → zh_CN）；
+  /// 2. 中文按文字体系/地区分流——繁体（Hant / TW / HK / MO）→ zh-TW，其余 → zh-CN，
+  ///    否则 zh-Hant-TW 这类标签会按语言码落到列表首项 zh-CN（简体）；
+  /// 3. 语言代码匹配（忽略国家代码差异，如 ja-JP → ja_JP、es-MX → es_ES）。
+  static Locale? _matchSupportedLocale(Locale locale, Iterable<Locale> supported) {
+    final list = supported.toList();
+    for (final sl in list) {
+      if (sl == locale) return sl;
+    }
+    if (locale.languageCode == 'zh') {
+      final traditional =
+          locale.scriptCode == 'Hant' ||
+          const {'TW', 'HK', 'MO'}.contains(locale.countryCode);
+      final target = traditional
+          ? const Locale('zh', 'TW')
+          : const Locale('zh', 'CN');
+      for (final sl in list) {
+        if (sl == target) return sl;
+      }
+    }
+    for (final sl in list) {
+      if (sl.languageCode == locale.languageCode) return sl;
+    }
+    return null;
   }
 }

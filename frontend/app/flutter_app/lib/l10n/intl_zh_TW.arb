@@ -1,0 +1,272 @@
+{
+  "appName": "GoWind CMS",
+
+  "@@locale": "zh_TW",
+
+  "home": "首頁",
+  "discover": "探索",
+  "bookmarks": "收藏",
+  "me": "我的",
+  "search": "搜尋",
+  "settings": "設定",
+  "login": "登入",
+
+  "latestPosts": "最新文章",
+  "relatedArticles": "相關文章",
+  "allPosts": "全部文章",
+  "allLoaded": "— 已載入全部 —",
+  "browseCategories": "瀏覽分類",
+  "hotTags": "熱門標籤",
+  "recommend": "推薦",
+
+  "postsCount": "{count} 篇",
+  "@postsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "postsCountFull": "{count} 篇文章",
+  "@postsCountFull": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "myBookmarks": "我的收藏",
+  "bookmarkedCount": "已收藏 {count} 篇文章",
+  "@bookmarkedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noBookmarks": "還沒有收藏的文章",
+  "bookmarkHint": "閱讀文章時點選收藏按鈕即可保存",
+
+  "searchHint": "搜尋文章、標籤…",
+  "hotSearch": "熱門搜尋",
+  "recommendedReading": "推薦閱讀",
+  "noSearchResults": "找不到「{query}」的相關內容",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "relatedTags": "相關標籤",
+  "relatedPostsCount": "相關文章 ({count})",
+  "@relatedPostsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "commentsCount": "留言 ({count})",
+  "@commentsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "views": "瀏覽",
+  "likes": "按讚",
+  "comments": "留言",
+  "share": "分享",
+  "reply": "回覆",
+  "writeComment": "寫下你的留言…",
+
+  "today": "今天",
+  "yesterday": "昨天",
+  "daysAgo": "{days} 天前",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "weeksAgo": "{weeks} 週前",
+  "@weeksAgo": {
+    "placeholders": {
+      "weeks": {"type": "int"}
+    }
+  },
+  "monthDay": "{month} 月 {day} 日",
+  "@monthDay": {
+    "placeholders": {
+      "month": {"type": "int"},
+      "day": {"type": "int"}
+    }
+  },
+  "yearMonthDay": "{year} 年 {month} 月 {day} 日",
+  "@yearMonthDay": {
+    "placeholders": {
+      "year": {"type": "int"},
+      "month": {"type": "int"},
+      "day": {"type": "int"}
+    }
+  },
+
+  "relatedPostsCountFull": "{count} 篇相關文章",
+  "@relatedPostsCountFull": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noRelatedPosts": "尚無相關文章",
+
+  "guestUser": "訪客",
+  "loginForMore": "登入以解鎖更多功能",
+  "appearance": "外観",
+  "language": "語言",
+  "themeColor": "主題色",
+  "darkMode": "深色模式",
+  "light": "淺色",
+  "followSystem": "跟隨系統",
+  "dark": "深色",
+  "readingStats": "閱讀統計",
+  "browseHistory": "瀏覽歷史",
+  "viewReadingHistory": "查看閱讀記錄",
+  "myComments": "我的留言",
+  "manageComments": "管理發表的留言",
+  "notifications": "通知",
+  "noNewMessages": "暫無新訊息",
+  "themeLanguagePrefs": "主題、語言等偏好設定",
+  "about": "關於",
+  "versionInfo": "版本資訊與說明",
+  "readPosts": "已讀文章",
+  "bookmarkedPostsLabel": "已收藏",
+  "readingTime": "閱讀時間",
+  "noCommentsYet": "尚無留言",
+
+  "errorOccurred": "發生錯誤！",
+
+  "pageNotFound": "找不到頁面",
+  "pageNotFoundDesc": "抱歉，您造訪的頁面不存在或已被移動。",
+  "backToHome": "返回首頁",
+
+  "username": "使用者名稱",
+  "password": "密碼",
+  "usernameHint": "請輸入使用者名稱",
+  "passwordHint": "請輸入密碼",
+  "loginButton": "登入",
+  "loginSuccess": "登入成功",
+  "loginFailed": "登入失敗，請檢查使用者名稱與密碼",
+  "logout": "登出",
+  "logoutConfirm": "確定要登出嗎？",
+  "cancel": "取消",
+  "confirm": "確定",
+  "featureNotAvailable": "此功能即將推出",
+  "welcomeBack": "歡迎回來",
+  "footerText": "© 2026 GoWind CMS  ·  Powered by Flutter",
+
+  "aboutSubtitle": "一個以 Go 與 Flutter 打造的現代化內容管理系統",
+  "aboutFeature1Title": "內容管理",
+  "aboutFeature1Desc": "使用直覺且強大的編輯器建立、編輯並發佈內容",
+  "aboutFeature2Title": "多語言支援",
+  "aboutFeature2Desc": "內建國際化能力，輕鬆服務全球讀者",
+  "aboutFeature3Title": "跨平台",
+  "aboutFeature3Desc": "在 Web、iOS、Android 與桌面平台享受一致的體驗",
+  "aboutTechStack": "技術堆疊",
+
+  "contactUs": "聯絡我們",
+  "contactEmail": "電子郵件",
+  "contactEmailDesc": "您可以透過電子郵件 support@gowind.dev 與我們聯絡，提出任何問題、建議或意見。我們通常會在 1-2 個工作天內回覆。",
+  "contactWebsite": "官方網站",
+  "contactWebsiteDesc": "歡迎造訪官方網站 gowind.dev，取得最新動態、文件與社群資源。",
+  "contactCommunity": "開發者社群",
+  "contactCommunityDesc": "歡迎加入我們的 GitHub 開發者社群，回報問題、分享想法並參與專案貢獻。",
+
+  "disclaimer": "免責聲明",
+  "disclaimerContent1Title": "內容正確性",
+  "disclaimerContent1Desc": "本平台提供的資訊僅供一般參考之用。我們不對內容的完整性、正確性或可靠性作任何保證。您依據本資訊所採取的任何行動，風險由您自行承擔。",
+  "disclaimerContent2Title": "外部連結",
+  "disclaimerContent2Desc": "本平台可能包含指向外部網站的連結。我們無法控制這些網站的內容與性質，且對瀏覽或使用這些網站所造成的任何損害不負責任。",
+  "disclaimerContent3Title": "責任限制",
+  "disclaimerContent3Desc": "在任何情況下，我們均不對因使用本平台或與其相關而產生的任何直接、間接、附帶、後果性或特殊損害承擔責任。",
+
+  "privacyPolicy": "隱私權政策",
+  "privacyContent1Title": "資訊收集",
+  "privacyContent1Desc": "我們僅收集提供服務所需的最少個人資訊，可能包括您的電子郵件、使用者名稱與使用偏好設定。我們不會出售或與第三方共享您的個人資料。",
+  "privacyContent2Title": "資料儲存",
+  "privacyContent2Desc": "您的資料以業界標準加密技術安全地儲存在我們的伺服器上。我們僅在提供服務所需或法律要求的期限內保留您的資料。",
+  "privacyContent3Title": "Cookie 與追蹤",
+  "privacyContent3Desc": "我們使用必要的 Cookie 以確保平台正常運作。我們可能使用分析 Cookie 來改善使用者體驗，您可以在瀏覽器設定中停用這些 Cookie。",
+  "privacyContent4Title": "您的權利",
+  "privacyContent4Desc": "您有權隨時存取、更正或刪除您的個人資料。如有任何隱私相關請求，請聯絡我們的支援團隊。",
+
+  "termsOfService": "服務條款",
+  "termsContent1Title": "接受條款",
+  "termsContent1Desc": "存取並使用本平台，即表示您同意受本服務條款約束。如果您不同意這些條款的任何部分，請勿使用本平台。",
+  "termsContent2Title": "使用者責任",
+  "termsContent2Desc": "您有責任保管好您的帳號機密資訊。您同意不發布任何違法、有害、威脅、辱罵或其他不當內容。",
+  "termsContent3Title": "禁止行為",
+  "termsContent3Desc": "使用者不得試圖未經授權存取我們的系統、干擾平台運作，或未經許可使用自動化工具擷取或收集資料。",
+  "termsContent4Title": "條款修改",
+  "termsContent4Desc": "我們保留隨時修改這些條款的權利。條款變更後若您繼續使用本平台，即表示您接受更新後的條款。",
+
+  "errorDefault": "操作失敗，請稍後再試。",
+  "errorNetworkError": "網路錯誤，請檢查您的網路連線。",
+  "errorTimeout": "請求逾時，請稍後再試。",
+  "errorBadRequest": "無效的請求",
+  "errorInvalidGrantType": "不支援的授權類型",
+  "errorInvalidUserid": "無效的使用者 ID",
+  "errorInvalidToken": "無效的權杖",
+  "errorInvalidPassword": "使用者名稱或密碼錯誤",
+  "errorUnauthorized": "尚未登入或登入已逾時",
+  "errorUserFreeze": "此帳號已被停權",
+  "errorIncorrectAppSecret": "應用程式密鑰錯誤",
+  "errorIncorrectAccessToken": "存取權杖錯誤",
+  "errorIncorrectRefreshToken": "重新整理權杖錯誤",
+  "errorTokenExpired": "登入已逾時，請重新登入",
+  "errorTokenNotExist": "權杖不存在",
+  "errorPaymentRequired": "需要付費",
+  "errorForbidden": "您沒有權限執行此操作",
+  "errorNotFound": "找不到資源",
+  "errorUserNotFound": "找不到使用者",
+  "errorMethodNotAllowed": "不允許的 HTTP 方法",
+  "errorNotAcceptable": "無法接受的請求",
+  "errorProxyAuthenticationRequired": "需要代理伺服器驗證",
+  "errorRequestTimeout": "請求逾時",
+  "errorConflict": "資料衝突，請重新整理後再試",
+  "errorGone": "資源已不再提供",
+  "errorLengthRequired": "缺少 Content-Length 標頭",
+  "errorPreconditionFailed": "前置條件失敗",
+  "errorPayloadTooLarge": "要求資料過大",
+  "errorUriTooLong": "要求 URI 過長",
+  "errorUnsupportedMediaType": "不支援的媒體類型",
+  "errorRangeNotSatisfiable": "無法滿足要求的範圍",
+  "errorExpectationFailed": "期望條件失敗",
+  "errorImATeapot": "伺服器拒絕處理此請求",
+  "errorMisdirectedRequest": "請求被錯誤轉送",
+  "errorUnprocessableEntity": "無法處理請求資料",
+  "errorLocked": "資源已被鎖定",
+  "errorFailedDependency": "相依操作失敗",
+  "errorTooEarly": "請求傳送得太早",
+  "errorUpgradeRequired": "需要升級後才能使用",
+  "errorPreconditionRequired": "需要前置條件",
+  "errorTooManyRequests": "要求過於頻繁，請稍後再試",
+  "errorRequestHeaderFieldsTooLarge": "要求標頭欄位過大",
+  "errorUnavailableForLegalReasons": "因法律因素而無法使用",
+  "errorInternalServerError": "伺服器內部錯誤",
+  "errorNotImplemented": "尚未實作",
+  "errorBadGateway": "閘道錯誤",
+  "errorServiceUnavailable": "服務暫時無法使用",
+  "errorGatewayTimeout": "閘道逾時",
+  "errorHttpVersionNotSupported": "不支援的 HTTP 版本",
+  "errorVariantAlsoNegotiates": "變體協商錯誤",
+  "errorInsufficientStorage": "儲存空間不足",
+  "errorLoopDetected": "偵測到循環請求",
+  "errorNotExtended": "需要額外的擴充功能",
+  "errorNetworkAuthenticationRequired": "需要網路驗證",
+  "errorNetworkReadTimeoutError": "網路讀取逾時",
+  "errorNetworkConnectTimeoutError": "網路連線逾時",
+  "errorAccessTokenNotFound": "找不到存取權杖",
+  "errorRefreshTokenNotFound": "找不到重新整理權杖",
+  "errorDeleteFailed": "刪除失敗",
+  "errorDepartmentNotFound": "找不到部門",
+  "errorDownloadFailed": "下載失敗",
+  "errorFileNotFound": "找不到檔案",
+  "errorFileTooLarge": "檔案過大",
+  "errorOrganizationNotFound": "找不到組織",
+  "errorPositionNotFound": "找不到職位",
+  "errorRoleNotFound": "找不到角色",
+  "errorTenantNotFound": "找不到租戶",
+  "errorUploadFailed": "上傳失敗"
+}

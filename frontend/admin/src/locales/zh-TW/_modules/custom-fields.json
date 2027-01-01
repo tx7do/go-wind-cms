@@ -1,0 +1,6 @@
+{
+  "addInstance": "新增 {{name}} 實例",
+  "addBlock": "+ 新增區塊…",
+  "mediaRefPlaceholder": "圖片/檔案參照（media_asset:<id> 或 https://…）",
+  "instance": "實例"
+}

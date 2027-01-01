@@ -14,7 +14,7 @@ import {
 
 import {XIcon} from '@/plugins/xicon';
 import {useI18nRouter} from '@/i18n/helpers/useI18nRouter';
-import {useI18n} from '@/i18n';
+import {useI18n, locales, localeNativeNames} from '@/i18n';
 import {usePreferences} from '@/core/preferences';
 import {fetchListNavigations} from '@/api/hooks/navigation';
 import {useLanguageChangeEffect} from '@/hooks/useLanguageChangeEffect';
@@ -257,16 +257,14 @@ export default function MobileNav() {
                             {t('language.title')}
                         </div>
                         <div className="space-y-0.5">
-                            <SheetNavItem
-                                label="简体中文"
-                                onClick={() => handleAction(() => changeLocale('zh-CN'))}
-                                active={locale === 'zh-CN'}
-                            />
-                            <SheetNavItem
-                                label="English"
-                                onClick={() => handleAction(() => changeLocale('en-US'))}
-                                active={locale === 'en-US'}
-                            />
+                            {locales.map(lng => (
+                                <SheetNavItem
+                                    key={lng}
+                                    label={localeNativeNames[lng]}
+                                    onClick={() => handleAction(() => changeLocale(lng))}
+                                    active={locale === lng}
+                                />
+                            ))}
                         </div>
 
                         {/* 分隔线 */}

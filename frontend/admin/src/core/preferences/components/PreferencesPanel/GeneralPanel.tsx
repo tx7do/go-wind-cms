@@ -13,10 +13,14 @@ const TRANSITION_OPTIONS = [
   { label: 'general.transitions.fadeUp', value: 'fade-up', icon: '⬆️' },
 ];
 
-/** 语言选项 */
+/** 语言选项（label 为语言原生名，各语言包取值一致） */
 const LANGUAGE_OPTIONS = [
   { label: 'general.languages.zhCN', value: 'zh-CN' },
   { label: 'general.languages.enUS', value: 'en-US' },
+  { label: 'general.languages.zhTW', value: 'zh-TW' },
+  { label: 'general.languages.jaJP', value: 'ja-JP' },
+  { label: 'general.languages.esES', value: 'es-ES' },
+  { label: 'general.languages.frFR', value: 'fr-FR' },
 ];
 
 export const GeneralPanel: React.FC = () => {

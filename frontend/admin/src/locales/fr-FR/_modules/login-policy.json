@@ -1,0 +1,40 @@
+{
+  "pageTitle": "Gestion des politiques de connexion",
+  "moduleName": "Politique de connexion",
+  "serial": "#",
+  "targetId": "ID de cible",
+  "targetIdPlaceholder": "Saisissez l'ID de cible",
+  "type": "Type de restriction",
+  "typePlaceholder": "Sélectionnez le type de restriction",
+  "method": "Méthode de restriction",
+  "methodPlaceholder": "Sélectionnez la méthode de restriction",
+  "value": "Valeur de restriction",
+  "valuePlaceholder": "Saisissez la valeur de restriction",
+  "reason": "Motif",
+  "reasonPlaceholder": "Saisissez le motif",
+  "createdAt": "Date de création",
+  "action": "Actions",
+  "create": "Créer une politique",
+  "edit": "Modifier la politique",
+  "deleteConfirmTitle": "Confirmer la suppression",
+  "deleteConfirmDesc": "Voulez-vous vraiment supprimer ce {{moduleName}} ?",
+  "createSuccess": "Créé avec succès",
+  "updateSuccess": "Mis à jour avec succès",
+  "deleteSuccess": "Supprimé avec succès",
+  "createFailed": "Échec de la création",
+  "updateFailed": "Échec de la mise à jour",
+  "deleteFailed": "Échec de la suppression",
+  "requiredType": "Sélectionnez le type de restriction",
+  "requiredMethod": "Sélectionnez la méthode de restriction",
+  "requiredValue": "Saisissez la valeur de restriction",
+  "policyType": {
+    "BLACKLIST": "Liste noire",
+    "WHITELIST": "Liste blanche"
+  },
+  "policyMethod": {
+    "IP": "Adresse IP",
+    "REGION": "Région",
+    "TIME": "Horaire",
+    "DEVICE": "Appareil"
+  }
+}

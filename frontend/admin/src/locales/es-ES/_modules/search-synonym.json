@@ -1,0 +1,21 @@
+{
+  "title": "Sinónimos de búsqueda",
+  "term": "Término",
+  "synonyms": "Sinónimos",
+  "action": "Acción",
+  "termPlaceholder": "Término, p. ej. teléfono",
+  "synonymsPlaceholder": "Sinónimos separados por comas, p. ej. móvil, smartphone",
+  "termRequired": "El término es obligatorio",
+  "synonymsRequired": "Se requiere al menos un sinónimo",
+  "add": "Añadir",
+  "created": "Añadido",
+  "deleted": "Eliminado",
+  "saveFailed": "Error al guardar",
+  "deleteFailed": "Error al eliminar",
+  "hint": "Cuando una consulta coincide con el término, los sinónimos se incorporan a la búsqueda con OR. Surte efecto inmediatamente, sin reindexar.",
+  "keyword": "Palabra clave",
+  "keywordPlaceholder": "Buscar término o sinónimo",
+  "deleteConfirmTitle": "Confirmar eliminación",
+  "deleteConfirmDesc": "¿Eliminar el término «{{term}}»?",
+  "synonymsTagsPlaceholder": "Introduce un sinónimo y pulsa Intro; se admite pegado separado por comas"
+}

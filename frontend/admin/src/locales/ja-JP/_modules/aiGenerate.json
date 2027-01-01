@@ -1,0 +1,15 @@
+{
+  "button": "AI 生成",
+  "generateNow": "生成",
+  "topicPlaceholder": "トピックやキーワードを入力",
+  "failed": "AI 生成に失敗しました",
+  "enterToGenerate": "↵ Enter で生成",
+  "scenes": {
+    "POST_TITLE": "タイトル",
+    "POST_SUMMARY": "要約",
+    "POST_BODY": "本文",
+    "DESCRIPTION": "説明",
+    "ANNOUNCEMENT": "お知らせ",
+    "REPLY": "返信"
+  }
+}

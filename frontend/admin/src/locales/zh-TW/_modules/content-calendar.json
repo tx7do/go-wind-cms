@@ -1,0 +1,19 @@
+{
+  "title": "內容日曆",
+  "reload": "重新載入",
+  "newPost": "新增文章",
+  "today": "今天",
+  "scheduled": "已排程",
+  "published": "已發佈",
+  "monthMode": "月",
+  "yearMode": "年",
+  "yearSuffix": "年",
+  "monthSuffix": "月",
+  "unscheduledHint": "{{count}} 篇未設定發佈時間",
+  "unscheduledTooltip": "已載入的已發佈/已排程文章中，有 {{count}} 篇未設定發佈時間，點擊前往文章管理補齊",
+  "moreItems": "+{{count}} 篇",
+  "dayCount": "{{count}} 則內容",
+  "emptyDay": "當日暫無排程或已發佈內容",
+  "editPost": "編輯",
+  "loadFailed": "載入失敗"
+}

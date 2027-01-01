@@ -1,0 +1,18 @@
+{
+  "editor": {
+    "markdown": "Markdown",
+    "richtext": "富文字",
+    "richText": "富文字",
+    "html": "HTML",
+    "code": "程式碼",
+    "json": "JSON",
+    "text": "純文字",
+    "edit": "編輯",
+    "preview": "預覽"
+  },
+  "viewer": {
+    "title": "內容檢視器"
+  }
+}
+
+

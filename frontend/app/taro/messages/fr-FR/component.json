@@ -1,0 +1,18 @@
+{
+  "editor": {
+    "markdown": "Markdown",
+    "richtext": "Texte enrichi",
+    "richText": "Texte enrichi",
+    "html": "HTML",
+    "code": "Code",
+    "json": "JSON",
+    "text": "Texte brut",
+    "edit": "Modifier",
+    "preview": "Aperçu"
+  },
+  "viewer": {
+    "title": "Visionneuse de contenu"
+  }
+}
+
+

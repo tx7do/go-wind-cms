@@ -1,0 +1,39 @@
+{
+  "pageTitle": "導覽管理",
+  "moduleName": "導覽",
+  "name": "導覽名稱",
+  "namePlaceholder": "請輸入導覽名稱",
+  "location": "渲染位置識別碼",
+  "locationPlaceholder": "請選擇渲染位置",
+  "locale": "語言地區",
+  "localePlaceholder": "請選擇語言地區",
+  "isActive": "啟用",
+  "createdAt": "建立時間",
+  "action": "操作",
+  "create": "建立導覽",
+  "edit": "編輯導覽",
+  "requiredName": "請輸入導覽名稱",
+  "requiredLocation": "請選擇渲染位置",
+  "requiredLocale": "請選擇語言地區",
+  "deleteConfirmTitle": "確認刪除",
+  "deleteConfirmDesc": "確定要刪除此{{moduleName}}嗎？",
+  "createSuccess": "建立成功",
+  "createFailed": "建立失敗",
+  "updateSuccess": "更新成功",
+  "updateFailed": "更新失敗",
+  "deleteSuccess": "刪除成功",
+  "deleteFailed": "刪除失敗",
+  "boolMap": {
+    "true": "是",
+    "false": "否"
+  },
+  "locationMap": {
+    "HEADER": "頁首導覽",
+    "FOOTER": "頁尾導覽",
+    "SIDEBAR": "側邊欄導覽",
+    "MOBILE": "行動裝置專用導覽",
+    "TOP_BAR": "頂部通知列",
+    "OFFCANVAS": "抽屜式導覽"
+  },
+  "isActiveHint": "停用後，前台網站將不再顯示此導覽"
+}

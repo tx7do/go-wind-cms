@@ -1,0 +1,21 @@
+{
+  "title": "検索類義語",
+  "term": "トリガー語",
+  "synonyms": "類義語",
+  "action": "操作",
+  "termPlaceholder": "トリガー語（例: 携帯電話）",
+  "synonymsPlaceholder": "類義語をカンマ区切りで入力（例: スマートフォン, モバイル）",
+  "termRequired": "トリガー語は必須です",
+  "synonymsRequired": "少なくとも 1 つの類義語を入力してください",
+  "add": "追加",
+  "created": "追加しました",
+  "deleted": "削除しました",
+  "saveFailed": "保存に失敗しました",
+  "deleteFailed": "削除に失敗しました",
+  "hint": "検索語がトリガー語に一致すると、類義語が OR 条件で検索に加わります（保存後すぐに反映され、再インデックスは不要です）。",
+  "keyword": "キーワード",
+  "keywordPlaceholder": "トリガー語や類義語を検索",
+  "deleteConfirmTitle": "削除の確認",
+  "deleteConfirmDesc": "トリガー語「{{term}}」を削除しますか？",
+  "synonymsTagsPlaceholder": "類義語を入力して Enter。カンマ区切りの貼り付けに対応"
+}

@@ -1,0 +1,31 @@
+{
+  "pageTitle": "字典類型管理",
+  "moduleName": "字典類型",
+  "typeName": "類型名稱",
+  "typeNamePlaceholder": "請輸入類型名稱",
+  "requiredTypeName": "請輸入類型名稱",
+  "typeCode": "類型編碼",
+  "typeCodePlaceholder": "請輸入類型編碼",
+  "requiredTypeCode": "請輸入類型編碼",
+  "sortOrder": "排序順序",
+  "sortOrderPlaceholder": "請輸入排序順序",
+  "status": "狀態",
+  "requiredStatus": "請選擇狀態",
+  "action": "操作",
+  "create": "建立類型",
+  "edit": "更新類型",
+  "deleteConfirmTitle": "確認刪除",
+  "deleteConfirmDesc": "確定要刪除此{{moduleName}}嗎？",
+  "createSuccess": "建立成功",
+  "updateSuccess": "更新成功",
+  "deleteSuccess": "刪除成功",
+  "createFailed": "建立失敗",
+  "updateFailed": "更新失敗",
+  "deleteFailed": "刪除失敗",
+  "selectTypeFirst": "請先在左側選擇一個字典類型",
+  "dictTypeList": "字典類型列表",
+  "statusMap": {
+    "true": "啟用",
+    "false": "停用"
+  }
+}

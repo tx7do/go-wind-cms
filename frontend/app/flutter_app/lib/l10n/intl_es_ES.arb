@@ -1,0 +1,272 @@
+{
+  "appName": "GoWind CMS",
+
+  "@@locale": "es_ES",
+
+  "home": "Inicio",
+  "discover": "Explorar",
+  "bookmarks": "Guardados",
+  "me": "Perfil",
+  "search": "Buscar",
+  "settings": "Configuración",
+  "login": "Iniciar sesión",
+
+  "latestPosts": "Artículos recientes",
+  "relatedArticles": "Artículos relacionados",
+  "allPosts": "Todos los artículos",
+  "allLoaded": "— Todo cargado —",
+  "browseCategories": "Explorar categorías",
+  "hotTags": "Etiquetas populares",
+  "recommend": "Recomendados",
+
+  "postsCount": "{count} publicaciones",
+  "@postsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "postsCountFull": "{count} artículos",
+  "@postsCountFull": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "myBookmarks": "Mis guardados",
+  "bookmarkedCount": "{count} artículos guardados",
+  "@bookmarkedCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noBookmarks": "Aún no hay artículos guardados",
+  "bookmarkHint": "Toca el botón de guardado mientras lees para guardar un artículo",
+
+  "searchHint": "Buscar artículos, etiquetas...",
+  "hotSearch": "Búsquedas populares",
+  "recommendedReading": "Lecturas recomendadas",
+  "noSearchResults": "No se encontraron resultados para «{query}»",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {"type": "String"}
+    }
+  },
+  "relatedTags": "Etiquetas relacionadas",
+  "relatedPostsCount": "Artículos relacionados ({count})",
+  "@relatedPostsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+
+  "commentsCount": "Comentarios ({count})",
+  "@commentsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "views": "Vistas",
+  "likes": "Me gusta",
+  "comments": "Comentarios",
+  "share": "Compartir",
+  "reply": "Responder",
+  "writeComment": "Escribe tu comentario...",
+
+  "today": "Hoy",
+  "yesterday": "Ayer",
+  "daysAgo": "hace {days} días",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "weeksAgo": "hace {weeks} semanas",
+  "@weeksAgo": {
+    "placeholders": {
+      "weeks": {"type": "int"}
+    }
+  },
+  "monthDay": "{day}/{month}",
+  "@monthDay": {
+    "placeholders": {
+      "month": {"type": "int"},
+      "day": {"type": "int"}
+    }
+  },
+  "yearMonthDay": "{day}/{month}/{year}",
+  "@yearMonthDay": {
+    "placeholders": {
+      "year": {"type": "int"},
+      "month": {"type": "int"},
+      "day": {"type": "int"}
+    }
+  },
+
+  "relatedPostsCountFull": "{count} artículos relacionados",
+  "@relatedPostsCountFull": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "noRelatedPosts": "Aún no hay artículos relacionados",
+
+  "guestUser": "Invitado",
+  "loginForMore": "Inicia sesión para acceder a más funciones",
+  "appearance": "Apariencia",
+  "language": "Idioma",
+  "themeColor": "Color del tema",
+  "darkMode": "Modo oscuro",
+  "light": "Claro",
+  "followSystem": "Sistema",
+  "dark": "Oscuro",
+  "readingStats": "Estadísticas de lecture",
+  "browseHistory": "Historial de navegación",
+  "viewReadingHistory": "Ver historial de lecture",
+  "myComments": "Mis comentarios",
+  "manageComments": "Gestiona tus comentarios",
+  "notifications": "Notificaciones",
+  "noNewMessages": "No hay mensajes nuevos",
+  "themeLanguagePrefs": "Tema, idioma y preferencias",
+  "about": "Acerca de",
+  "versionInfo": "Información de versión y ayuda",
+  "readPosts": "Artículos leídos",
+  "bookmarkedPostsLabel": "Guardados",
+  "readingTime": "Tiempo de lecture",
+  "noCommentsYet": "Aún no hay comentarios",
+
+  "errorOccurred": "¡Se ha producido un error!",
+
+  "pageNotFound": "Página no encontrada",
+  "pageNotFoundDesc": "Lo sentimos, la página que buscas no existe o ha sido movida.",
+  "backToHome": "Volver al inicio",
+
+  "username": "Nombre de usuario",
+  "password": "Contraseña",
+  "usernameHint": "Introduce tu nombre de usuario",
+  "passwordHint": "Introduce tu contraseña",
+  "loginButton": "Iniciar sesión",
+  "loginSuccess": "Sesión iniciada correctamente",
+  "loginFailed": "Error al iniciar sesión, comprueba tu nombre de usuario y contraseña",
+  "logout": "Cerrar sesión",
+  "logoutConfirm": "¿Seguro que quieres cerrar sesión?",
+  "cancel": "Cancelar",
+  "confirm": "Confirmar",
+  "featureNotAvailable": "Esta función estará disponible próximamente",
+  "welcomeBack": "¡Bienvenido de nuevo!",
+  "footerText": "© 2026 GoWind CMS  ·  Powered by Flutter",
+
+  "aboutSubtitle": "Un sistema moderno de gestión de contenidos impulsado por Go y Flutter",
+  "aboutFeature1Title": "Gestión de contenidos",
+  "aboutFeature1Desc": "Crea, edita y publica contenido con un editor intuitivo y potente",
+  "aboutFeature2Title": "Soporte multilingüe",
+  "aboutFeature2Desc": "Internacionalización integrada para llegar a una audiencia global sin esfuerzo",
+  "aboutFeature3Title": "Multiplataforma",
+  "aboutFeature3Desc": "Experiencia fluida en web, iOS, Android y escritorio",
+  "aboutTechStack": "Tecnologías utilizadas",
+
+  "contactUs": "Contacto",
+  "contactEmail": "Correo electrónico",
+  "contactEmailDesc": "Puedes escribirnos a support@gowind.dev para cualquier pregunta, sugerencia o comentario. Solemos responder en 1-2 días laborables.",
+  "contactWebsite": "Sitio web",
+  "contactWebsiteDesc": "Visita nuestro sitio web oficial gowind.dev para conocer las novedades, la documentación y los recursos de la comunidad.",
+  "contactCommunity": "Comunidad",
+  "contactCommunityDesc": "Únete a nuestra comunidad de desarrolladores en GitHub para informar de problemas, compartir ideas y contribuir al proyecto.",
+
+  "disclaimer": "Aviso legal",
+  "disclaimerContent1Title": "Precisión del contenido",
+  "disclaimerContent1Desc": "La información proporcionada en esta plataforma tiene fines exclusivamente informativos. No garantizamos la integridad, exactitud ni fiabilidad del contenido. Cualquier acción que realices basándote en esta información es estrictamente bajo tu propio riesgo.",
+  "disclaimerContent2Title": "Enlaces externos",
+  "disclaimerContent2Desc": "Esta plataforma puede contener enlaces a sitios web externos. No tenemos control sobre el contenido ni la naturaleza de estos sitios y no nos hacemos responsables de los daños derivados de navegarlos o utilizarlos.",
+  "disclaimerContent3Title": "Limitación de responsabilidad",
+  "disclaimerContent3Desc": "En ningún caso seremos responsables de los daños directos, indirectos, incidentales, consecuentes o especiales que se deriven del uso de esta plataforma o estén relacionados con él.",
+
+  "privacyPolicy": "Política de privacidad",
+  "privacyContent1Title": "Recopilación de información",
+  "privacyContent1Desc": "Recopilamos la mínima información personal necesaria para prestar nuestros servicios. Esto puede incluir tu dirección de correo electrónico, nombre de usuario y preferencias de uso. No vendemos ni compartimos tus datos personales con terceros.",
+  "privacyContent2Title": "Almacenamiento de datos",
+  "privacyContent2Desc": "Tus datos se almacenan de forma segura en nuestros servidores con cifrado estándar del sector. Solo conservamos tus datos durante el tiempo necesario para prestar los servicios o según lo exija la ley.",
+  "privacyContent3Title": "Cookies y seguimiento",
+  "privacyContent3Desc": "Utilizamos cookies esenciales para garantizar el funcionamiento correcto de la plataforma. Se pueden utilizar cookies de análisis para mejorar la experiencia del usuario, que puedes desactivar en la configuración de tu navegador.",
+  "privacyContent4Title": "Tus derechos",
+  "privacyContent4Desc": "Tienes derecho a acceder, corregir o eliminar tus datos personales en cualquier momento. Contacta con nuestro equipo de soporte para cualquier solicitud relacionada con la privacidad.",
+
+  "termsOfService": "Términos del servicio",
+  "termsContent1Title": "Aceptación de los términos",
+  "termsContent1Desc": "Al acceder y utilizar esta plataforma, aceptas quedar vinculado por estos Términos del servicio. Si no estás de acuerdo con alguna parte de estos términos, no debes utilizar la plataforma.",
+  "termsContent2Title": "Responsabilidades del usuario",
+  "termsContent2Desc": "Eres responsable de mantener la confidencialidad de tu cuenta. Aceptas no publicar contenido que sea ilegal, dañino, amenazante, abusivo o de cualquier otro modo objetable.",
+  "termsContent3Title": "Actividades prohibidas",
+  "termsContent3Desc": "Los usuarios no deben intentar acceder sin autorización a nuestros sistemas, interferir en el funcionamiento de la plataforma ni utilizar herramientas automatizadas para extraer o recopilar datos sin permiso.",
+  "termsContent4Title": "Modificaciones",
+  "termsContent4Desc": "Nos reservamos el derecho de modificar estos términos en cualquier momento. El uso continuado de la plataforma tras los cambios constituye la aceptación de los términos actualizados.",
+
+  "errorDefault": "La operación ha fallado. Inténtalo de nuevo más tarde.",
+  "errorNetworkError": "Error de red. Comprueba tu conexión.",
+  "errorTimeout": "La solicitud ha caducado. Inténtalo de nuevo más tarde.",
+  "errorBadRequest": "Solicitud no válida",
+  "errorInvalidGrantType": "Tipo de autorización no compatible",
+  "errorInvalidUserid": "ID de usuario no válido",
+  "errorInvalidToken": "Token no válido",
+  "errorInvalidPassword": "Nombre de usuario o contraseña incorrectos",
+  "errorUnauthorized": "No has iniciado sesión o la sesión ha caducado",
+  "errorUserFreeze": "Esta cuenta ha sido suspendida",
+  "errorIncorrectAppSecret": "Secreto de aplicación incorrecto",
+  "errorIncorrectAccessToken": "Token de acceso incorrecto",
+  "errorIncorrectRefreshToken": "Token de actualización incorrecto",
+  "errorTokenExpired": "La sesión ha caducado. Inicia sesión de nuevo",
+  "errorTokenNotExist": "El token no existe",
+  "errorPaymentRequired": "Se requiere pago",
+  "errorForbidden": "No tienes permiso para realizar esta acción",
+  "errorNotFound": "Recurso no encontrado",
+  "errorUserNotFound": "Usuario no encontrado",
+  "errorMethodNotAllowed": "Método HTTP no permitido",
+  "errorNotAcceptable": "Solicitud no aceptable",
+  "errorProxyAuthenticationRequired": "Se requiere autenticación de proxy",
+  "errorRequestTimeout": "La solicitud ha caducado",
+  "errorConflict": "Conflicto de datos. Actualiza e inténtalo de nuevo",
+  "errorGone": "El recurso ya no está disponible",
+  "errorLengthRequired": "Se requiere la cabecera Content-Length",
+  "errorPreconditionFailed": "Error de condición previa",
+  "errorPayloadTooLarge": "Los datos de la solicitud son demasiado grandes",
+  "errorUriTooLong": "El URI de la solicitud es demasiado largo",
+  "errorUnsupportedMediaType": "Tipo de medio no compatible",
+  "errorRangeNotSatisfiable": "El rango solicitado no se puede satisfacer",
+  "errorExpectationFailed": "Error de expectativa",
+  "errorImATeapot": "El servidor se negó a procesar la solicitud",
+  "errorMisdirectedRequest": "Solicitud mal dirigida",
+  "errorUnprocessableEntity": "No se pueden procesar los datos de la solicitud",
+  "errorLocked": "El recurso está bloqueado",
+  "errorFailedDependency": "La operación dependiente ha fallado",
+  "errorTooEarly": "Solicitud enviada demasiado pronto",
+  "errorUpgradeRequired": "Se requiere actualización",
+  "errorPreconditionRequired": "Se requiere una condición previa",
+  "errorTooManyRequests": "Demasiadas solicitudes. Reduce la frecuencia",
+  "errorRequestHeaderFieldsTooLarge": "Los campos de cabecera de la solicitud son demasiado grandes",
+  "errorUnavailableForLegalReasons": "No disponible por motivos legales",
+  "errorInternalServerError": "Error interno del servidor",
+  "errorNotImplemented": "Aún no implementado",
+  "errorBadGateway": "Puerta de enlace incorrecta",
+  "errorServiceUnavailable": "Servicio temporalmente no disponible",
+  "errorGatewayTimeout": "Tiempo de espera de la puerta de enlace agotado",
+  "errorHttpVersionNotSupported": "Versión de HTTP no compatible",
+  "errorVariantAlsoNegotiates": "Error de negociación de variante",
+  "errorInsufficientStorage": "Almacenamiento insuficiente",
+  "errorLoopDetected": "Bucle de solicitud detectado",
+  "errorNotExtended": "Se requieren extensiones adicionales",
+  "errorNetworkAuthenticationRequired": "Se requiere autenticación de red",
+  "errorNetworkReadTimeoutError": "Tiempo de espera de lectura de red agotado",
+  "errorNetworkConnectTimeoutError": "Tiempo de espera de conexión de red agotado",
+  "errorAccessTokenNotFound": "Token de acceso no encontrado",
+  "errorRefreshTokenNotFound": "Token de actualización no encontrado",
+  "errorDeleteFailed": "Error al eliminar",
+  "errorDepartmentNotFound": "Departamento no encontrado",
+  "errorDownloadFailed": "Error al descargar",
+  "errorFileNotFound": "Archivo no encontrado",
+  "errorFileTooLarge": "El archivo es demasiado grande",
+  "errorOrganizationNotFound": "Organización no encontrada",
+  "errorPositionNotFound": "Puesto no encontrado",
+  "errorRoleNotFound": "Rol no encontrado",
+  "errorTenantNotFound": "Inquilino no encontrado",
+  "errorUploadFailed": "Error al subir"
+}

@@ -3,12 +3,12 @@ import type { CSSProperties } from 'react';
 import { Avatar, Button, Input } from 'antd';
 import { LockOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import 'dayjs/locale/zh-cn';
 import type { Dayjs } from 'dayjs';
 
 import { useI18n } from '@/core/i18n';
 import { usePreferencesStore } from '@/core/preferences/store';
 import { useLockStore } from '@/stores';
+import { localizeDayjs } from '@/utils/date';
 
 interface LockScreenProps {
   avatar?: string;
@@ -45,7 +45,7 @@ const LockClock = () => {
 
 const LockBottomBar = ({ locale, showTime }: { locale: string; showTime: boolean }) => {
   const now = useNow();
-  const date = locale.startsWith('zh') ? now.locale('zh-cn').format('YYYY-MM-DD dddd') : now.format('YYYY-MM-DD dddd');
+  const date = localizeDayjs(now, locale).format('YYYY-MM-DD dddd');
 
   return (
     <div style={{ position: 'absolute', bottom: 24, width: '100%', textAlign: 'center', color: 'var(--ant-color-text-secondary)' }}>

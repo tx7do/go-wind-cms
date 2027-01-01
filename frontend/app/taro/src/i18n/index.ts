@@ -1,23 +1,21 @@
 import i18n from 'i18next';
 import Taro from '@tarojs/taro';
 import {initReactI18next} from 'react-i18next';
-import {allMessages, defaultLocale, DEFAULT_LANGUAGE, locales, validateLocale, getFlattenedMessages} from './config';
+import {allMessages, defaultLocale, DEFAULT_LANGUAGE, locales, resolveLocale, validateLocale, getFlattenedMessages} from './config';
+import type {Locale} from './config';
 
 // 获取扁平化后的消息
 const flattenedMessages = getFlattenedMessages();
 
-// 初始化 i18next
+// 初始化 i18next（resources 由 locales 列表派生，新增语言无需在此登记）
+const resources = Object.fromEntries(
+  (locales as unknown as Locale[]).map(locale => [locale, {translation: flattenedMessages[locale]}]),
+);
+
 i18n
   .use(initReactI18next)
   .init({
-    resources: {
-      'zh-CN': {
-        translation: flattenedMessages['zh-CN'],
-      },
-      'en-US': {
-        translation: flattenedMessages['en-US'],
-      },
-    },
+    resources,
     lng: getPersistedLocale(),
     fallbackLng: 'zh-CN',
     interpolation: {
@@ -40,8 +38,9 @@ function getPersistedLocale(): string {
     if (!raw) return null;
     try {
       const parsed = JSON.parse(raw);
-      const locale = parsed?.state?.preferences?.app?.locale;
-      if (locale && (locale === 'zh-CN' || locale === 'en-US')) return locale;
+      const stored = parsed?.state?.preferences?.app?.locale;
+      // 只认受支持的语言码（含历史存储里的旧值）
+      if (typeof stored === 'string' && validateLocale(stored) === stored) return stored;
     } catch {
       // 存储内容损坏时按无持久化处理，走语言推断
     }
@@ -65,16 +64,14 @@ function getPersistedLocale(): string {
     }
   }
 
-  // fallback: 从系统语言推断
+  // fallback: 从系统语言推断（zh-Hant/zh-TW → zh-TW，ja → ja-JP，es-MX → es-ES ...）
   let navLanguage = '';
   try {
     navLanguage = (typeof window !== 'undefined' ? window.navigator?.language : Taro.getSystemInfoSync().language) || '';
   } catch {
     navLanguage = '';
   }
-  if (navLanguage.startsWith('zh')) return 'zh-CN';
-  if (navLanguage.startsWith('en')) return 'en-US';
-  return defaultLocale;
+  return resolveLocale(navLanguage);
 }
 
 // 显式导出 config 中的内容

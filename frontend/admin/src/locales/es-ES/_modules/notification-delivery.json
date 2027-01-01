@@ -1,0 +1,45 @@
+{
+  "title": "Entregas de notificación",
+  "createdAt": "Fecha de entrega",
+  "eventType": "Evento",
+  "channel": "Canal",
+  "target": "Destino",
+  "targetMaskedHint": "El registro solo guarda destinos enmascarados; usa este formato para localizar a un destinatario",
+  "status": "Resultado",
+  "attempts": "Intentos",
+  "attemptsHint": "Incluye el primero. La entrega síncrona siempre es 1; la asíncrona se incrementa antes de cada intento. Así, «Enviando + 0» sigue en cola y «Enviando + 1 o más» ya se marcó sin resolverse",
+  "requestId": "Solicitud de envío",
+  "requestIdHint": "Compartido por todas las entregas de una misma llamada de negocio; lo genera el servidor si el emisor lo omite",
+  "recipientUserId": "Destinatario",
+  "channelId": "Configuración del canal",
+  "relatedId": "Relacionado",
+  "relatedIdHint": "El significado depende del evento: mensaje interno = ID de mensaje",
+  "sentAt": "Fecha de completado",
+  "lastError": "Motivo del fallo",
+  "eventTypeMap": {
+    "CHANNEL_TEST_EMAIL": "Correo de prueba del canal",
+    "SYSTEM_NOTIFY": "Correo de notificación del sistema",
+    "INTERNAL_MESSAGE": "Mensaje interno",
+    "POST_PUBLISHED": "Artículo publicado",
+    "PAGE_PUBLISHED": "Página publicada"
+  },
+  "channelMap": {
+    "EMAIL": "Correo electrónico",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "Interno"
+  },
+  "statusMap": {
+    "SENDING": "Enviando",
+    "SENT": "Entregado",
+    "FAILED": "Fallido",
+    "SKIPPED": "Canal no configurado"
+  },
+  "receiptProviderId": "ID de mensaje del proveedor",
+  "receiptProviderIdHint": "ID de mensaje/solicitud del lado del proveedor (RequestId de Alibaba Cloud, ID de respuesta de IM, etc.) para conciliación entre sistemas",
+  "actions": "Acciones",
+  "detail": "Detalle",
+  "detailTitle": "Detalle de la entrega",
+  "sectionSummary": "Resumen de la entrega",
+  "sectionMeta": "Metadatos relacionados",
+  "sectionError": "Motivo del fallo"
+}

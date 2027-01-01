@@ -1,0 +1,20 @@
+{
+  "title": "備份檔案",
+  "displayName": "檔案名稱",
+  "size": "大小",
+  "lastModified": "上傳時間",
+  "contentType": "格式",
+  "action": "操作",
+  "download": "下載",
+  "downloadFailed": "下載失敗",
+  "reload": "重新載入",
+  "kpiTotalArchives": "檔案總數",
+  "kpiTotalSize": "總佔用空間",
+  "kpiLatestBackup": "最近備份時間",
+  "kpiRetentionPolicy": "自動清理保留原則",
+  "kpiRetentionDays": "{{days}} 天",
+  "latestProtected": "最新 · 受保護",
+  "alertTitle": "平台核心資料表邏輯備份（僅平台超級管理員可見）",
+  "alertDescription": "本頁顯示物件儲存 backups 桶 gowind-cms/ 前綴下的 JSON.GZ 邏輯備份（涵蓋 24 張核心身份/權限/組織設定資料表）。為防止誤操作，頁面不提供線上還原入口，還原僅能在空資料庫上透過 CLI 與演練文件執行；預設保留 30 天（由 BACKUP_RETENTION_DAYS 控制）。",
+  "searchPlaceholder": "搜尋備份檔名或路徑"
+}
