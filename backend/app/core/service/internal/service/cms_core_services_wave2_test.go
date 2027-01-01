@@ -264,7 +264,7 @@ func TestMediaAssetServiceNativeSqlite_CRUD(t *testing.T) {
 			Filename:    trans.Ptr("logo.png"),
 			MimeType:    trans.Ptr("image/png"),
 			Size:        trans.Ptr(uint64(1024)),
-			StoragePath: trans.Ptr("media/logo.png"),
+			StoragePath: trans.Ptr("images/logo.png"),
 			FileHash:    trans.Ptr("sha256:logo"),
 		},
 	})
