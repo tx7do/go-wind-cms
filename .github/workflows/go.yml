@@ -11,6 +11,24 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
 
+    # pkg/oss 与 pkg/dtmdriver-kratos 的测试是集成测试：
+    # MinIO 按 pkg/oss/minio_test.go 硬编码的 root/*Abcd123456 对齐，
+    # etcd 按 dtmdriver 注册端口 2379 对齐。
+    services:
+      minio:
+        image: bitnami/minio:latest
+        env:
+          MINIO_ROOT_USER: root
+          MINIO_ROOT_PASSWORD: '*Abcd123456'
+        ports:
+          - 9000:9000
+      etcd:
+        image: bitnami/etcd:latest
+        env:
+          ALLOW_NONE_AUTHENTICATION: "yes"
+        ports:
+          - 2379:2379
+
     defaults:
       run:
         working-directory: ./backend

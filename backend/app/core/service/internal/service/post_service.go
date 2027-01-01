@@ -420,6 +420,10 @@ func (s *PostService) enqueuePostReindex(ctx context.Context, postID int64, op s
 		Op:       op,
 	}
 
+	if s.taskService == nil {
+		return
+	}
+
 	if err := s.taskService.EnqueueSearchReindex(payload); err != nil {
 		s.log.Errorf("enqueue post reindex failed (post_id=%d op=%s): %v", postID, op, err)
 	}
@@ -443,6 +447,9 @@ func (s *PostService) enqueuePostReindex(ctx context.Context, postID int64, op s
 // 不能像 reindex 那样静默（没有周期兜底）；调用方据此向用户报错。
 func (s *PostService) enqueueScheduledPublish(post *contentV1.Post) error {
 	if post == nil || post.GetStatus() != contentV1.Post_POST_STATUS_SCHEDULED {
+		return nil
+	}
+	if s.taskService == nil {
 		return nil
 	}
 
