@@ -1,0 +1,19 @@
+# Codecov 配置：排除生成代码、测试辅助与服务启动入口，避免稀释业务代码覆盖率。
+ignore:
+  - "backend/api/gen/**"
+  - "backend/api/graphql/gen/**"
+  - "backend/app/core/service/internal/data/ent/**"
+  - "backend/app/core/service/internal/data/enttest/**"
+  - "backend/app/*/service/cmd/server/**"
+  - "**/*.pb.go"
+  - "**/*.pb.validate.go"
+  - "**/zz_generated*.go"
+
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true

@@ -30,7 +30,10 @@ jobs:
           cache-dependency-path: ./backend/go.sum
 
       - name: Run tests
-        run: go test -race -coverprofile=coverage.txt -covermode=atomic ./...
+        run: |
+          go test -race -coverprofile=coverage.raw.txt -covermode=atomic ./...
+          grep -vE '^go-wind-cms/(api/gen/|api/graphql/gen/|app/core/service/internal/data/ent/|app/core/service/internal/data/enttest/|app/[^/]+/service/cmd/server/)' coverage.raw.txt > coverage.txt
+          go tool cover -func=coverage.txt | tail -n 1
 
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v5
