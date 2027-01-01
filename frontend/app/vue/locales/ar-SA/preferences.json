@@ -1,0 +1,32 @@
+{
+  "title": "Preferences",
+  "description": "خصص تجربة التصفح الخاصة بك",
+  "theme": {
+    "label": "وضع السمة",
+    "light": "Light Mode",
+    "dark": "Dark Mode",
+    "auto": "تلقائي"
+  },
+  "mode": {
+    "auto": "تلقائي",
+    "light": "فاتح",
+    "dark": "داكن"
+  },
+  "color": "لون السمة",
+  "language": "Language",
+  "transition": {
+    "label": "تأثير انتقال الصفحة",
+    "placeholder": "اختر تأثير الانتقال",
+    "fade": "تلاشي",
+    "fade_down": "انزلاق للأسفل",
+    "fade_slide": "انزلاق",
+    "fade_up": "انزلاق للأعلى"
+  },
+  "content": {
+    "hide_sensitive": "Hide Sensitive Content",
+    "compact_mode": "Compact Mode",
+    "show_recommendations": "Show Recommendations"
+  },
+  "reset": "إعادة تعيين إلى الإعدادات الافتراضية",
+  "reset_btn": "Reset"
+}

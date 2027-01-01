@@ -4,14 +4,21 @@ import zhCN from 'antd/locale/zh_CN';
 import enUS from 'antd/locale/en_US';
 import zhTW from 'antd/locale/zh_TW';
 import jaJP from 'antd/locale/ja_JP';
+import koKR from 'antd/locale/ko_KR';
 import esES from 'antd/locale/es_ES';
 import frFR from 'antd/locale/fr_FR';
+import arEG from 'antd/locale/ar_EG';
+import deDE from 'antd/locale/de_DE';
+import ptBR from 'antd/locale/pt_BR';
+import ruRU from 'antd/locale/ru_RU';
+import viVN from 'antd/locale/vi_VN';
+import thTH from 'antd/locale/th_TH';
+import idID from 'antd/locale/id_ID';
 import type {Locale} from 'antd/es/locale';
-import {useTranslation} from 'react-i18next';
 
 import {usePreferences} from './usePreferences';
 import type {SupportedLanguagesType} from '../types/layout';
-import {supportedLocales as localeCodes} from '@/locales';
+import {localeNativeNames, supportedLocales as localeCodes} from '@/locales';
 
 /**
  * Ant Design 语言包映射
@@ -21,20 +28,16 @@ const antdLocales: Record<SupportedLanguagesType, Locale> = {
     'en-US': enUS,
     'zh-TW': zhTW,
     'ja-JP': jaJP,
+    'ko-KR': koKR,
     'es-ES': esES,
     'fr-FR': frFR,
-};
-
-/**
- * 各语言在 auth 命名空间里的名称键（值 = 语言原生名，各语言包取值一致）
- */
-const localeNameKeys: Record<SupportedLanguagesType, string> = {
-    'zh-CN': 'langZhCN',
-    'en-US': 'langEnUS',
-    'zh-TW': 'langZhTW',
-    'ja-JP': 'langJaJP',
-    'es-ES': 'langEsES',
-    'fr-FR': 'langFrFR',
+    'ar-SA': arEG,
+    'de-DE': deDE,
+    'pt-BR': ptBR,
+    'ru-RU': ruRU,
+    'vi-VN': viVN,
+    'th-TH': thTH,
+    'id-ID': idID,
 };
 
 /**
@@ -61,9 +64,6 @@ export function useLocale() {
     // 切换语言
     const setLocale = useCallback((newLocale: SupportedLanguagesType) => {
         updateApp({locale: newLocale});
-
-        // 可选：刷新页面以应用语言变更
-        // window.location.reload();
     }, [updateApp]);
 
     // 切换到中文
@@ -83,12 +83,10 @@ export function useLocale() {
         setLocale(next);
     }, [locale, setLocale]);
 
-    const {t} = useTranslation('auth');
-
-    // 获取语言显示名称
+    // 获取语言显示名称（母语名不随界面语言变化）
     const getLocaleName = useCallback((lang: SupportedLanguagesType): string => {
-        return t(localeNameKeys[lang]);
-    }, [t]);
+        return localeNativeNames[lang] ?? lang;
+    }, []);
 
     // 当前语言的显示名称
     const localeName = getLocaleName(locale);

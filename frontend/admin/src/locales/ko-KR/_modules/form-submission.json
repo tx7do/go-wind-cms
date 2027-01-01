@@ -1,0 +1,27 @@
+{
+  "title": "폼 제출 내역",
+  "pageId": "페이지 ID",
+  "sectionId": "섹션 ID",
+  "dataSummary": "요약",
+  "submittedAt": "제출 일시",
+  "action": "작업",
+  "detail": "상세",
+  "delete": "삭제",
+  "deleteConfirm": "이 제출 내역을 삭제하시겠습니까?",
+  "deleteSuccess": "삭제되었습니다",
+  "exportCsv": "CSV 내보내기",
+  "nothingToExport": "내보낼 항목이 없습니다",
+  "noData": "데이터가 없습니다",
+  "sourcePage": "원본 페이지",
+  "selectPage": "페이지 선택",
+  "sectionLabel": "섹션",
+  "keywordLabel": "키워드",
+  "keywordPlaceholder": "이메일 / 이름 / 메시지 검색",
+  "jsonCopied": "JSON이 복사되었습니다",
+  "copyJson": "JSON 복사",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "폼",
+    "SECTION_TYPE_RICH_TEXT": "서식 있는 텍스트",
+    "SECTION_TYPE_CUSTOM": "사용자 지정"
+  }
+}

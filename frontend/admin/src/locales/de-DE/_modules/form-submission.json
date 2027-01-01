@@ -1,0 +1,27 @@
+{
+  "title": "Formular-Einsendungen",
+  "pageId": "Seiten-ID",
+  "sectionId": "Abschnitts-ID",
+  "dataSummary": "Zusammenfassung",
+  "submittedAt": "Eingereicht am",
+  "action": "Aktionen",
+  "detail": "Details",
+  "delete": "Löschen",
+  "deleteConfirm": "Diese Einsendung löschen?",
+  "deleteSuccess": "Erfolgreich gelöscht",
+  "exportCsv": "CSV exportieren",
+  "nothingToExport": "Nichts zu exportieren",
+  "noData": "Keine Daten",
+  "sourcePage": "Quellseite",
+  "selectPage": "Seite auswählen",
+  "sectionLabel": "Abschnitt",
+  "keywordLabel": "Stichwort",
+  "keywordPlaceholder": "E-Mail / Name / Nachricht suchen",
+  "jsonCopied": "JSON kopiert",
+  "copyJson": "JSON kopieren",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "Formular",
+    "SECTION_TYPE_RICH_TEXT": "Rich Text",
+    "SECTION_TYPE_CUSTOM": "Benutzerdefiniert"
+  }
+}

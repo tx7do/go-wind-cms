@@ -1,0 +1,16 @@
+{
+  "editor": {
+    "markdown": "Markdown",
+    "richtext": "Văn bản đa định dạng",
+    "richText": "Văn bản đa định dạng",
+    "html": "HTML",
+    "code": "Mã",
+    "json": "JSON",
+    "text": "Văn bản thuần",
+    "edit": "Chỉnh sửa",
+    "preview": "Xem trước"
+  },
+  "viewer": {
+    "title": "Trình xem nội dung"
+  }
+}

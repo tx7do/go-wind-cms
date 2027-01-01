@@ -1,0 +1,6 @@
+{
+  "addInstance": "Thêm thực thể {{name}}",
+  "addBlock": "+ Thêm khối…",
+  "mediaRefPlaceholder": "Tham chiếu media (media_asset:<id> hoặc https://…)",
+  "instance": "Phiên bản chạy"
+}

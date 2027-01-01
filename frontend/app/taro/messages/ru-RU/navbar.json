@@ -1,0 +1,33 @@
+{
+  "top": {
+    "home": "Главная",
+    "mine": "Моё",
+    "about": "О нас",
+    "search_placeholder": "Введите ключевые слова для поиска",
+    "dark_mode": "Тёмная",
+    "light_mode": "Светлая",
+    "system_mode": "Система",
+    "language": "Язык скрипта"
+  },
+  "user": {
+    "register": "Регистрация",
+    "login": "Вход"
+  },
+  "theme": {
+    "title": "Тема",
+    "dark": "Тёмная",
+    "light": "Светлая",
+    "system": "Система"
+  },
+  "language": {
+    "title": "Язык скрипта",
+    "zh-CN": "Упрощённый китайский",
+    "en-US": "English"
+  },
+  "tabBar": {
+    "home": "Главная",
+    "posts": "Публикации",
+    "favorites": "Избранное",
+    "mine": "Моё"
+  }
+}

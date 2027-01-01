@@ -1,0 +1,16 @@
+{
+  "editor": {
+    "markdown": "Markdown",
+    "richtext": "ข้อความแบบ Rich Text",
+    "richText": "ข้อความแบบ Rich Text",
+    "html": "HTML",
+    "code": "รหัส",
+    "json": "JSON",
+    "text": "ข้อความธรรมดา",
+    "edit": "แก้ไข",
+    "preview": "ดูตัวอย่าง"
+  },
+  "viewer": {
+    "title": "ตัวแสดงเนื้อหา"
+  }
+}

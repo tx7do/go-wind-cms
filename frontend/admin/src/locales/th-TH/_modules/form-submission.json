@@ -1,0 +1,27 @@
+{
+  "title": "ข้อมูลส่งฟอร์ม",
+  "pageId": "ID หน้า",
+  "sectionId": "ID ส่วน",
+  "dataSummary": "สรุป",
+  "submittedAt": "ส่งเมื่อ",
+  "action": "การดำเนินการ",
+  "detail": "รายละเอียด",
+  "delete": "ลบ",
+  "deleteConfirm": "ลบข้อมูลส่งฟอร์มนี้หรือไม่?",
+  "deleteSuccess": "ลบสำเร็จ",
+  "exportCsv": "ส่งออก CSV",
+  "nothingToExport": "ไม่มีข้อมูลให้ส่งออก",
+  "noData": "ไม่มีข้อมูล",
+  "sourcePage": "หน้าต้นทาง",
+  "selectPage": "เลือกหน้า",
+  "sectionLabel": "ส่วน",
+  "keywordLabel": "คำสำคัญ",
+  "keywordPlaceholder": "ค้นหาอีเมล / ชื่อ / ข้อความ",
+  "jsonCopied": "คัดลอก JSON แล้ว",
+  "copyJson": "คัดลอก JSON",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "ฟอร์ม",
+    "SECTION_TYPE_RICH_TEXT": "ข้อความแบบ Rich Text",
+    "SECTION_TYPE_CUSTOM": "กำหนดเอง"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "top": {
+    "home": "หน้าแรก",
+    "mine": "ของฉัน",
+    "about": "เกี่ยวกับ",
+    "search_placeholder": "กรุณาป้อนคำค้นหา",
+    "dark_mode": "มืด",
+    "light_mode": "สว่าง",
+    "system_mode": "จัดการระบบ",
+    "language": "ภาษาสคริปต์"
+  },
+  "user": {
+    "register": "ลงทะเบียน",
+    "login": "เข้าสู่ระบบ"
+  },
+  "theme": {
+    "title": "ธีม",
+    "dark": "มืด",
+    "light": "สว่าง",
+    "system": "จัดการระบบ"
+  },
+  "language": {
+    "title": "ภาษาสคริปต์",
+    "zh-CN": "ภาษาจีนตัวย่อ",
+    "en-US": "English"
+  },
+  "tabBar": {
+    "home": "หน้าแรก",
+    "posts": "บทความ",
+    "favorites": "รายการโปรด",
+    "mine": "ของฉัน"
+  }
+}

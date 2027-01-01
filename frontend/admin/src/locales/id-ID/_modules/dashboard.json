@@ -1,0 +1,155 @@
+{
+  "title": "Ringkasan",
+  "analytics": {
+    "userCountTotal": "Total Pengguna",
+    "postCountTotal": "Total Postingan",
+    "commentCountTotal": "Total Komentar",
+    "interactionCountTotal": "Total Interaksi",
+    "interactionCountHint": "Suka + favorit (tidak termasuk tayangan)",
+    "viewsTotal": "Total Tayangan",
+    "viewsHint": "Total PV nyata di seluruh situs (penghitung VIEW)",
+    "viewsFooter": "PV Kumulatif",
+    "publishedPostsCount": "Dipublikasikan {{count}}",
+    "storageFooter": "Penyimpanan {{size}}",
+    "aiCallsTotal": "Panggilan AI",
+    "aiTokensFooter": "{{tokens}} token dalam {{days}}h",
+    "apiCallsTotal": "Permintaan API",
+    "apiCallsFooter": "Permintaan gateway dalam {{days}}h",
+    "contentHotTop": "Konten Teratas",
+    "tabViews": "Tayangan",
+    "tabLikes": "Suka",
+    "mediaCountTotal": "Total Media",
+    "storageUsed": "Penyimpanan Terpakai",
+    "weeklyNew": "Baru dalam 7 Hari",
+    "weeklyLikes": "Suka dalam 7 Hari",
+    "days7": "7 Hari",
+    "days30": "30 Hari",
+    "days90": "90 Hari",
+    "refresh": "Segarkan",
+    "noData": "Tidak ada data pada rentang waktu yang dipilih",
+    "noTrendData": "Tidak ada catatan pada rentang yang dipilih",
+    "noInteractionData": "Belum ada interaksi (suka/favorit)",
+    "noViewData": "Belum ada tayangan tercatat",
+    "todoTitle": "Daftar Tugas",
+    "pendingComments": "Komentar Menunggu",
+    "draftPosts": "Draf Postingan",
+    "scheduledPosts": "Terjadwal",
+    "contentTrend": "Tren Pertumbuhan Konten",
+    "newUsers": "Pengguna Baru",
+    "newPosts": "Postingan Baru",
+    "newComments": "Komentar Baru",
+    "aiUsageTrend": "Penggunaan AI",
+    "aiCalls": "Panggilan",
+    "aiTokens": "Token",
+    "apiCallTrend": "Panggilan API",
+    "apiCalls": "Permintaan",
+    "interactionTop": "Interaksi Teratas",
+    "viewTop": "Tayangan Teratas",
+    "interactionDistribution": "Distribusi Interaksi",
+    "postStatusDistribution": "Status Postingan",
+    "statusDraft": "Draf",
+    "statusPublished": "Diterbitkan",
+    "statusScheduled": "Terjadwal",
+    "commentStatusDistribution": "Status Komentar",
+    "statusPending": "Menunggu",
+    "statusApproved": "Disetujui",
+    "statusRejected": "Ditolak",
+    "statusSpam": "Spam",
+    "mediaTypeDistribution": "Jenis Media",
+    "assetImage": "Gambar",
+    "assetVideo": "Video",
+    "assetDocument": "Dokumen",
+    "assetAudio": "Audio",
+    "assetArchive": "Arsip",
+    "assetOther": "Lainnya",
+    "unitPosts": "postingan",
+    "unitComments": "komentar",
+    "unitInteractions": "interaksi",
+    "unitAssets": "aset",
+    "totalLikes": "Suka",
+    "totalWatches": "Favorit",
+    "totalViews": "Tayangan",
+    "loginActivity": "Aktivitas Login",
+    "loginSuccess": "Berhasil Masuk",
+    "loginFailed": "Gagal Masuk",
+    "activeUsers": "Pengguna Aktif",
+    "titleFallback": "(Tanpa Judul)"
+  },
+  "aiInsights": {
+    "title": "Wawasan Keamanan & Anomali",
+    "subtitle": "Jejak audit 24 jam · penggalian pola perilaku",
+    "generate": "Pindai Sekarang",
+    "regenerate": "Pindai Ulang",
+    "empty": "Klik \"Pindai Sekarang\" agar AI menganalisis pola anomali dalam detail audit 24 jam terakhir.",
+    "noAnomaly": "Tidak ada pola perilaku anomali yang terdeteksi dalam 24 jam terakhir.",
+    "failed": "Pemindaian gagal",
+    "assessment": "Evaluasi AI",
+    "generatedAt": "Dibuat pada {{time}}",
+    "alerts": {
+      "bruteForce": {
+        "title": "Dugaan penebakan kata sandi: {{count}} gagal masuk pada akun {{username}} dalam 24 jam",
+        "detail": "Kegagalan terakhir berasal dari IP {{ip}}. Harap pastikan apakah dilakukan oleh pemilik akun; atur ulang kata sandi dan blokir sementara sumber jika perlu."
+      },
+      "nightOps": {
+        "title": "Aktivitas di luar jam kerja: akun {{username}} melakukan {{count}} operasi antara pukul 00:00-06:00 waktu setempat",
+        "detail": "Aktivitas larut malam menyimpang dari pola normal. Jika bukan jendela perubahan/pemeliharaan terjadwal, konfirmasikan dengan pemilik akun."
+      },
+      "failedOps": {
+        "title": "Kegagalan terpusat: akun {{username}} mengalami {{count}} operasi gagal (total {{total}}) dalam 24 jam",
+        "detail": "Kegagalan berulang dapat mengindikasikan kurangnya izin atau upaya eksplorasi. Disarankan memeriksa sumber daya dan alasan kegagalan di log operasi."
+      },
+      "sensitiveOps": {
+        "title": "Terdeteksi {{count}} operasi sensitif (hapus/ekspor/perubahan otorisasi)"
+      }
+    }
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "Selamat pagi",
+      "afternoon": "Selamat siang",
+      "evening": "Selamat malam",
+      "night": "Sudah larut malam",
+      "morningWith": "Selamat pagi, {{name}}",
+      "afternoonWith": "Selamat siang, {{name}}",
+      "eveningWith": "Selamat malam, {{name}}",
+      "nightWith": "Sudah larut malam, {{name}}"
+    },
+    "today": "Hari ini adalah {{date}}",
+    "quickAccess": {
+      "title": "Akses Cepat",
+      "subtitle": "Akses sekali klik ke halaman pengelolaan umum"
+    },
+    "actions": {
+      "newPost": "Postingan Baru",
+      "viewAnalytics": "Analitik"
+    },
+    "pendingSummary": {
+      "title": "Menunggu",
+      "pendingComments": "Menunggu Tinjauan",
+      "draftPosts": "Draf",
+      "scheduledPosts": "Terjadwal"
+    },
+    "contentPulse": {
+      "title": "Snapshot Konten",
+      "published": "Diterbitkan",
+      "drafts": "Draf",
+      "comments": "Menunggu Tinjauan",
+      "media": "Media"
+    },
+    "myMessages": {
+      "title": "Pesan Saya",
+      "unreadCount": "{{count}} belum dibaca",
+      "viewAll": "Lihat semua",
+      "empty": "Tidak ada pesan"
+    },
+    "mySessions": {
+      "title": "Sesi Aktif Saya",
+      "count": "{{count}} online",
+      "manage": "Kelola sesi",
+      "empty": "Tidak ada sesi aktif",
+      "current": "Perangkat saat ini",
+      "clientAdmin": "Portal Admin",
+      "clientApp": "Aplikasi"
+    }
+  }
+}

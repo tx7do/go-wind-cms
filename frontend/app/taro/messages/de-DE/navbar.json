@@ -1,0 +1,33 @@
+{
+  "top": {
+    "home": "Startseite",
+    "mine": "Meine",
+    "about": "Über uns",
+    "search_placeholder": "Bitte Suchbegriffe eingeben",
+    "dark_mode": "Dunkel",
+    "light_mode": "Hell",
+    "system_mode": "System",
+    "language": "Sprache"
+  },
+  "user": {
+    "register": "Registrieren",
+    "login": "Anmelden"
+  },
+  "theme": {
+    "title": "Design",
+    "dark": "Dunkel",
+    "light": "Hell",
+    "system": "System"
+  },
+  "language": {
+    "title": "Sprache",
+    "zh-CN": "Chinesisch (vereinfacht)",
+    "en-US": "English"
+  },
+  "tabBar": {
+    "home": "Startseite",
+    "posts": "Beiträge",
+    "favorites": "Favoriten",
+    "mine": "Meine"
+  }
+}

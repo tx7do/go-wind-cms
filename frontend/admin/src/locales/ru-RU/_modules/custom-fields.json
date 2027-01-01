@@ -1,0 +1,6 @@
+{
+  "addInstance": "Добавить экземпляр {{name}}",
+  "addBlock": "+ Добавить блок…",
+  "mediaRefPlaceholder": "Ссылка на медиафайл (media_asset:<id> или https://…)",
+  "instance": "Экземпляр"
+}

@@ -1,0 +1,45 @@
+{
+  "title": "Lịch sử gửi thông báo",
+  "createdAt": "Thời gian gửi",
+  "eventType": "Sự kiện nghiệp vụ",
+  "channel": "Kênh",
+  "target": "Đích gửi",
+  "targetMaskedHint": "Sổ cái chỉ lưu địa chỉ đã che, dùng dạng này để định vị người nhận khi xử lý sự cố",
+  "status": "Kết quả",
+  "attempts": "Số lần thử",
+  "attemptsHint": "Bao gồm lần đầu. Gửi đồng bộ luôn là 1; gửi bất đồng bộ tăng trước mỗi lần quay số. Do đó «Đang gửi + 0 lần» = còn đang chờ trong hàng đợi, «Đang gửi + ≥1 lần» = đã gọi nhưng chưa có kết luận",
+  "requestId": "Yêu cầu phân phát",
+  "requestIdHint": "Tất cả lượt gửi tạo bởi cùng một lệnh gọi nghiệp vụ đều chia sẻ ID này; máy chủ sẽ tự tạo nếu bên gọi không truyền",
+  "recipientUserId": "Người nhận",
+  "channelId": "Cấu hình kênh",
+  "relatedId": "Đối tượng liên kết",
+  "relatedIdHint": "Giải thích theo sự kiện nghiệp vụ: tin nhắn hệ thống = ID thông báo",
+  "sentAt": "Thời gian hoàn tất",
+  "lastError": "Lý do thất bại",
+  "eventTypeMap": {
+    "CHANNEL_TEST_EMAIL": "Email kiểm thử kênh",
+    "SYSTEM_NOTIFY": "Email thông báo hệ thống",
+    "INTERNAL_MESSAGE": "Tin nhắn nội bộ",
+    "POST_PUBLISHED": "Đã xuất bản bài viết",
+    "PAGE_PUBLISHED": "Đã xuất bản trang"
+  },
+  "channelMap": {
+    "EMAIL": "Email",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "Tin nhắn nội bộ"
+  },
+  "statusMap": {
+    "SENDING": "Đang gửi",
+    "SENT": "Đã gửi",
+    "FAILED": "Gửi thất bại",
+    "SKIPPED": "Chưa cấu hình kênh"
+  },
+  "receiptProviderId": "ID tin nhắn nhà cung cấp",
+  "receiptProviderIdHint": "ID tin nhắn/yêu cầu phía nhà cung cấp để đối soát liên hệ thống",
+  "actions": "Thao tác",
+  "detail": "Chi tiết",
+  "detailTitle": "Chi tiết lịch sử gửi",
+  "sectionSummary": "Tổng quan gửi thông báo",
+  "sectionMeta": "Siêu dữ liệu liên kết",
+  "sectionError": "Lý do thất bại"
+}

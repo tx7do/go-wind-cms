@@ -1,0 +1,20 @@
+{
+  "title": "Cadangan",
+  "displayName": "File",
+  "size": "Ukuran",
+  "lastModified": "Diunggah",
+  "contentType": "Format",
+  "action": "Aksi",
+  "download": "Unduh",
+  "downloadFailed": "Gagal mengunduh",
+  "reload": "Segarkan",
+  "kpiTotalArchives": "Total Arsip",
+  "kpiTotalSize": "Total Ukuran",
+  "kpiLatestBackup": "Cadangan Terakhir",
+  "kpiRetentionPolicy": "Kebijakan Retensi Pembersihan Otomatis",
+  "kpiRetentionDays": "{{days}} hari",
+  "latestProtected": "Terbaru · Dilindungi",
+  "alertTitle": "Cadangan Logis Tabel Inti Platform (Khusus Super Admin)",
+  "alertDescription": "Menampilkan cadangan logis JSON.GZ yang disimpan di bawah awalan gowind-cms/ pada bucket backups (24 tabel inti identitas, izin, dan organisasi). Untuk mencegah penimpaan tak disengaja, pemulihan online dinonaktifkan; pemulihan harus dijalankan pada database kosong melalui CLI dan runbook. Retensi default adalah 30 hari (BACKUP_RETENTION_DAYS).",
+  "searchPlaceholder": "Cari nama file atau jalur cadangan"
+}

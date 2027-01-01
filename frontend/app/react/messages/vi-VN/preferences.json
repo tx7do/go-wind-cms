@@ -1,0 +1,14 @@
+{
+  "theme": {
+    "light": "Chế độ sáng",
+    "dark": "Chế độ tối",
+    "auto": "Tự động"
+  },
+  "content": {
+    "hide_sensitive": "Ẩn nội dung nhạy cảm",
+    "compact_mode": "Chế độ thu gọn",
+    "show_recommendations": "Hiển thị đề xuất"
+  },
+  "reset": "Khôi phục mặc định",
+  "reset_btn": "Đặt lại"
+}

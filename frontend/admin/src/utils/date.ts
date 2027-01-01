@@ -3,8 +3,16 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/zh-cn';
 import 'dayjs/locale/zh-tw';
 import 'dayjs/locale/ja';
+import 'dayjs/locale/ko';
 import 'dayjs/locale/es';
 import 'dayjs/locale/fr';
+import 'dayjs/locale/ar-sa';
+import 'dayjs/locale/de';
+import 'dayjs/locale/pt-br';
+import 'dayjs/locale/ru';
+import 'dayjs/locale/vi';
+import 'dayjs/locale/th';
+import 'dayjs/locale/id';
 import i18n from 'i18next';
 
 dayjs.extend(relativeTime);
@@ -17,8 +25,16 @@ const DAYJS_LOCALES: Record<string, string> = {
     'zh-CN': 'zh-cn',
     'zh-TW': 'zh-tw',
     'ja-JP': 'ja',
+    'ko-KR': 'ko',
     'es-ES': 'es',
     'fr-FR': 'fr',
+    'ar-SA': 'ar-sa',
+    'de-DE': 'de',
+    'pt-BR': 'pt-br',
+    'ru-RU': 'ru',
+    'vi-VN': 'vi',
+    'th-TH': 'th',
+    'id-ID': 'id',
     'en-US': 'en',
 };
 

@@ -5,8 +5,16 @@ import zhCN from 'antd/locale/zh_CN';
 import enUS from 'antd/locale/en_US';
 import zhTW from 'antd/locale/zh_TW';
 import jaJP from 'antd/locale/ja_JP';
+import koKR from 'antd/locale/ko_KR';
 import esES from 'antd/locale/es_ES';
 import frFR from 'antd/locale/fr_FR';
+import arEG from 'antd/locale/ar_EG';
+import deDE from 'antd/locale/de_DE';
+import ptBR from 'antd/locale/pt_BR';
+import ruRU from 'antd/locale/ru_RU';
+import viVN from 'antd/locale/vi_VN';
+import thTH from 'antd/locale/th_TH';
+import idID from 'antd/locale/id_ID';
 import type { Locale } from 'antd/es/locale';
 import {
   ProConfigProvider,
@@ -14,12 +22,21 @@ import {
   zhCNIntl,
   zhTWIntl,
   jaJPIntl,
+  koKRIntl,
   esESIntl,
   frFRIntl,
+  arEGIntl,
+  deDEIntl,
+  ptBRIntl,
+  ruRUIntl,
+  viVNIntl,
+  thTHIntl,
+  idIDIntl,
 } from '@ant-design/pro-components';
 import i18n from 'i18next';
 
 import { usePreferencesStore } from '../../store';
+import { useDirectionStore } from '@/stores/direction';
 import {
   DARK_PALETTE,
   LIGHT_PALETTE,
@@ -41,8 +58,16 @@ const localeMap: Record<SupportedLanguagesType, Locale> = {
   'en-US': enUS,
   'zh-TW': zhTW,
   'ja-JP': jaJP,
+  'ko-KR': koKR,
   'es-ES': esES,
   'fr-FR': frFR,
+  'ar-SA': arEG,
+  'de-DE': deDE,
+  'pt-BR': ptBR,
+  'ru-RU': ruRU,
+  'vi-VN': viVN,
+  'th-TH': thTH,
+  'id-ID': idID,
 };
 
 // ProComponents 内置文案（表格/表单/分页等）的语言包，与 antd locale 一一对应
@@ -51,8 +76,16 @@ const proIntlMap: Record<SupportedLanguagesType, typeof enUSIntl> = {
   'en-US': enUSIntl,
   'zh-TW': zhTWIntl,
   'ja-JP': jaJPIntl,
+  'ko-KR': koKRIntl,
   'es-ES': esESIntl,
   'fr-FR': frFRIntl,
+  'ar-SA': arEGIntl,
+  'de-DE': deDEIntl,
+  'pt-BR': ptBRIntl,
+  'ru-RU': ruRUIntl,
+  'vi-VN': viVNIntl,
+  'th-TH': thTHIntl,
+  'id-ID': idIDIntl,
 };
 
 /**
@@ -63,6 +96,7 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   // 1. 精确订阅偏好设置（分别订阅 theme 和 app 模块）
   const themePrefs = usePreferencesStore((state) => state.preferences.theme);
   const appPrefs = usePreferencesStore((state) => state.preferences.app);
+  const direction = useDirectionStore((state) => state.direction);
 
   // 2. 系统主题监听（仅当 mode === 'auto' 时生效）
   const [systemIsDark, setSystemIsDark] = useState(
@@ -230,6 +264,7 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
     <ConfigProvider
       theme={themeConfig}
       locale={locale}
+      direction={direction}
       wave={{ disabled: true }} // 关闭点击波纹，提升 Admin 操作手感
     >
       <ProConfigProvider intl={proIntl}>

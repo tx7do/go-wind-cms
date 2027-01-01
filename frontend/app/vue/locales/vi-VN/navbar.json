@@ -1,0 +1,34 @@
+{
+  "top": {
+    "home": "Trang chủ",
+    "mine": "Của tôi",
+    "about": "Giới thiệu",
+    "search_placeholder": "Vui lòng nhập từ khóa để tìm kiếm",
+    "dark_mode": "Tối",
+    "light_mode": "Sáng",
+    "system_mode": "Quản trị hệ thống",
+    "language": "Ngôn ngữ script"
+  },
+  "user": {
+    "register": "Đăng ký",
+    "login": "Đăng nhập"
+  },
+  "theme": {
+    "title": "Giao diện",
+    "dark": "Tối",
+    "light": "Sáng",
+    "system": "Quản trị hệ thống"
+  },
+  "language": {
+    "title": "Ngôn ngữ script",
+    "zh-CN": "Tiếng Trung (Giản thể)",
+    "en-US": "English"
+  },
+  "aria": {
+    "go_to_homepage": "Đi tới trang chủ",
+    "user_menu": "Menu người dùng",
+    "toggle_theme": "Chuyển đổi giao diện",
+    "open_menu": "Mở menu",
+    "language": "Ngôn ngữ script"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "editor": {
+    "markdown": "Markdown",
+    "richtext": "서식 있는 텍스트",
+    "richText": "서식 있는 텍스트",
+    "html": "HTML",
+    "code": "코드",
+    "json": "JSON",
+    "text": "일반 텍스트",
+    "edit": "편집",
+    "preview": "미리보기"
+  },
+  "viewer": {
+    "title": "콘텐츠 뷰어"
+  }
+}

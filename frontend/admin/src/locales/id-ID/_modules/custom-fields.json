@@ -1,0 +1,6 @@
+{
+  "addInstance": "Tambah instans {{name}}",
+  "addBlock": "+ Tambah blok…",
+  "mediaRefPlaceholder": "Referensi media (media_asset:<id> atau https://…)",
+  "instance": "Instans"
+}

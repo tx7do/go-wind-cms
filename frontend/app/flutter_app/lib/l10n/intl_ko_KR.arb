@@ -1,0 +1,280 @@
+{
+  "@@locale": "ko_KR",
+  "appName": "GoWind CMS",
+  "home": "홈",
+  "discover": "발견",
+  "bookmarks": "북마크",
+  "me": "나",
+  "search": "검색",
+  "settings": "설정",
+  "login": "로그인",
+  "latestPosts": "최신 게시물",
+  "relatedArticles": "관련 글",
+  "allPosts": "전체 게시물",
+  "allLoaded": "— 모두 불러왔습니다 —",
+  "browseCategories": "카테고리 둘러보기",
+  "hotTags": "인기 태그",
+  "recommend": "추천",
+  "postsCount": "게시물 {count}개",
+  "@postsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountFull": "글 {count}개",
+  "@postsCountFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myBookmarks": "내 북마크",
+  "bookmarkedCount": "{count}개의 글을 북마크함",
+  "@bookmarkedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noBookmarks": "북마크한 글이 아직 없습니다",
+  "bookmarkHint": "읽는 중 북마크 버튼을 눌러 저장하세요",
+  "searchHint": "글, 태그 검색...",
+  "hotSearch": "인기 검색어",
+  "recommendedReading": "추천 읽을거리",
+  "noSearchResults": "\"{query}\"에 대한 검색 결과가 없습니다",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "relatedTags": "관련 태그",
+  "relatedPostsCount": "관련 글 ({count})",
+  "@relatedPostsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentsCount": "댓글 ({count})",
+  "@commentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "views": "조회수",
+  "likes": "좋아요",
+  "comments": "댓글",
+  "share": "공유",
+  "reply": "답글",
+  "writeComment": "댓글을 작성하세요...",
+  "today": "오늘",
+  "yesterday": "어제",
+  "daysAgo": "{days}일 전",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksAgo": "{weeks}주 전",
+  "@weeksAgo": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "monthDay": "{month}월 {day}일",
+  "@monthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "yearMonthDay": "{year}년 {month}월 {day}일",
+  "@yearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "relatedPostsCountFull": "관련 글 {count}개",
+  "@relatedPostsCountFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRelatedPosts": "관련 글이 아직 없습니다",
+  "guestUser": "게스트",
+  "loginForMore": "더 많은 기능을 이용하려면 로그인하세요",
+  "appearance": "화면 맞춤 설정",
+  "language": "스크립트 언어",
+  "themeColor": "테마 색상",
+  "darkMode": "다크 모드",
+  "light": "라이트",
+  "followSystem": "시스템 관리",
+  "dark": "다크",
+  "readingStats": "읽기 통계",
+  "browseHistory": "열람 기록",
+  "viewReadingHistory": "읽기 기록 보기",
+  "myComments": "내 댓글",
+  "manageComments": "내 댓글 관리",
+  "notifications": "알림 관리",
+  "noNewMessages": "새 메시지가 없습니다",
+  "themeLanguagePrefs": "테마, 언어 및 환경설정",
+  "about": "소개",
+  "versionInfo": "버전 정보 및 도움말",
+  "readPosts": "읽은 글",
+  "bookmarkedPostsLabel": "북마크됨",
+  "readingTime": "읽는 시간",
+  "noCommentsYet": "아직 댓글이 없습니다",
+  "errorOccurred": "오류가 발생했습니다!",
+  "pageNotFound": "페이지를 찾을 수 없습니다",
+  "pageNotFoundDesc": "죄송합니다. 찾고 계신 페이지가 존재하지 않거나 이동되었습니다.",
+  "backToHome": "홈으로 돌아가기",
+  "username": "사용자 이름",
+  "password": "비밀번호",
+  "usernameHint": "사용자 이름을 입력하세요",
+  "passwordHint": "비밀번호를 입력하세요",
+  "loginButton": "로그인",
+  "loginSuccess": "로그인 성공",
+  "loginFailed": "로그인에 실패했습니다. 아이디와 비밀번호를 확인해 주세요",
+  "logout": "로그아웃",
+  "logoutConfirm": "로그아웃하시겠습니까?",
+  "cancel": "취소",
+  "confirm": "확인",
+  "featureNotAvailable": "이 기능은 곧 제공될 예정입니다",
+  "welcomeBack": "다시 오신 것을 환영합니다",
+  "footerText": "© 2026 GoWind CMS  ·  Powered by Flutter",
+  "aboutSubtitle": "Go와 Flutter 기반의 모던 콘텐츠 관리 시스템",
+  "aboutFeature1Title": "콘텐츠 관리",
+  "aboutFeature1Desc": "직관적이고 강력한 에디터로 콘텐츠를 작성, 편집 및 게시하세요",
+  "aboutFeature2Title": "다국어 지원",
+  "aboutFeature2Desc": "글로벌 사용자를 손쉽게 지원하는 내장 다국어 기능",
+  "aboutFeature3Title": "크로스 플랫폼",
+  "aboutFeature3Desc": "Web, iOS, Android 및 데스크톱 플랫폼 전반의 매끄러운 경험",
+  "aboutTechStack": "기술 스택",
+  "contactUs": "문의하기",
+  "contactEmail": "이메일 / 휴대폰 번호",
+  "contactEmailDesc": "질문, 제안 또는 피드백이 있으시면 support@gowind.dev로 이메일을 보내주세요. 보통 영업일 기준 1~2일 이내에 답변드립니다.",
+  "contactWebsite": "웹사이트",
+  "contactWebsiteDesc": "최신 업데이트, 문서 및 커뮤니티 리소스를 보려면 공식 웹사이트 gowind.dev를 방문하세요.",
+  "contactCommunity": "커뮤니티",
+  "contactCommunityDesc": "GitHub 개발자 커뮤니티에 참여하여 이슈를 제보하고 아이디어를 공유하며 프로젝트에 기여해 보세요.",
+  "disclaimer": "면책 조항",
+  "disclaimerContent1Title": "콘텐츠 정확성",
+  "disclaimerContent1Desc": "본 플랫폼에 제공된 정보는 일반적인 정보 제공 목적만을 위한 것입니다. 당사는 콘텐츠의 완전성, 정확성 또는 신뢰성에 대해 어떠한 보증도 하지 않습니다. 해당 정보를 바탕으로 취하는 모든 행동에 대한 책임은 전적으로 귀하에게 있습니다.",
+  "disclaimerContent2Title": "외부 링크",
+  "disclaimerContent2Desc": "본 플랫폼에는 외부 웹사이트로 연결되는 링크가 포함될 수 있습니다. 당사는 해당 사이트의 콘텐츠와 성격에 대해 통제권이 없으며, 이를 탐색하거나 사용함으로써 발생하는 어떠한 손해에 대해서도 책임을 지지 않습니다.",
+  "disclaimerContent3Title": "책임의 제한",
+  "disclaimerContent3Desc": "당사는 본 플랫폼의 사용으로 인해 또는 이와 관련하여 발생하는 어떠한 직접적, 간접적, 부수적, 결과적 또는 특별 손해에 대해서도 책임을 지지 않습니다.",
+  "privacyPolicy": "개인정보 처리방침",
+  "privacyContent1Title": "정보 수집",
+  "privacyContent1Desc": "당사는 서비스 제공에 필요한 최소한의 개인정보만 수집합니다. 여기에는 이메일 주소, 아이디 및 사용 환경설정이 포함될 수 있습니다. 당사는 귀하의 개인 데이터를 제3자에게 판매하거나 공유하지 않습니다.",
+  "privacyContent2Title": "데이터 저장소",
+  "privacyContent2Desc": "귀하의 데이터는 업계 표준 암호화로 당사 서버에 안전하게 저장됩니다. 당사는 서비스 제공에 필요한 기간 또는 법령이 요구하는 기간 동안만 데이터를 보관합니다.",
+  "privacyContent3Title": "쿠키 및 추적",
+  "privacyContent3Desc": "당사는 플랫폼의 정상적인 작동을 위해 필수 쿠키를 사용합니다. 사용자 경험 개선을 위해 분석 쿠키가 사용될 수 있으며, 브라우저 설정에서 비활성화할 수 있습니다.",
+  "privacyContent4Title": "귀하의 권리",
+  "privacyContent4Desc": "귀하는 언제든지 자신의 개인 데이터에 접근, 수정 또는 삭제할 권리가 있습니다. 개인정보 관련 요청은 지원팀에 문의해 주세요.",
+  "termsOfService": "이용약관",
+  "termsContent1Title": "약관 동의",
+  "termsContent1Desc": "본 플랫폼에 접속하여 이용함으로써 귀하는 본 이용약관에 동의하게 됩니다. 약관의 일부라도 동의하지 않는 경우 플랫폼을 이용할 수 없습니다.",
+  "termsContent2Title": "사용자 책임",
+  "termsContent2Desc": "귀하는 계정의 기밀을 유지할 책임이 있습니다. 불법적이거나 유해하거나 위협적이거나 모욕적이거나 기타 부적절한 콘텐츠를 게시하지 않을 것에 동의합니다.",
+  "termsContent3Title": "금지된 활동",
+  "termsContent3Desc": "사용자는 당사 시스템에 무단 접근을 시도하거나 플랫폼 운영을 방해하거나 허가 없이 자동화 도구를 사용하여 데이터를 수집·스크래핑해서는 안 됩니다.",
+  "termsContent4Title": "약관 변경",
+  "termsContent4Desc": "당사는 언제든지 본 약관을 수정할 권리를 보유합니다. 변경 후에도 플랫폼을 계속 사용하면 업데이트된 약관에 동의한 것으로 간주됩니다.",
+  "errorDefault": "작업에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+  "errorNetworkError": "네트워크 오류가 발생했습니다. 연결 상태를 확인해 주세요.",
+  "errorTimeout": "요청 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.",
+  "errorBadRequest": "잘못된 요청입니다",
+  "errorInvalidGrantType": "지원되지 않는 인증 유형입니다",
+  "errorInvalidUserid": "유효하지 않은 사용자 ID",
+  "errorInvalidToken": "유효하지 않은 토큰",
+  "errorInvalidPassword": "사용자 이름 또는 비밀번호가 올바르지 않습니다",
+  "errorUnauthorized": "로그인되지 않았거나 세션이 만료되었습니다",
+  "errorUserFreeze": "이 계정은 정지되었습니다",
+  "errorIncorrectAppSecret": "앱 시크릿이 올바르지 않습니다",
+  "errorIncorrectAccessToken": "액세스 토큰이 올바르지 않습니다",
+  "errorIncorrectRefreshToken": "리프레시 토큰이 올바르지 않습니다",
+  "errorTokenExpired": "세션이 만료되었습니다. 다시 로그인하세요",
+  "errorTokenNotExist": "토큰이 존재하지 않습니다",
+  "errorPaymentRequired": "결제가 필요합니다",
+  "errorForbidden": "이 작업을 수행할 권한이 없습니다",
+  "errorNotFound": "요청한 리소스가 존재하지 않습니다",
+  "errorUserNotFound": "사용자가 존재하지 않습니다",
+  "errorMethodNotAllowed": "허용되지 않는 HTTP 메서드입니다",
+  "errorNotAcceptable": "수락할 수 없는 요청입니다",
+  "errorProxyAuthenticationRequired": "프록시 인증이 필요합니다",
+  "errorRequestTimeout": "요청 시간이 초과되었습니다",
+  "errorConflict": "데이터 충돌이 발생했습니다. 새로고침 후 다시 시도하세요",
+  "errorGone": "리소스를 더 이상 사용할 수 없습니다",
+  "errorLengthRequired": "Content-Length 헤더가 필요합니다",
+  "errorPreconditionFailed": "사전 조건 실패",
+  "errorPayloadTooLarge": "요청 페이로드가 너무 큽니다",
+  "errorUriTooLong": "요청 URI가 너무 깁니다",
+  "errorUnsupportedMediaType": "지원하지 않는 미디어 유형",
+  "errorRangeNotSatisfiable": "요청한 범위를 충족할 수 없습니다",
+  "errorExpectationFailed": "기대 조건 실패",
+  "errorImATeapot": "서버가 요청 처리를 거부했습니다",
+  "errorMisdirectedRequest": "요청이 잘못 라우팅되었습니다",
+  "errorUnprocessableEntity": "요청 데이터를 처리할 수 없습니다",
+  "errorLocked": "리소스가 잠겨 있습니다",
+  "errorFailedDependency": "종속 작업에 실패했습니다",
+  "errorTooEarly": "요청이 너무 일찍 전송되었습니다",
+  "errorUpgradeRequired": "업그레이드가 필요합니다",
+  "errorPreconditionRequired": "사전 조건이 필요합니다",
+  "errorTooManyRequests": "요청이 너무 많습니다. 잠시 후 다시 시도하세요",
+  "errorRequestHeaderFieldsTooLarge": "요청 헤더가 너무 큽니다",
+  "errorUnavailableForLegalReasons": "법적 사유로 이용할 수 없습니다",
+  "errorInternalServerError": "내부 서버 오류",
+  "errorNotImplemented": "아직 구현되지 않았습니다",
+  "errorBadGateway": "게이트웨이 오류",
+  "errorServiceUnavailable": "서비스를 일시적으로 사용할 수 없습니다",
+  "errorGatewayTimeout": "게이트웨이 시간이 초과되었습니다",
+  "errorHttpVersionNotSupported": "지원되지 않는 HTTP 버전입니다",
+  "errorVariantAlsoNegotiates": "배리언트 협상 오류",
+  "errorInsufficientStorage": "저장 공간이 부족합니다",
+  "errorLoopDetected": "요청 루프가 감지되었습니다",
+  "errorNotExtended": "추가 확장이 필요합니다",
+  "errorNetworkAuthenticationRequired": "네트워크 인증이 필요합니다",
+  "errorNetworkReadTimeoutError": "네트워크 읽기 시간이 초과되었습니다",
+  "errorNetworkConnectTimeoutError": "네트워크 연결 시간이 초과되었습니다",
+  "errorAccessTokenNotFound": "액세스 토큰이 존재하지 않습니다",
+  "errorRefreshTokenNotFound": "리프레시 토큰이 존재하지 않습니다",
+  "errorDeleteFailed": "삭제 실패",
+  "errorDepartmentNotFound": "부서가 존재하지 않습니다",
+  "errorDownloadFailed": "다운로드에 실패했습니다",
+  "errorFileNotFound": "파일이 존재하지 않습니다",
+  "errorFileTooLarge": "파일이 너무 큽니다",
+  "errorOrganizationNotFound": "조직이 존재하지 않습니다",
+  "errorPositionNotFound": "직위가 존재하지 않습니다",
+  "errorRoleNotFound": "역할이 존재하지 않습니다",
+  "errorTenantNotFound": "테넌트가 존재하지 않습니다",
+  "errorUploadFailed": "업로드에 실패했습니다"
+}

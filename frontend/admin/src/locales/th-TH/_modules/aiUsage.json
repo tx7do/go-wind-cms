@@ -1,0 +1,22 @@
+{
+  "model": "โมเดล",
+  "promptTokens": "โทเค็นขาเข้า",
+  "completionTokens": "โทเค็นขาออก",
+  "totalTokens": "โทเค็นทั้งหมด",
+  "duration": "เวลาที่ใช้",
+  "time": "เวลาที่เรียก",
+  "summary": {
+    "monthTokens": "โทเค็นที่ใช้ในเดือนนี้",
+    "monthCalls": "จำนวนการเรียกในเดือนนี้",
+    "quota": "การใช้งานโควตา"
+  },
+  "breakdownTitle": "เดือนนี้แยกตามผู้ให้บริการ × โมเดล",
+  "breakdownProvider": "ผู้ให้บริการโมเดล",
+  "breakdownModel": "โมเดล",
+  "breakdownPrompt": "โทเค็นขาเข้า",
+  "breakdownCompletion": "โทเค็นขาออก",
+  "breakdownTotal": "โทเค็นทั้งหมด",
+  "breakdownCalls": "จำนวนครั้ง",
+  "breakdownEmpty": "ไม่มีบันทึกการใช้งานในเดือนนี้",
+  "usageLogsTitle": "บันทึกการใช้งาน"
+}

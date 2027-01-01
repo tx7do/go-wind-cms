@@ -1,0 +1,23 @@
+{
+  "title": "Histórico de versões",
+  "versionCount": "{{count}} versões",
+  "noVersions": "Nenhuma versão ainda",
+  "currentBadge": "Atual",
+  "autosave": "Salvamento automático",
+  "view": "Visualizar",
+  "restore": "Restaurar",
+  "restoreConfirm": "Restaurar para esta versão?",
+  "restoreConfirmDesc": "O conteúdo atual será sobrescrito por este snapshot. A restauração cria uma nova versão, permitindo reverter novamente.",
+  "restoreSuccess": "Restaurado; uma nova versão foi criada",
+  "backToList": "Voltar à lista",
+  "snapshotTitle": "Título do snapshot",
+  "snapshotUnreadable": "O conteúdo do snapshot está ilegível",
+  "loadDetailFailed": "Falha ao carregar detalhes da versão",
+  "operator": "Operador",
+  "diffLegend": "Diff vs conteúdo atual do editor",
+  "diffOnlyCurrent": "apenas no conteúdo atual",
+  "diffOnlyVersion": "apenas nesta versão",
+  "showUnchanged": "Mostrar {{count}} linhas inalteradas",
+  "sectionCount": "{{count}} seções",
+  "pageSectionRestoreNote": "Versões de página restauram as seções por completo: após restaurar, as seções, traduções e configurações da página são substituídas pelo snapshot."
+}

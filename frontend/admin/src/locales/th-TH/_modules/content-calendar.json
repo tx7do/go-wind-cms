@@ -1,0 +1,19 @@
+{
+  "title": "ปฏิทินเนื้อหา",
+  "reload": "รีเฟรช",
+  "newPost": "บทความใหม่",
+  "today": "วันนี้",
+  "scheduled": "ส่งตามเวลา",
+  "published": "เผยแพร่แล้ว",
+  "monthMode": "เดือน",
+  "yearMode": "ปี",
+  "yearSuffix": "",
+  "monthSuffix": "",
+  "unscheduledHint": "{{count}} รายการไม่มีเวลาเผยแพร่",
+  "unscheduledTooltip": "มีบทความที่เผยแพร่/ตั้งเวลาแล้ว {{count}} รายการที่ยังไม่ได้กำหนดเวลาเผยแพร่ คลิกเพื่อจัดการบทความ",
+  "moreItems": "อีก +{{count}} รายการ",
+  "dayCount": "{{count}} รายการ",
+  "emptyDay": "ไม่มีบทความที่ตั้งเวลาหรือเผยแพร่ในวันนี้",
+  "editPost": "แก้ไข",
+  "loadFailed": "โหลดล้มเหลว"
+}

@@ -1,0 +1,6 @@
+{
+  "addInstance": "إضافة نسخة {{name}}",
+  "addBlock": "+ إضافة كتلة…",
+  "mediaRefPlaceholder": "مرجع وسائط (media_asset:<id> أو https://…)",
+  "instance": "نسخة / حالة"
+}

@@ -1,0 +1,32 @@
+{
+  "title": "환경설정",
+  "description": "탐색 경험을 맞춤 설정하세요",
+  "theme": {
+    "label": "테마 모드",
+    "light": "라이트 모드",
+    "dark": "다크 모드",
+    "auto": "자동"
+  },
+  "mode": {
+    "auto": "자동",
+    "light": "라이트",
+    "dark": "다크"
+  },
+  "color": "테마 색상",
+  "language": "스크립트 언어",
+  "transition": {
+    "label": "페이지 전환",
+    "placeholder": "전환 효과 선택",
+    "fade": "페이드",
+    "fade_down": "아래로 페이드 인",
+    "fade_slide": "슬라이드",
+    "fade_up": "위로 페이드 인"
+  },
+  "content": {
+    "hide_sensitive": "민감한 콘텐츠 숨기기",
+    "compact_mode": "컴팩트 모드",
+    "show_recommendations": "추천 콘텐츠 표시"
+  },
+  "reset": "기본값으로 재설정",
+  "reset_btn": "초기화"
+}

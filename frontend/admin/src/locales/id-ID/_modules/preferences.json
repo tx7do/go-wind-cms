@@ -1,0 +1,165 @@
+{
+  "title": "Preferensi",
+  "subtitle": "Sesuaikan Preferensi & Pratinjau Langsung",
+  "tabs": {
+    "appearance": "Tampilan",
+    "layout": "Tata Letak",
+    "shortcut": "Pintasan Keyboard",
+    "general": "Umum"
+  },
+  "actions": {
+    "reset": "Atur Ulang",
+    "close": "Tutup",
+    "copySettings": "Salin Pengaturan",
+    "copyPreferencesSuccess": "Disalin: selisih preferensi telah ditulis ke papan klip",
+    "copyPreferencesFailed": "Gagal menyalin: papan klip tidak tersedia",
+    "clearCacheAndLogout": "Hapus Cache & Keluar"
+  },
+  "appearance": {
+    "theme": "Tema",
+    "lightMode": "Terang",
+    "darkMode": "Gelap",
+    "followSystem": "Otomatis",
+    "darkSidebar": "Bilah Sisi Gelap",
+    "darkHeader": "Header Gelap",
+    "builtinThemes": "Tema Bawaan",
+    "themes": {
+      "default": "default",
+      "violet": "Ungu Violet",
+      "pink": "Merah Muda",
+      "yellow": "Kuning",
+      "skyBlue": "Biru Langit",
+      "green": "Hijau",
+      "zinc": "Abu-abu Seng",
+      "deepGreen": "Hijau Tua",
+      "deepBlue": "Biru Tua",
+      "orange": "Oranye",
+      "rose": "Merah Mawar",
+      "neutral": "Netral",
+      "slate": "Abu-abu Batu Tulis",
+      "gray": "Abu-abu",
+      "custom": "Kustom"
+    },
+    "radius": "Radius",
+    "other": "Lainnya",
+    "colorWeakMode": "Mode Ramah Buta Warna",
+    "colorGrayMode": "Mode Abu-abu"
+  },
+  "layout": {
+    "layout": "Tata Letak",
+    "content": "Isi Pesan",
+    "modes": {
+      "sidebarNav": "Vertikal",
+      "sidebarMixedNav": "Dua Kolom",
+      "headerNav": "Horizontal",
+      "mixedNav": "Menu Campuran",
+      "fullContent": "Konten Penuh"
+    },
+    "contentModes": {
+      "wide": "Lebar",
+      "compact": "Ringkas"
+    },
+    "sidebar": "Bilah Samping",
+    "showSidebar": "Tampilkan Bilah Sisi",
+    "collapseMenu": "Ciutkan menu",
+    "collapseShowTitle": "Tampilkan Judul Saat Diciutkan",
+    "width": "Lebar",
+    "header": "Header",
+    "showHeader": "Tampilkan Header",
+    "mode": "Mode",
+    "headerModes": {
+      "fixed": "Tetap",
+      "auto": "Otomatis",
+      "static": "Statis"
+    },
+    "navigationMenu": "Menu Navigasi",
+    "menuStyle": "Gaya Menu",
+    "menuStyles": {
+      "rounded": "Membulat",
+      "plain": "Polos"
+    },
+    "menuSplit": "Pemisahan Menu",
+    "accordionMode": "Mode Akordeon",
+    "breadcrumb": "Breadcrumb",
+    "enableBreadcrumb": "Aktifkan Breadcrumb",
+    "hideWhenOnlyOne": "Sembunyikan Jika Hanya Satu",
+    "showIcon": "Tampilkan Ikon",
+    "showHomeButton": "Tampilkan Tombol Beranda",
+    "breadcrumbStyle": "Gaya Breadcrumb",
+    "breadcrumbStyles": {
+      "normal": "default",
+      "background": "Latar Belakang"
+    },
+    "tabbar": "Bilah Tab",
+    "enableTabbar": "Aktifkan Bilah Tab",
+    "persistTabs": "Pertahankan Tab",
+    "draggableSort": "Seret untuk Mengurutkan",
+    "showTabbarIcon": "Tampilkan Ikon Tab",
+    "showMoreButton": "Tampilkan Tombol Lainnya",
+    "showMaximizeButton": "Tampilkan Tombol Maksimalkan",
+    "tabbarStyle": "Gaya Tab",
+    "tabbarStyles": {
+      "chrome": "Chrome",
+      "card": "Kartu",
+      "brisk": "Ringan",
+      "plain": "Polos"
+    },
+    "widgets": "Widget",
+    "globalSearch": "Pencarian Global",
+    "themeToggle": "Ganti Tema",
+    "languageToggle": "Ganti Bahasa",
+    "fullscreen": "Layar Penuh",
+    "notification": "Notifikasi",
+    "lockScreen": "Kunci Layar",
+    "sidebarToggle": "Alih Bilah Samping",
+    "refresh": "Segarkan",
+    "preferencesPosition": "Posisi Tombol Preferensi",
+    "positions": {
+      "auto": "Otomatis",
+      "fixed": "Tetap",
+      "hidden": "Tersembunyi"
+    },
+    "footer": "Footer",
+    "showFooter": "Tampilkan Footer",
+    "fixedAtBottom": "Tetap di Bawah",
+    "copyright": "Hak Cipta",
+    "enableCopyright": "Aktifkan Hak Cipta",
+    "companyName": "Nama Perusahaan",
+    "companySite": "Situs Web Perusahaan",
+    "date": "Tanggal",
+    "icpNumber": "Nomor ICP",
+    "icpLink": "Tautan ICP"
+  },
+  "shortcut": {
+    "global": "Global",
+    "shortcutKeys": "Pintasan Keyboard",
+    "globalSearch": "Pencarian Global",
+    "logout": "Keluar",
+    "lockScreen": "Kunci Layar"
+  },
+  "general": {
+    "general": "Umum",
+    "language": "Bahasa Skrip",
+    "languages": {
+      "zhCN": "Bahasa Mandarin Sederhana",
+      "enUS": "English",
+      "zhTW": "Bahasa Mandarin Tradisional",
+      "jaJP": "Bahasa Jepang",
+      "esES": "Español",
+      "frFR": "Français"
+    },
+    "dynamicTitle": "Judul Dinamis",
+    "watermark": "Tanda Air",
+    "checkUpdates": "Periksa Pembaruan",
+    "animation": "Animasi",
+    "progressBar": "Progres Transisi Halaman",
+    "loading": "Pemuatan Transisi Halaman",
+    "pageTransition": "Animasi Transisi Halaman",
+    "transitions": {
+      "fade": "Memudar",
+      "fadeDown": "Pudar ke Bawah",
+      "fadeSlide": "Geser Memudar",
+      "fadeUp": "Pudar ke Atas"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "editor": {
+    "markdown": "Markdown",
+    "richtext": "Texto rico",
+    "richText": "Texto rico",
+    "html": "HTML",
+    "code": "Código",
+    "json": "JSON",
+    "text": "Texto simples",
+    "edit": "Editar",
+    "preview": "Pré-visualizar"
+  },
+  "viewer": {
+    "title": "Visualizador de conteúdo"
+  }
+}

@@ -16,33 +16,65 @@ import 'package:intl/intl.dart';
 import 'package:intl/message_lookup_by_library.dart';
 import 'package:intl/src/intl_helpers.dart';
 
+import 'messages_ar_SA.dart' as messages_ar_sa;
+import 'messages_de_DE.dart' as messages_de_de;
 import 'messages_en_US.dart' as messages_en_us;
 import 'messages_es_ES.dart' as messages_es_es;
 import 'messages_fr_FR.dart' as messages_fr_fr;
+import 'messages_id_ID.dart' as messages_id_id;
 import 'messages_ja_JP.dart' as messages_ja_jp;
+import 'messages_ko_KR.dart' as messages_ko_kr;
+import 'messages_pt_BR.dart' as messages_pt_br;
+import 'messages_ru_RU.dart' as messages_ru_ru;
+import 'messages_th_TH.dart' as messages_th_th;
+import 'messages_vi_VN.dart' as messages_vi_vn;
 import 'messages_zh_CN.dart' as messages_zh_cn;
 import 'messages_zh_TW.dart' as messages_zh_tw;
 
 typedef Future<dynamic> LibraryLoader();
 Map<String, LibraryLoader> _deferredLibraries = {
+  'ar_SA': () => new SynchronousFuture(null),
+  'de_DE': () => new SynchronousFuture(null),
   'en_US': () => new SynchronousFuture(null),
   'es_ES': () => new SynchronousFuture(null),
   'fr_FR': () => new SynchronousFuture(null),
+  'id_ID': () => new SynchronousFuture(null),
   'ja_JP': () => new SynchronousFuture(null),
+  'ko_KR': () => new SynchronousFuture(null),
+  'pt_BR': () => new SynchronousFuture(null),
+  'ru_RU': () => new SynchronousFuture(null),
+  'th_TH': () => new SynchronousFuture(null),
+  'vi_VN': () => new SynchronousFuture(null),
   'zh_CN': () => new SynchronousFuture(null),
   'zh_TW': () => new SynchronousFuture(null),
 };
 
 MessageLookupByLibrary? _findExact(String localeName) {
   switch (localeName) {
+    case 'ar_SA':
+      return messages_ar_sa.messages;
+    case 'de_DE':
+      return messages_de_de.messages;
     case 'en_US':
       return messages_en_us.messages;
     case 'es_ES':
       return messages_es_es.messages;
     case 'fr_FR':
       return messages_fr_fr.messages;
+    case 'id_ID':
+      return messages_id_id.messages;
     case 'ja_JP':
       return messages_ja_jp.messages;
+    case 'ko_KR':
+      return messages_ko_kr.messages;
+    case 'pt_BR':
+      return messages_pt_br.messages;
+    case 'ru_RU':
+      return messages_ru_ru.messages;
+    case 'th_TH':
+      return messages_th_th.messages;
+    case 'vi_VN':
+      return messages_vi_vn.messages;
     case 'zh_CN':
       return messages_zh_cn.messages;
     case 'zh_TW':

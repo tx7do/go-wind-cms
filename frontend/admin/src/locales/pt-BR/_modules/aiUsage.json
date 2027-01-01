@@ -1,0 +1,22 @@
+{
+  "model": "Modelo",
+  "promptTokens": "Tokens de entrada",
+  "completionTokens": "Tokens de saída",
+  "totalTokens": "Total de tokens",
+  "duration": "Duração",
+  "time": "Hora da chamada",
+  "summary": {
+    "monthTokens": "Tokens neste mês",
+    "monthCalls": "Chamadas neste mês",
+    "quota": "Uso da cota"
+  },
+  "breakdownTitle": "Este mês por provedor × modelo",
+  "breakdownProvider": "Provedor",
+  "breakdownModel": "Modelo",
+  "breakdownPrompt": "Tokens de entrada",
+  "breakdownCompletion": "Tokens de saída",
+  "breakdownTotal": "Total de tokens",
+  "breakdownCalls": "Chamadas",
+  "breakdownEmpty": "Nenhum registro de uso neste mês",
+  "usageLogsTitle": "Logs de uso"
+}

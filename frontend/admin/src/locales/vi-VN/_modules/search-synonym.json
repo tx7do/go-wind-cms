@@ -1,0 +1,21 @@
+{
+  "title": "Từ đồng nghĩa tìm kiếm",
+  "term": "Từ khóa gốc",
+  "synonyms": "Từ đồng nghĩa",
+  "action": "Thao tác",
+  "termPlaceholder": "Từ khóa kích hoạt, ví dụ: điện thoại",
+  "synonymsPlaceholder": "Từ đồng nghĩa, phân tách bằng dấu phẩy, ví dụ: di động, smartphone",
+  "termRequired": "Từ khóa gốc là bắt buộc",
+  "synonymsRequired": "Cần ít nhất một từ đồng nghĩa",
+  "add": "Thêm mới",
+  "created": "Đã thêm",
+  "deleted": "Xóa thành công",
+  "saveFailed": "Lưu thất bại",
+  "deleteFailed": "Xóa thất bại",
+  "hint": "Khi truy vấn tìm kiếm khớp từ khóa gốc, các từ đồng nghĩa sẽ tham gia tìm kiếm với toán tử OR. Có hiệu lực ngay, không cần lập chỉ mục lại.",
+  "keyword": "Từ khóa",
+  "keywordPlaceholder": "Tìm từ khóa gốc hoặc từ đồng nghĩa",
+  "deleteConfirmTitle": "Xác nhận xóa",
+  "deleteConfirmDesc": "Xóa từ khóa kích hoạt \"{{term}}\"?",
+  "synonymsTagsPlaceholder": "Nhập từ đồng nghĩa rồi nhấn Enter; hỗ trợ dán danh sách phân tách bằng dấu phẩy"
+}

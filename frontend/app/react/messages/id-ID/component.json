@@ -1,0 +1,16 @@
+{
+  "editor": {
+    "markdown": "Markdown",
+    "richtext": "Teks Kaya",
+    "richText": "Teks Kaya",
+    "html": "HTML",
+    "code": "Kode",
+    "json": "JSON",
+    "text": "Teks Polos",
+    "edit": "Edit Aturan",
+    "preview": "Pratinjau"
+  },
+  "viewer": {
+    "title": "Penampil Konten"
+  }
+}

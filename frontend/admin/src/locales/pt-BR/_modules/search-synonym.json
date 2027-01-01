@@ -1,0 +1,21 @@
+{
+  "title": "Sinônimos de busca",
+  "term": "Termo",
+  "synonyms": "Sinônimos",
+  "action": "Ações",
+  "termPlaceholder": "Termo gatilho, ex.: celular",
+  "synonymsPlaceholder": "Sinônimos separados por vírgula, ex.: telefone, smartphone",
+  "termRequired": "O termo é obrigatório",
+  "synonymsRequired": "Pelo menos um sinônimo é obrigatório",
+  "add": "Adicionar",
+  "created": "Adicionado",
+  "deleted": "Excluído com sucesso",
+  "saveFailed": "Falha ao salvar",
+  "deleteFailed": "Falha ao excluir",
+  "hint": "Quando uma busca corresponder ao termo, os sinônimos entram com OR. Entra em vigor imediatamente, sem reindexação.",
+  "keyword": "Palavra-chave",
+  "keywordPlaceholder": "Buscar termo ou sinônimo",
+  "deleteConfirmTitle": "Confirmar exclusão",
+  "deleteConfirmDesc": "Excluir o termo gatilho \"{{term}}\"?",
+  "synonymsTagsPlaceholder": "Digite um sinônimo e pressione Enter; aceita colar itens separados por vírgula"
+}

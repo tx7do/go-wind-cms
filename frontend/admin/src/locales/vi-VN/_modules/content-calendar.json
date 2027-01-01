@@ -1,0 +1,19 @@
+{
+  "title": "Lịch nội dung",
+  "reload": "Làm mới",
+  "newPost": "Bài viết mới",
+  "today": "Hôm nay",
+  "scheduled": "Gửi theo lịch",
+  "published": "Đã phát hành",
+  "monthMode": "Tháng",
+  "yearMode": "Năm",
+  "yearSuffix": "",
+  "monthSuffix": "",
+  "unscheduledHint": "{{count}} chưa có thời gian xuất bản",
+  "unscheduledTooltip": "Có {{count}} bài viết đã xuất bản/lên lịch được tải chưa đặt thời gian xuất bản. Nhấn để quản lý bài viết.",
+  "moreItems": "+{{count}} nữa",
+  "dayCount": "{{count}} mục",
+  "emptyDay": "Không có bài viết đã lên lịch hoặc đã xuất bản nào trong ngày này",
+  "editPost": "Chỉnh sửa",
+  "loadFailed": "Tải thất bại"
+}

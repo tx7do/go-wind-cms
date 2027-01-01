@@ -16,6 +16,7 @@ import { usePreferencesStore } from '@/core/preferences/store';
 import { useThemeConfig } from '@/core/preferences/hooks/useThemeConfig';
 import { useLocale } from '@/core/preferences/hooks/useLocale';
 import { startThemeViewTransition } from '@/core/preferences/theme-transition';
+import { useDirectionStore } from '@/stores/direction';
 
 import SloganIcon from './components/SloganIcon';
 
@@ -32,6 +33,7 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
   const preferences = usePreferencesStore((state) => state.preferences);
   const baseThemeConfig = useThemeConfig();
   const { localeName, toggleLocale } = useLocale();
+  const { direction, toggleDirection } = useDirectionStore();
   const { t } = useTranslation('auth');
 
   // 根据主题模式判断当前是否为亮色模式
@@ -90,7 +92,7 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
   }
 
   return (
-    <ConfigProvider theme={themeConfig}>
+    <ConfigProvider theme={themeConfig} direction={direction}>
       <div
         className={`user-layout-wrapper${isLightMode ? ' light-mode' : ''}`}
         style={{
@@ -110,6 +112,16 @@ export const UserLayout = ({ requireAuth = false }: UserLayoutProps) => {
               className={isLightMode ? 'user-toolbar-btn-light' : 'user-toolbar-btn-dark'}
             >
               {localeName}
+            </Button>
+          </Tooltip>
+          <Tooltip title={direction === 'rtl' ? 'LTR' : 'RTL'}>
+            <Button
+              type="text"
+              onClick={toggleDirection}
+              className={isLightMode ? 'user-toolbar-btn-light' : 'user-toolbar-btn-dark'}
+              style={{ fontSize: 12, fontWeight: 500, letterSpacing: '0.02em' }}
+            >
+              {direction.toUpperCase()}
             </Button>
           </Tooltip>
           <Tooltip

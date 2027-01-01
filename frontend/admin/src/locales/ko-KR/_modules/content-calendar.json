@@ -1,0 +1,19 @@
+{
+  "title": "콘텐츠 캘린더",
+  "reload": "새로고침",
+  "newPost": "새 게시글",
+  "today": "오늘",
+  "scheduled": "예약 발송",
+  "published": "게시됨",
+  "monthMode": "월",
+  "yearMode": "연",
+  "yearSuffix": "",
+  "monthSuffix": "",
+  "unscheduledHint": "게시 시간 미설정 {{count}}건",
+  "unscheduledTooltip": "불러온 게시/예약 게시글 중 {{count}}건에 게시 시간이 설정되어 있지 않습니다. 클릭하여 게시글을 관리하세요.",
+  "moreItems": "+{{count}}개 더보기",
+  "dayCount": "{{count}}개",
+  "emptyDay": "이 날짜에 예약되거나 게시된 게시글이 없습니다",
+  "editPost": "편집",
+  "loadFailed": "불러오기 실패"
+}

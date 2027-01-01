@@ -1,0 +1,23 @@
+{
+  "title": "Riwayat Versi",
+  "versionCount": "{{count}} versi",
+  "noVersions": "Belum ada versi",
+  "currentBadge": "Sesi Saat Ini",
+  "autosave": "Simpan Otomatis",
+  "view": "Lihat",
+  "restore": "Pulihkan",
+  "restoreConfirm": "Pulihkan ke versi ini?",
+  "restoreConfirmDesc": "Konten saat ini akan ditimpa oleh snapshot ini. Pemulihan ini sendiri membuat versi baru, sehingga Anda selalu dapat memutar kembali.",
+  "restoreSuccess": "Dipulihkan, versi baru telah dibuat",
+  "backToList": "Kembali ke daftar",
+  "snapshotTitle": "Judul snapshot",
+  "snapshotUnreadable": "Konten snapshot tidak dapat dibaca",
+  "loadDetailFailed": "Gagal memuat detail versi",
+  "operator": "Operator",
+  "diffLegend": "Perbedaan vs konten editor saat ini",
+  "diffOnlyCurrent": "hanya di konten saat ini",
+  "diffOnlyVersion": "hanya di versi ini",
+  "showUnchanged": "Tampilkan {{count}} baris yang tidak berubah",
+  "sectionCount": "{{count}} bagian",
+  "pageSectionRestoreNote": "Versi halaman memulihkan bagian secara menyeluruh: setelah pemulihan, bagian, terjemahan, dan pengaturan halaman digantikan oleh snapshot."
+}

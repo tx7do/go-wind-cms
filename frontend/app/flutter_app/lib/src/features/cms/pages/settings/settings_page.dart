@@ -179,8 +179,16 @@ class SettingsPage extends StatelessWidget {
     'en-US': 'English',
     'zh-TW': '繁體中文',
     'ja-JP': '日本語',
+    'ko-KR': '한국어',
     'es-ES': 'Español',
     'fr-FR': 'Français',
+    'ar-SA': 'العربية',
+    'de-DE': 'Deutsch',
+    'pt-BR': 'Português',
+    'ru-RU': 'Русский',
+    'vi-VN': 'Tiếng Việt',
+    'th-TH': 'ไทย',
+    'id-ID': 'Bahasa Indonesia',
   };
 
   Widget _buildLanguageSection(BuildContext context, bool isMobile) {

@@ -1,0 +1,33 @@
+{
+  "top": {
+    "home": "Início",
+    "mine": "Meu",
+    "about": "Sobre",
+    "search_placeholder": "Digite palavras-chave para pesquisar",
+    "dark_mode": "Escuro",
+    "light_mode": "Claro",
+    "system_mode": "Administração do sistema",
+    "language": "Linguagem do script"
+  },
+  "user": {
+    "register": "Cadastrar",
+    "login": "Entrar"
+  },
+  "theme": {
+    "title": "Tema",
+    "dark": "Escuro",
+    "light": "Claro",
+    "system": "Administração do sistema"
+  },
+  "language": {
+    "title": "Linguagem do script",
+    "zh-CN": "Chinês Simplificado",
+    "en-US": "English"
+  },
+  "tabBar": {
+    "home": "Início",
+    "posts": "Posts",
+    "favorites": "Favoritos",
+    "mine": "Meu"
+  }
+}

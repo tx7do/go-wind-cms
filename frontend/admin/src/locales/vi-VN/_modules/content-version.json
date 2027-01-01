@@ -1,0 +1,23 @@
+{
+  "title": "Lịch sử phiên bản",
+  "versionCount": "{{count}} phiên bản",
+  "noVersions": "Chưa có phiên bản nào",
+  "currentBadge": "Phiên hiện tại",
+  "autosave": "Tự động lưu",
+  "view": "Xem",
+  "restore": "Khôi phục",
+  "restoreConfirm": "Khôi phục về phiên bản này?",
+  "restoreConfirmDesc": "Nội dung hiện tại sẽ bị ghi đè bởi bản chụp này. Bản thân thao tác khôi phục sẽ tạo một phiên bản mới nên bạn luôn có thể hoàn tác lại.",
+  "restoreSuccess": "Đã khôi phục, một phiên bản mới đã được tạo",
+  "backToList": "Quay lại danh sách",
+  "snapshotTitle": "Tiêu đề bản chụp",
+  "snapshotUnreadable": "Không thể đọc nội dung bản chụp",
+  "loadDetailFailed": "Tải chi tiết phiên bản thất bại",
+  "operator": "Toán tử so sánh",
+  "diffLegend": "So sánh với nội dung trình soạn thảo hiện tại",
+  "diffOnlyCurrent": "chỉ có ở nội dung hiện tại",
+  "diffOnlyVersion": "chỉ có ở phiên bản này",
+  "showUnchanged": "Hiện {{count}} dòng không thay đổi",
+  "sectionCount": "{{count}} phần",
+  "pageSectionRestoreNote": "Phiên bản trang khôi phục toàn bộ các phần: sau khi khôi phục, các phần, bản dịch và cài đặt của trang sẽ bị thay thế bởi bản chụp."
+}

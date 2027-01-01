@@ -1,0 +1,15 @@
+{
+  "button": "توليد بالذكاء الاصطناعي",
+  "generateNow": "توليد",
+  "topicPlaceholder": "أدخل موضوعاً أو كلمات مفتاحية",
+  "failed": "فشل التوليد بالذكاء الاصطناعي",
+  "enterToGenerate": "↵ Enter للتوليد",
+  "scenes": {
+    "POST_TITLE": "عنوان الرسالة",
+    "POST_SUMMARY": "ملخص",
+    "POST_BODY": "محتوى الرسالة",
+    "DESCRIPTION": "الوصف",
+    "ANNOUNCEMENT": "إعلان",
+    "REPLY": "رد"
+  }
+}

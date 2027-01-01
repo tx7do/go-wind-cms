@@ -1,0 +1,45 @@
+{
+  "title": "Riwayat Pengiriman",
+  "createdAt": "Waktu Pengiriman",
+  "eventType": "Kejadian",
+  "channel": "Saluran",
+  "target": "Target Pengiriman",
+  "targetMaskedHint": "Buku besar hanya menyimpan alamat yang disamarkan; gunakan format ini untuk menemukan penerima",
+  "status": "Hasil",
+  "attempts": "Percobaan",
+  "attemptsHint": "Termasuk percobaan pertama. Pengiriman sinkron selalu bernilai 1; pengiriman asinkron bertambah sebelum setiap panggilan. Jadi \"Mengirim + 0\" berarti masih dalam antrean, \"Mengirim + ≥1\" berarti sudah mencoba mengirim tetapi belum selesai",
+  "requestId": "Permintaan Pengiriman",
+  "requestIdHint": "Dibagikan oleh semua pengiriman dari satu panggilan bisnis; dibuat otomatis oleh server jika tidak dikirim oleh pemanggil",
+  "recipientUserId": "Penerima",
+  "channelId": "Konfigurasi Saluran",
+  "relatedId": "Objek Terkait",
+  "relatedIdHint": "Arti bergantung pada acara bisnis: pesan internal = ID pesan",
+  "sentAt": "Waktu Selesai",
+  "lastError": "Alasan Kegagalan",
+  "eventTypeMap": {
+    "CHANNEL_TEST_EMAIL": "Email uji saluran",
+    "SYSTEM_NOTIFY": "Email notifikasi sistem",
+    "INTERNAL_MESSAGE": "Pesan Internal",
+    "POST_PUBLISHED": "Postingan dipublikasikan",
+    "PAGE_PUBLISHED": "Halaman dipublikasikan"
+  },
+  "channelMap": {
+    "EMAIL": "Email",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "Pesan Internal"
+  },
+  "statusMap": {
+    "SENDING": "Mengirim",
+    "SENT": "Terkirim",
+    "FAILED": "Gagal mengirim",
+    "SKIPPED": "Saluran belum dikonfigurasi"
+  },
+  "receiptProviderId": "ID Pesan Penyedia",
+  "receiptProviderIdHint": "ID pesan/permintaan sisi penyedia untuk rekonsiliasi lintas sistem",
+  "actions": "Aksi",
+  "detail": "Detail",
+  "detailTitle": "Detail Catatan Pengiriman",
+  "sectionSummary": "Ringkasan Pengiriman",
+  "sectionMeta": "Metadata",
+  "sectionError": "Alasan Kegagalan"
+}

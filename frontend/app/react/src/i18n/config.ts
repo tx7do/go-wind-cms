@@ -14,10 +14,8 @@ import zhCN_ui from '../../messages/zh-CN/ui.json';
 import zhCN_settings from '../../messages/zh-CN/settings.json';
 import zhCN_preferences from '../../messages/zh-CN/preferences.json';
 // en-US imports
-import enUS_cms from '../../messages/en-US/cms.json';
 import enUS_authentication from '../../messages/en-US/authentication.json';
 import enUS_app from '../../messages/en-US/app.json';
-import enUS_preferences from '../../messages/en-US/preferences.json';
 import enUS_page from '../../messages/en-US/page.json';
 import enUS_navbar from '../../messages/en-US/navbar.json';
 import enUS_menu from '../../messages/en-US/menu.json';
@@ -25,9 +23,11 @@ import enUS_enum from '../../messages/en-US/enum.json';
 import enUS_error from '../../messages/en-US/error.json';
 import enUS_component from '../../messages/en-US/component.json';
 import enUS_common from '../../messages/en-US/common.json';
-import enUS_settings from '../../messages/en-US/settings.json';
-import enUS_ui from '../../messages/en-US/ui.json';
 import enUS_comment from '../../messages/en-US/comment.json';
+import enUS_cms from '../../messages/en-US/cms.json';
+import enUS_ui from '../../messages/en-US/ui.json';
+import enUS_settings from '../../messages/en-US/settings.json';
+import enUS_preferences from '../../messages/en-US/preferences.json';
 // zh-TW imports
 import zhTW_authentication from '../../messages/zh-TW/authentication.json';
 import zhTW_app from '../../messages/zh-TW/app.json';
@@ -58,6 +58,21 @@ import jaJP_cms from '../../messages/ja-JP/cms.json';
 import jaJP_ui from '../../messages/ja-JP/ui.json';
 import jaJP_settings from '../../messages/ja-JP/settings.json';
 import jaJP_preferences from '../../messages/ja-JP/preferences.json';
+// ko-KR imports
+import koKR_authentication from '../../messages/ko-KR/authentication.json';
+import koKR_app from '../../messages/ko-KR/app.json';
+import koKR_page from '../../messages/ko-KR/page.json';
+import koKR_navbar from '../../messages/ko-KR/navbar.json';
+import koKR_menu from '../../messages/ko-KR/menu.json';
+import koKR_enum from '../../messages/ko-KR/enum.json';
+import koKR_error from '../../messages/ko-KR/error.json';
+import koKR_component from '../../messages/ko-KR/component.json';
+import koKR_common from '../../messages/ko-KR/common.json';
+import koKR_comment from '../../messages/ko-KR/comment.json';
+import koKR_cms from '../../messages/ko-KR/cms.json';
+import koKR_ui from '../../messages/ko-KR/ui.json';
+import koKR_settings from '../../messages/ko-KR/settings.json';
+import koKR_preferences from '../../messages/ko-KR/preferences.json';
 // es-ES imports
 import esES_authentication from '../../messages/es-ES/authentication.json';
 import esES_app from '../../messages/es-ES/app.json';
@@ -88,11 +103,116 @@ import frFR_cms from '../../messages/fr-FR/cms.json';
 import frFR_ui from '../../messages/fr-FR/ui.json';
 import frFR_settings from '../../messages/fr-FR/settings.json';
 import frFR_preferences from '../../messages/fr-FR/preferences.json';
+// ar-SA imports
+import arSA_authentication from '../../messages/ar-SA/authentication.json';
+import arSA_app from '../../messages/ar-SA/app.json';
+import arSA_page from '../../messages/ar-SA/page.json';
+import arSA_navbar from '../../messages/ar-SA/navbar.json';
+import arSA_menu from '../../messages/ar-SA/menu.json';
+import arSA_enum from '../../messages/ar-SA/enum.json';
+import arSA_error from '../../messages/ar-SA/error.json';
+import arSA_component from '../../messages/ar-SA/component.json';
+import arSA_common from '../../messages/ar-SA/common.json';
+import arSA_comment from '../../messages/ar-SA/comment.json';
+import arSA_cms from '../../messages/ar-SA/cms.json';
+import arSA_ui from '../../messages/ar-SA/ui.json';
+import arSA_settings from '../../messages/ar-SA/settings.json';
+import arSA_preferences from '../../messages/ar-SA/preferences.json';
+// de-DE imports
+import deDE_authentication from '../../messages/de-DE/authentication.json';
+import deDE_app from '../../messages/de-DE/app.json';
+import deDE_page from '../../messages/de-DE/page.json';
+import deDE_navbar from '../../messages/de-DE/navbar.json';
+import deDE_menu from '../../messages/de-DE/menu.json';
+import deDE_enum from '../../messages/de-DE/enum.json';
+import deDE_error from '../../messages/de-DE/error.json';
+import deDE_component from '../../messages/de-DE/component.json';
+import deDE_common from '../../messages/de-DE/common.json';
+import deDE_comment from '../../messages/de-DE/comment.json';
+import deDE_cms from '../../messages/de-DE/cms.json';
+import deDE_ui from '../../messages/de-DE/ui.json';
+import deDE_settings from '../../messages/de-DE/settings.json';
+import deDE_preferences from '../../messages/de-DE/preferences.json';
+// pt-BR imports
+import ptBR_authentication from '../../messages/pt-BR/authentication.json';
+import ptBR_app from '../../messages/pt-BR/app.json';
+import ptBR_page from '../../messages/pt-BR/page.json';
+import ptBR_navbar from '../../messages/pt-BR/navbar.json';
+import ptBR_menu from '../../messages/pt-BR/menu.json';
+import ptBR_enum from '../../messages/pt-BR/enum.json';
+import ptBR_error from '../../messages/pt-BR/error.json';
+import ptBR_component from '../../messages/pt-BR/component.json';
+import ptBR_common from '../../messages/pt-BR/common.json';
+import ptBR_comment from '../../messages/pt-BR/comment.json';
+import ptBR_cms from '../../messages/pt-BR/cms.json';
+import ptBR_ui from '../../messages/pt-BR/ui.json';
+import ptBR_settings from '../../messages/pt-BR/settings.json';
+import ptBR_preferences from '../../messages/pt-BR/preferences.json';
+// ru-RU imports
+import ruRU_authentication from '../../messages/ru-RU/authentication.json';
+import ruRU_app from '../../messages/ru-RU/app.json';
+import ruRU_page from '../../messages/ru-RU/page.json';
+import ruRU_navbar from '../../messages/ru-RU/navbar.json';
+import ruRU_menu from '../../messages/ru-RU/menu.json';
+import ruRU_enum from '../../messages/ru-RU/enum.json';
+import ruRU_error from '../../messages/ru-RU/error.json';
+import ruRU_component from '../../messages/ru-RU/component.json';
+import ruRU_common from '../../messages/ru-RU/common.json';
+import ruRU_comment from '../../messages/ru-RU/comment.json';
+import ruRU_cms from '../../messages/ru-RU/cms.json';
+import ruRU_ui from '../../messages/ru-RU/ui.json';
+import ruRU_settings from '../../messages/ru-RU/settings.json';
+import ruRU_preferences from '../../messages/ru-RU/preferences.json';
+// vi-VN imports
+import viVN_authentication from '../../messages/vi-VN/authentication.json';
+import viVN_app from '../../messages/vi-VN/app.json';
+import viVN_page from '../../messages/vi-VN/page.json';
+import viVN_navbar from '../../messages/vi-VN/navbar.json';
+import viVN_menu from '../../messages/vi-VN/menu.json';
+import viVN_enum from '../../messages/vi-VN/enum.json';
+import viVN_error from '../../messages/vi-VN/error.json';
+import viVN_component from '../../messages/vi-VN/component.json';
+import viVN_common from '../../messages/vi-VN/common.json';
+import viVN_comment from '../../messages/vi-VN/comment.json';
+import viVN_cms from '../../messages/vi-VN/cms.json';
+import viVN_ui from '../../messages/vi-VN/ui.json';
+import viVN_settings from '../../messages/vi-VN/settings.json';
+import viVN_preferences from '../../messages/vi-VN/preferences.json';
+// th-TH imports
+import thTH_authentication from '../../messages/th-TH/authentication.json';
+import thTH_app from '../../messages/th-TH/app.json';
+import thTH_page from '../../messages/th-TH/page.json';
+import thTH_navbar from '../../messages/th-TH/navbar.json';
+import thTH_menu from '../../messages/th-TH/menu.json';
+import thTH_enum from '../../messages/th-TH/enum.json';
+import thTH_error from '../../messages/th-TH/error.json';
+import thTH_component from '../../messages/th-TH/component.json';
+import thTH_common from '../../messages/th-TH/common.json';
+import thTH_comment from '../../messages/th-TH/comment.json';
+import thTH_cms from '../../messages/th-TH/cms.json';
+import thTH_ui from '../../messages/th-TH/ui.json';
+import thTH_settings from '../../messages/th-TH/settings.json';
+import thTH_preferences from '../../messages/th-TH/preferences.json';
+// id-ID imports
+import idID_authentication from '../../messages/id-ID/authentication.json';
+import idID_app from '../../messages/id-ID/app.json';
+import idID_page from '../../messages/id-ID/page.json';
+import idID_navbar from '../../messages/id-ID/navbar.json';
+import idID_menu from '../../messages/id-ID/menu.json';
+import idID_enum from '../../messages/id-ID/enum.json';
+import idID_error from '../../messages/id-ID/error.json';
+import idID_component from '../../messages/id-ID/component.json';
+import idID_common from '../../messages/id-ID/common.json';
+import idID_comment from '../../messages/id-ID/comment.json';
+import idID_cms from '../../messages/id-ID/cms.json';
+import idID_ui from '../../messages/id-ID/ui.json';
+import idID_settings from '../../messages/id-ID/settings.json';
+import idID_preferences from '../../messages/id-ID/preferences.json';
 
 // 支持的语言列表（单一事实源：路由 locales、语言切换菜单、偏好设置类型都从这里派生；
 // 新增语言只需补一份 messages/<code>/ 目录并在此登记）。
 // 语言码与后端语言字典种子 pkg/constants/default_data.go DefaultLanguages 对齐。
-export const locales = ['zh-CN', 'en-US', 'zh-TW', 'ja-JP', 'es-ES', 'fr-FR'] as const;
+export const locales = ['zh-CN', 'en-US', 'zh-TW', 'ja-JP', 'ko-KR', 'es-ES', 'fr-FR', 'ar-SA', 'de-DE', 'pt-BR', 'ru-RU', 'vi-VN', 'th-TH', 'id-ID'] as const;
 
 // 语言原生名（语言切换菜单用；原生名不随界面语言变化）
 export const localeNativeNames: Record<Locale, string> = {
@@ -100,8 +220,16 @@ export const localeNativeNames: Record<Locale, string> = {
     'en-US': 'English',
     'zh-TW': '繁體中文',
     'ja-JP': '日本語',
+    'ko-KR': '한국어',
     'es-ES': 'Español',
     'fr-FR': 'Français',
+    'ar-SA': 'العربية',
+    'de-DE': 'Deutsch',
+    'pt-BR': 'Português',
+    'ru-RU': 'Русский',
+    'vi-VN': 'Tiếng Việt',
+    'th-TH': 'ไทย',
+    'id-ID': 'Bahasa Indonesia',
 };
 
 export const DEFAULT_LANGUAGE = 'zh-CN';
@@ -120,7 +248,7 @@ export function validateLocale(locale?: string): Locale {
 /**
  * 把任意语言标签（浏览器 navigator.language、内容语言码等）归并到受支持的语言。
  * 中文按文字体系分流：简体 → zh-CN，繁体（zh-Hant/zh-TW/zh-HK/zh-MO）→ zh-TW；
- * 其余语言取主语言首个命中项（ja → ja-JP，es-MX → es-ES，fr-CA → fr-FR）。
+ * 其余语言取主语言首个命中项（ja → ja-JP，es-MX → es-ES，fr-CA → fr-FR，ar → ar-SA ...）。
  */
 export function resolveLocale(tag?: string | null): Locale {
     const normalized = (tag ?? '').trim().toLowerCase();
@@ -154,10 +282,8 @@ export const allMessages: Record<Locale, Record<string, Record<string, unknown>>
         preferences: zhCN_preferences,
     },
     'en-US': {
-        cms: enUS_cms,
         authentication: enUS_authentication,
         app: enUS_app,
-        preferences: enUS_preferences,
         page: enUS_page,
         navbar: enUS_navbar,
         menu: enUS_menu,
@@ -165,9 +291,11 @@ export const allMessages: Record<Locale, Record<string, Record<string, unknown>>
         error: enUS_error,
         component: enUS_component,
         common: enUS_common,
-        settings: enUS_settings,
-        ui: enUS_ui,
         comment: enUS_comment,
+        cms: enUS_cms,
+        ui: enUS_ui,
+        settings: enUS_settings,
+        preferences: enUS_preferences,
     },
     'zh-TW': {
         authentication: zhTW_authentication,
@@ -201,6 +329,22 @@ export const allMessages: Record<Locale, Record<string, Record<string, unknown>>
         settings: jaJP_settings,
         preferences: jaJP_preferences,
     },
+    'ko-KR': {
+        authentication: koKR_authentication,
+        app: koKR_app,
+        page: koKR_page,
+        navbar: koKR_navbar,
+        menu: koKR_menu,
+        enum: koKR_enum,
+        error: koKR_error,
+        component: koKR_component,
+        common: koKR_common,
+        comment: koKR_comment,
+        cms: koKR_cms,
+        ui: koKR_ui,
+        settings: koKR_settings,
+        preferences: koKR_preferences,
+    },
     'es-ES': {
         authentication: esES_authentication,
         app: esES_app,
@@ -232,5 +376,117 @@ export const allMessages: Record<Locale, Record<string, Record<string, unknown>>
         ui: frFR_ui,
         settings: frFR_settings,
         preferences: frFR_preferences,
-    }
+    },
+    'ar-SA': {
+        authentication: arSA_authentication,
+        app: arSA_app,
+        page: arSA_page,
+        navbar: arSA_navbar,
+        menu: arSA_menu,
+        enum: arSA_enum,
+        error: arSA_error,
+        component: arSA_component,
+        common: arSA_common,
+        comment: arSA_comment,
+        cms: arSA_cms,
+        ui: arSA_ui,
+        settings: arSA_settings,
+        preferences: arSA_preferences,
+    },
+    'de-DE': {
+        authentication: deDE_authentication,
+        app: deDE_app,
+        page: deDE_page,
+        navbar: deDE_navbar,
+        menu: deDE_menu,
+        enum: deDE_enum,
+        error: deDE_error,
+        component: deDE_component,
+        common: deDE_common,
+        comment: deDE_comment,
+        cms: deDE_cms,
+        ui: deDE_ui,
+        settings: deDE_settings,
+        preferences: deDE_preferences,
+    },
+    'pt-BR': {
+        authentication: ptBR_authentication,
+        app: ptBR_app,
+        page: ptBR_page,
+        navbar: ptBR_navbar,
+        menu: ptBR_menu,
+        enum: ptBR_enum,
+        error: ptBR_error,
+        component: ptBR_component,
+        common: ptBR_common,
+        comment: ptBR_comment,
+        cms: ptBR_cms,
+        ui: ptBR_ui,
+        settings: ptBR_settings,
+        preferences: ptBR_preferences,
+    },
+    'ru-RU': {
+        authentication: ruRU_authentication,
+        app: ruRU_app,
+        page: ruRU_page,
+        navbar: ruRU_navbar,
+        menu: ruRU_menu,
+        enum: ruRU_enum,
+        error: ruRU_error,
+        component: ruRU_component,
+        common: ruRU_common,
+        comment: ruRU_comment,
+        cms: ruRU_cms,
+        ui: ruRU_ui,
+        settings: ruRU_settings,
+        preferences: ruRU_preferences,
+    },
+    'vi-VN': {
+        authentication: viVN_authentication,
+        app: viVN_app,
+        page: viVN_page,
+        navbar: viVN_navbar,
+        menu: viVN_menu,
+        enum: viVN_enum,
+        error: viVN_error,
+        component: viVN_component,
+        common: viVN_common,
+        comment: viVN_comment,
+        cms: viVN_cms,
+        ui: viVN_ui,
+        settings: viVN_settings,
+        preferences: viVN_preferences,
+    },
+    'th-TH': {
+        authentication: thTH_authentication,
+        app: thTH_app,
+        page: thTH_page,
+        navbar: thTH_navbar,
+        menu: thTH_menu,
+        enum: thTH_enum,
+        error: thTH_error,
+        component: thTH_component,
+        common: thTH_common,
+        comment: thTH_comment,
+        cms: thTH_cms,
+        ui: thTH_ui,
+        settings: thTH_settings,
+        preferences: thTH_preferences,
+    },
+    'id-ID': {
+        authentication: idID_authentication,
+        app: idID_app,
+        page: idID_page,
+        navbar: idID_navbar,
+        menu: idID_menu,
+        enum: idID_enum,
+        error: idID_error,
+        component: idID_component,
+        common: idID_common,
+        comment: idID_comment,
+        cms: idID_cms,
+        ui: idID_ui,
+        settings: idID_settings,
+        preferences: idID_preferences,
+    },
 };

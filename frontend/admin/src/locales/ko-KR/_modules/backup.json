@@ -1,0 +1,20 @@
+{
+  "title": "백업 아카이브",
+  "displayName": "파일",
+  "size": "크기",
+  "lastModified": "업로드됨",
+  "contentType": "형식",
+  "action": "작업",
+  "download": "다운로드",
+  "downloadFailed": "다운로드 실패",
+  "reload": "새로고침",
+  "kpiTotalArchives": "전체 아카이브 수",
+  "kpiTotalSize": "총 사용 공간",
+  "kpiLatestBackup": "최근 백업 시간",
+  "kpiRetentionPolicy": "자동 정리 보존 정책",
+  "kpiRetentionDays": "{{days}}일",
+  "latestProtected": "최신 · 보호됨",
+  "alertTitle": "플랫폼 핵심 테이블 논리 백업(최고 관리자 전용)",
+  "alertDescription": "backups 버킷의 gowind-cms/ 접두사 아래에 저장된 JSON.GZ 논리 백업을 표시합니다(24개 핵심 ID, 권한 및 조직 테이블). 실수로 인한 덮어쓰기를 방지하기 위해 온라인 복원은 비활성화되어 있으며, 복원은 CLI와 운영 가이드를 통해 빈 데이터베이스에 수행해야 합니다. 기본 보관 기간은 30일입니다(BACKUP_RETENTION_DAYS).",
+  "searchPlaceholder": "백업 파일 이름 또는 경로 검색"
+}

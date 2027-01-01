@@ -1,0 +1,39 @@
+{
+  "pageTitle": "Navigasi",
+  "moduleName": "Navigasi",
+  "name": "Nama Navigasi",
+  "namePlaceholder": "Masukkan nama navigasi",
+  "location": "Kunci Lokasi",
+  "locationPlaceholder": "Pilih lokasi",
+  "locale": "Lokal",
+  "localePlaceholder": "Pilih lokal",
+  "isActive": "Aktif",
+  "createdAt": "Waktu Dibuat",
+  "action": "Aksi",
+  "create": "Buat Navigasi",
+  "edit": "Edit Navigasi",
+  "requiredName": "Silakan masukkan nama navigasi",
+  "requiredLocation": "Silakan pilih lokasi",
+  "requiredLocale": "Silakan pilih lokal",
+  "deleteConfirmTitle": "Konfirmasi Penghapusan",
+  "deleteConfirmDesc": "Hapus {{moduleName}} ini?",
+  "createSuccess": "Berhasil dibuat",
+  "createFailed": "Gagal membuat",
+  "updateSuccess": "Berhasil diperbarui",
+  "updateFailed": "Gagal memperbarui",
+  "deleteSuccess": "Berhasil dihapus",
+  "deleteFailed": "Gagal menghapus",
+  "boolMap": {
+    "true": "Ya",
+    "false": "Tidak"
+  },
+  "locationMap": {
+    "HEADER": "Navigasi Header",
+    "FOOTER": "Navigasi Footer",
+    "SIDEBAR": "Navigasi Bilah Sisi",
+    "MOBILE": "Navigasi Seluler",
+    "TOP_BAR": "Bilah Atas",
+    "OFFCANVAS": "Navigasi Offcanvas"
+  },
+  "isActiveHint": "Saat dinonaktifkan, frontend tidak akan lagi merender navigasi ini"
+}

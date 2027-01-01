@@ -1,0 +1,15 @@
+{
+  "button": "Создать с ИИ",
+  "generateNow": "Сгенерировать",
+  "topicPlaceholder": "Введите тему или ключевые слова",
+  "failed": "Ошибка генерации ИИ",
+  "enterToGenerate": "↵ Enter для генерации",
+  "scenes": {
+    "POST_TITLE": "Заголовок",
+    "POST_SUMMARY": "Краткое содержание",
+    "POST_BODY": "Содержимое",
+    "DESCRIPTION": "Описание",
+    "ANNOUNCEMENT": "Объявление",
+    "REPLY": "Ответить"
+  }
+}

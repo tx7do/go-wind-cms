@@ -1,0 +1,280 @@
+{
+  "@@locale": "ru_RU",
+  "appName": "GoWind CMS",
+  "home": "Главная",
+  "discover": "Обзор",
+  "bookmarks": "Закладки",
+  "me": "Я",
+  "search": "Поиск",
+  "settings": "Настройки",
+  "login": "Вход",
+  "latestPosts": "Последние публикации",
+  "relatedArticles": "Похожие статьи",
+  "allPosts": "Все публикации",
+  "allLoaded": "— Всё загружено —",
+  "browseCategories": "Обзор категорий",
+  "hotTags": "Популярные теги",
+  "recommend": "Рекомендации",
+  "postsCount": "{count} публикаций",
+  "@postsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountFull": "{count} статей",
+  "@postsCountFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myBookmarks": "Мои закладки",
+  "bookmarkedCount": "В закладках {count} статей",
+  "@bookmarkedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noBookmarks": "Пока нет статей в закладках",
+  "bookmarkHint": "Нажмите кнопку закладки во время чтения, чтобы сохранить статью",
+  "searchHint": "Поиск статей, тегов...",
+  "hotSearch": "Популярные запросы",
+  "recommendedReading": "Рекомендуем почитать",
+  "noSearchResults": "По запросу «{query}» ничего не найдено",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "relatedTags": "Связанные теги",
+  "relatedPostsCount": "Похожие статьи ({count})",
+  "@relatedPostsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentsCount": "Комментарии ({count})",
+  "@commentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "views": "Просмотры",
+  "likes": "Лайки",
+  "comments": "Комментарии",
+  "share": "Поделиться",
+  "reply": "Ответить",
+  "writeComment": "Напишите комментарий...",
+  "today": "Сегодня",
+  "yesterday": "Вчера",
+  "daysAgo": "{days} дн. назад",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksAgo": "{weeks} нед. назад",
+  "@weeksAgo": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "monthDay": "{day}.{month}",
+  "@monthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "yearMonthDay": "{day}.{month}.{year}",
+  "@yearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "relatedPostsCountFull": "{count} похожих статей",
+  "@relatedPostsCountFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRelatedPosts": "Похожих статей пока нет",
+  "guestUser": "Гость",
+  "loginForMore": "Войдите, чтобы получить больше возможностей",
+  "appearance": "Внешний вид",
+  "language": "Язык скрипта",
+  "themeColor": "Цвет темы",
+  "darkMode": "Тёмная тема",
+  "light": "Светлая",
+  "followSystem": "Система",
+  "dark": "Тёмная",
+  "readingStats": "Статистика чтения",
+  "browseHistory": "История просмотров",
+  "viewReadingHistory": "Смотреть историю чтения",
+  "myComments": "Мои комментарии",
+  "manageComments": "Управляйте своими комментариями",
+  "notifications": "Уведомления",
+  "noNewMessages": "Новых сообщений нет",
+  "themeLanguagePrefs": "Тема, язык и предпочтения",
+  "about": "О нас",
+  "versionInfo": "О версии и помощь",
+  "readPosts": "Прочитано статей",
+  "bookmarkedPostsLabel": "В закладках",
+  "readingTime": "Время чтения",
+  "noCommentsYet": "Комментариев пока нет",
+  "errorOccurred": "Произошла ошибка!",
+  "pageNotFound": "Страница не найдена",
+  "pageNotFoundDesc": "К сожалению, запрашиваемая страница не существует или была перемещена.",
+  "backToHome": "На главную",
+  "username": "Имя пользователя",
+  "password": "Пароль",
+  "usernameHint": "Введите имя пользователя",
+  "passwordHint": "Введите пароль",
+  "loginButton": "Вход",
+  "loginSuccess": "Вход выполнен успешно",
+  "loginFailed": "Ошибка входа. Проверьте имя пользователя и пароль",
+  "logout": "Выйти",
+  "logoutConfirm": "Вы уверены, что хотите выйти?",
+  "cancel": "Отмена",
+  "confirm": "Подтвердить",
+  "featureNotAvailable": "Эта функция скоро появится",
+  "welcomeBack": "С возвращением",
+  "footerText": "© 2026 GoWind CMS  ·  На базе Flutter",
+  "aboutSubtitle": "Современная CMS на базе Go и Flutter",
+  "aboutFeature1Title": "Управление контентом",
+  "aboutFeature1Desc": "Создавайте, редактируйте и публикуйте контент в удобном и мощном редакторе",
+  "aboutFeature2Title": "Мультиязычность",
+  "aboutFeature2Desc": "Встроенная интернационализация для удобной работы с глобальной аудиторией",
+  "aboutFeature3Title": "Кроссплатформенность",
+  "aboutFeature3Desc": "Единый удобный интерфейс на Web, iOS, Android и десктопе",
+  "aboutTechStack": "Создано с помощью",
+  "contactUs": "Связаться с нами",
+  "contactEmail": "E-mail / Телефон",
+  "contactEmailDesc": "По любым вопросам, предложениям или отзывам вы можете написать нам на support@gowind.dev. Обычно мы отвечаем в течение 1–2 рабочих дней.",
+  "contactWebsite": "Веб-сайт",
+  "contactWebsiteDesc": "Посетите наш официальный сайт gowind.dev для получения последних обновлений, документации и ресурсов сообщества.",
+  "contactCommunity": "Сообщество",
+  "contactCommunityDesc": "Присоединяйтесь к нашему сообществу разработчиков на GitHub, чтобы сообщать о проблемах, делиться идеями и развивать проект.",
+  "disclaimer": "Отказ от ответственности",
+  "disclaimerContent1Title": "Точность контента",
+  "disclaimerContent1Desc": "Информация на этой платформе носит исключительно общий информационный характер. Мы не даём никаких гарантий относительно её полноты, точности или надёжности. Любые действия, предпринимаемые вами на основе этой информации, осуществляются исключительно на ваш страх и риск.",
+  "disclaimerContent2Title": "Внешние ссылки",
+  "disclaimerContent2Desc": "Эта платформа может содержать ссылки на внешние сайты. Мы не контролируем содержимое и характер этих сайтов и не несём ответственности за любой ущерб от их посещения или использования.",
+  "disclaimerContent3Title": "Ограничение ответственности",
+  "disclaimerContent3Desc": "Ни при каких обстоятельствах мы не несём ответственности за любые прямые, косвенные, случайные, последующие или особые убытки, возникшие в результате или в связи с использованием данной платформы.",
+  "privacyPolicy": "Политика конфиденциальности",
+  "privacyContent1Title": "Сбор информации",
+  "privacyContent1Desc": "Мы собираем только минимальные персональные данные, необходимые для предоставления наших услуг, включая email, имя пользователя и настройки. Мы не продаём и не передаём ваши данные третьим лицам.",
+  "privacyContent2Title": "Хранение данных",
+  "privacyContent2Desc": "Ваши данные надёжно хранятся на наших серверах с использованием отраслевых стандартов шифрования. Мы храним ваши данные только столько, сколько необходимо для оказания услуг или предусмотрено законом.",
+  "privacyContent3Title": "Файлы cookie и отслеживание",
+  "privacyContent3Desc": "Мы используем обязательные файлы cookie для корректной работы платформы. Аналитические cookie могут использоваться для улучшения пользовательского опыта и могут быть отключены в настройках браузера.",
+  "privacyContent4Title": "Ваши права",
+  "privacyContent4Desc": "Вы имеете право в любое время получить доступ к своим персональным данным, исправить их или удалить. По вопросам конфиденциальности обратитесь в службу поддержки.",
+  "termsOfService": "Условия использования",
+  "termsContent1Title": "Принятие условий",
+  "termsContent1Desc": "Получая доступ к этой платформе и используя её, вы соглашаетесь соблюдать настоящие Условия использования. Если вы не согласны с какой-либо их частью, вы не должны использовать платформу.",
+  "termsContent2Title": "Обязанности пользователя",
+  "termsContent2Desc": "Вы несёте ответственность за сохранение конфиденциальности своего аккаунта. Вы обязуетесь не публиковать незаконный, вредоносный, угрожающий, оскорбительный или иной неприемлемый контент.",
+  "termsContent3Title": "Запрещённые действия",
+  "termsContent3Desc": "Пользователям запрещается пытаться получить несанкционированный доступ к нашим системам, вмешиваться в работу платформы или использовать автоматизированные инструменты для сбора данных без разрешения.",
+  "termsContent4Title": "Изменения",
+  "termsContent4Desc": "Мы оставляем за собой право изменять настоящие условия в любое время. Продолжение использования платформы после внесения изменений означает принятие обновлённых условий.",
+  "errorDefault": "Не удалось выполнить операцию. Повторите попытку позже.",
+  "errorNetworkError": "Ошибка сети. Проверьте подключение.",
+  "errorTimeout": "Время ожидания запроса истекло. Повторите попытку позже.",
+  "errorBadRequest": "Некорректный запрос",
+  "errorInvalidGrantType": "Неподдерживаемый тип авторизации",
+  "errorInvalidUserid": "Неверный ID пользователя",
+  "errorInvalidToken": "Недействительный токен",
+  "errorInvalidPassword": "Неверное имя пользователя или пароль",
+  "errorUnauthorized": "Вход не выполнен или сессия истекла",
+  "errorUserFreeze": "Эта учётная запись приостановлена",
+  "errorIncorrectAppSecret": "Неверный секрет приложения",
+  "errorIncorrectAccessToken": "Неверный токен доступа",
+  "errorIncorrectRefreshToken": "Неверный токен обновления",
+  "errorTokenExpired": "Сессия истекла. Войдите снова",
+  "errorTokenNotExist": "Токен не существует",
+  "errorPaymentRequired": "Требуется оплата",
+  "errorForbidden": "У вас нет прав для выполнения этого действия",
+  "errorNotFound": "Запрошенный ресурс не найден",
+  "errorUserNotFound": "Пользователь не найден",
+  "errorMethodNotAllowed": "HTTP-метод не разрешён",
+  "errorNotAcceptable": "Запрос неприемлем",
+  "errorProxyAuthenticationRequired": "Требуется аутентификация прокси",
+  "errorRequestTimeout": "Время ожидания запроса истекло",
+  "errorConflict": "Конфликт данных. Обновите страницу и повторите попытку",
+  "errorGone": "Ресурс больше недоступен",
+  "errorLengthRequired": "Требуется заголовок Content-Length",
+  "errorPreconditionFailed": "Сбой предварительного условия",
+  "errorPayloadTooLarge": "Слишком большой объём данных запроса",
+  "errorUriTooLong": "URI запроса слишком длинный",
+  "errorUnsupportedMediaType": "Неподдерживаемый тип данных",
+  "errorRangeNotSatisfiable": "Запрашиваемый диапазон недопустим",
+  "errorExpectationFailed": "Ошибка ожидания",
+  "errorImATeapot": "Сервер отклонил обработку запроса",
+  "errorMisdirectedRequest": "Неверная маршрутизация запроса",
+  "errorUnprocessableEntity": "Не удалось обработать данные запроса",
+  "errorLocked": "Ресурс заблокирован",
+  "errorFailedDependency": "Сбой зависимой операции",
+  "errorTooEarly": "Запрос отправлен слишком рано",
+  "errorUpgradeRequired": "Требуется обновление",
+  "errorPreconditionRequired": "Требуется предусловие",
+  "errorTooManyRequests": "Слишком много запросов. Повторите чуть позже",
+  "errorRequestHeaderFieldsTooLarge": "Заголовки запроса слишком велики",
+  "errorUnavailableForLegalReasons": "Недоступно по юридическим причинам",
+  "errorInternalServerError": "Внутренняя ошибка сервера",
+  "errorNotImplemented": "Ещё не реализовано",
+  "errorBadGateway": "Ошибка шлюза",
+  "errorServiceUnavailable": "Сервис временно недоступен",
+  "errorGatewayTimeout": "Время ожидания шлюза истекло",
+  "errorHttpVersionNotSupported": "Неподдерживаемая версия HTTP",
+  "errorVariantAlsoNegotiates": "Ошибка согласования варианта",
+  "errorInsufficientStorage": "Недостаточно места",
+  "errorLoopDetected": "Обнаружено зацикливание запроса",
+  "errorNotExtended": "Требуются дополнительные расширения",
+  "errorNetworkAuthenticationRequired": "Требуется сетевая аутентификация",
+  "errorNetworkReadTimeoutError": "Истекло время ожидания чтения из сети",
+  "errorNetworkConnectTimeoutError": "Истекло время ожидания сетевого подключения",
+  "errorAccessTokenNotFound": "Токен доступа не найден",
+  "errorRefreshTokenNotFound": "Токен обновления не найден",
+  "errorDeleteFailed": "Ошибка удаления",
+  "errorDepartmentNotFound": "Отдел не найден",
+  "errorDownloadFailed": "Ошибка скачивания",
+  "errorFileNotFound": "Файл не найден",
+  "errorFileTooLarge": "Файл слишком большой",
+  "errorOrganizationNotFound": "Организация не найдена",
+  "errorPositionNotFound": "Должность не найдена",
+  "errorRoleNotFound": "Роль не найдена",
+  "errorTenantNotFound": "Арендатор не найден",
+  "errorUploadFailed": "Ошибка загрузки"
+}

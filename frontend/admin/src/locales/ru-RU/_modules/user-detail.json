@@ -1,0 +1,55 @@
+{
+  "pageTitle": "Сведения о пользователе",
+  "title": "Сведения о пользователе",
+  "tab": {
+    "basicInfo": "Основная информация",
+    "loginLog": "Журнал входов",
+    "apiAuditLog": "Журнал аудита API",
+    "internalMessage": "Внутреннее сообщение"
+  },
+  "section": {
+    "account": "Аккаунт и контакты",
+    "org": "Организация и роли",
+    "time": "Вход и время",
+    "remark": "Примечания"
+  },
+  "noRemark": "Без примечаний",
+  "desc": {
+    "username": "Имя пользователя",
+    "realname": "Полное имя",
+    "nickname": "Псевдоним",
+    "gender": "Пол",
+    "roleNames": "Роли",
+    "mobile": "Мобильный телефон",
+    "email": "Эл. почта",
+    "region": "Регион",
+    "address": "Адрес",
+    "tenantName": "Арендатор",
+    "orgUnitName": "Организация",
+    "positionName": "Должность",
+    "createdAt": "Дата создания",
+    "lastLoginAt": "Последний вход",
+    "lastLoginIp": "Последний IP входа"
+  },
+  "button": {
+    "banAccount": "Отключить аккаунт",
+    "unbanAccount": "Активировать учётную запись",
+    "editPassword": "Изменить пароль"
+  },
+  "banConfirmTitle": "Подтвердить отключение",
+  "banConfirmDesc": "Отключить этого пользователя?",
+  "banSuccess": "Учётная запись отключена",
+  "banFailed": "Не удалось отключить аккаунт",
+  "unbanConfirmTitle": "Подтвердить включение",
+  "unbanConfirmDesc": "Пользователь снова сможет входить в систему в обычном режиме.",
+  "unbanSuccess": "Учётная запись успешно включена",
+  "unbanFailed": "Не удалось включить учётную запись",
+  "editPasswordTitle": "Изменить пароль",
+  "newPassword": "Новый пароль",
+  "newPasswordPlaceholder": "Введите новый пароль",
+  "confirmPassword": "Подтверждение пароля",
+  "confirmPasswordPlaceholder": "Повторите новый пароль",
+  "passwordMismatch": "Пароли не совпадают",
+  "editPasswordSuccess": "Пароль успешно изменён",
+  "editPasswordFailed": "Не удалось изменить пароль"
+}

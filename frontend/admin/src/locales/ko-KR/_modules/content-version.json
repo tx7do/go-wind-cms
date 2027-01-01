@@ -1,0 +1,23 @@
+{
+  "title": "버전 기록",
+  "versionCount": "버전 {{count}}개",
+  "noVersions": "아직 버전이 없습니다",
+  "currentBadge": "현재 세션",
+  "autosave": "자동 저장",
+  "view": "보기",
+  "restore": "복원",
+  "restoreConfirm": "이 버전으로 복원하시겠습니까?",
+  "restoreConfirmDesc": "현재 콘텐츠가 이 스냅샷으로 덮어쓰여집니다. 복원 시 새 버전이 생성되므로 언제든지 다시 되돌릴 수 있습니다.",
+  "restoreSuccess": "복원 완료, 새 버전이 생성되었습니다",
+  "backToList": "목록으로 돌아가기",
+  "snapshotTitle": "스냅샷 제목",
+  "snapshotUnreadable": "스냅샷 콘텐츠를 읽을 수 없습니다",
+  "loadDetailFailed": "버전 상세 정보를 불러오지 못했습니다",
+  "operator": "비교 연산",
+  "diffLegend": "현재 에디터 콘텐츠와 비교",
+  "diffOnlyCurrent": "현재 콘텐츠에만 있음",
+  "diffOnlyVersion": "이 버전에만 있음",
+  "showUnchanged": "변경되지 않은 {{count}}줄 보기",
+  "sectionCount": "섹션 {{count}}개",
+  "pageSectionRestoreNote": "페이지 버전은 섹션 전체를 복원합니다. 복원 후 페이지의 섹션, 번역 및 설정이 스냅샷으로 교체됩니다."
+}

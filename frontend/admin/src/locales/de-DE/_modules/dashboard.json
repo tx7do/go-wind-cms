@@ -1,0 +1,155 @@
+{
+  "title": "Übersicht",
+  "analytics": {
+    "userCountTotal": "Benutzer gesamt",
+    "postCountTotal": "Beiträge gesamt",
+    "commentCountTotal": "Kommentare gesamt",
+    "interactionCountTotal": "Interaktionen gesamt",
+    "interactionCountHint": "Likes + Favoriten (ohne Aufrufe)",
+    "viewsTotal": "Aufrufe gesamt",
+    "viewsHint": "Echte Seitenaufrufe (PV) gesamt (VIEW-Zähler)",
+    "viewsFooter": "Kumulierte PV",
+    "publishedPostsCount": "Veröffentlicht {{count}}",
+    "storageFooter": "Speicher {{size}}",
+    "aiCallsTotal": "AI-Aufrufe",
+    "aiTokensFooter": "{{tokens}} Tokens in {{days}}T",
+    "apiCallsTotal": "API-Anfragen",
+    "apiCallsFooter": "Gateway-Anfragen in {{days}}T",
+    "contentHotTop": "Top-Inhalte",
+    "tabViews": "Aufrufe",
+    "tabLikes": "Likes",
+    "mediaCountTotal": "Medien gesamt",
+    "storageUsed": "Belegter Speicher",
+    "weeklyNew": "Neu in 7 Tagen",
+    "weeklyLikes": "Likes in 7 Tagen",
+    "days7": "7 Tage",
+    "days30": "30 Tage",
+    "days90": "90 Tage",
+    "refresh": "Aktualisieren",
+    "noData": "Keine Daten im ausgewählten Zeitraum",
+    "noTrendData": "Keine Datensätze im ausgewählten Zeitraum",
+    "noInteractionData": "Noch keine Interaktionen (Likes/Favoriten)",
+    "noViewData": "Noch keine Aufrufe erfasst",
+    "todoTitle": "Aufgaben",
+    "pendingComments": "Ausstehende Kommentare",
+    "draftPosts": "Beitragsentwürfe",
+    "scheduledPosts": "Geplant",
+    "contentTrend": "Inhaltswachstumstrend",
+    "newUsers": "Neue Benutzer",
+    "newPosts": "Neue Beiträge",
+    "newComments": "Neue Kommentare",
+    "aiUsageTrend": "AI-Nutzung",
+    "aiCalls": "Aufrufe",
+    "aiTokens": "Tokens",
+    "apiCallTrend": "API-Aufrufe",
+    "apiCalls": "Anfragen",
+    "interactionTop": "Top-Interaktionen",
+    "viewTop": "Top-Aufrufe",
+    "interactionDistribution": "Interaktionsverteilung",
+    "postStatusDistribution": "Beitragsstatus",
+    "statusDraft": "Entwurf",
+    "statusPublished": "Veröffentlicht",
+    "statusScheduled": "Geplant",
+    "commentStatusDistribution": "Kommentarstatus",
+    "statusPending": "Ausstehend",
+    "statusApproved": "Genehmigt",
+    "statusRejected": "Abgelehnt",
+    "statusSpam": "Spam",
+    "mediaTypeDistribution": "Medientypen",
+    "assetImage": "Bild",
+    "assetVideo": "Video",
+    "assetDocument": "Dokument",
+    "assetAudio": "Audio",
+    "assetArchive": "Archiv",
+    "assetOther": "Sonstiges",
+    "unitPosts": "Beiträge",
+    "unitComments": "Kommentare",
+    "unitInteractions": "Interaktionen",
+    "unitAssets": "Assets",
+    "totalLikes": "Likes",
+    "totalWatches": "Favoriten",
+    "totalViews": "Aufrufe",
+    "loginActivity": "Anmeldeaktivität",
+    "loginSuccess": "Anmeldung erfolgreich",
+    "loginFailed": "Anmeldung fehlgeschlagen",
+    "activeUsers": "Aktive Benutzer",
+    "titleFallback": "(Ohne Titel)"
+  },
+  "aiInsights": {
+    "title": "Sicherheits- & Anomalie-Erkenntnisse",
+    "subtitle": "24-Stunden-Auditverlauf · Verhaltensmusteranalyse",
+    "generate": "Jetzt scannen",
+    "regenerate": "Erneut scannen",
+    "empty": "Klicken Sie auf „Jetzt scannen“, um die Audit-Details der letzten 24 Stunden auf Anomalien zu prüfen.",
+    "noAnomaly": "In den letzten 24 Stunden wurden keine ungewöhnlichen Verhaltensmuster erkannt.",
+    "failed": "Scan fehlgeschlagen",
+    "assessment": "KI-Gesamtbewertung",
+    "generatedAt": "Generiert am {{time}}",
+    "alerts": {
+      "bruteForce": {
+        "title": "Möglicher Passwort-Angriff: {{count}} fehlgeschlagene Anmeldungen für Konto {{username}} in 24 Std.",
+        "detail": "Letzter Fehlversuch von IP {{ip}}. Prüfen Sie, ob es der Kontoinhaber war; setzen Sie bei Bedarf das Passwort zurück und sperren Sie die Quelle vorübergehend."
+      },
+      "nightOps": {
+        "title": "Aktivität außerhalb der Geschäftszeiten: Konto {{username}} hat zwischen 00:00 und 06:00 Uhr Ortszeit {{count}} Vorgänge ausgeführt",
+        "detail": "Nächtliche Aktivitäten weichen vom normalen Muster ab. Falls kein geplantes Wartungsfenster vorlag, halten Sie Rücksprache mit dem Kontoinhaber."
+      },
+      "failedOps": {
+        "title": "Gehäufte Fehler: Konto {{username}} hatte in 24 Std. {{count}} fehlgeschlagene Aktionen ({{total}} gesamt)",
+        "detail": "Wiederholte Fehlschläge können auf fehlende Berechtigungen oder unbefugte Zugriffsversuche hinweisen. Prüfen Sie die fehlgeschlagenen Ressourcen und Ursachen im Betriebsprotokoll."
+      },
+      "sensitiveOps": {
+        "title": "{{count}} sensible Vorgänge erkannt (Löschen/Export/Berechtigungsänderungen)"
+      }
+    }
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "Guten Morgen",
+      "afternoon": "Guten Tag",
+      "evening": "Guten Abend",
+      "night": "Spät dran",
+      "morningWith": "Guten Morgen, {{name}}",
+      "afternoonWith": "Guten Tag, {{name}}",
+      "eveningWith": "Guten Abend, {{name}}",
+      "nightWith": "Spät dran, {{name}}"
+    },
+    "today": "Heute ist {{date}}",
+    "quickAccess": {
+      "title": "Schnellzugriff",
+      "subtitle": "Direktzugriff auf häufig genutzte Verwaltungsseiten"
+    },
+    "actions": {
+      "newPost": "Neuer Beitrag",
+      "viewAnalytics": "Analysen"
+    },
+    "pendingSummary": {
+      "title": "Ausstehend",
+      "pendingComments": "Ausstehende Prüfungen",
+      "draftPosts": "Entwürfe",
+      "scheduledPosts": "Geplant"
+    },
+    "contentPulse": {
+      "title": "Inhaltsübersicht",
+      "published": "Veröffentlicht",
+      "drafts": "Entwürfe",
+      "comments": "Ausstehende Prüfungen",
+      "media": "Medien"
+    },
+    "myMessages": {
+      "title": "Meine Nachrichten",
+      "unreadCount": "{{count}} ungelesen",
+      "viewAll": "Alle anzeigen",
+      "empty": "Keine Nachrichten"
+    },
+    "mySessions": {
+      "title": "Meine aktiven Sitzungen",
+      "count": "{{count}} online",
+      "manage": "Sitzungen verwalten",
+      "empty": "Keine aktiven Sitzungen",
+      "current": "Aktuelles Gerät",
+      "clientAdmin": "Admin",
+      "clientApp": "App"
+    }
+  }
+}

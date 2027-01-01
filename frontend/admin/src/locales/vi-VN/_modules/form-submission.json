@@ -1,0 +1,27 @@
+{
+  "title": "Biểu mẫu đã gửi",
+  "pageId": "ID trang",
+  "sectionId": "ID phần",
+  "dataSummary": "Tóm tắt",
+  "submittedAt": "Thời gian gửi",
+  "action": "Thao tác",
+  "detail": "Chi tiết",
+  "delete": "Xóa",
+  "deleteConfirm": "Xóa lượt gửi biểu mẫu này?",
+  "deleteSuccess": "Xóa thành công",
+  "exportCsv": "Xuất CSV",
+  "nothingToExport": "Không có dữ liệu để xuất",
+  "noData": "Không có dữ liệu",
+  "sourcePage": "Trang nguồn",
+  "selectPage": "Chọn trang",
+  "sectionLabel": "Phần",
+  "keywordLabel": "Từ khóa",
+  "keywordPlaceholder": "Tìm email / tên / tin nhắn",
+  "jsonCopied": "Đã sao chép JSON",
+  "copyJson": "Sao chép JSON",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "Biểu mẫu",
+    "SECTION_TYPE_RICH_TEXT": "Văn bản đa định dạng",
+    "SECTION_TYPE_CUSTOM": "Tùy chỉnh"
+  }
+}

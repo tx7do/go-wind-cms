@@ -1,0 +1,27 @@
+{
+  "title": "Отправки форм",
+  "pageId": "ID страницы",
+  "sectionId": "ID секции",
+  "dataSummary": "Краткое содержание",
+  "submittedAt": "Отправлено",
+  "action": "Действия",
+  "detail": "Подробнее",
+  "delete": "Удалить",
+  "deleteConfirm": "Удалить эту отправку?",
+  "deleteSuccess": "Успешно удалено",
+  "exportCsv": "Экспорт CSV",
+  "nothingToExport": "Нечего экспортировать",
+  "noData": "Нет данных",
+  "sourcePage": "Исходная страница",
+  "selectPage": "Выберите страницу",
+  "sectionLabel": "Раздел",
+  "keywordLabel": "Ключевое слово",
+  "keywordPlaceholder": "Поиск по email / имени / сообщению",
+  "jsonCopied": "JSON скопирован",
+  "copyJson": "Копировать JSON",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "Форма",
+    "SECTION_TYPE_RICH_TEXT": "Форматированный текст",
+    "SECTION_TYPE_CUSTOM": "Пользовательский"
+  }
+}

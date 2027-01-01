@@ -1,0 +1,22 @@
+{
+  "model": "Mô hình",
+  "promptTokens": "Token đầu vào",
+  "completionTokens": "Token đầu ra",
+  "totalTokens": "Tổng token",
+  "duration": "Thời lượng",
+  "time": "Thời gian gọi",
+  "summary": {
+    "monthTokens": "Token đã dùng tháng này",
+    "monthCalls": "Số lần gọi tháng này",
+    "quota": "Mức sử dụng hạn mức"
+  },
+  "breakdownTitle": "Tháng này theo nhà cung cấp × mô hình",
+  "breakdownProvider": "Nhà cung cấp mô hình",
+  "breakdownModel": "Mô hình",
+  "breakdownPrompt": "Token đầu vào",
+  "breakdownCompletion": "Token đầu ra",
+  "breakdownTotal": "Tổng token",
+  "breakdownCalls": "Lượt gọi",
+  "breakdownEmpty": "Chưa có bản ghi sử dụng nào trong tháng này",
+  "usageLogsTitle": "Nhật ký sử dụng"
+}

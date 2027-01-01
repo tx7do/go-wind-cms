@@ -1,0 +1,55 @@
+{
+  "pageTitle": "Chi tiết người dùng",
+  "title": "Chi tiết người dùng",
+  "tab": {
+    "basicInfo": "Thông tin cơ bản",
+    "loginLog": "Nhật ký đăng nhập",
+    "apiAuditLog": "Nhật ký kiểm toán API",
+    "internalMessage": "Tin nhắn nội bộ"
+  },
+  "section": {
+    "account": "Tài khoản & Liên hệ",
+    "org": "Tổ chức & Vai trò",
+    "time": "Đăng nhập & Thời gian",
+    "remark": "Ghi chú"
+  },
+  "noRemark": "Không có ghi chú",
+  "desc": {
+    "username": "Tên đăng nhập",
+    "realname": "Họ và tên",
+    "nickname": "Biệt danh",
+    "gender": "Giới tính",
+    "roleNames": "Vai trò",
+    "mobile": "Số điện thoại",
+    "email": "Email",
+    "region": "Khu vực",
+    "address": "Địa chỉ",
+    "tenantName": "Đối tượng thuê",
+    "orgUnitName": "Tổ chức",
+    "positionName": "Chức vụ",
+    "createdAt": "Thời gian tạo",
+    "lastLoginAt": "Đăng nhập gần nhất",
+    "lastLoginIp": "IP đăng nhập gần nhất"
+  },
+  "button": {
+    "banAccount": "Vô hiệu hóa tài khoản",
+    "unbanAccount": "Kích hoạt tài khoản",
+    "editPassword": "Đổi mật khẩu"
+  },
+  "banConfirmTitle": "Xác nhận vô hiệu hóa",
+  "banConfirmDesc": "Bạn có chắc chắn muốn vô hiệu hóa người dùng này không?",
+  "banSuccess": "Đã vô hiệu hóa tài khoản thành công",
+  "banFailed": "Không thể vô hiệu hóa tài khoản",
+  "unbanConfirmTitle": "Xác nhận kích hoạt",
+  "unbanConfirmDesc": "Người dùng sẽ có thể đăng nhập lại bình thường.",
+  "unbanSuccess": "Kích hoạt tài khoản thành công",
+  "unbanFailed": "Kích hoạt tài khoản thất bại",
+  "editPasswordTitle": "Đổi mật khẩu",
+  "newPassword": "Mật khẩu mới",
+  "newPasswordPlaceholder": "Nhập mật khẩu mới",
+  "confirmPassword": "Xác nhận mật khẩu",
+  "confirmPasswordPlaceholder": "Vui lòng nhập lại mật khẩu mới",
+  "passwordMismatch": "Hai mật khẩu đã nhập không khớp",
+  "editPasswordSuccess": "Đổi mật khẩu thành công",
+  "editPasswordFailed": "Đổi mật khẩu thất bại"
+}

@@ -1,0 +1,22 @@
+{
+  "model": "Model",
+  "promptTokens": "Token input",
+  "completionTokens": "Token output",
+  "totalTokens": "Total token",
+  "duration": "Durasi",
+  "time": "Waktu Panggilan",
+  "summary": {
+    "monthTokens": "Token bulan ini",
+    "monthCalls": "Panggilan bulan ini",
+    "quota": "Penggunaan Kuota"
+  },
+  "breakdownTitle": "Bulan ini berdasarkan penyedia × model",
+  "breakdownProvider": "Penyedia Model",
+  "breakdownModel": "Model",
+  "breakdownPrompt": "Token input",
+  "breakdownCompletion": "Token output",
+  "breakdownTotal": "Total token",
+  "breakdownCalls": "Panggilan",
+  "breakdownEmpty": "Tidak ada catatan penggunaan bulan ini",
+  "usageLogsTitle": "Log Penggunaan"
+}

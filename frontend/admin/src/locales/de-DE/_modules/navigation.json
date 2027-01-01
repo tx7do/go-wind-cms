@@ -1,0 +1,39 @@
+{
+  "pageTitle": "Navigation",
+  "moduleName": "Navigation",
+  "name": "Navigationsname",
+  "namePlaceholder": "Navigationsname eingeben",
+  "location": "Positionsschlüssel",
+  "locationPlaceholder": "Position auswählen",
+  "locale": "Sprachregion",
+  "localePlaceholder": "Sprachregion auswählen",
+  "isActive": "Aktiviert",
+  "createdAt": "Erstellt am",
+  "action": "Aktionen",
+  "create": "Navigation erstellen",
+  "edit": "Navigation bearbeiten",
+  "requiredName": "Bitte Navigationsname eingeben",
+  "requiredLocation": "Bitte Position auswählen",
+  "requiredLocale": "Bitte Sprachregion auswählen",
+  "deleteConfirmTitle": "Löschen bestätigen",
+  "deleteConfirmDesc": "Dieses {{moduleName}} wirklich löschen?",
+  "createSuccess": "Erstellt",
+  "createFailed": "Erstellung fehlgeschlagen",
+  "updateSuccess": "Erfolgreich aktualisiert",
+  "updateFailed": "Aktualisierung fehlgeschlagen",
+  "deleteSuccess": "Erfolgreich gelöscht",
+  "deleteFailed": "Löschen fehlgeschlagen",
+  "boolMap": {
+    "true": "Ja",
+    "false": "Nein"
+  },
+  "locationMap": {
+    "HEADER": "Header-Navigation",
+    "FOOTER": "Footer-Navigation",
+    "SIDEBAR": "Seitenleisten-Navigation",
+    "MOBILE": "Mobile Navigation",
+    "TOP_BAR": "Obere Leiste",
+    "OFFCANVAS": "Offcanvas-Navigation"
+  },
+  "isActiveHint": "Wenn deaktiviert, rendert das Frontend diese Navigation nicht mehr"
+}

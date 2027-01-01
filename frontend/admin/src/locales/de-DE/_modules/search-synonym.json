@@ -1,0 +1,21 @@
+{
+  "title": "Suchsynonyme",
+  "term": "Begriff",
+  "synonyms": "Synonyme",
+  "action": "Aktionen",
+  "termPlaceholder": "Auslösebegriff, z. B. telefon",
+  "synonymsPlaceholder": "Synonyme, kommagetrennt, z. B. handy, smartphone",
+  "termRequired": "Begriff ist erforderlich",
+  "synonymsRequired": "Mindestens ein Synonym ist erforderlich",
+  "add": "Hinzufügen",
+  "created": "Hinzugefügt",
+  "deleted": "Erfolgreich gelöscht",
+  "saveFailed": "Speichern fehlgeschlagen",
+  "deleteFailed": "Löschen fehlgeschlagen",
+  "hint": "Trifft eine Suchanfrage den Begriff, werden Synonyme per ODER in die Suche einbezogen. Sofort wirksam, kein Re-Indexing nötig.",
+  "keyword": "Stichwort",
+  "keywordPlaceholder": "Begriff oder Synonym suchen",
+  "deleteConfirmTitle": "Löschen bestätigen",
+  "deleteConfirmDesc": "Auslösebegriff \"{{term}}\" löschen?",
+  "synonymsTagsPlaceholder": "Synonym eingeben und Enter drücken; kommagetrenntes Einfügen unterstützt"
+}

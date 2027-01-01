@@ -1,0 +1,27 @@
+{
+  "title": "إرسالات النماذج",
+  "pageId": "معرّف الصفحة",
+  "sectionId": "معرّف القسم",
+  "dataSummary": "ملخص",
+  "submittedAt": "تاريخ الإرسال",
+  "action": "الإجراءات",
+  "detail": "التفاصيل",
+  "delete": "حذف",
+  "deleteConfirm": "حذف هذا الإرسال؟",
+  "deleteSuccess": "تم الحذف بنجاح",
+  "exportCsv": "تصدير CSV",
+  "nothingToExport": "لا يوجد ما يمكن تصديره",
+  "noData": "لا توجد بيانات",
+  "sourcePage": "الصفحة المصدر",
+  "selectPage": "اختر صفحة",
+  "sectionLabel": "قسم",
+  "keywordLabel": "كلمة مفتاحية",
+  "keywordPlaceholder": "ابحث بالبريد الإلكتروني / الاسم / الرسالة",
+  "jsonCopied": "تم نسخ JSON",
+  "copyJson": "نسخ JSON",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "النموذج",
+    "SECTION_TYPE_RICH_TEXT": "نص منسق",
+    "SECTION_TYPE_CUSTOM": "مخصص"
+  }
+}

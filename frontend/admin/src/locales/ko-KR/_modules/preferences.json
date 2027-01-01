@@ -1,0 +1,165 @@
+{
+  "title": "환경설정",
+  "subtitle": "환경설정 사용자 지정 및 실시간 미리보기",
+  "tabs": {
+    "appearance": "화면 맞춤 설정",
+    "layout": "레이아웃",
+    "shortcut": "단축키",
+    "general": "일반"
+  },
+  "actions": {
+    "reset": "초기화",
+    "close": "닫기",
+    "copySettings": "설정 복사",
+    "copyPreferencesSuccess": "복사되었습니다. 환경설정 변경 내용이 클립보드에 저장되었습니다",
+    "copyPreferencesFailed": "복사 실패: 클립보드를 사용할 수 없습니다",
+    "clearCacheAndLogout": "캐시 삭제 후 로그아웃"
+  },
+  "appearance": {
+    "theme": "테마",
+    "lightMode": "라이트",
+    "darkMode": "다크",
+    "followSystem": "자동",
+    "darkSidebar": "다크 사이드바",
+    "darkHeader": "다크 헤더",
+    "builtinThemes": "기본 제공 테마",
+    "themes": {
+      "default": "기본 여부",
+      "violet": "바이올렛",
+      "pink": "분홍색",
+      "yellow": "노란색",
+      "skyBlue": "하늘색",
+      "green": "초록색",
+      "zinc": "아연 회색",
+      "deepGreen": "진녹색",
+      "deepBlue": "진파란색",
+      "orange": "주황색",
+      "rose": "로즈",
+      "neutral": "중성색",
+      "slate": "슬레이트",
+      "gray": "회색",
+      "custom": "사용자 지정"
+    },
+    "radius": "모서리 둥글기",
+    "other": "기타",
+    "colorWeakMode": "색약 모드",
+    "colorGrayMode": "그레이 모드"
+  },
+  "layout": {
+    "layout": "레이아웃",
+    "content": "메시지 내용",
+    "modes": {
+      "sidebarNav": "세로형",
+      "sidebarMixedNav": "이중 열",
+      "headerNav": "가로형",
+      "mixedNav": "혼합 메뉴",
+      "fullContent": "전체 화면 콘텐츠"
+    },
+    "contentModes": {
+      "wide": "와이드",
+      "compact": "조밀하게"
+    },
+    "sidebar": "사이드바",
+    "showSidebar": "사이드바 표시",
+    "collapseMenu": "메뉴 접기",
+    "collapseShowTitle": "접었을 때 제목 표시",
+    "width": "너비",
+    "header": "헤더",
+    "showHeader": "헤더 표시",
+    "mode": "모드",
+    "headerModes": {
+      "fixed": "고정",
+      "auto": "자동",
+      "static": "정적"
+    },
+    "navigationMenu": "내비게이션 메뉴",
+    "menuStyle": "메뉴 스타일",
+    "menuStyles": {
+      "rounded": "둥글게",
+      "plain": "심플"
+    },
+    "menuSplit": "메뉴 분할",
+    "accordionMode": "아코디언 모드",
+    "breadcrumb": "브레드크럼",
+    "enableBreadcrumb": "브레드크럼 활성화",
+    "hideWhenOnlyOne": "항목이 하나일 때 숨기기",
+    "showIcon": "아이콘 표시",
+    "showHomeButton": "홈 버튼 표시",
+    "breadcrumbStyle": "브레드크럼 스타일",
+    "breadcrumbStyles": {
+      "normal": "정상",
+      "background": "배경"
+    },
+    "tabbar": "탭 바",
+    "enableTabbar": "탭 바 활성화",
+    "persistTabs": "탭 유지",
+    "draggableSort": "드래그하여 정렬",
+    "showTabbarIcon": "탭 아이콘 표시",
+    "showMoreButton": "더보기 버튼 표시",
+    "showMaximizeButton": "최대화 버튼 표시",
+    "tabbarStyle": "탭 스타일",
+    "tabbarStyles": {
+      "chrome": "Chrome 스타일",
+      "card": "카드",
+      "brisk": "경쾌함",
+      "plain": "심플"
+    },
+    "widgets": "위젯",
+    "globalSearch": "전역 검색",
+    "themeToggle": "테마 전환",
+    "languageToggle": "언어 전환",
+    "fullscreen": "전체 화면",
+    "notification": "알림",
+    "lockScreen": "화면 잠금",
+    "sidebarToggle": "사이드바 전환",
+    "refresh": "새로고침",
+    "preferencesPosition": "환경설정 버튼 위치",
+    "positions": {
+      "auto": "자동",
+      "fixed": "고정",
+      "hidden": "숨기기"
+    },
+    "footer": "푸터",
+    "showFooter": "푸터 표시",
+    "fixedAtBottom": "하단에 고정",
+    "copyright": "저작권",
+    "enableCopyright": "저작권 표시 활성화",
+    "companyName": "회사명",
+    "companySite": "회사 웹사이트",
+    "date": "날짜",
+    "icpNumber": "등록 번호",
+    "icpLink": "등록 링크"
+  },
+  "shortcut": {
+    "global": "전역",
+    "shortcutKeys": "단축키",
+    "globalSearch": "전역 검색",
+    "logout": "로그아웃",
+    "lockScreen": "화면 잠금"
+  },
+  "general": {
+    "general": "일반",
+    "language": "스크립트 언어",
+    "languages": {
+      "zhCN": "중국어 간체",
+      "enUS": "English",
+      "zhTW": "중국어 번체",
+      "jaJP": "일본어",
+      "esES": "Español",
+      "frFR": "Français"
+    },
+    "dynamicTitle": "동적 제목",
+    "watermark": "워터마크",
+    "checkUpdates": "업데이트 확인",
+    "animation": "애니메이션",
+    "progressBar": "페이지 전환 진행률 표시줄",
+    "loading": "페이지 전환 로딩",
+    "pageTransition": "페이지 전환 애니메이션",
+    "transitions": {
+      "fade": "페이드",
+      "fadeDown": "아래로 페이드 인",
+      "fadeSlide": "슬라이드 페이드",
+      "fadeUp": "위로 페이드 인"
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "title": "Einstellungen",
+  "subtitle": "Einstellungen anpassen & Live-Vorschau",
+  "tabs": {
+    "appearance": "Erscheinungsbild",
+    "layout": "Layout",
+    "shortcut": "Tastenkürzel",
+    "general": "Allgemein"
+  },
+  "actions": {
+    "reset": "Zurücksetzen",
+    "close": "Schließen",
+    "copySettings": "Einstellungen kopieren",
+    "copyPreferencesSuccess": "Kopiert: Einstellungs-Diff befindet sich in der Zwischenablage",
+    "copyPreferencesFailed": "Kopieren fehlgeschlagen: Zwischenablage nicht verfügbar",
+    "clearCacheAndLogout": "Cache leeren & Abmelden"
+  },
+  "appearance": {
+    "theme": "Design",
+    "lightMode": "Hell",
+    "darkMode": "Dunkel",
+    "followSystem": "Automatisch",
+    "darkSidebar": "Dunkle Seitenleiste",
+    "darkHeader": "Dunkle Kopfzeile",
+    "builtinThemes": "Integrierte Designs",
+    "themes": {
+      "default": "Standard",
+      "violet": "Violett",
+      "pink": "Rosa",
+      "yellow": "Gelb",
+      "skyBlue": "Himmelblau",
+      "green": "Grün",
+      "zinc": "Zinkgrau",
+      "deepGreen": "Dunkelgrün",
+      "deepBlue": "Dunkelblau",
+      "orange": "Orange",
+      "rose": "Rosé",
+      "neutral": "Neutral",
+      "slate": "Schiefergrau",
+      "gray": "Grau",
+      "custom": "Benutzerdefiniert"
+    },
+    "radius": "Radius",
+    "other": "Sonstiges",
+    "colorWeakMode": "Farbschwäche-Modus",
+    "colorGrayMode": "Graustufenmodus"
+  },
+  "layout": {
+    "layout": "Layout",
+    "content": "Inhalt",
+    "modes": {
+      "sidebarNav": "Vertikal",
+      "sidebarMixedNav": "Doppelspaltig",
+      "headerNav": "Horizontal",
+      "mixedNav": "Gemischtes Menü",
+      "fullContent": "Vollbildinhalt"
+    },
+    "contentModes": {
+      "wide": "Breit",
+      "compact": "Kompakt"
+    },
+    "sidebar": "Seitenleiste",
+    "showSidebar": "Seitenleiste anzeigen",
+    "collapseMenu": "Menü einklappen",
+    "collapseShowTitle": "Titel im eingeklappten Zustand anzeigen",
+    "width": "Breite",
+    "header": "Kopfzeile",
+    "showHeader": "Kopfzeile anzeigen",
+    "mode": "Modus",
+    "headerModes": {
+      "fixed": "Fixiert",
+      "auto": "Automatisch",
+      "static": "Statisch"
+    },
+    "navigationMenu": "Navigationsmenü",
+    "menuStyle": "Menüstil",
+    "menuStyles": {
+      "rounded": "Abgerundet",
+      "plain": "Schlicht"
+    },
+    "menuSplit": "Menüteilung",
+    "accordionMode": "Akkordeon-Modus",
+    "breadcrumb": "Breadcrumb",
+    "enableBreadcrumb": "Breadcrumb aktivieren",
+    "hideWhenOnlyOne": "Bei nur einem Element ausblenden",
+    "showIcon": "Icon anzeigen",
+    "showHomeButton": "Startseiten-Schaltfläche anzeigen",
+    "breadcrumbStyle": "Breadcrumb-Stil",
+    "breadcrumbStyles": {
+      "normal": "Standard",
+      "background": "Hintergrund"
+    },
+    "tabbar": "Tab-Leiste",
+    "enableTabbar": "Tableiste aktivieren",
+    "persistTabs": "Tabs beibehalten",
+    "draggableSort": "Per Drag-and-Drop sortieren",
+    "showTabbarIcon": "Tab-Icon anzeigen",
+    "showMoreButton": "Schaltfläche „Mehr“ anzeigen",
+    "showMaximizeButton": "Maximieren-Schaltfläche anzeigen",
+    "tabbarStyle": "Tab-Stil",
+    "tabbarStyles": {
+      "chrome": "Chrome-Stil",
+      "card": "Karte",
+      "brisk": "Flüssig",
+      "plain": "Schlicht"
+    },
+    "widgets": "Widgets",
+    "globalSearch": "Globale Suche",
+    "themeToggle": "Design wechseln",
+    "languageToggle": "Sprachwechsel",
+    "fullscreen": "Vollbild",
+    "notification": "Benachrichtigung",
+    "lockScreen": "Bildschirm sperren",
+    "sidebarToggle": "Seitenleiste umschalten",
+    "refresh": "Aktualisieren",
+    "preferencesPosition": "Position der Einstellungs-Schaltfläche",
+    "positions": {
+      "auto": "Automatisch",
+      "fixed": "Fixiert",
+      "hidden": "Ausgeblendet"
+    },
+    "footer": "Fußzeile",
+    "showFooter": "Fußzeile anzeigen",
+    "fixedAtBottom": "Unten fixiert",
+    "copyright": "Urheberrecht",
+    "enableCopyright": "Copyright aktivieren",
+    "companyName": "Firmenname",
+    "companySite": "Unternehmenswebsite",
+    "date": "Datum",
+    "icpNumber": "ICP-Nummer",
+    "icpLink": "ICP-Link"
+  },
+  "shortcut": {
+    "global": "Global",
+    "shortcutKeys": "Tastenkürzel",
+    "globalSearch": "Globale Suche",
+    "logout": "Abmelden",
+    "lockScreen": "Bildschirm sperren"
+  },
+  "general": {
+    "general": "Allgemein",
+    "language": "Sprache",
+    "languages": {
+      "zhCN": "Chinesisch (vereinfacht)",
+      "enUS": "English",
+      "zhTW": "Chinesisch (traditionell)",
+      "jaJP": "Japanisch",
+      "esES": "Español",
+      "frFR": "Français"
+    },
+    "dynamicTitle": "Dynamischer Titel",
+    "watermark": "Wasserzeichen",
+    "checkUpdates": "Nach Updates suchen",
+    "animation": "Animation",
+    "progressBar": "Seitenübergangs-Fortschritt",
+    "loading": "Seitenübergangs-Ladeanzeige",
+    "pageTransition": "Seitenübergangsanimation",
+    "transitions": {
+      "fade": "Überblenden",
+      "fadeDown": "Nach unten einblenden",
+      "fadeSlide": "Einblenden mit Gleiten",
+      "fadeUp": "Nach oben einblenden"
+    }
+  }
+}

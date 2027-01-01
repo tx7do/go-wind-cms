@@ -1,0 +1,22 @@
+{
+  "model": "النموذج",
+  "promptTokens": "رموز الإدخال",
+  "completionTokens": "رموز الإخراج",
+  "totalTokens": "إجمالي الرموز (Tokens)",
+  "duration": "المدة المستغرقة",
+  "time": "وقت الاستدعاء",
+  "summary": {
+    "monthTokens": "الرموز المستخدمة هذا الشهر",
+    "monthCalls": "عدد الاستدعاءات هذا الشهر",
+    "quota": "استخدام الحصة"
+  },
+  "breakdownTitle": "هذا الشهر حسب المزود × النموذج",
+  "breakdownProvider": "مزوّد النموذج",
+  "breakdownModel": "النموذج",
+  "breakdownPrompt": "رموز الإدخال",
+  "breakdownCompletion": "رموز الإخراج",
+  "breakdownTotal": "إجمالي الرموز (Tokens)",
+  "breakdownCalls": "المكالمات",
+  "breakdownEmpty": "لا توجد سجلات استخدام هذا الشهر",
+  "usageLogsTitle": "سجلات الاستخدام"
+}

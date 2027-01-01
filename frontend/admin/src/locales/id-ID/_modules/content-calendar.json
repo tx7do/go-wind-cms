@@ -1,0 +1,19 @@
+{
+  "title": "Kalender Konten",
+  "reload": "Segarkan",
+  "newPost": "Postingan Baru",
+  "today": "Hari Ini",
+  "scheduled": "Terjadwal",
+  "published": "Diterbitkan",
+  "monthMode": "Bulan",
+  "yearMode": "Tahun",
+  "yearSuffix": "",
+  "monthSuffix": "",
+  "unscheduledHint": "{{count}} tanpa waktu publikasi",
+  "unscheduledTooltip": "{{count}} postingan terbit/terjadwal yang dimuat belum memiliki waktu publikasi. Klik untuk mengelola postingan.",
+  "moreItems": "+{{count}} lainnya",
+  "dayCount": "{{count}} item",
+  "emptyDay": "Tidak ada postingan terjadwal atau terbit pada hari ini",
+  "editPost": "Edit",
+  "loadFailed": "Gagal memuat"
+}

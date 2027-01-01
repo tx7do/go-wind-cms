@@ -1,0 +1,19 @@
+{
+  "title": "Redaktionskalender",
+  "reload": "Aktualisieren",
+  "newPost": "Neuer Beitrag",
+  "today": "Heute",
+  "scheduled": "Geplant",
+  "published": "Veröffentlicht",
+  "monthMode": "Monat",
+  "yearMode": "Jahr",
+  "yearSuffix": "",
+  "monthSuffix": "",
+  "unscheduledHint": "{{count}} ohne Veröffentlichungszeit",
+  "unscheduledTooltip": "{{count}} geladene veröffentlichte/geplante Beiträge haben keine Veröffentlichungszeit. Klicken zum Verwalten.",
+  "moreItems": "+{{count}} weitere",
+  "dayCount": "{{count}} Einträge",
+  "emptyDay": "Keine geplanten oder veröffentlichten Beiträge an diesem Tag",
+  "editPost": "Bearbeiten",
+  "loadFailed": "Laden fehlgeschlagen"
+}

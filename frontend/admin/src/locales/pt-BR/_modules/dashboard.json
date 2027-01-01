@@ -1,0 +1,155 @@
+{
+  "title": "Visão geral",
+  "analytics": {
+    "userCountTotal": "Total de usuários",
+    "postCountTotal": "Total de posts",
+    "commentCountTotal": "Total de comentários",
+    "interactionCountTotal": "Total de interações",
+    "interactionCountHint": "Curtidas + favoritos (excluindo visualizações)",
+    "viewsTotal": "Total de visualizações",
+    "viewsHint": "Total real de PV no site (contador VIEW)",
+    "viewsFooter": "PV acumulado",
+    "publishedPostsCount": "Publicados: {{count}}",
+    "storageFooter": "Armazenamento: {{size}}",
+    "aiCallsTotal": "Chamadas AI",
+    "aiTokensFooter": "{{tokens}} tokens em {{days}}d",
+    "apiCallsTotal": "Requisições API",
+    "apiCallsFooter": "Requisições de gateway em {{days}}d",
+    "contentHotTop": "Conteúdos em destaque",
+    "tabViews": "Visualizações",
+    "tabLikes": "Curtidas",
+    "mediaCountTotal": "Total de mídia",
+    "storageUsed": "Armazenamento usado",
+    "weeklyNew": "Novos em 7 dias",
+    "weeklyLikes": "Curtidas em 7 dias",
+    "days7": "7 dias",
+    "days30": "30 dias",
+    "days90": "90 dias",
+    "refresh": "Atualizar",
+    "noData": "Nenhum dado no intervalo de tempo selecionado",
+    "noTrendData": "Nenhum registro no período selecionado",
+    "noInteractionData": "Nenhuma interação ainda (curtidas/favoritos)",
+    "noViewData": "Nenhuma visualização registrada ainda",
+    "todoTitle": "A fazer",
+    "pendingComments": "Comentários pendentes",
+    "draftPosts": "Posts em rascunho",
+    "scheduledPosts": "Envio agendado",
+    "contentTrend": "Tendência de crescimento de conteúdo",
+    "newUsers": "Novos usuários",
+    "newPosts": "Novos posts",
+    "newComments": "Novos comentários",
+    "aiUsageTrend": "Uso de AI",
+    "aiCalls": "Chamadas",
+    "aiTokens": "Tokens",
+    "apiCallTrend": "Volume de chamadas de API",
+    "apiCalls": "Requisições",
+    "interactionTop": "Top interações",
+    "viewTop": "Top visualizações",
+    "interactionDistribution": "Distribuição de interações",
+    "postStatusDistribution": "Status do post",
+    "statusDraft": "Rascunho",
+    "statusPublished": "Publicado",
+    "statusScheduled": "Envio agendado",
+    "commentStatusDistribution": "Status do comentário",
+    "statusPending": "Pendente",
+    "statusApproved": "Aprovado",
+    "statusRejected": "Rejeitado",
+    "statusSpam": "Spam",
+    "mediaTypeDistribution": "Tipos de mídia",
+    "assetImage": "Imagem",
+    "assetVideo": "Vídeo",
+    "assetDocument": "Documento",
+    "assetAudio": "Áudio",
+    "assetArchive": "Arquivo compactado",
+    "assetOther": "Outros",
+    "unitPosts": "posts",
+    "unitComments": "comentários",
+    "unitInteractions": "interações",
+    "unitAssets": "ativos",
+    "totalLikes": "Curtidas",
+    "totalWatches": "Favoritos",
+    "totalViews": "Visualizações",
+    "loginActivity": "Atividade de login",
+    "loginSuccess": "Login realizado",
+    "loginFailed": "Falha no login",
+    "activeUsers": "Usuários ativos",
+    "titleFallback": "(Sem título)"
+  },
+  "aiInsights": {
+    "title": "Insights de segurança e anomalias",
+    "subtitle": "Auditoria das últimas 24 h · mineração de padrões de comportamento",
+    "generate": "Iniciar varredura",
+    "regenerate": "Reescanear",
+    "empty": "Clique em \"Iniciar varredura\" para que a IA analise anomalias nos detalhes de auditoria das últimas 24 horas.",
+    "noAnomaly": "Nenhum padrão de comportamento anômalo detectado nas últimas 24 horas.",
+    "failed": "Falha na varredura",
+    "assessment": "Avaliação geral de IA",
+    "generatedAt": "Gerado em {{time}}",
+    "alerts": {
+      "bruteForce": {
+        "title": "Possível tentativa de adivinhação de senha: {{count}} falhas de login na conta {{username}} em 24h",
+        "detail": "Última falha vinda do IP {{ip}}. Verifique se foi o titular da conta; redefina a senha e bloqueie temporariamente a origem se necessário."
+      },
+      "nightOps": {
+        "title": "Atividade fora de horário: a conta {{username}} executou {{count}} operações entre 00:00 e 06:00 (horário local)",
+        "detail": "Atividades durante a madrugada fogem do padrão habitual. Caso não se trate de uma janela de manutenção planejada, confirme com o titular da conta."
+      },
+      "failedOps": {
+        "title": "Falhas concentradas: a conta {{username}} teve {{count}} operações com falha ({{total}} no total) em 24h",
+        "detail": "Falhas repetidas podem indicar falta de permissão ou tentativa de acesso indevido. Verifique os recursos e motivos no log de operações."
+      },
+      "sensitiveOps": {
+        "title": "{{count}} operações sensíveis detectadas (exclusão/exportação/alteração de permissões)"
+      }
+    }
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "Bom dia",
+      "afternoon": "Boa tarde",
+      "evening": "Boa noite",
+      "night": "Trabalhando até tarde",
+      "morningWith": "Bom dia, {{name}}",
+      "afternoonWith": "Boa tarde, {{name}}",
+      "eveningWith": "Boa noite, {{name}}",
+      "nightWith": "Trabalhando até tarde, {{name}}"
+    },
+    "today": "Hoje é {{date}}",
+    "quickAccess": {
+      "title": "Acesso rápido",
+      "subtitle": "Acesso rápido às páginas comuns"
+    },
+    "actions": {
+      "newPost": "Novo post",
+      "viewAnalytics": "Análises"
+    },
+    "pendingSummary": {
+      "title": "Pendente",
+      "pendingComments": "Revisões pendentes",
+      "draftPosts": "Rascunhos",
+      "scheduledPosts": "Envio agendado"
+    },
+    "contentPulse": {
+      "title": "Panorama de conteúdo",
+      "published": "Publicado",
+      "drafts": "Rascunhos",
+      "comments": "Revisões pendentes",
+      "media": "Mídia"
+    },
+    "myMessages": {
+      "title": "Minhas mensagens",
+      "unreadCount": "{{count}} não lida(s)",
+      "viewAll": "Ver tudo",
+      "empty": "Nenhuma mensagem"
+    },
+    "mySessions": {
+      "title": "Minhas sessões ativas",
+      "count": "{{count}} online",
+      "manage": "Gerenciar sessões",
+      "empty": "Nenhuma sessão ativa",
+      "current": "Dispositivo atual",
+      "clientAdmin": "Painel administrativo",
+      "clientApp": "App"
+    }
+  }
+}

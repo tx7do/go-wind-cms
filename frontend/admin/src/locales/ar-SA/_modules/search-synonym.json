@@ -1,0 +1,21 @@
+{
+  "title": "مرادفات البحث",
+  "term": "المصطلح",
+  "synonyms": "المرادفات",
+  "action": "الإجراءات",
+  "termPlaceholder": "مصطلح التشغيل، مثلاً phone",
+  "synonymsPlaceholder": "المرادفات، مفصولة بفواصل، مثلاً mobile, smartphone",
+  "termRequired": "المصطلح مطلوب",
+  "synonymsRequired": "مطلوب مرادف واحد على الأقل",
+  "add": "إضافة",
+  "created": "تمت الإضافة",
+  "deleted": "تم الحذف بنجاح",
+  "saveFailed": "فشل الحفظ",
+  "deleteFailed": "فشل الحذف",
+  "hint": "عندما يطابق استعلام البحث المصطلح، تنضم المرادفات للبحث بعامل OR. يسري فوراً دون إعادة فهرسة.",
+  "keyword": "كلمة مفتاحية",
+  "keywordPlaceholder": "ابحث عن مصطلح أو مرادف",
+  "deleteConfirmTitle": "تأكيد الحذف",
+  "deleteConfirmDesc": "حذف مصطلح التشغيل \"{{term}}\"؟",
+  "synonymsTagsPlaceholder": "اكتب مرادفاً واضغط Enter؛ يدعم اللصق المفصول بفواصل"
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Versionsverlauf",
+  "versionCount": "{{count}} Versionen",
+  "noVersions": "Noch keine Versionen",
+  "currentBadge": "Aktuell",
+  "autosave": "Automatisches Speichern",
+  "view": "Anzeigen",
+  "restore": "Wiederherstellen",
+  "restoreConfirm": "Auf diese Version zurücksetzen?",
+  "restoreConfirmDesc": "Der aktuelle Inhalt wird durch diesen Snapshot überschrieben. Die Wiederherstellung selbst erstellt eine neue Version, sodass Sie jederzeit erneut zurückrollen können.",
+  "restoreSuccess": "Wiederhergestellt, eine neue Version wurde erstellt",
+  "backToList": "Zurück zur Liste",
+  "snapshotTitle": "Snapshot-Titel",
+  "snapshotUnreadable": "Snapshot-Inhalt ist nicht lesbar",
+  "loadDetailFailed": "Versionsdetails konnten nicht geladen werden",
+  "operator": "Bediener",
+  "diffLegend": "Vergleich mit aktuellem Editor-Inhalt",
+  "diffOnlyCurrent": "nur im aktuellen Inhalt",
+  "diffOnlyVersion": "nur in dieser Version",
+  "showUnchanged": "{{count}} unveränderte Zeilen anzeigen",
+  "sectionCount": "{{count}} Abschnitte",
+  "pageSectionRestoreNote": "Seitenversionen stellen Abschnitte vollständig wieder her: Nach der Wiederherstellung werden Abschnitte, Übersetzungen und Einstellungen durch den Snapshot ersetzt."
+}

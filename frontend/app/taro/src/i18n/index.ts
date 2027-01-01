@@ -1,8 +1,15 @@
 import i18n from 'i18next';
 import Taro from '@tarojs/taro';
 import {initReactI18next} from 'react-i18next';
-import {allMessages, defaultLocale, DEFAULT_LANGUAGE, locales, resolveLocale, validateLocale, getFlattenedMessages} from './config';
+import {allMessages, defaultLocale, DEFAULT_LANGUAGE, locales, isRtlLocale, resolveLocale, validateLocale, getFlattenedMessages} from './config';
 import type {Locale} from './config';
+
+// 同步 H5 端 <html lang/dir>（RTL 语言自动翻转文档方向；小程序端忽略）
+function syncHtmlDirection(lng: string) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = lng;
+  document.documentElement.dir = isRtlLocale(lng) ? 'rtl' : 'ltr';
+}
 
 // 获取扁平化后的消息
 const flattenedMessages = getFlattenedMessages();
@@ -25,6 +32,9 @@ i18n
     nsSeparator: '.',
     keySeparator: '.',
   });
+
+syncHtmlDirection(i18n.language || defaultLocale);
+i18n.on('languageChanged', syncHtmlDirection);
 
 /**
  * 从持久化的偏好（core/preferences 的 zustand persist，键 app-preferences）里

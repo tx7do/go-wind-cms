@@ -1,0 +1,15 @@
+{
+  "button": "Gerar com IA",
+  "generateNow": "Gerar",
+  "topicPlaceholder": "Digite o tema ou palavras-chave",
+  "failed": "Falha na geração com IA",
+  "enterToGenerate": "↵ Enter para gerar",
+  "scenes": {
+    "POST_TITLE": "Título",
+    "POST_SUMMARY": "Resumo",
+    "POST_BODY": "Conteúdo",
+    "DESCRIPTION": "Descrição",
+    "ANNOUNCEMENT": "Anúncio",
+    "REPLY": "Responder"
+  }
+}

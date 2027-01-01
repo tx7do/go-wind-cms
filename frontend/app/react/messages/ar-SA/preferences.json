@@ -1,0 +1,14 @@
+{
+  "theme": {
+    "light": "Light Mode",
+    "dark": "Dark Mode",
+    "auto": "تلقائي"
+  },
+  "content": {
+    "hide_sensitive": "Hide Sensitive Content",
+    "compact_mode": "Compact Mode",
+    "show_recommendations": "Show Recommendations"
+  },
+  "reset": "إعادة تعيين إلى الإعدادات الافتراضية",
+  "reset_btn": "Reset"
+}

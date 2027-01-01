@@ -1,0 +1,35 @@
+{
+  "top": {
+    "home": "홈",
+    "mine": "내 정보",
+    "about": "소개",
+    "search_placeholder": "검색할 키워드를 입력하세요",
+    "dark_mode": "다크",
+    "light_mode": "라이트",
+    "system_mode": "시스템 관리",
+    "language": "스크립트 언어"
+  },
+  "user": {
+    "register": "회원가입",
+    "login": "로그인"
+  },
+  "theme": {
+    "title": "테마",
+    "dark": "다크",
+    "light": "라이트",
+    "system": "시스템 관리"
+  },
+  "language": {
+    "title": "스크립트 언어",
+    "zh-CN": "중국어 간체",
+    "en-US": "English"
+  },
+  "aria": {
+    "go_to_homepage": "홈페이지로 이동",
+    "user_menu": "사용자 메뉴",
+    "toggle_theme": "테마 전환",
+    "open_menu": "메뉴 열기",
+    "language": "스크립트 언어",
+    "language_switcher": "언어 전환"
+  }
+}

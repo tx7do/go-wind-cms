@@ -1,0 +1,20 @@
+{
+  "title": "Backups",
+  "displayName": "Datei",
+  "size": "Größe",
+  "lastModified": "Hochgeladen",
+  "contentType": "Formatieren",
+  "action": "Aktionen",
+  "download": "Herunterladen",
+  "downloadFailed": "Download fehlgeschlagen",
+  "reload": "Aktualisieren",
+  "kpiTotalArchives": "Archive gesamt",
+  "kpiTotalSize": "Gesamtgröße",
+  "kpiLatestBackup": "Letztes Backup",
+  "kpiRetentionPolicy": "Aufbewahrungsrichtlinie",
+  "kpiRetentionDays": "{{days}} Tage",
+  "latestProtected": "Neueste · Geschützt",
+  "alertTitle": "Logische Backups der Plattform-Kerntabellen (nur Super-Admin)",
+  "alertDescription": "Zeigt logische JSON.GZ-Backups unter dem Präfix gowind-cms/ im Bucket backups an (24 Kern-Tabellen für Identität, Berechtigungen und Organisation). Um versehentliches Überschreiben zu verhindern, ist die Online-Wiederherstellung deaktiviert; die Wiederherstellung muss über CLI und das Runbook gegen eine leere Datenbank erfolgen. Standard-Aufbewahrung: 30 Tage (BACKUP_RETENTION_DAYS).",
+  "searchPlaceholder": "Backup-Dateiname oder -Pfad suchen"
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Tùy chọn",
+  "description": "Tùy chỉnh trải nghiệm duyệt nội dung của bạn",
+  "theme": {
+    "label": "Chế độ giao diện",
+    "light": "Chế độ sáng",
+    "dark": "Chế độ tối",
+    "auto": "Tự động"
+  },
+  "mode": {
+    "auto": "Tự động",
+    "light": "Sáng",
+    "dark": "Tối"
+  },
+  "color": "Màu giao diện",
+  "language": "Ngôn ngữ script",
+  "transition": {
+    "label": "Hiệu ứng chuyển trang",
+    "placeholder": "Chọn hiệu ứng chuyển trang",
+    "fade": "Mờ dần",
+    "fade_down": "Hiện dần xuống dưới",
+    "fade_slide": "Trượt",
+    "fade_up": "Hiện dần lên trên"
+  },
+  "content": {
+    "hide_sensitive": "Ẩn nội dung nhạy cảm",
+    "compact_mode": "Chế độ thu gọn",
+    "show_recommendations": "Hiển thị đề xuất"
+  },
+  "reset": "Khôi phục mặc định",
+  "reset_btn": "Đặt lại"
+}

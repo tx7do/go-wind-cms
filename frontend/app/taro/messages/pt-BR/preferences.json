@@ -1,0 +1,7 @@
+{
+  "theme": {
+    "light": "Modo claro",
+    "dark": "Modo escuro",
+    "auto": "Automático"
+  }
+}

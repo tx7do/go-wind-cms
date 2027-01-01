@@ -1,0 +1,35 @@
+{
+  "top": {
+    "home": "Beranda",
+    "mine": "Milik Saya",
+    "about": "Tentang",
+    "search_placeholder": "Silakan masukkan kata kunci untuk mencari",
+    "dark_mode": "Gelap",
+    "light_mode": "Terang",
+    "system_mode": "Manajemen Sistem",
+    "language": "Bahasa Skrip"
+  },
+  "user": {
+    "register": "Daftar",
+    "login": "Masuk"
+  },
+  "theme": {
+    "title": "Tema",
+    "dark": "Gelap",
+    "light": "Terang",
+    "system": "Manajemen Sistem"
+  },
+  "language": {
+    "title": "Bahasa Skrip",
+    "zh-CN": "Bahasa Mandarin Sederhana",
+    "en-US": "English"
+  },
+  "aria": {
+    "go_to_homepage": "Buka beranda",
+    "user_menu": "Menu pengguna",
+    "toggle_theme": "Ganti tema",
+    "open_menu": "Buka menu",
+    "language": "Bahasa Skrip",
+    "language_switcher": "Pengalih bahasa"
+  }
+}

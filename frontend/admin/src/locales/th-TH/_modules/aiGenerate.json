@@ -1,0 +1,15 @@
+{
+  "button": "สร้างด้วย AI",
+  "generateNow": "สร้าง",
+  "topicPlaceholder": "กรอกหัวข้อหรือคำสำคัญ",
+  "failed": "สร้างด้วย AI ล้มเหลว",
+  "enterToGenerate": "↵ กด Enter เพื่อสร้าง",
+  "scenes": {
+    "POST_TITLE": "หัวข้อข้อความ",
+    "POST_SUMMARY": "สรุป",
+    "POST_BODY": "เนื้อหาข้อความ",
+    "DESCRIPTION": "คำอธิบาย",
+    "ANNOUNCEMENT": "ประกาศ",
+    "REPLY": "ตอบกลับ"
+  }
+}

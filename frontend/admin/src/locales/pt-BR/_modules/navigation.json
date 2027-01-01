@@ -1,0 +1,39 @@
+{
+  "pageTitle": "Navegação",
+  "moduleName": "Navegação",
+  "name": "Nome da navegação",
+  "namePlaceholder": "Digite o nome da navegação",
+  "location": "Chave de localização",
+  "locationPlaceholder": "Selecionar localização",
+  "locale": "Idioma (Locale)",
+  "localePlaceholder": "Selecionar idioma",
+  "isActive": "Ativado",
+  "createdAt": "Criado em",
+  "action": "Ações",
+  "create": "Criar navegação",
+  "edit": "Editar navegação",
+  "requiredName": "Informe o nome da navegação",
+  "requiredLocation": "Selecione a localização",
+  "requiredLocale": "Selecione o idioma",
+  "deleteConfirmTitle": "Confirmar exclusão",
+  "deleteConfirmDesc": "Tem certeza de que deseja excluir este {{moduleName}}?",
+  "createSuccess": "Criado com sucesso",
+  "createFailed": "Falha ao criar",
+  "updateSuccess": "Atualizado com sucesso",
+  "updateFailed": "Falha ao atualizar",
+  "deleteSuccess": "Excluído com sucesso",
+  "deleteFailed": "Falha ao excluir",
+  "boolMap": {
+    "true": "Sim",
+    "false": "Não"
+  },
+  "locationMap": {
+    "HEADER": "Navegação do cabeçalho",
+    "FOOTER": "Navegação do rodapé",
+    "SIDEBAR": "Navegação da barra lateral",
+    "MOBILE": "Navegação móvel",
+    "TOP_BAR": "Barra superior",
+    "OFFCANVAS": "Navegação Offcanvas"
+  },
+  "isActiveHint": "Quando desativada, o frontend deixará de renderizar esta navegação"
+}

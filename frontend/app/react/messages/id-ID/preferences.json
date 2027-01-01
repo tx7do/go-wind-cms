@@ -1,0 +1,14 @@
+{
+  "theme": {
+    "light": "Mode Terang",
+    "dark": "Mode Gelap",
+    "auto": "Otomatis"
+  },
+  "content": {
+    "hide_sensitive": "Sembunyikan Konten Sensitif",
+    "compact_mode": "Mode Ringkas",
+    "show_recommendations": "Tampilkan Rekomendasi"
+  },
+  "reset": "Atur Ulang ke Bawaan",
+  "reset_btn": "Atur Ulang"
+}

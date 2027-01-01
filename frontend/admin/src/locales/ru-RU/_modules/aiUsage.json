@@ -1,0 +1,22 @@
+{
+  "model": "Модель",
+  "promptTokens": "Токены запроса",
+  "completionTokens": "Токены ответа",
+  "totalTokens": "Всего токенов",
+  "duration": "Длительность",
+  "time": "Время вызова",
+  "summary": {
+    "monthTokens": "Токенов за месяц",
+    "monthCalls": "Вызовов за месяц",
+    "quota": "Использование квоты"
+  },
+  "breakdownTitle": "За этот месяц по провайдеру × модели",
+  "breakdownProvider": "Провайдер",
+  "breakdownModel": "Модель",
+  "breakdownPrompt": "Токены запроса",
+  "breakdownCompletion": "Токены ответа",
+  "breakdownTotal": "Всего токенов",
+  "breakdownCalls": "Вызовы",
+  "breakdownEmpty": "Нет записей об использовании за этот месяц",
+  "usageLogsTitle": "Журнал использования"
+}

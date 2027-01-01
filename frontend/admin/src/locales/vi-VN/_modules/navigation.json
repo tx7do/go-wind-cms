@@ -1,0 +1,39 @@
+{
+  "pageTitle": "Điều hướng",
+  "moduleName": "Điều hướng",
+  "name": "Tên điều hướng",
+  "namePlaceholder": "Nhập tên điều hướng",
+  "location": "Khóa vị trí",
+  "locationPlaceholder": "Chọn vị trí",
+  "locale": "Ngôn ngữ (Locale)",
+  "localePlaceholder": "Chọn ngôn ngữ",
+  "isActive": "Bật",
+  "createdAt": "Thời gian tạo",
+  "action": "Thao tác",
+  "create": "Tạo điều hướng",
+  "edit": "Sửa điều hướng",
+  "requiredName": "Vui lòng nhập tên điều hướng",
+  "requiredLocation": "Vui lòng chọn vị trí",
+  "requiredLocale": "Vui lòng chọn ngôn ngữ",
+  "deleteConfirmTitle": "Xác nhận xóa",
+  "deleteConfirmDesc": "Xóa {{moduleName}} này?",
+  "createSuccess": "Tạo thành công",
+  "createFailed": "Tạo thất bại",
+  "updateSuccess": "Cập nhật thành công",
+  "updateFailed": "Cập nhật thất bại",
+  "deleteSuccess": "Xóa thành công",
+  "deleteFailed": "Xóa thất bại",
+  "boolMap": {
+    "true": "Có",
+    "false": "Không"
+  },
+  "locationMap": {
+    "HEADER": "Điều hướng đầu trang (Header)",
+    "FOOTER": "Điều hướng chân trang (Footer)",
+    "SIDEBAR": "Điều hướng thanh bên",
+    "MOBILE": "Điều hướng di động",
+    "TOP_BAR": "Thanh trên cùng",
+    "OFFCANVAS": "Điều hướng Offcanvas"
+  },
+  "isActiveHint": "Khi bị vô hiệu hóa, frontend sẽ ngừng hiển thị điều hướng này"
+}

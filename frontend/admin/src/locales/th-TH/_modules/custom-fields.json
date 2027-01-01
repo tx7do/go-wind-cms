@@ -1,0 +1,6 @@
+{
+  "addInstance": "เพิ่มอินสแตนซ์ {{name}}",
+  "addBlock": "+ เพิ่มบล็อก…",
+  "mediaRefPlaceholder": "อ้างอิงสื่อ (media_asset:<id> หรือ https://…)",
+  "instance": "อินสแตนซ์"
+}

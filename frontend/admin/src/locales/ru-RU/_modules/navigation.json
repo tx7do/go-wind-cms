@@ -1,0 +1,39 @@
+{
+  "pageTitle": "Навигация",
+  "moduleName": "Навигация",
+  "name": "Название навигации",
+  "namePlaceholder": "Введите название навигации",
+  "location": "Ключ расположения",
+  "locationPlaceholder": "Выберите расположение",
+  "locale": "Локаль",
+  "localePlaceholder": "Выберите локаль",
+  "isActive": "Включить",
+  "createdAt": "Дата создания",
+  "action": "Действия",
+  "create": "Создать навигацию",
+  "edit": "Редактировать навигацию",
+  "requiredName": "Введите название навигации",
+  "requiredLocation": "Выберите расположение",
+  "requiredLocale": "Выберите локаль",
+  "deleteConfirmTitle": "Подтвердить удаление",
+  "deleteConfirmDesc": "Удалить {{moduleName}}?",
+  "createSuccess": "Создано",
+  "createFailed": "Ошибка создания",
+  "updateSuccess": "Успешно обновлено",
+  "updateFailed": "Не удалось обновить",
+  "deleteSuccess": "Успешно удалено",
+  "deleteFailed": "Ошибка удаления",
+  "boolMap": {
+    "true": "Да",
+    "false": "Нет"
+  },
+  "locationMap": {
+    "HEADER": "Навигация в шапке",
+    "FOOTER": "Навигация в подвале",
+    "SIDEBAR": "Боковая навигация",
+    "MOBILE": "Мобильная навигация",
+    "TOP_BAR": "Верхняя панель",
+    "OFFCANVAS": "Выдвижная навигация"
+  },
+  "isActiveHint": "При отключении клиентская часть перестанет отображать эту навигацию"
+}

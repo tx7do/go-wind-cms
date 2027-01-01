@@ -1,0 +1,19 @@
+{
+  "title": "Calendário de conteúdo",
+  "reload": "Atualizar",
+  "newPost": "Novo post",
+  "today": "Hoje",
+  "scheduled": "Envio agendado",
+  "published": "Publicado",
+  "monthMode": "Mês",
+  "yearMode": "Ano",
+  "yearSuffix": "",
+  "monthSuffix": "",
+  "unscheduledHint": "{{count}} sem horário de publicação",
+  "unscheduledTooltip": "{{count}} posts carregados (publicados/agendados) não têm horário de publicação definido. Clique para gerenciar.",
+  "moreItems": "+{{count}} mais",
+  "dayCount": "{{count}} itens",
+  "emptyDay": "Nenhum post agendado ou publicado neste dia",
+  "editPost": "Editar",
+  "loadFailed": "Falha ao carregar"
+}

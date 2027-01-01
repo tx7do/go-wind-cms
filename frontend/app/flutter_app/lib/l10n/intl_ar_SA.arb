@@ -1,0 +1,280 @@
+{
+  "@@locale": "ar_SA",
+  "appName": "GoWind CMS",
+  "home": "Home",
+  "discover": "استكشف",
+  "bookmarks": "المحفوظات",
+  "me": "أنا",
+  "search": "Search",
+  "settings": "Settings",
+  "login": "Login",
+  "latestPosts": "Latest Posts",
+  "relatedArticles": "مقالات ذات صلة",
+  "allPosts": "All Posts",
+  "allLoaded": "— تم تحميل الكل —",
+  "browseCategories": "تصفح التصنيفات",
+  "hotTags": "الوسوم الرائجة",
+  "recommend": "Recommend",
+  "postsCount": "{count} posts",
+  "@postsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountFull": "{count} مقالات",
+  "@postsCountFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myBookmarks": "محفوظاتي",
+  "bookmarkedCount": "تم حفظ {count} مقالات",
+  "@bookmarkedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noBookmarks": "لا توجد مقالات محفوظة بعد",
+  "bookmarkHint": "انقر على زر الإشارة المرجعية أثناء القراءة للحفظ",
+  "searchHint": "ابحث في المقالات والوسوم...",
+  "hotSearch": "عمليات البحث الرائجة",
+  "recommendedReading": "قراءات موصى بها",
+  "noSearchResults": "لا توجد نتائج لـ \"{query}\"",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "relatedTags": "وسوم ذات صلة",
+  "relatedPostsCount": "مقالات ذات صلة ({count})",
+  "@relatedPostsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentsCount": "Comments ({count})",
+  "@commentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "views": "Views",
+  "likes": "Likes",
+  "comments": "Comments",
+  "share": "Share",
+  "reply": "Reply",
+  "writeComment": "Write your comment...",
+  "today": "اليوم",
+  "yesterday": "أمس",
+  "daysAgo": "منذ {days} أيام",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksAgo": "منذ {weeks} أسابيع",
+  "@weeksAgo": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "monthDay": "{day}/{month}",
+  "@monthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "yearMonthDay": "{year}/{month}/{day}",
+  "@yearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "relatedPostsCountFull": "{count} مقالات ذات صلة",
+  "@relatedPostsCountFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRelatedPosts": "لا توجد مقالات ذات صلة بعد",
+  "guestUser": "Guest",
+  "loginForMore": "سجّل الدخول للحصول على ميزات إضافية",
+  "appearance": "تخصيص الواجهة",
+  "language": "Language",
+  "themeColor": "لون السمة",
+  "darkMode": "Dark Mode",
+  "light": "فاتح",
+  "followSystem": "System",
+  "dark": "داكن",
+  "readingStats": "إحصائيات القراءة",
+  "browseHistory": "سجل التصفح",
+  "viewReadingHistory": "عرض سجل القراءة",
+  "myComments": "تعليقاتي",
+  "manageComments": "إدارة تعليقاتك",
+  "notifications": "إدارة الإشعارات",
+  "noNewMessages": "لا توجد رسائل جديدة",
+  "themeLanguagePrefs": "المظهر واللغة والتفضيلات",
+  "about": "About",
+  "versionInfo": "معلومات الإصدار والمساعدة",
+  "readPosts": "المقالات المقروءة",
+  "bookmarkedPostsLabel": "Bookmarked",
+  "readingTime": "وقت القراءة",
+  "noCommentsYet": "لا توجد تعليقات بعد",
+  "errorOccurred": "حدث خطأ!",
+  "pageNotFound": "الصفحة غير موجودة",
+  "pageNotFoundDesc": "عذراً، الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+  "backToHome": "Back to Home",
+  "username": "Username",
+  "password": "Password",
+  "usernameHint": "يرجى إدخال اسم المستخدم",
+  "passwordHint": "Enter password",
+  "loginButton": "Login",
+  "loginSuccess": "Login successful",
+  "loginFailed": "فشل تسجيل الدخول، يُرجى التحقق من اسم المستخدم وكلمة المرور",
+  "logout": "Logout",
+  "logoutConfirm": "هل أنت متأكد من رغبتك في تسجيل الخروج؟",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "featureNotAvailable": "هذه الميزة قادمة قريباً",
+  "welcomeBack": "مرحباً بعودتك",
+  "footerText": "© 2026 GoWind CMS  ·  مدعوم من Flutter",
+  "aboutSubtitle": "نظام حديث لإدارة المحتوى مدعوم بـ Go و Flutter",
+  "aboutFeature1Title": "Content Management",
+  "aboutFeature1Desc": "أنشئ المحتوى وحرّره وانشره باستخدام محرر بديهي وقوي",
+  "aboutFeature2Title": "دعم تعدد اللغات",
+  "aboutFeature2Desc": "دعم مدمج لتعدد اللغات لخدمة الجمهور العالمي بسهولة",
+  "aboutFeature3Title": "متعدد المنصات",
+  "aboutFeature3Desc": "تجربة سلسة عبر منصات الويب و iOS و Android وسطح المكتب",
+  "aboutTechStack": "مبني باستخدام",
+  "contactUs": "Contact Us",
+  "contactEmail": "Email",
+  "contactEmailDesc": "يمكنك التواصل معنا عبر البريد الإلكتروني support@gowind.dev لأي أسئلة أو اقتراحات أو ملاحظات. نرد عادةً خلال 1-2 يوم عمل.",
+  "contactWebsite": "الموقع الإلكتروني",
+  "contactWebsiteDesc": "تفضل بزيارة موقعنا الرسمي gowind.dev للحصول على أحدث التحديثات والوثائق وموارد المجتمع.",
+  "contactCommunity": "المجتمع",
+  "contactCommunityDesc": "انضم إلى مجتمع المطورين لدينا على GitHub للإبلاغ عن المشكلات ومشاركة الأفكار والمساهمة في المشروع.",
+  "disclaimer": "Disclaimer",
+  "disclaimerContent1Title": "دقة المحتوى",
+  "disclaimerContent1Desc": "المعلومات المقدمة على هذه المنصة هي لأغراض معلوماتية عامة فقط. لا نقدم أي ضمانات بشأن اكتمال المحتوى أو دقته أو موثوقيته. أي إجراء تتخذه بناءً على هذه المعلومات يقع على مسؤوليتك الخاصة تماماً.",
+  "disclaimerContent2Title": "روابط خارجية",
+  "disclaimerContent2Desc": "قد تحتوي هذه المنصة على روابط لمواقع إلكترونية خارجية. لا نملك أي سيطرة على محتوى هذه المواقع أو طبيعتها، ولسنا مسؤولين عن أي أضرار ناتجة عن تصفحها أو استخدامها.",
+  "disclaimerContent3Title": "تحديد المسؤولية",
+  "disclaimerContent3Desc": "لن نكون مسؤولين بأي حال من الأحوال عن أي أضرار مباشرة أو غير مباشرة أو عرضية أو تبعية أو خاصة تنشأ عن أو تتعلق باستخدام هذه المنصة.",
+  "privacyPolicy": "Privacy Policy",
+  "privacyContent1Title": "جمع المعلومات",
+  "privacyContent1Desc": "نجمع الحد الأدنى من المعلومات الشخصية اللازمة لتقديم خدماتنا. قد يشمل ذلك عنوان بريدك الإلكتروني واسم المستخدم وتفضيلات الاستخدام. لا نبيع بياناتك الشخصية ولا نشاركها مع أطراف ثالثة.",
+  "privacyContent2Title": "تخزين البيانات",
+  "privacyContent2Desc": "يتم تخزين بياناتك بأمان على خوادمنا بتشفير وفق معايير الصناعة. نحتفظ ببياناتك فقط للمدة اللازمة لتقديم الخدمات أو وفق ما يقتضيه القانون.",
+  "privacyContent3Title": "ملفات تعريف الارتباط والتتبع",
+  "privacyContent3Desc": "نستخدم ملفات تعريف الارتباط الأساسية لضمان عمل المنصة بشكل سليم. قد تُستخدم ملفات تعريف ارتباط التحليلات لتحسين تجربة المستخدم، ويمكن تعطيلها من إعدادات المتصفح.",
+  "privacyContent4Title": "حقوقك",
+  "privacyContent4Desc": "يحق لك الوصول إلى بياناتك الشخصية أو تصحيحها أو حذفها في أي وقت. تواصل مع فريق الدعم لأي طلبات متعلقة بالخصوصية.",
+  "termsOfService": "Terms of Service",
+  "termsContent1Title": "قبول الشروط",
+  "termsContent1Desc": "بالوصول إلى هذه المنصة واستخدامها، فإنك توافق على الالتزام بشروط الخدمة هذه. إذا كنت لا توافق على أي جزء من هذه الشروط، يجب عليك عدم استخدام المنصة.",
+  "termsContent2Title": "مسؤوليات المستخدم",
+  "termsContent2Desc": "أنت مسؤول عن الحفاظ على سرية حسابك. وتوافق على عدم نشر أي محتوى غير قانوني أو ضار أو تهديدي أو مسيء أو مرفوض بأي شكل آخر.",
+  "termsContent3Title": "الأنشطة المحظورة",
+  "termsContent3Desc": "يجب على المستخدمين عدم محاولة الوصول غير المصرح به إلى أنظمتنا، أو التدخل في تشغيل المنصة، أو استخدام أدوات آلية لاستخراج البيانات أو جمعها دون إذن.",
+  "termsContent4Title": "التعديلات",
+  "termsContent4Desc": "نحتفظ بالحق في تعديل هذه الشروط في أي وقت. يُعد استمرارك في استخدام المنصة بعد التغييرات قبولاً للشروط المحدّثة.",
+  "errorDefault": "فشلت العملية، يرجى المحاولة مرة أخرى لاحقًا",
+  "errorNetworkError": "خطأ في الشبكة، يرجى التحقق من الاتصال",
+  "errorTimeout": "Request timed out. Please try again later.",
+  "errorBadRequest": "طلب غير صالح",
+  "errorInvalidGrantType": "نوع التفويض غير مدعوم",
+  "errorInvalidUserid": "معرّف المستخدم غير صالح",
+  "errorInvalidToken": "الرمز غير صالح",
+  "errorInvalidPassword": "اسم المستخدم أو كلمة المرور غير صحيحة",
+  "errorUnauthorized": "لم يتم تسجيل الدخول أو انتهت الجلسة",
+  "errorUserFreeze": "تم تعليق هذا الحساب",
+  "errorIncorrectAppSecret": "مفتاح التطبيق غير صحيح",
+  "errorIncorrectAccessToken": "رمز الوصول غير صحيح",
+  "errorIncorrectRefreshToken": "رمز التحديث غير صحيح",
+  "errorTokenExpired": "انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى",
+  "errorTokenNotExist": "الرمز غير موجود",
+  "errorPaymentRequired": "مطلوب الدفع",
+  "errorForbidden": "ليست لديك صلاحية لتنفيذ هذا الإجراء",
+  "errorNotFound": "المورد غير موجود",
+  "errorUserNotFound": "المستخدم غير موجود",
+  "errorMethodNotAllowed": "طريقة HTTP غير مسموح بها",
+  "errorNotAcceptable": "الطلب غير مقبول",
+  "errorProxyAuthenticationRequired": "مطلوب مصادقة الوكيل",
+  "errorRequestTimeout": "انتهت مهلة الطلب",
+  "errorConflict": "تعارض في البيانات، يرجى التحديث والمحاولة مرة أخرى",
+  "errorGone": "المورد لم يعد متوفرًا",
+  "errorLengthRequired": "مطلوب ترويسة Content-Length",
+  "errorPreconditionFailed": "فشل الشرط المسبق",
+  "errorPayloadTooLarge": "حجم بيانات الطلب كبير جدًا",
+  "errorUriTooLong": "عنوان الطلب طويل جدًا",
+  "errorUnsupportedMediaType": "نوع الوسائط غير مدعوم",
+  "errorRangeNotSatisfiable": "النطاق المطلوب غير قابل للتحقيق",
+  "errorExpectationFailed": "فشل توقع الطلب",
+  "errorImATeapot": "رفض الخادم معالجة الطلب",
+  "errorMisdirectedRequest": "تم توجيه الطلب بشكل خاطئ",
+  "errorUnprocessableEntity": "تعذرت معالجة بيانات الطلب",
+  "errorLocked": "المورد مقفل",
+  "errorFailedDependency": "فشلت عملية تابعة",
+  "errorTooEarly": "تم إرسال الطلب مبكرًا جدًا",
+  "errorUpgradeRequired": "مطلوب الترقية",
+  "errorPreconditionRequired": "مطلوب شرط مسبق",
+  "errorTooManyRequests": "طلبات كثيرة جدًا، يرجى التخفيف",
+  "errorRequestHeaderFieldsTooLarge": "حقول ترويسة الطلب كبيرة جدًا",
+  "errorUnavailableForLegalReasons": "غير متوفر لأسباب قانونية",
+  "errorInternalServerError": "خطأ داخلي في الخادم",
+  "errorNotImplemented": "غير مُنفَّذ بعد",
+  "errorBadGateway": "بوابة خاطئة",
+  "errorServiceUnavailable": "الخدمة غير متوفرة مؤقتًا",
+  "errorGatewayTimeout": "انتهت مهلة البوابة",
+  "errorHttpVersionNotSupported": "إصدار HTTP غير مدعوم",
+  "errorVariantAlsoNegotiates": "خطأ في تفاوض المتغيرات",
+  "errorInsufficientStorage": "مساحة التخزين غير كافية",
+  "errorLoopDetected": "تم اكتشاف حلقة طلبات",
+  "errorNotExtended": "مطلوب توسيع إضافي",
+  "errorNetworkAuthenticationRequired": "مطلوب مصادقة الشبكة",
+  "errorNetworkReadTimeoutError": "انتهت مهلة قراءة الشبكة",
+  "errorNetworkConnectTimeoutError": "انتهت مهلة اتصال الشبكة",
+  "errorAccessTokenNotFound": "رمز الوصول غير موجود",
+  "errorRefreshTokenNotFound": "رمز التحديث غير موجود",
+  "errorDeleteFailed": "فشل الحذف",
+  "errorDepartmentNotFound": "القسم غير موجود",
+  "errorDownloadFailed": "فشل التنزيل",
+  "errorFileNotFound": "الملف غير موجود",
+  "errorFileTooLarge": "الملف كبير جدًا",
+  "errorOrganizationNotFound": "المؤسسة غير موجودة",
+  "errorPositionNotFound": "المنصب غير موجود",
+  "errorRoleNotFound": "الدور غير موجود",
+  "errorTenantNotFound": "المستأجر غير موجود",
+  "errorUploadFailed": "فشل الرفع"
+}

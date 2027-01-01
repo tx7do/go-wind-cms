@@ -1,0 +1,155 @@
+{
+  "title": "Tổng quan",
+  "analytics": {
+    "userCountTotal": "Tổng số người dùng",
+    "postCountTotal": "Tổng bài viết",
+    "commentCountTotal": "Tổng bình luận",
+    "interactionCountTotal": "Tổng tương tác",
+    "interactionCountHint": "Thích + yêu thích (không tính lượt xem)",
+    "viewsTotal": "Tổng lượt xem",
+    "viewsHint": "Tổng PV thực tế toàn trang (bộ đếm VIEW)",
+    "viewsFooter": "PV tích lũy",
+    "publishedPostsCount": "Đã xuất bản {{count}}",
+    "storageFooter": "Lưu trữ {{size}}",
+    "aiCallsTotal": "Lượt gọi AI",
+    "aiTokensFooter": "{{tokens}} token trong {{days}} ngày",
+    "apiCallsTotal": "Yêu cầu API",
+    "apiCallsFooter": "Yêu cầu qua cổng trong {{days}} ngày",
+    "contentHotTop": "Nội dung nổi bật",
+    "tabViews": "Lượt xem",
+    "tabLikes": "Lượt thích",
+    "mediaCountTotal": "Tổng media",
+    "storageUsed": "Dung lượng đã dùng",
+    "weeklyNew": "Mới trong 7 ngày",
+    "weeklyLikes": "Lượt thích trong 7 ngày",
+    "days7": "7 ngày qua",
+    "days30": "30 ngày qua",
+    "days90": "90 ngày",
+    "refresh": "Làm mới",
+    "noData": "Không có dữ liệu trong khoảng thời gian đã chọn",
+    "noTrendData": "Không có bản ghi nào trong khoảng đã chọn",
+    "noInteractionData": "Chưa có tương tác nào (thích/yêu thích)",
+    "noViewData": "Chưa ghi nhận lượt xem nào",
+    "todoTitle": "Việc cần làm",
+    "pendingComments": "Bình luận chờ duyệt",
+    "draftPosts": "Bài viết nháp",
+    "scheduledPosts": "Gửi theo lịch",
+    "contentTrend": "Xu hướng tăng trưởng nội dung",
+    "newUsers": "Người dùng mới",
+    "newPosts": "Bài viết mới",
+    "newComments": "Bình luận mới",
+    "aiUsageTrend": "Mức dùng AI",
+    "aiCalls": "Lượt gọi",
+    "aiTokens": "Tokens",
+    "apiCallTrend": "Lưu lượng gọi API",
+    "apiCalls": "Yêu cầu",
+    "interactionTop": "Top tương tác",
+    "viewTop": "Top lượt xem",
+    "interactionDistribution": "Phân bố tương tác",
+    "postStatusDistribution": "Trạng thái bài viết",
+    "statusDraft": "Bản nháp",
+    "statusPublished": "Đã phát hành",
+    "statusScheduled": "Gửi theo lịch",
+    "commentStatusDistribution": "Trạng thái bình luận",
+    "statusPending": "Chờ xử lý",
+    "statusApproved": "Đã duyệt",
+    "statusRejected": "Đã từ chối",
+    "statusSpam": "Thư rác (Spam)",
+    "mediaTypeDistribution": "Loại media",
+    "assetImage": "Hình ảnh",
+    "assetVideo": "Video",
+    "assetDocument": "Tài liệu",
+    "assetAudio": "Âm thanh",
+    "assetArchive": "Lưu trữ nén",
+    "assetOther": "Khác",
+    "unitPosts": "bài viết",
+    "unitComments": "bình luận",
+    "unitInteractions": "tương tác",
+    "unitAssets": "tài nguyên",
+    "totalLikes": "Lượt thích",
+    "totalWatches": "Yêu thích",
+    "totalViews": "Lượt xem",
+    "loginActivity": "Hoạt động đăng nhập",
+    "loginSuccess": "Đăng nhập thành công",
+    "loginFailed": "Đăng nhập thất bại",
+    "activeUsers": "Người dùng hoạt động",
+    "titleFallback": "(Chưa đặt tiêu đề)"
+  },
+  "aiInsights": {
+    "title": "Phân tích bảo mật & bất thường",
+    "subtitle": "Chi tiết kiểm toán 24 giờ qua · Khai phá mẫu hành vi",
+    "generate": "Quét ngay",
+    "regenerate": "Quét lại",
+    "empty": "Nhấn \"Quét ngay\" để AI phân tích các mẫu bất thường trong chi tiết kiểm toán 24 giờ qua.",
+    "noAnomaly": "Không phát hiện mẫu hành vi bất thường nào trong 24 giờ qua.",
+    "failed": "Quét thất bại",
+    "assessment": "Đánh giá tổng thể AI",
+    "generatedAt": "Tạo lúc {{time}}",
+    "alerts": {
+      "bruteForce": {
+        "title": "Nghi ngờ dò mật khẩu: tài khoản {{username}} đăng nhập thất bại {{count}} lần trong 24 giờ",
+        "detail": "IP nguồn thất bại gần nhất: {{ip}}. Vui lòng xác nhận xem có phải chủ tài khoản thao tác không; đặt lại mật khẩu và tạm khóa nguồn nếu cần."
+      },
+      "nightOps": {
+        "title": "Hoạt động ngoài giờ thông thường: tài khoản {{username}} đã thực hiện {{count}} thao tác trong khung 00:00-06:00 giờ địa phương",
+        "detail": "Hoạt động vào ban đêm khác với thói quen bình thường. Nếu không phải lịch thay đổi hoặc bảo trì đã lên kế hoạch, vui lòng xác minh với chủ tài khoản."
+      },
+      "failedOps": {
+        "title": "Thao tác thất bại tập trung: tài khoản {{username}} có {{count}} thao tác thất bại trong 24 giờ (tổng {{total}} lần)",
+        "detail": "Thất bại liên tiếp có thể cho thấy thiếu quyền hoặc hành vi dò quét trái phép. Hãy kiểm tra tài nguyên và lý do thất bại trong nhật ký thao tác."
+      },
+      "sensitiveOps": {
+        "title": "Phát hiện {{count}} thao tác nhạy cảm (xóa/xuất/thay đổi quyền)"
+      }
+    }
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "Chào buổi sáng",
+      "afternoon": "Chào buổi chiều",
+      "evening": "Chào buổi tối",
+      "night": "Đã khuya rồi",
+      "morningWith": "Chào buổi sáng, {{name}}",
+      "afternoonWith": "Chào buổi chiều, {{name}}",
+      "eveningWith": "Chào buổi tối, {{name}}",
+      "nightWith": "Đã khuya rồi, {{name}}"
+    },
+    "today": "Hôm nay là {{date}}",
+    "quickAccess": {
+      "title": "Lối tắt",
+      "subtitle": "Truy cập nhanh các trang quản trị thường dùng"
+    },
+    "actions": {
+      "newPost": "Bài viết mới",
+      "viewAnalytics": "Trang phân tích"
+    },
+    "pendingSummary": {
+      "title": "Chờ xử lý",
+      "pendingComments": "Chờ duyệt",
+      "draftPosts": "Bản nháp",
+      "scheduledPosts": "Gửi theo lịch"
+    },
+    "contentPulse": {
+      "title": "Tổng quan nội dung",
+      "published": "Đã phát hành",
+      "drafts": "Bản nháp",
+      "comments": "Chờ duyệt",
+      "media": "Media"
+    },
+    "myMessages": {
+      "title": "Tin nhắn của tôi",
+      "unreadCount": "{{count}} chưa đọc",
+      "viewAll": "Xem tất cả",
+      "empty": "Chưa có thông báo"
+    },
+    "mySessions": {
+      "title": "Phiên hoạt động của tôi",
+      "count": "{{count}} trực tuyến",
+      "manage": "Quản lý phiên",
+      "empty": "Chưa có phiên hoạt động",
+      "current": "Thiết bị hiện tại",
+      "clientAdmin": "Trang quản trị",
+      "clientApp": "Ứng dụng"
+    }
+  }
+}

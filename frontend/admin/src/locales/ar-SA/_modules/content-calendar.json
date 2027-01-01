@@ -1,0 +1,19 @@
+{
+  "title": "تقويم المحتوى",
+  "reload": "تحديث",
+  "newPost": "مقال جديد",
+  "today": "اليوم",
+  "scheduled": "إرسال مجدول",
+  "published": "منشور",
+  "monthMode": "شهر",
+  "yearMode": "السنة",
+  "yearSuffix": "",
+  "monthSuffix": "",
+  "unscheduledHint": "{{count}} بدون وقت نشر",
+  "unscheduledTooltip": "{{count}} مقالات منشورة/مجدولة محمّلة ليس لها وقت نشر محدد. انقر لإدارة المقالات.",
+  "moreItems": "+{{count}} المزيد",
+  "dayCount": "{{count}} عناصر",
+  "emptyDay": "لا توجد مقالات مجدولة أو منشورة في هذا اليوم",
+  "editPost": "تعديل",
+  "loadFailed": "فشل التحميل"
+}

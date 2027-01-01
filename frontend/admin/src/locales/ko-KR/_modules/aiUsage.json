@@ -1,0 +1,22 @@
+{
+  "model": "모델",
+  "promptTokens": "입력 tokens",
+  "completionTokens": "출력 tokens",
+  "totalTokens": "총 tokens",
+  "duration": "소요 시간",
+  "time": "호출 시간",
+  "summary": {
+    "monthTokens": "이번 달 사용 tokens",
+    "monthCalls": "이번 달 호출 횟수",
+    "quota": "할당량 사용량"
+  },
+  "breakdownTitle": "이번 달 공급자 × 모델별 사용량",
+  "breakdownProvider": "모델 공급자",
+  "breakdownModel": "모델",
+  "breakdownPrompt": "입력 tokens",
+  "breakdownCompletion": "출력 tokens",
+  "breakdownTotal": "총 tokens",
+  "breakdownCalls": "호출 수",
+  "breakdownEmpty": "이번 달 사용 기록이 없습니다",
+  "usageLogsTitle": "사용 로그"
+}

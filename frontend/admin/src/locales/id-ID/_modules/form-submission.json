@@ -1,0 +1,27 @@
+{
+  "title": "Kiriman Formulir",
+  "pageId": "ID Halaman",
+  "sectionId": "ID Bagian",
+  "dataSummary": "Ringkasan",
+  "submittedAt": "Dikirim Pada",
+  "action": "Aksi",
+  "detail": "Detail",
+  "delete": "Hapus",
+  "deleteConfirm": "Hapus kiriman ini?",
+  "deleteSuccess": "Berhasil dihapus",
+  "exportCsv": "Ekspor CSV",
+  "nothingToExport": "Tidak ada yang diekspor",
+  "noData": "Tidak ada data",
+  "sourcePage": "Halaman Sumber",
+  "selectPage": "Pilih halaman",
+  "sectionLabel": "Bagian",
+  "keywordLabel": "Kata Kunci",
+  "keywordPlaceholder": "Cari email / nama / pesan",
+  "jsonCopied": "JSON disalin",
+  "copyJson": "Salin JSON",
+  "sectionTypes": {
+    "SECTION_TYPE_FORM": "Formulir",
+    "SECTION_TYPE_RICH_TEXT": "Teks Kaya",
+    "SECTION_TYPE_CUSTOM": "Kustom"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Lưu trữ sao lưu",
+  "displayName": "Tệp",
+  "size": "Kích thước",
+  "lastModified": "Đã tải lên",
+  "contentType": "Định dạng",
+  "action": "Thao tác",
+  "download": "Tải xuống",
+  "downloadFailed": "Tải xuống thất bại",
+  "reload": "Làm mới",
+  "kpiTotalArchives": "Tổng số tệp lưu trữ",
+  "kpiTotalSize": "Tổng dung lượng",
+  "kpiLatestBackup": "Bản sao lưu gần nhất",
+  "kpiRetentionPolicy": "Chính sách lưu giữ tự động dọn dẹp",
+  "kpiRetentionDays": "{{days}} ngày",
+  "latestProtected": "Mới nhất · Được bảo vệ",
+  "alertTitle": "Sao lưu logic bảng lõi nền tảng (Chỉ Super Admin)",
+  "alertDescription": "Hiển thị các bản sao lưu logic JSON.GZ lưu dưới tiền tố gowind-cms/ trong bucket backups (24 bảng lõi về danh tính, phân quyền và tổ chức). Để tránh ghi đè ngoài ý muốn, khôi phục trực tuyến bị tắt; phải khôi phục trên cơ sở dữ liệu trống qua CLI theo tài liệu hướng dẫn. Thời gian lưu giữ mặc định là 30 ngày (BACKUP_RETENTION_DAYS).",
+  "searchPlaceholder": "Tìm kiếm tên tệp hoặc đường dẫn sao lưu"
+}

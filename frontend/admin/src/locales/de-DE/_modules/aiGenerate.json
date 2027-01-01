@@ -1,0 +1,15 @@
+{
+  "button": "Mit KI generieren",
+  "generateNow": "Generieren",
+  "topicPlaceholder": "Thema oder Stichwörter eingeben",
+  "failed": "KI-Generierung fehlgeschlagen",
+  "enterToGenerate": "↵ Enter zum Generieren",
+  "scenes": {
+    "POST_TITLE": "Titel",
+    "POST_SUMMARY": "Zusammenfassung",
+    "POST_BODY": "Inhalt",
+    "DESCRIPTION": "Beschreibung",
+    "ANNOUNCEMENT": "Ankündigung",
+    "REPLY": "Antwort"
+  }
+}

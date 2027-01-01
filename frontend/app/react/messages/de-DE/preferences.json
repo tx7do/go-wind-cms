@@ -1,0 +1,14 @@
+{
+  "theme": {
+    "light": "Heller Modus",
+    "dark": "Dunkler Modus",
+    "auto": "Automatisch"
+  },
+  "content": {
+    "hide_sensitive": "Sensible Inhalte ausblenden",
+    "compact_mode": "Kompaktmodus",
+    "show_recommendations": "Empfehlungen anzeigen"
+  },
+  "reset": "Auf Standard zurücksetzen",
+  "reset_btn": "Zurücksetzen"
+}

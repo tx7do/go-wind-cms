@@ -1,0 +1,21 @@
+{
+  "title": "Sinonim Pencarian",
+  "term": "Istilah",
+  "synonyms": "Sinonim",
+  "action": "Aksi",
+  "termPlaceholder": "Istilah pemicu, mis. telepon",
+  "synonymsPlaceholder": "Sinonim, dipisahkan koma, mis. ponsel, smartphone",
+  "termRequired": "Istilah wajib diisi",
+  "synonymsRequired": "Setidaknya satu sinonim wajib diisi",
+  "add": "Tambah",
+  "created": "Ditambahkan",
+  "deleted": "Berhasil dihapus",
+  "saveFailed": "Gagal menyimpan",
+  "deleteFailed": "Gagal menghapus",
+  "hint": "Saat kueri pencarian mengenai istilah ini, sinonim ikut dicari dengan OR. Langsung berlaku, tanpa pengindeksan ulang.",
+  "keyword": "Kata Kunci",
+  "keywordPlaceholder": "Cari istilah atau sinonim",
+  "deleteConfirmTitle": "Konfirmasi Penghapusan",
+  "deleteConfirmDesc": "Hapus istilah pemicu \"{{term}}\"?",
+  "synonymsTagsPlaceholder": "Ketik sinonim dan tekan Enter; mendukung tempel dipisah koma"
+}

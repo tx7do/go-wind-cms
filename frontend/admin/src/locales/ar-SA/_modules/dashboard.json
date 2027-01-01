@@ -1,0 +1,155 @@
+{
+  "title": "نظرة عامة",
+  "analytics": {
+    "userCountTotal": "إجمالي المستخدمين",
+    "postCountTotal": "إجمالي المقالات",
+    "commentCountTotal": "إجمالي التعليقات",
+    "interactionCountTotal": "إجمالي التفاعلات",
+    "interactionCountHint": "الإعجابات + المفضلة (باستثناء المشاهدات)",
+    "viewsTotal": "إجمالي المشاهدات",
+    "viewsHint": "إجمالي المشاهدات الفعلية عبر الموقع (عداد VIEW)",
+    "viewsFooter": "المشاهدات التراكمية",
+    "publishedPostsCount": "منشور {{count}}",
+    "storageFooter": "التخزين {{size}}",
+    "aiCallsTotal": "مكالمات الذكاء الاصطناعي",
+    "aiTokensFooter": "{{tokens}} رمز خلال {{days}} يوم",
+    "apiCallsTotal": "طلبات API",
+    "apiCallsFooter": "طلبات البوابة خلال {{days}} يوم",
+    "contentHotTop": "أبرز المحتوى",
+    "tabViews": "المشاهدات",
+    "tabLikes": "الإعجابات",
+    "mediaCountTotal": "إجمالي الوسائط",
+    "storageUsed": "المساحة المستخدمة",
+    "weeklyNew": "جديد خلال 7 أيام",
+    "weeklyLikes": "الإعجابات خلال 7 أيام",
+    "days7": "آخر 7 أيام",
+    "days30": "آخر 30 يوماً",
+    "days90": "90 يوماً",
+    "refresh": "تحديث",
+    "noData": "لا توجد بيانات ضمن النطاق الزمني المحدد",
+    "noTrendData": "لا توجد سجلات في النطاق المحدد",
+    "noInteractionData": "لا توجد تفاعلات بعد (إعجابات/مفضلة)",
+    "noViewData": "لا توجد مشاهدات مسجلة بعد",
+    "todoTitle": "المهام المعلقة",
+    "pendingComments": "تعليقات قيد الانتظار",
+    "draftPosts": "مسودات المقالات",
+    "scheduledPosts": "إرسال مجدول",
+    "contentTrend": "اتجاه نمو المحتوى",
+    "newUsers": "مستخدمون جدد",
+    "newPosts": "مقالات جديدة",
+    "newComments": "تعليقات جديدة",
+    "aiUsageTrend": "استخدام الذكاء الاصطناعي",
+    "aiCalls": "المكالمات",
+    "aiTokens": "الرموز",
+    "apiCallTrend": "حجم استدعاءات API",
+    "apiCalls": "الطلبات",
+    "interactionTop": "الأعلى تفاعلاً",
+    "viewTop": "الأعلى مشاهدة",
+    "interactionDistribution": "توزيع التفاعلات",
+    "postStatusDistribution": "حالة المقال",
+    "statusDraft": "مسودة",
+    "statusPublished": "منشور",
+    "statusScheduled": "إرسال مجدول",
+    "commentStatusDistribution": "حالة التعليق",
+    "statusPending": "قيد الانتظار",
+    "statusApproved": "تمت الموافقة",
+    "statusRejected": "مرفوض",
+    "statusSpam": "محتوى مزعج",
+    "mediaTypeDistribution": "أنواع الوسائط",
+    "assetImage": "صورة",
+    "assetVideo": "فيديو",
+    "assetDocument": "مستند",
+    "assetAudio": "صوت",
+    "assetArchive": "أرشيف",
+    "assetOther": "أخرى",
+    "unitPosts": "مقالات",
+    "unitComments": "تعليقات",
+    "unitInteractions": "تفاعلات",
+    "unitAssets": "أصول",
+    "totalLikes": "الإعجابات",
+    "totalWatches": "المفضلة",
+    "totalViews": "المشاهدات",
+    "loginActivity": "نشاط تسجيل الدخول",
+    "loginSuccess": "نجاح تسجيل الدخول",
+    "loginFailed": "فشل تسجيل الدخول",
+    "activeUsers": "المستخدمون النشطون",
+    "titleFallback": "(بدون عنوان)"
+  },
+  "aiInsights": {
+    "title": "رؤى الأمان والشذوذ",
+    "subtitle": "تفاصيل التدقيق لآخر 24 ساعة · استكشاف أنماط السلوك",
+    "generate": "بدء الفحص",
+    "regenerate": "إعادة الفحص",
+    "empty": "انقر على \"بدء الفحص\" ليقوم الذكاء الاصطناعي باستخراج الأنماط الشاذة من تفاصيل تدقيق آخر 24 ساعة.",
+    "noAnomaly": "لم يتم رصد أي أنماط سلوكية شاذة خلال آخر 24 ساعة.",
+    "failed": "فشل الفحص",
+    "assessment": "التقييم العام بالذكاء الاصطناعي",
+    "generatedAt": "تم التوليد في {{time}}",
+    "alerts": {
+      "bruteForce": {
+        "title": "احتمال تخمين كلمة المرور: {{count}} محاولات دخول فاشلة للحساب {{username}} خلال 24 ساعة",
+        "detail": "آخر فشل كان من عنوان IP {{ip}}. يُنصح بالتحقق من أن صاحب الحساب هو من نفّذ العملية، وإعادة تعيين كلمة المرور وحظر المصدر مؤقتاً عند الحاجة."
+      },
+      "nightOps": {
+        "title": "نشاط في وقت غير معتاد: نفّذ الحساب {{username}} عدد {{count}} عملية بين الساعة 0-6 بالتوقيت المحلي",
+        "detail": "النشاط في أوقات متأخرة من الليل ينحرف عن النمط المعتاد. إذا لم يكن ضمن نافذة تغيير أو صيانة مخططة، يُنصح بالتحقق مع صاحب الحساب."
+      },
+      "failedOps": {
+        "title": "تركّز العمليات الفاشلة: سجل الحساب {{username}} عدد {{count}} عملية فاشلة (من أصل {{total}}) خلال 24 ساعة",
+        "detail": "قد يشير الفشل المتكرر إلى نقص الصلاحيات أو محاولات وصول غير مصرح بها، يُنصح بمراجعة الموارد والأسباب في سجل العمليات."
+      },
+      "sensitiveOps": {
+        "title": "توجد {{count}} عمليات حساسة (حذف/تصدير/تغيير صلاحيات)"
+      }
+    }
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "صباح الخير",
+      "afternoon": "مساء الخير",
+      "evening": "مساء الخير",
+      "night": "تأخر الوقت",
+      "morningWith": "صباح الخير، {{name}}",
+      "afternoonWith": "مساء الخير، {{name}}",
+      "eveningWith": "مساء الخير، {{name}}",
+      "nightWith": "تأخر الوقت، {{name}}"
+    },
+    "today": "اليوم هو {{date}}",
+    "quickAccess": {
+      "title": "وصول سريع",
+      "subtitle": "وصول سريع بنقرة واحدة إلى الصفحات الشائعة"
+    },
+    "actions": {
+      "newPost": "مقال جديد",
+      "viewAnalytics": "التحليلات"
+    },
+    "pendingSummary": {
+      "title": "قيد الانتظار",
+      "pendingComments": "مراجعات قيد الانتظار",
+      "draftPosts": "المسودات",
+      "scheduledPosts": "إرسال مجدول"
+    },
+    "contentPulse": {
+      "title": "ملخص المحتوى",
+      "published": "منشور",
+      "drafts": "المسودات",
+      "comments": "مراجعات قيد الانتظار",
+      "media": "الوسائط"
+    },
+    "myMessages": {
+      "title": "رسائلي",
+      "unreadCount": "{{count}} غير مقروءة",
+      "viewAll": "عرض الكل",
+      "empty": "لا توجد رسائل"
+    },
+    "mySessions": {
+      "title": "جلساتي النشطة",
+      "count": "{{count}} متصل",
+      "manage": "إدارة الجلسات",
+      "empty": "لا توجد جلسات نشطة",
+      "current": "الجهاز الحالي",
+      "clientAdmin": "لوحة الإدارة",
+      "clientApp": "التطبيق"
+    }
+  }
+}

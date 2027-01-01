@@ -1,0 +1,15 @@
+{
+  "button": "Tạo bằng AI",
+  "generateNow": "Tạo",
+  "topicPlaceholder": "Nhập chủ đề hoặc từ khóa",
+  "failed": "Tạo bằng AI thất bại",
+  "enterToGenerate": "↵ Enter để tạo",
+  "scenes": {
+    "POST_TITLE": "Tiêu đề thông báo",
+    "POST_SUMMARY": "Tóm tắt",
+    "POST_BODY": "Nội dung thông báo",
+    "DESCRIPTION": "Mô tả",
+    "ANNOUNCEMENT": "Thông báo",
+    "REPLY": "Trả lời"
+  }
+}

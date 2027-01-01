@@ -1,0 +1,32 @@
+{
+  "title": "Einstellungen",
+  "description": "Passen Sie Ihr Leseerlebnis an",
+  "theme": {
+    "label": "Designmodus",
+    "light": "Heller Modus",
+    "dark": "Dunkler Modus",
+    "auto": "Automatisch"
+  },
+  "mode": {
+    "auto": "Automatisch",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "color": "Designfarbe",
+  "language": "Sprache",
+  "transition": {
+    "label": "Seitenübergang",
+    "placeholder": "Übergangseffekt auswählen",
+    "fade": "Überblenden",
+    "fade_down": "Nach unten einblenden",
+    "fade_slide": "Gleiten",
+    "fade_up": "Nach oben einblenden"
+  },
+  "content": {
+    "hide_sensitive": "Sensible Inhalte ausblenden",
+    "compact_mode": "Kompaktmodus",
+    "show_recommendations": "Empfehlungen anzeigen"
+  },
+  "reset": "Auf Standard zurücksetzen",
+  "reset_btn": "Zurücksetzen"
+}

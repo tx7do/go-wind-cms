@@ -1,0 +1,45 @@
+{
+  "title": "Registros de entrega",
+  "createdAt": "Entregue em",
+  "eventType": "Evento de negócio",
+  "channel": "Canal",
+  "target": "Destino",
+  "targetMaskedHint": "O registro armazena apenas o endereço mascarado; use este formato para localizar o destinatário",
+  "status": "Resultado",
+  "attempts": "Tentativas",
+  "attemptsHint": "Inclui a primeira tentativa. Entrega síncrona é sempre 1; na assíncrona, incrementa antes de cada chamada. Assim, \"Enviando + 0\" ainda está na fila, e \"Enviando + ≥1\" já tentou sem conclusão",
+  "requestId": "Solicitação de despacho",
+  "requestIdHint": "Compartilhado por todas as entregas de uma mesma chamada de negócio; gerado pelo servidor se omitido",
+  "recipientUserId": "Destinatário",
+  "channelId": "Configuração do canal",
+  "relatedId": "Objeto relacionado",
+  "relatedIdHint": "Depende do evento: mensagem interna = ID da mensagem",
+  "sentAt": "Concluído em",
+  "lastError": "Motivo da falha",
+  "eventTypeMap": {
+    "CHANNEL_TEST_EMAIL": "E-mail de teste do canal",
+    "SYSTEM_NOTIFY": "E-mail de notificação do sistema",
+    "INTERNAL_MESSAGE": "Mensagem interna",
+    "POST_PUBLISHED": "Post publicado",
+    "PAGE_PUBLISHED": "Página publicada"
+  },
+  "channelMap": {
+    "EMAIL": "E-mail",
+    "WEBHOOK": "Webhook",
+    "INTERNAL": "Mensagem interna"
+  },
+  "statusMap": {
+    "SENDING": "Enviando",
+    "SENT": "Enviada",
+    "FAILED": "Falha ao enviar",
+    "SKIPPED": "Canal não configurado"
+  },
+  "receiptProviderId": "ID da msg. no provedor",
+  "receiptProviderIdHint": "ID da mensagem/requisição no provedor para conciliação entre sistemas",
+  "actions": "Ações",
+  "detail": "Detalhes",
+  "detailTitle": "Detalhes da entrega",
+  "sectionSummary": "Resumo de entregas",
+  "sectionMeta": "Metadados",
+  "sectionError": "Motivo da falha"
+}

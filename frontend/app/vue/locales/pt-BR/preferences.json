@@ -1,0 +1,32 @@
+{
+  "title": "Preferências",
+  "description": "Personalize sua experiência de navegação",
+  "theme": {
+    "label": "Modo do tema",
+    "light": "Modo claro",
+    "dark": "Modo escuro",
+    "auto": "Automático"
+  },
+  "mode": {
+    "auto": "Automático",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
+  "color": "Cor do tema",
+  "language": "Linguagem do script",
+  "transition": {
+    "label": "Transição de página",
+    "placeholder": "Selecionar efeito de transição",
+    "fade": "Esmaecer",
+    "fade_down": "Desvanecer para baixo",
+    "fade_slide": "Deslizar",
+    "fade_up": "Desvanecer para cima"
+  },
+  "content": {
+    "hide_sensitive": "Ocultar conteúdo sensível",
+    "compact_mode": "Modo compacto",
+    "show_recommendations": "Mostrar recomendações"
+  },
+  "reset": "Restaurar padrão",
+  "reset_btn": "Redefinir"
+}

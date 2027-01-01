@@ -1,0 +1,155 @@
+{
+  "title": "ภาพรวม",
+  "analytics": {
+    "userCountTotal": "จำนวนผู้ใช้ทั้งหมด",
+    "postCountTotal": "บทความทั้งหมด",
+    "commentCountTotal": "ความคิดเห็นทั้งหมด",
+    "interactionCountTotal": "การมีส่วนร่วมทั้งหมด",
+    "interactionCountHint": "ถูกใจ + รายการโปรด (ไม่รวมยอดเข้าชม)",
+    "viewsTotal": "ยอดเข้าชมทั้งหมด",
+    "viewsHint": "PV จริงทั้งหมดทั่วเว็บไซต์ (ตัวนับ VIEW)",
+    "viewsFooter": "PV สะสม",
+    "publishedPostsCount": "เผยแพร่แล้ว {{count}}",
+    "storageFooter": "พื้นที่จัดเก็บ {{size}}",
+    "aiCallsTotal": "การเรียก AI",
+    "aiTokensFooter": "{{tokens}} โทเคนใน {{days}} วัน",
+    "apiCallsTotal": "คำขอ API",
+    "apiCallsFooter": "คำขอผ่านเกตเวย์ใน {{days}} วัน",
+    "contentHotTop": "เนื้อหายอดนิยม",
+    "tabViews": "ยอดเข้าชม",
+    "tabLikes": "ถูกใจ",
+    "mediaCountTotal": "สื่อทั้งหมด",
+    "storageUsed": "พื้นที่จัดเก็บที่ใช้",
+    "weeklyNew": "ใหม่ใน 7 วัน",
+    "weeklyLikes": "ถูกใจใน 7 วัน",
+    "days7": "7 วันล่าสุด",
+    "days30": "30 วันล่าสุด",
+    "days90": "90 วัน",
+    "refresh": "รีเฟรช",
+    "noData": "ไม่มีข้อมูลในช่วงเวลาที่เลือก",
+    "noTrendData": "ไม่มีข้อมูลในช่วงเวลาที่เลือก",
+    "noInteractionData": "ยังไม่มีการมีส่วนร่วม (ถูกใจ/รายการโปรด)",
+    "noViewData": "ยังไม่มีบันทึกยอดเข้าชม",
+    "todoTitle": "งานที่ต้องทำ",
+    "pendingComments": "ความคิดเห็นรอตรวจสอบ",
+    "draftPosts": "บทความฉบับร่าง",
+    "scheduledPosts": "ส่งตามเวลา",
+    "contentTrend": "แนวโน้มการเติบโตของเนื้อหา",
+    "newUsers": "ผู้ใช้ใหม่",
+    "newPosts": "บทความใหม่",
+    "newComments": "ความคิดเห็นใหม่",
+    "aiUsageTrend": "การใช้งาน AI",
+    "aiCalls": "จำนวนครั้ง",
+    "aiTokens": "โทเคน",
+    "apiCallTrend": "ปริมาณการเรียก API",
+    "apiCalls": "คำขอ",
+    "interactionTop": "อันดับการมีส่วนร่วม",
+    "viewTop": "อันดับยอดเข้าชม",
+    "interactionDistribution": "สัดส่วนการมีส่วนร่วม",
+    "postStatusDistribution": "สถานะบทความ",
+    "statusDraft": "ฉบับร่าง",
+    "statusPublished": "เผยแพร่แล้ว",
+    "statusScheduled": "ส่งตามเวลา",
+    "commentStatusDistribution": "สถานะความคิดเห็น",
+    "statusPending": "รอดำเนินการ",
+    "statusApproved": "อนุมัติแล้ว",
+    "statusRejected": "ถูกปฏิเสธ",
+    "statusSpam": "สแปม",
+    "mediaTypeDistribution": "ประเภทสื่อ",
+    "assetImage": "รูปภาพ",
+    "assetVideo": "วิดีโอ",
+    "assetDocument": "เอกสาร",
+    "assetAudio": "เสียง",
+    "assetArchive": "ไฟล์บีบอัด",
+    "assetOther": "อื่นๆ",
+    "unitPosts": "บทความ",
+    "unitComments": "ความคิดเห็น",
+    "unitInteractions": "การมีส่วนร่วม",
+    "unitAssets": "ไฟล์สื่อ",
+    "totalLikes": "ถูกใจ",
+    "totalWatches": "รายการโปรด",
+    "totalViews": "ยอดเข้าชม",
+    "loginActivity": "กิจกรรมการเข้าสู่ระบบ",
+    "loginSuccess": "เข้าสู่ระบบสำเร็จ",
+    "loginFailed": "เข้าสู่ระบบไม่สำเร็จ",
+    "activeUsers": "ผู้ใช้ที่ใช้งานอยู่",
+    "titleFallback": "(ไม่มีชื่อ)"
+  },
+  "aiInsights": {
+    "title": "ข้อมูลเชิงลึกด้านความปลอดภัยและความผิดปกติ",
+    "subtitle": "รายละเอียดการตรวจสอบ 24 ชม. ล่าสุด · การวิเคราะห์รูปแบบพฤติกรรม",
+    "generate": "เริ่มสแกน",
+    "regenerate": "สแกนใหม่",
+    "empty": "คลิก \"เริ่มสแกน\" เพื่อให้ AI วิเคราะห์หารูปแบบที่ผิดปกติจากบันทึกการตรวจสอบใน 24 ชั่วโมงที่ผ่านมา",
+    "noAnomaly": "ไม่พบรูปแบบพฤติกรรมที่ผิดปกติใน 24 ชั่วโมงที่ผ่านมา",
+    "failed": "สแกนไม่สำเร็จ",
+    "assessment": "การประเมินโดย AI",
+    "generatedAt": "สร้างเมื่อ {{time}}",
+    "alerts": {
+      "bruteForce": {
+        "title": "อาจมีการสุ่มเดารหัสผ่าน: บัญชี {{username}} เข้าสู่ระบบล้มเหลว {{count}} ครั้งใน 24 ชั่วโมง",
+        "detail": "ความล้มเหลวล่าสุดมาจาก IP {{ip}} แนะนำให้ตรวจสอบว่าเป็นเจ้าของบัญชีหรือไม่ รีเซ็ตรหัสผ่านและบล็อกแหล่งที่มาชั่วคราวหากจำเป็น"
+      },
+      "nightOps": {
+        "title": "กิจกรรมนอกเวลาทำการ: บัญชี {{username}} ดำเนินการ {{count}} ครั้งระหว่างเวลา 00:00-06:00 ตามเวลาท้องถิ่น",
+        "detail": "กิจกรรมในช่วงดึกผิดไปจากรูปแบบปกติ หากไม่ได้อยู่ในช่วงการเปลี่ยนแปลงหรือบำรุงรักษาตามแผน แนะนำให้ตรวจสอบกับเจ้าของบัญชี"
+      },
+      "failedOps": {
+        "title": "การดำเนินการล้มเหลวกระจุกตัว: บัญชี {{username}} ดำเนินการล้มเหลว {{count}} ครั้งใน 24 ชั่วโมง (รวม {{total}} ครั้ง)",
+        "detail": "ความล้มเหลวต่อเนื่องอาจหมายถึงสิทธิ์ไม่เพียงพอหรือความพยายามเข้าถึงเกินสิทธิ์ แนะนำให้ตรวจสอบทรัพยากรและสาเหตุในบันทึกการดำเนินการ"
+      },
+      "sensitiveOps": {
+        "title": "พบการดำเนินการที่มีความอ่อนไหว {{count}} รายการ (ลบ/ส่งออก/เปลี่ยนสิทธิ์)"
+      }
+    }
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "สวัสดีตอนเช้า",
+      "afternoon": "สวัสดีตอนบ่าย",
+      "evening": "สวัสดีตอนเย็น",
+      "night": "ดึกแล้วนะ",
+      "morningWith": "สวัสดีตอนเช้า {{name}}",
+      "afternoonWith": "สวัสดีตอนบ่าย, {{name}}",
+      "eveningWith": "สวัสดีตอนเย็น {{name}}",
+      "nightWith": "ดึกแล้วนะ, {{name}}"
+    },
+    "today": "วันนี้คือ {{date}}",
+    "quickAccess": {
+      "title": "ทางลัด",
+      "subtitle": "เข้าถึงหน้าจัดการที่ใช้บ่อยได้ในคลิกเดียว"
+    },
+    "actions": {
+      "newPost": "บทความใหม่",
+      "viewAnalytics": "การวิเคราะห์"
+    },
+    "pendingSummary": {
+      "title": "รอดำเนินการ",
+      "pendingComments": "รอตรวจสอบ",
+      "draftPosts": "ฉบับร่าง",
+      "scheduledPosts": "ส่งตามเวลา"
+    },
+    "contentPulse": {
+      "title": "ภาพรวมเนื้อหา",
+      "published": "เผยแพร่แล้ว",
+      "drafts": "ฉบับร่าง",
+      "comments": "รอตรวจสอบ",
+      "media": "สื่อ"
+    },
+    "myMessages": {
+      "title": "ข้อความของฉัน",
+      "unreadCount": "ยังไม่ได้อ่าน {{count}} รายการ",
+      "viewAll": "ดูทั้งหมด",
+      "empty": "ไม่มีข้อความ"
+    },
+    "mySessions": {
+      "title": "เซสชันที่ใช้งานอยู่ของฉัน",
+      "count": "ออนไลน์ {{count}}",
+      "manage": "จัดการเซสชัน",
+      "empty": "ไม่มีเซสชันที่ใช้งานอยู่",
+      "current": "อุปกรณ์ปัจจุบัน",
+      "clientAdmin": "ระบบผู้ดูแล",
+      "clientApp": "แอป"
+    }
+  }
+}

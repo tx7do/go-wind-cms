@@ -1,0 +1,35 @@
+{
+  "top": {
+    "home": "Início",
+    "mine": "Meu",
+    "about": "Sobre",
+    "search_placeholder": "Digite palavras-chave para pesquisar",
+    "dark_mode": "Escuro",
+    "light_mode": "Claro",
+    "system_mode": "Administração do sistema",
+    "language": "Linguagem do script"
+  },
+  "user": {
+    "register": "Cadastrar",
+    "login": "Entrar"
+  },
+  "theme": {
+    "title": "Tema",
+    "dark": "Escuro",
+    "light": "Claro",
+    "system": "Administração do sistema"
+  },
+  "language": {
+    "title": "Linguagem do script",
+    "zh-CN": "Chinês Simplificado",
+    "en-US": "English"
+  },
+  "aria": {
+    "go_to_homepage": "Ir para a página inicial",
+    "user_menu": "Menu do usuário",
+    "toggle_theme": "Alternar tema",
+    "open_menu": "Abrir menu",
+    "language": "Linguagem do script",
+    "language_switcher": "Seletor de idioma"
+  }
+}

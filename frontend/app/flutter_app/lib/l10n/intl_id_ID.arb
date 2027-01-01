@@ -1,0 +1,280 @@
+{
+  "@@locale": "id_ID",
+  "appName": "GoWind CMS",
+  "home": "Beranda",
+  "discover": "Jelajahi",
+  "bookmarks": "Bookmark",
+  "me": "Saya",
+  "search": "Cari",
+  "settings": "Pengaturan",
+  "login": "Masuk",
+  "latestPosts": "Postingan Terbaru",
+  "relatedArticles": "Artikel Terkait",
+  "allPosts": "Semua Postingan",
+  "allLoaded": "— Semua Dimuat —",
+  "browseCategories": "Jelajahi Kategori",
+  "hotTags": "Tag Populer",
+  "recommend": "Rekomendasikan",
+  "postsCount": "{count} postingan",
+  "@postsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountFull": "{count} artikel",
+  "@postsCountFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myBookmarks": "Bookmark Saya",
+  "bookmarkedCount": "Menyimpan {count} artikel ke bookmark",
+  "@bookmarkedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noBookmarks": "Belum ada artikel yang disimpan ke bookmark",
+  "bookmarkHint": "Ketuk tombol bookmark saat membaca untuk menyimpan",
+  "searchHint": "Cari artikel, tag...",
+  "hotSearch": "Pencarian Populer",
+  "recommendedReading": "Bacaan Rekomendasi",
+  "noSearchResults": "Tidak ditemukan hasil untuk \"{query}\"",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "relatedTags": "Tag Terkait",
+  "relatedPostsCount": "Artikel Terkait ({count})",
+  "@relatedPostsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentsCount": "Komentar ({count})",
+  "@commentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "views": "Tayangan",
+  "likes": "Suka",
+  "comments": "Komentar",
+  "share": "Bagikan",
+  "reply": "Balas",
+  "writeComment": "Tulis komentar Anda...",
+  "today": "Hari Ini",
+  "yesterday": "Kemarin",
+  "daysAgo": "{days} hari yang lalu",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksAgo": "{weeks} minggu yang lalu",
+  "@weeksAgo": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "monthDay": "{day}/{month}",
+  "@monthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "yearMonthDay": "{day}/{month}/{year}",
+  "@yearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "relatedPostsCountFull": "{count} artikel terkait",
+  "@relatedPostsCountFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRelatedPosts": "Belum ada artikel terkait",
+  "guestUser": "Tamu",
+  "loginForMore": "Masuk untuk fitur selengkapnya",
+  "appearance": "Tampilan",
+  "language": "Bahasa Skrip",
+  "themeColor": "Warna Tema",
+  "darkMode": "Mode Gelap",
+  "light": "Terang",
+  "followSystem": "Manajemen Sistem",
+  "dark": "Gelap",
+  "readingStats": "Statistik Membaca",
+  "browseHistory": "Riwayat Penjelajahan",
+  "viewReadingHistory": "Lihat riwayat baca",
+  "myComments": "Komentar Saya",
+  "manageComments": "Kelola komentar Anda",
+  "notifications": "Manajemen Notifikasi",
+  "noNewMessages": "Tidak ada pesan baru",
+  "themeLanguagePrefs": "Tema, bahasa & preferensi",
+  "about": "Tentang",
+  "versionInfo": "Info versi & bantuan",
+  "readPosts": "Artikel Dibaca",
+  "bookmarkedPostsLabel": "Tersimpan di Bookmark",
+  "readingTime": "Waktu Baca",
+  "noCommentsYet": "Belum ada komentar",
+  "errorOccurred": "Terjadi Kesalahan!",
+  "pageNotFound": "Halaman Tidak Ditemukan",
+  "pageNotFoundDesc": "Maaf, halaman yang Anda cari tidak ada atau telah dipindahkan.",
+  "backToHome": "Kembali ke Beranda",
+  "username": "Nama Pengguna",
+  "password": "Kata Sandi",
+  "usernameHint": "Masukkan nama pengguna",
+  "passwordHint": "Masukkan kata sandi",
+  "loginButton": "Masuk",
+  "loginSuccess": "Berhasil masuk",
+  "loginFailed": "Gagal masuk, periksa nama pengguna dan kata sandi",
+  "logout": "Keluar",
+  "logoutConfirm": "Apakah Anda yakin ingin keluar?",
+  "cancel": "Batal",
+  "confirm": "Konfirmasi",
+  "featureNotAvailable": "Fitur ini akan segera hadir",
+  "welcomeBack": "Selamat datang kembali",
+  "footerText": "© 2026 GoWind CMS  ·  Didukung oleh Flutter",
+  "aboutSubtitle": "Sistem manajemen konten modern yang didukung oleh Go dan Flutter",
+  "aboutFeature1Title": "Manajemen Konten",
+  "aboutFeature1Desc": "Buat, edit, dan publikasikan konten dengan editor yang intuitif dan bertenaga",
+  "aboutFeature2Title": "Dukungan Multibahasa",
+  "aboutFeature2Desc": "Internasionalisasi bawaan untuk melayani audiens global dengan mudah",
+  "aboutFeature3Title": "Lintas Platform",
+  "aboutFeature3Desc": "Pengalaman mulus di seluruh platform Web, iOS, Android, dan desktop",
+  "aboutTechStack": "Dibangun dengan",
+  "contactUs": "Hubungi Kami",
+  "contactEmail": "Email / Nomor HP",
+  "contactEmailDesc": "Anda dapat menghubungi kami melalui email di support@gowind.dev untuk pertanyaan, saran, atau masukan. Kami biasanya merespons dalam 1-2 hari kerja.",
+  "contactWebsite": "Situs Web",
+  "contactWebsiteDesc": "Kunjungi situs web resmi kami gowind.dev untuk pembaruan terbaru, dokumentasi, dan sumber daya komunitas.",
+  "contactCommunity": "Komunitas",
+  "contactCommunityDesc": "Bergabunglah dengan komunitas pengembang kami di GitHub untuk melaporkan masalah, berbagi ide, dan berkontribusi pada proyek.",
+  "disclaimer": "Penafian",
+  "disclaimerContent1Title": "Akurasi Konten",
+  "disclaimerContent1Desc": "Informasi yang disediakan di platform ini hanya untuk tujuan informasi umum. Kami tidak memberikan jaminan atas kelengkapan, keakuratan, atau keandalan konten. Segala tindakan yang Anda ambil berdasarkan informasi tersebut sepenuhnya menjadi risiko Anda sendiri.",
+  "disclaimerContent2Title": "Tautan Eksternal",
+  "disclaimerContent2Desc": "Platform ini mungkin berisi tautan ke situs web eksternal. Kami tidak memiliki kendali atas konten dan sifat situs-situs tersebut serta tidak bertanggung jawab atas kerugian akibat menelusuri atau menggunakannya.",
+  "disclaimerContent3Title": "Batasan Tanggung Jawab",
+  "disclaimerContent3Desc": "Dalam keadaan apa pun kami tidak bertanggung jawab atas kerugian langsung, tidak langsung, insidental, konsekuensial, atau khusus yang timbul dari atau sehubungan dengan penggunaan platform ini.",
+  "privacyPolicy": "Kebijakan Privasi",
+  "privacyContent1Title": "Pengumpulan Informasi",
+  "privacyContent1Desc": "Kami hanya mengumpulkan informasi pribadi minimal yang diperlukan untuk menyediakan layanan. Ini dapat mencakup alamat email, nama pengguna, dan preferensi penggunaan Anda. Kami tidak menjual atau membagikan data pribadi Anda kepada pihak ketiga.",
+  "privacyContent2Title": "Penyimpanan Data",
+  "privacyContent2Desc": "Data Anda disimpan dengan aman di server kami menggunakan enkripsi standar industri. Kami hanya menyimpan data Anda selama diperlukan untuk menyediakan layanan atau sebagaimana diwajibkan oleh hukum.",
+  "privacyContent3Title": "Cookie & Pelacakan",
+  "privacyContent3Desc": "Kami menggunakan cookie esensial untuk memastikan platform berfungsi dengan baik. Cookie analitik dapat digunakan untuk meningkatkan pengalaman pengguna, yang dapat dinonaktifkan di pengaturan browser Anda.",
+  "privacyContent4Title": "Hak Anda",
+  "privacyContent4Desc": "Anda berhak mengakses, memperbaiki, atau menghapus data pribadi Anda kapan saja. Hubungi tim dukungan kami untuk permintaan terkait privasi.",
+  "termsOfService": "Ketentuan Layanan",
+  "termsContent1Title": "Penerimaan Ketentuan",
+  "termsContent1Desc": "Dengan mengakses dan menggunakan platform ini, Anda setuju untuk terikat oleh Ketentuan Layanan ini. Jika Anda tidak menyetujui bagian mana pun dari ketentuan ini, Anda tidak boleh menggunakan platform ini.",
+  "termsContent2Title": "Tanggung Jawab Pengguna",
+  "termsContent2Desc": "Anda bertanggung jawab menjaga kerahasiaan akun Anda. Anda setuju untuk tidak memposting konten yang melanggar hukum, berbahaya, mengancam, kasar, atau tidak pantas.",
+  "termsContent3Title": "Aktivitas Terlarang",
+  "termsContent3Desc": "Pengguna dilarang mencoba memperoleh akses tidak sah ke sistem kami, mengganggu operasi platform, atau menggunakan alat otomatis untuk mengambil atau mengumpulkan data tanpa izin.",
+  "termsContent4Title": "Perubahan",
+  "termsContent4Desc": "Kami berhak mengubah ketentuan ini kapan saja. Penggunaan platform secara berkelanjutan setelah perubahan dianggap sebagai penerimaan terhadap ketentuan yang diperbarui.",
+  "errorDefault": "Operasi gagal. Silakan coba lagi nanti.",
+  "errorNetworkError": "Kesalahan jaringan. Periksa koneksi Anda.",
+  "errorTimeout": "Permintaan habis waktu. Silakan coba lagi nanti.",
+  "errorBadRequest": "Permintaan tidak valid",
+  "errorInvalidGrantType": "Jenis otorisasi tidak didukung",
+  "errorInvalidUserid": "ID pengguna tidak valid",
+  "errorInvalidToken": "Token tidak valid",
+  "errorInvalidPassword": "Nama pengguna atau kata sandi salah",
+  "errorUnauthorized": "Belum masuk atau sesi kedaluwarsa",
+  "errorUserFreeze": "Akun ini telah ditangguhkan",
+  "errorIncorrectAppSecret": "Kunci rahasia aplikasi salah",
+  "errorIncorrectAccessToken": "Token akses salah",
+  "errorIncorrectRefreshToken": "Token refresh salah",
+  "errorTokenExpired": "Sesi kedaluwarsa. Silakan masuk lagi",
+  "errorTokenNotExist": "Token tidak ditemukan",
+  "errorPaymentRequired": "Pembayaran diperlukan",
+  "errorForbidden": "Anda tidak memiliki izin untuk melakukan tindakan ini",
+  "errorNotFound": "Sumber daya yang diminta tidak ditemukan",
+  "errorUserNotFound": "Pengguna tidak ditemukan",
+  "errorMethodNotAllowed": "Metode HTTP tidak diizinkan",
+  "errorNotAcceptable": "Permintaan tidak dapat diterima",
+  "errorProxyAuthenticationRequired": "Autentikasi proxy diperlukan",
+  "errorRequestTimeout": "Permintaan kehabisan waktu",
+  "errorConflict": "Konflik data. Silakan segarkan dan coba lagi",
+  "errorGone": "Sumber daya tidak lagi tersedia",
+  "errorLengthRequired": "Header Content-Length diperlukan",
+  "errorPreconditionFailed": "Prasyarat gagal",
+  "errorPayloadTooLarge": "Payload permintaan terlalu besar",
+  "errorUriTooLong": "URI permintaan terlalu panjang",
+  "errorUnsupportedMediaType": "Tipe media tidak didukung",
+  "errorRangeNotSatisfiable": "Rentang yang diminta tidak dapat dipenuhi",
+  "errorExpectationFailed": "Ekspektasi gagal",
+  "errorImATeapot": "Server menolak memproses permintaan",
+  "errorMisdirectedRequest": "Permintaan salah arah",
+  "errorUnprocessableEntity": "Tidak dapat memproses data permintaan",
+  "errorLocked": "Sumber daya terkunci",
+  "errorFailedDependency": "Operasi dependen gagal",
+  "errorTooEarly": "Permintaan dikirim terlalu awal",
+  "errorUpgradeRequired": "Peningkatan diperlukan",
+  "errorPreconditionRequired": "Prasyarat diperlukan",
+  "errorTooManyRequests": "Terlalu banyak permintaan. Harap perlambat",
+  "errorRequestHeaderFieldsTooLarge": "Header permintaan terlalu besar",
+  "errorUnavailableForLegalReasons": "Tidak tersedia karena alasan hukum",
+  "errorInternalServerError": "Kesalahan internal server",
+  "errorNotImplemented": "Belum diimplementasikan",
+  "errorBadGateway": "Kesalahan gateway",
+  "errorServiceUnavailable": "Layanan sementara tidak tersedia",
+  "errorGatewayTimeout": "Gateway kehabisan waktu",
+  "errorHttpVersionNotSupported": "Versi HTTP tidak didukung",
+  "errorVariantAlsoNegotiates": "Kesalahan negosiasi varian",
+  "errorInsufficientStorage": "Ruang penyimpanan tidak cukup",
+  "errorLoopDetected": "Loop permintaan terdeteksi",
+  "errorNotExtended": "Ekstensi lanjutan diperlukan",
+  "errorNetworkAuthenticationRequired": "Autentikasi jaringan diperlukan",
+  "errorNetworkReadTimeoutError": "Pembacaan jaringan kehabisan waktu",
+  "errorNetworkConnectTimeoutError": "Koneksi jaringan kehabisan waktu",
+  "errorAccessTokenNotFound": "Token akses tidak ditemukan",
+  "errorRefreshTokenNotFound": "Token refresh tidak ditemukan",
+  "errorDeleteFailed": "Gagal menghapus",
+  "errorDepartmentNotFound": "Departemen tidak ditemukan",
+  "errorDownloadFailed": "Gagal mengunduh",
+  "errorFileNotFound": "File tidak ditemukan",
+  "errorFileTooLarge": "File terlalu besar",
+  "errorOrganizationNotFound": "Organisasi tidak ditemukan",
+  "errorPositionNotFound": "Jabatan tidak ditemukan",
+  "errorRoleNotFound": "Peran tidak ditemukan",
+  "errorTenantNotFound": "Tenant tidak ditemukan",
+  "errorUploadFailed": "Gagal mengunggah"
+}

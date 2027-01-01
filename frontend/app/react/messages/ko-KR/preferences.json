@@ -1,0 +1,14 @@
+{
+  "theme": {
+    "light": "라이트 모드",
+    "dark": "다크 모드",
+    "auto": "자동"
+  },
+  "content": {
+    "hide_sensitive": "민감한 콘텐츠 숨기기",
+    "compact_mode": "컴팩트 모드",
+    "show_recommendations": "추천 콘텐츠 표시"
+  },
+  "reset": "기본값으로 재설정",
+  "reset_btn": "초기화"
+}

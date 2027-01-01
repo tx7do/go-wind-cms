@@ -1,0 +1,39 @@
+{
+  "pageTitle": "การนำทาง",
+  "moduleName": "การนำทาง",
+  "name": "ชื่อเมนูนำทาง",
+  "namePlaceholder": "กรอกชื่อเมนูนำทาง",
+  "location": "คีย์ตำแหน่ง",
+  "locationPlaceholder": "เลือกตำแหน่ง",
+  "locale": "ภาษา/ภูมิภาค",
+  "localePlaceholder": "เลือกภาษา/ภูมิภาค",
+  "isActive": "เปิดใช้งาน",
+  "createdAt": "เวลาที่สร้าง",
+  "action": "การดำเนินการ",
+  "create": "สร้างเมนูนำทาง",
+  "edit": "แก้ไขเมนูนำทาง",
+  "requiredName": "กรุณากรอกชื่อเมนูนำทาง",
+  "requiredLocation": "กรุณาเลือกตำแหน่ง",
+  "requiredLocale": "กรุณาเลือกภาษา/ภูมิภาค",
+  "deleteConfirmTitle": "ยืนยันการลบ",
+  "deleteConfirmDesc": "ต้องการลบ{{moduleName}}นี้หรือไม่?",
+  "createSuccess": "สร้างสำเร็จ",
+  "createFailed": "สร้างล้มเหลว",
+  "updateSuccess": "อัปเดตสำเร็จ",
+  "updateFailed": "อัปเดตไม่สำเร็จ",
+  "deleteSuccess": "ลบสำเร็จ",
+  "deleteFailed": "ลบล้มเหลว",
+  "boolMap": {
+    "true": "ใช่",
+    "false": "ไม่"
+  },
+  "locationMap": {
+    "HEADER": "เมนูส่วนหัว",
+    "FOOTER": "เมนูส่วนท้าย",
+    "SIDEBAR": "เมนูแถบด้านข้าง",
+    "MOBILE": "เมนูบนมือถือ",
+    "TOP_BAR": "แถบด้านบน",
+    "OFFCANVAS": "เมนู Offcanvas"
+  },
+  "isActiveHint": "เมื่อปิดใช้งาน ฝั่งผู้ใช้จะไม่แสดงผลเมนูนำทางนี้อีก"
+}

@@ -1,0 +1,15 @@
+{
+  "button": "Buat dengan AI",
+  "generateNow": "Buat",
+  "topicPlaceholder": "Masukkan topik atau kata kunci",
+  "failed": "Pembuatan AI gagal",
+  "enterToGenerate": "↵ Enter untuk menghasilkan",
+  "scenes": {
+    "POST_TITLE": "Judul Pesan",
+    "POST_SUMMARY": "Ringkasan",
+    "POST_BODY": "Isi Pesan",
+    "DESCRIPTION": "Deskripsi",
+    "ANNOUNCEMENT": "Pengumuman",
+    "REPLY": "Balas"
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "title": "개요",
+  "analytics": {
+    "userCountTotal": "총 사용자 수",
+    "postCountTotal": "전체 게시글",
+    "commentCountTotal": "전체 댓글",
+    "interactionCountTotal": "전체 상호작용",
+    "interactionCountHint": "좋아요 + 즐겨찾기(조회수 제외)",
+    "viewsTotal": "전체 조회수",
+    "viewsHint": "사이트 전체 실제 PV(VIEW 카운터)",
+    "viewsFooter": "누적 PV",
+    "publishedPostsCount": "게시됨 {{count}}",
+    "storageFooter": "스토리지 {{size}}",
+    "aiCallsTotal": "AI 호출",
+    "aiTokensFooter": "{{days}}일간 {{tokens}} 토큰",
+    "apiCallsTotal": "API 요청",
+    "apiCallsFooter": "{{days}}일간 게이트웨이 요청",
+    "contentHotTop": "인기 콘텐츠",
+    "tabViews": "조회수",
+    "tabLikes": "좋아요",
+    "mediaCountTotal": "전체 미디어",
+    "storageUsed": "저장소 사용량",
+    "weeklyNew": "최근 7일 신규",
+    "weeklyLikes": "최근 7일 좋아요",
+    "days7": "최근 7일",
+    "days30": "최근 30일",
+    "days90": "90일",
+    "refresh": "새로고침",
+    "noData": "현재 시간 범위에 데이터가 없습니다",
+    "noTrendData": "선택한 기간에 기록이 없습니다",
+    "noInteractionData": "아직 상호작용이 없습니다(좋아요/즐겨찾기)",
+    "noViewData": "아직 기록된 조회수가 없습니다",
+    "todoTitle": "할 일",
+    "pendingComments": "대기 중인 댓글",
+    "draftPosts": "초안 게시글",
+    "scheduledPosts": "예약 발송",
+    "contentTrend": "콘텐츠 증가 추이",
+    "newUsers": "신규 사용자",
+    "newPosts": "신규 게시글",
+    "newComments": "신규 댓글",
+    "aiUsageTrend": "AI 사용량",
+    "aiCalls": "호출 수",
+    "aiTokens": "토큰",
+    "apiCallTrend": "API 호출량",
+    "apiCalls": "요청 수",
+    "interactionTop": "상호작용 TOP",
+    "viewTop": "조회수 TOP",
+    "interactionDistribution": "상호작용 분포",
+    "postStatusDistribution": "게시글 상태",
+    "statusDraft": "초안",
+    "statusPublished": "게시됨",
+    "statusScheduled": "예약 발송",
+    "commentStatusDistribution": "댓글 상태",
+    "statusPending": "대기 중",
+    "statusApproved": "승인됨",
+    "statusRejected": "반려됨",
+    "statusSpam": "스팸",
+    "mediaTypeDistribution": "미디어 유형",
+    "assetImage": "이미지",
+    "assetVideo": "동영상",
+    "assetDocument": "문서",
+    "assetAudio": "오디오",
+    "assetArchive": "압축 파일",
+    "assetOther": "기타",
+    "unitPosts": "게시글",
+    "unitComments": "댓글",
+    "unitInteractions": "참여",
+    "unitAssets": "에셋",
+    "totalLikes": "좋아요",
+    "totalWatches": "즐겨찾기",
+    "totalViews": "조회수",
+    "loginActivity": "로그인 활동",
+    "loginSuccess": "로그인 성공",
+    "loginFailed": "로그인 실패",
+    "activeUsers": "활성 사용자",
+    "titleFallback": "(제목 없음)"
+  },
+  "aiInsights": {
+    "title": "보안 및 이상 징후 인사이트",
+    "subtitle": "최근 24시간 감사 상세 · 행동 패턴 마이닝",
+    "generate": "스캔 시작",
+    "regenerate": "다시 스캔",
+    "empty": "\"스캔 시작\"을 클릭하면 AI가 최근 24시간 감사 상세에서 이상 패턴을 탐지합니다.",
+    "noAnomaly": "최근 24시간 동안 이상 행동 패턴이 감지되지 않았습니다.",
+    "failed": "스캔 실패",
+    "assessment": "AI 종합 평가",
+    "generatedAt": "{{time}}에 생성됨",
+    "alerts": {
+      "bruteForce": {
+        "title": "비밀번호 추측 의심: 계정 {{username}} 24시간 내 로그인 실패 {{count}}회",
+        "detail": "최근 실패의 출처 IP: {{ip}}. 본인 작업인지 확인하고, 필요한 경우 비밀번호를 재설정하고 해당 출처를 임시 차단하세요."
+      },
+      "nightOps": {
+        "title": "비정규 시간대 작업: 계정 {{username}}이(가) 로컬 0-6시에 {{count}}회 작업을 수행했습니다",
+        "detail": "심야 시간대 작업은 일반적인 활동 패턴을 벗어납니다. 계획된 변경/운영 작업 시간이 아니라면 해당 계정 소유자에게 확인하세요."
+      },
+      "failedOps": {
+        "title": "작업 실패 집중: 계정 {{username}} 24시간 내 실패 작업 {{count}}회 (총 {{total}}회)",
+        "detail": "연속된 실패는 권한 부족 또는 권한 초과 시도를 의미할 수 있습니다. 작업 로그에서 실패한 리소스와 사유를 확인하세요."
+      },
+      "sensitiveOps": {
+        "title": "민감한 작업 {{count}}건이 있습니다 (삭제/내보내기/권한 변경)"
+      }
+    }
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "좋은 아침입니다",
+      "afternoon": "좋은 오후입니다",
+      "evening": "좋은 저녁입니다",
+      "night": "늦은 시간입니다",
+      "morningWith": "좋은 아침입니다, {{name}}",
+      "afternoonWith": "좋은 오후입니다, {{name}}",
+      "eveningWith": "좋은 저녁입니다, {{name}}",
+      "nightWith": "늦은 시간입니다, {{name}}"
+    },
+    "today": "오늘은 {{date}}입니다",
+    "quickAccess": {
+      "title": "빠른 접근",
+      "subtitle": "자주 사용하는 관리 페이지로 바로 이동"
+    },
+    "actions": {
+      "newPost": "새 게시글",
+      "viewAnalytics": "분석 페이지"
+    },
+    "pendingSummary": {
+      "title": "대기 중",
+      "pendingComments": "검토 대기",
+      "draftPosts": "초안",
+      "scheduledPosts": "예약 발송"
+    },
+    "contentPulse": {
+      "title": "콘텐츠 스냅샷",
+      "published": "게시됨",
+      "drafts": "초안",
+      "comments": "검토 대기",
+      "media": "미디어"
+    },
+    "myMessages": {
+      "title": "내 쪽지",
+      "unreadCount": "{{count}}건 읽지 않음",
+      "viewAll": "전체 보기",
+      "empty": "메시지가 없습니다"
+    },
+    "mySessions": {
+      "title": "내 활성 세션",
+      "count": "{{count}}명 온라인",
+      "manage": "세션 관리",
+      "empty": "활성 세션이 없습니다",
+      "current": "현재 장치",
+      "clientAdmin": "관리자용",
+      "clientApp": "앱"
+    }
+  }
+}

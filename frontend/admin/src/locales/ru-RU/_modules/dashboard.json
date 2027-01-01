@@ -1,0 +1,155 @@
+{
+  "title": "Обзор",
+  "analytics": {
+    "userCountTotal": "Всего пользователей",
+    "postCountTotal": "Всего публикаций",
+    "commentCountTotal": "Всего комментариев",
+    "interactionCountTotal": "Всего взаимодействий",
+    "interactionCountHint": "Лайки + избранное (без просмотров)",
+    "viewsTotal": "Всего просмотров",
+    "viewsHint": "Общее число реальных PV по сайту (счётчик VIEW)",
+    "viewsFooter": "Накопленные PV",
+    "publishedPostsCount": "Опубликовано {{count}}",
+    "storageFooter": "Хранилище {{size}}",
+    "aiCallsTotal": "Вызовы AI",
+    "aiTokensFooter": "{{tokens}} токенов за {{days}} дн.",
+    "apiCallsTotal": "API-запросы",
+    "apiCallsFooter": "Запросы шлюза за {{days}} дн.",
+    "contentHotTop": "Популярный контент",
+    "tabViews": "Просмотры",
+    "tabLikes": "Лайки",
+    "mediaCountTotal": "Всего медиафайлов",
+    "storageUsed": "Использовано хранилища",
+    "weeklyNew": "Новые за 7 дней",
+    "weeklyLikes": "Лайки за 7 дней",
+    "days7": "7 дней",
+    "days30": "30 дней",
+    "days90": "90 дней",
+    "refresh": "Обновить",
+    "noData": "Нет данных за выбранный период",
+    "noTrendData": "Нет записей за выбранный период",
+    "noInteractionData": "Взаимодействий пока нет (лайки/избранное)",
+    "noViewData": "Просмотров пока не зафиксировано",
+    "todoTitle": "К выполнению",
+    "pendingComments": "Ожидающие комментарии",
+    "draftPosts": "Черновики публикаций",
+    "scheduledPosts": "По расписанию",
+    "contentTrend": "Динамика роста контента",
+    "newUsers": "Новые пользователи",
+    "newPosts": "Новые публикации",
+    "newComments": "Новые комментарии",
+    "aiUsageTrend": "Использование AI",
+    "aiCalls": "Вызовы",
+    "aiTokens": "Токены",
+    "apiCallTrend": "Вызовы API",
+    "apiCalls": "Запросы",
+    "interactionTop": "Топ по взаимодействиям",
+    "viewTop": "Топ по просмотрам",
+    "interactionDistribution": "Распределение взаимодействий",
+    "postStatusDistribution": "Статус публикаций",
+    "statusDraft": "Черновик",
+    "statusPublished": "Опубликовано",
+    "statusScheduled": "По расписанию",
+    "commentStatusDistribution": "Статус комментариев",
+    "statusPending": "Ожидает",
+    "statusApproved": "Одобрено",
+    "statusRejected": "Отклонено",
+    "statusSpam": "Спам",
+    "mediaTypeDistribution": "Типы медиа",
+    "assetImage": "Изображение",
+    "assetVideo": "Видео",
+    "assetDocument": "Документ",
+    "assetAudio": "Аудио",
+    "assetArchive": "Архив",
+    "assetOther": "Другое",
+    "unitPosts": "публикаций",
+    "unitComments": "комментариев",
+    "unitInteractions": "взаимодействий",
+    "unitAssets": "файлов",
+    "totalLikes": "Лайки",
+    "totalWatches": "Избранное",
+    "totalViews": "Просмотры",
+    "loginActivity": "Активность входов",
+    "loginSuccess": "Вход выполнен",
+    "loginFailed": "Ошибка входа",
+    "activeUsers": "Активные пользователи",
+    "titleFallback": "(Без названия)"
+  },
+  "aiInsights": {
+    "title": "Безопасность и аномалии",
+    "subtitle": "Журнал аудита за 24 ч · анализ поведения",
+    "generate": "Начать сканирование",
+    "regenerate": "Сканировать заново",
+    "empty": "Нажмите «Начать сканирование», чтобы ИИ проанализировал журнал аудита за последние 24 часа.",
+    "noAnomaly": "За последние 24 часа аномальных шаблонов поведения не обнаружено.",
+    "failed": "Ошибка сканирования",
+    "assessment": "Оценка ИИ",
+    "generatedAt": "Создано {{time}}",
+    "alerts": {
+      "bruteForce": {
+        "title": "Возможный подбор пароля: у учётной записи {{username}} за 24 ч зафиксировано {{count}} неудачных входов",
+        "detail": "Последняя ошибка с IP {{ip}}. Убедитесь, что это был владелец учётной записи; при необходимости сбросьте пароль и временно заблокируйте источник."
+      },
+      "nightOps": {
+        "title": "Активность в нерабочее время: аккаунт {{username}} выполнил {{count}} операций с 00:00 до 06:00 по местному времени",
+        "detail": "Ночная активность отклоняется от обычного графика. Если это не плановые работы, уточните у владельца учётной записи."
+      },
+      "failedOps": {
+        "title": "Серия ошибок: у учётной записи {{username}} за 24 ч зафиксировано {{count}} неудачных операций (всего {{total}})",
+        "detail": "Повторные сбои могут указывать на нехватку прав или попытку несанкционированного доступа. Проверьте ресурсы и причины в журнале операций."
+      },
+      "sensitiveOps": {
+        "title": "Обнаружено критичных операций: {{count}} (удаление/экспорт/смена прав)"
+      }
+    }
+  },
+  "workspace": {
+    "greeting": {
+      "morning": "Доброе утро",
+      "afternoon": "Добрый день",
+      "evening": "Добрый вечер",
+      "night": "Доброй ночи",
+      "morningWith": "Доброе утро, {{name}}",
+      "afternoonWith": "Добрый день, {{name}}",
+      "eveningWith": "Добрый вечер, {{name}}",
+      "nightWith": "Доброй ночи, {{name}}"
+    },
+    "today": "Сегодня {{date}}",
+    "quickAccess": {
+      "title": "Быстрый доступ",
+      "subtitle": "Быстрый переход к частым страницам"
+    },
+    "actions": {
+      "newPost": "Новая публикация",
+      "viewAnalytics": "Аналитика"
+    },
+    "pendingSummary": {
+      "title": "Ожидает",
+      "pendingComments": "Ожидают проверки",
+      "draftPosts": "Черновики",
+      "scheduledPosts": "По расписанию"
+    },
+    "contentPulse": {
+      "title": "Сводка контента",
+      "published": "Опубликовано",
+      "drafts": "Черновики",
+      "comments": "Ожидают проверки",
+      "media": "Медиа"
+    },
+    "myMessages": {
+      "title": "Мои сообщения",
+      "unreadCount": "Непрочитано: {{count}}",
+      "viewAll": "Показать все",
+      "empty": "Нет сообщений"
+    },
+    "mySessions": {
+      "title": "Мои активные сеансы",
+      "count": "{{count}} онлайн",
+      "manage": "Управление сессиями",
+      "empty": "Нет активных сеансов",
+      "current": "Текущее устройство",
+      "clientAdmin": "Админ-панель",
+      "clientApp": "Приложение"
+    }
+  }
+}

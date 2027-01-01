@@ -1,0 +1,20 @@
+{
+  "title": "Arquivos de backup",
+  "displayName": "Arquivo",
+  "size": "Tamanho",
+  "lastModified": "Enviado",
+  "contentType": "Formato",
+  "action": "Ações",
+  "download": "Baixar",
+  "downloadFailed": "Falha no download",
+  "reload": "Atualizar",
+  "kpiTotalArchives": "Total de arquivos",
+  "kpiTotalSize": "Tamanho total",
+  "kpiLatestBackup": "Backup mais recente",
+  "kpiRetentionPolicy": "Política de retenção",
+  "kpiRetentionDays": "{{days}} dias",
+  "latestProtected": "Mais recente · Protegido",
+  "alertTitle": "Backups lógicos das tabelas principais da plataforma (apenas Super Admin)",
+  "alertDescription": "Exibe backups lógicos JSON.GZ armazenados sob o prefixo gowind-cms/ no bucket backups (24 tabelas principais de identidade, permissão e organização). Para evitar sobrescrita acidental, a restauração online está desativada; a restauração deve ser executada em um banco vazio via CLI seguindo o runbook. A retenção padrão é de 30 dias (BACKUP_RETENTION_DAYS).",
+  "searchPlaceholder": "Buscar nome do arquivo ou caminho do backup"
+}

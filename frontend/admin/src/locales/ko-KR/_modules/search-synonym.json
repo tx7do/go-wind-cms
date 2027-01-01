@@ -1,0 +1,21 @@
+{
+  "title": "검색 동의어",
+  "term": "검색어",
+  "synonyms": "동의어",
+  "action": "작업",
+  "termPlaceholder": "트리거 검색어, 예: 휴대폰",
+  "synonymsPlaceholder": "동의어 (쉼표로 구분), 예: 모바일, 스마트폰",
+  "termRequired": "검색어는 필수입니다",
+  "synonymsRequired": "동의어가 하나 이상 필요합니다",
+  "add": "추가",
+  "created": "추가됨",
+  "deleted": "삭제되었습니다",
+  "saveFailed": "저장 실패",
+  "deleteFailed": "삭제 실패",
+  "hint": "검색 쿼리가 해당 검색어와 일치하면 동의어가 OR 조건으로 검색에 포함됩니다. 재색인 없이 즉시 적용됩니다.",
+  "keyword": "키워드",
+  "keywordPlaceholder": "검색어 또는 동의어 검색",
+  "deleteConfirmTitle": "삭제 확인",
+  "deleteConfirmDesc": "트리거 검색어 \"{{term}}\"을(를) 삭제하시겠습니까?",
+  "synonymsTagsPlaceholder": "동의어를 입력하고 Enter 키를 누르세요. 쉼표로 구분된 붙여넣기도 지원합니다"
+}

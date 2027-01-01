@@ -1,0 +1,280 @@
+{
+  "@@locale": "th_TH",
+  "appName": "GoWind CMS",
+  "home": "หน้าแรก",
+  "discover": "ค้นพบ",
+  "bookmarks": "บุ๊กมาร์ก",
+  "me": "ฉัน",
+  "search": "ค้นหา",
+  "settings": "การตั้งค่า",
+  "login": "เข้าสู่ระบบ",
+  "latestPosts": "โพสต์ล่าสุด",
+  "relatedArticles": "บทความที่เกี่ยวข้อง",
+  "allPosts": "โพสต์ทั้งหมด",
+  "allLoaded": "— โหลดครบทั้งหมดแล้ว —",
+  "browseCategories": "เลือกดูหมวดหมู่",
+  "hotTags": "แท็กยอดนิยม",
+  "recommend": "แนะนำ",
+  "postsCount": "{count} โพสต์",
+  "@postsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postsCountFull": "{count} บทความ",
+  "@postsCountFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myBookmarks": "บุ๊กมาร์กของฉัน",
+  "bookmarkedCount": "บันทึกบุ๊กมาร์กแล้ว {count} บทความ",
+  "@bookmarkedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noBookmarks": "ยังไม่มีบทความที่บุ๊กมาร์กไว้",
+  "bookmarkHint": "แตะปุ่มบุ๊กมาร์กระหว่างอ่านเพื่อบันทึก",
+  "searchHint": "ค้นหาบทความ, แท็ก...",
+  "hotSearch": "คำค้นหายอดนิยม",
+  "recommendedReading": "บทความแนะนำ",
+  "noSearchResults": "ไม่พบผลลัพธ์สำหรับ \"{query}\"",
+  "@noSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "relatedTags": "แท็กที่เกี่ยวข้อง",
+  "relatedPostsCount": "บทความที่เกี่ยวข้อง ({count})",
+  "@relatedPostsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentsCount": "ความคิดเห็น ({count})",
+  "@commentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "views": "ยอดเข้าชม",
+  "likes": "ถูกใจ",
+  "comments": "ความคิดเห็น",
+  "share": "แชร์",
+  "reply": "ตอบกลับ",
+  "writeComment": "เขียนความคิดเห็นของคุณ...",
+  "today": "วันนี้",
+  "yesterday": "เมื่อวาน",
+  "daysAgo": "{days} วันที่แล้ว",
+  "@daysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksAgo": "{weeks} สัปดาห์ที่แล้ว",
+  "@weeksAgo": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "monthDay": "{day}/{month}",
+  "@monthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "yearMonthDay": "{day}/{month}/{year}",
+  "@yearMonthDay": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "relatedPostsCountFull": "บทความที่เกี่ยวข้อง {count} รายการ",
+  "@relatedPostsCountFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRelatedPosts": "ยังไม่มีบทความที่เกี่ยวข้อง",
+  "guestUser": "ผู้เยี่ยมชม",
+  "loginForMore": "เข้าสู่ระบบเพื่อใช้งานฟีเจอร์เพิ่มเติม",
+  "appearance": "ปรับแต่งอินเทอร์เฟซ",
+  "language": "ภาษาสคริปต์",
+  "themeColor": "สีธีม",
+  "darkMode": "โหมดมืด",
+  "light": "สว่าง",
+  "followSystem": "จัดการระบบ",
+  "dark": "มืด",
+  "readingStats": "สถิติการอ่าน",
+  "browseHistory": "ประวัติการเข้าชม",
+  "viewReadingHistory": "ดูประวัติการอ่าน",
+  "myComments": "ความคิดเห็นของฉัน",
+  "manageComments": "จัดการความคิดเห็นของคุณ",
+  "notifications": "จัดการการแจ้งเตือน",
+  "noNewMessages": "ไม่มีข้อความใหม่",
+  "themeLanguagePrefs": "ธีม ภาษา และการตั้งค่า",
+  "about": "เกี่ยวกับ",
+  "versionInfo": "ข้อมูลเวอร์ชันและความช่วยเหลือ",
+  "readPosts": "บทความที่อ่านแล้ว",
+  "bookmarkedPostsLabel": "บันทึกบุ๊กมาร์กแล้ว",
+  "readingTime": "เวลาในการอ่าน",
+  "noCommentsYet": "ยังไม่มีความคิดเห็น",
+  "errorOccurred": "เกิดข้อผิดพลาด!",
+  "pageNotFound": "ไม่พบหน้านี้",
+  "pageNotFoundDesc": "ขออภัย หน้าที่คุณกำลังค้นหาไม่มีอยู่หรือถูกย้ายไปแล้ว",
+  "backToHome": "กลับหน้าแรก",
+  "username": "ชื่อผู้ใช้",
+  "password": "รหัสผ่าน",
+  "usernameHint": "กรุณากรอกชื่อผู้ใช้",
+  "passwordHint": "กรุณากรอกรหัสผ่าน",
+  "loginButton": "เข้าสู่ระบบ",
+  "loginSuccess": "เข้าสู่ระบบสำเร็จ",
+  "loginFailed": "เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบชื่อผู้ใช้และรหัสผ่าน",
+  "logout": "ออกจากระบบ",
+  "logoutConfirm": "คุณแน่ใจหรือไม่ว่าต้องการออกจากระบบ?",
+  "cancel": "ยกเลิก",
+  "confirm": "ยืนยัน",
+  "featureNotAvailable": "ฟีเจอร์นี้กำลังจะเปิดให้บริการเร็วๆ นี้",
+  "welcomeBack": "ยินดีต้อนรับกลับ",
+  "footerText": "© 2026 GoWind CMS  ·  ขับเคลื่อนโดย Flutter",
+  "aboutSubtitle": "ระบบจัดการเนื้อหาสมัยใหม่ที่ขับเคลื่อนด้วย Go และ Flutter",
+  "aboutFeature1Title": "การจัดการเนื้อหา",
+  "aboutFeature1Desc": "สร้าง แก้ไข และเผยแพร่เนื้อหาด้วยเครื่องมือแก้ไขที่ใช้งานง่ายและทรงพลัง",
+  "aboutFeature2Title": "รองรับหลายภาษา",
+  "aboutFeature2Desc": "รองรับหลายภาษาในตัว เพื่อให้บริการผู้ใช้งานทั่วโลกได้อย่างราบรื่น",
+  "aboutFeature3Title": "ข้ามแพลตฟอร์ม",
+  "aboutFeature3Desc": "ประสบการณ์การใช้งานที่ราบรื่นทั้งบน Web, iOS, Android และเดสก์ท็อป",
+  "aboutTechStack": "สร้างด้วย",
+  "contactUs": "ติดต่อเรา",
+  "contactEmail": "อีเมล / เบอร์มือถือ",
+  "contactEmailDesc": "คุณสามารถติดต่อเราทางอีเมลได้ที่ support@gowind.dev หากมีคำถาม ข้อเสนอแนะ หรือความคิดเห็นใดๆ โดยปกติเราจะตอบกลับภายใน 1-2 วันทำการ",
+  "contactWebsite": "เว็บไซต์",
+  "contactWebsiteDesc": "เยี่ยมชมเว็บไซต์อย่างเป็นทางการของเราที่ gowind.dev เพื่อดูอัปเดตล่าสุด เอกสารประกอบ และทรัพยากรชุมชน",
+  "contactCommunity": "ชุมชน",
+  "contactCommunityDesc": "เข้าร่วมชุมชนนักพัฒนาของเราบน GitHub เพื่อรายงานปัญหา แบ่งปันแนวคิด และร่วมพัฒนาโปรเจกต์",
+  "disclaimer": "ข้อจำกัดความรับผิดชอบ",
+  "disclaimerContent1Title": "ความถูกต้องของเนื้อหา",
+  "disclaimerContent1Desc": "ข้อมูลที่เผยแพร่บนแพลตฟอร์มนี้มีไว้เพื่อให้ข้อมูลทั่วไปเท่านั้น เราไม่รับประกันความครบถ้วน ความถูกต้อง หรือความน่าเชื่อถือของเนื้อหา การดำเนินการใดๆ จากข้อมูลดังกล่าวถือเป็นความเสี่ยงของคุณเองโดยสมบูรณ์",
+  "disclaimerContent2Title": "ลิงก์ภายนอก",
+  "disclaimerContent2Desc": "แพลตฟอร์มนี้อาจมีลิงก์ไปยังเว็บไซต์ภายนอก เราไม่สามารถควบคุมเนื้อหาและลักษณะของเว็บไซต์เหล่านั้นได้ และไม่รับผิดชอบต่อความเสียหายใดๆ จากการเข้าชมหรือใช้งานเว็บไซต์ดังกล่าว",
+  "disclaimerContent3Title": "ข้อจำกัดความรับผิด",
+  "disclaimerContent3Desc": "ไม่ว่าในกรณีใด เราจะไม่รับผิดชอบต่อความเสียหายโดยตรง โดยอ้อม ความเสียหายอันเนื่องมาจากการผิดสัญญา ความเสียหายสืบเนื่อง หรือความเสียหายพิเศษใดๆ ที่เกิดขึ้นจากหรือเกี่ยวข้องกับการใช้งานแพลตฟอร์มนี้",
+  "privacyPolicy": "นโยบายความเป็นส่วนตัว",
+  "privacyContent1Title": "การเก็บรวบรวมข้อมูล",
+  "privacyContent1Desc": "เราเก็บรวบรวมข้อมูลส่วนบุคคลเท่าที่จำเป็นในการให้บริการเท่านั้น ซึ่งอาจรวมถึงที่อยู่อีเมล ชื่อผู้ใช้ และการตั้งค่าการใช้งาน เราไม่ขายหรือแบ่งปันข้อมูลส่วนบุคคลของคุณให้แก่บุคคลที่สาม",
+  "privacyContent2Title": "การจัดเก็บข้อมูล",
+  "privacyContent2Desc": "ข้อมูลของคุณถูกจัดเก็บอย่างปลอดภัยบนเซิร์ฟเวอร์ของเราด้วยการเข้ารหัสตามมาตรฐานอุตสาหกรรม เราเก็บรักษาข้อมูลของคุณไว้เท่าที่จำเป็นในการให้บริการหรือตามที่กฎหมายกำหนดเท่านั้น",
+  "privacyContent3Title": "คุกกี้และการติดตาม",
+  "privacyContent3Desc": "เราใช้คุกกี้ที่จำเป็นเพื่อให้แพลตฟอร์มทำงานได้อย่างถูกต้อง และอาจใช้คุกกี้วิเคราะห์เพื่อปรับปรุงประสบการณ์ผู้ใช้ ซึ่งคุณสามารถปิดการใช้งานได้ในการตั้งค่าเบราว์เซอร์ของคุณ",
+  "privacyContent4Title": "สิทธิ์ของคุณ",
+  "privacyContent4Desc": "คุณมีสิทธิ์เข้าถึง แก้ไข หรือลบข้อมูลส่วนบุคคลของคุณได้ตลอดเวลา ติดต่อทีมสนับสนุนของเราสำหรับคำขอที่เกี่ยวข้องกับความเป็นส่วนตัว",
+  "termsOfService": "ข้อกำหนดการใช้งาน",
+  "termsContent1Title": "การยอมรับข้อกำหนด",
+  "termsContent1Desc": "การเข้าถึงและใช้งานแพลตฟอร์มนี้ถือว่าคุณยอมรับข้อกำหนดการใช้งานเหล่านี้ หากคุณไม่เห็นด้วยกับส่วนใดส่วนหนึ่งของข้อกำหนด คุณต้องไม่ใช้งานแพลตฟอร์มนี้",
+  "termsContent2Title": "ความรับผิดชอบของผู้ใช้",
+  "termsContent2Desc": "คุณมีหน้าที่รักษาความลับของบัญชีของคุณ และตกลงที่จะไม่โพสต์เนื้อหาใดๆ ที่ผิดกฎหมาย เป็นอันตราย คุกคาม หยาบคาย หรือไม่เหมาะสมในลักษณะอื่นใด",
+  "termsContent3Title": "กิจกรรมต้องห้าม",
+  "termsContent3Desc": "ผู้ใช้ต้องไม่พยายามเข้าถึงระบบของเราโดยไม่ได้รับอนุญาต แทรกแซงการทำงานของแพลตฟอร์ม หรือใช้เครื่องมืออัตโนมัติเพื่อดึงหรือเก็บรวบรวมข้อมูลโดยไม่ได้รับอนุญาต",
+  "termsContent4Title": "การแก้ไขเปลี่ยนแปลง",
+  "termsContent4Desc": "เราขอสงวนสิทธิ์ในการแก้ไขข้อกำหนดเหล่านี้ได้ตลอดเวลา การใช้งานแพลตฟอร์มอย่างต่อเนื่องหลังการเปลี่ยนแปลงถือว่าเป็นการยอมรับข้อกำหนดฉบับปรับปรุง",
+  "errorDefault": "ดำเนินการไม่สำเร็จ กรุณาลองใหม่ภายหลัง",
+  "errorNetworkError": "ข้อผิดพลาดเครือข่าย กรุณาตรวจสอบการเชื่อมต่อของคุณ",
+  "errorTimeout": "หมดเวลาคำขอ กรุณาลองใหม่ภายหลัง",
+  "errorBadRequest": "คำขอไม่ถูกต้อง",
+  "errorInvalidGrantType": "ไม่รองรับประเภทการยืนยันสิทธิ์นี้",
+  "errorInvalidUserid": "รหัสผู้ใช้ไม่ถูกต้อง",
+  "errorInvalidToken": "โทเค็นไม่ถูกต้อง",
+  "errorInvalidPassword": "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
+  "errorUnauthorized": "ยังไม่ได้เข้าสู่ระบบหรือเซสชันหมดอายุ",
+  "errorUserFreeze": "บัญชีนี้ถูกระงับการใช้งาน",
+  "errorIncorrectAppSecret": "รหัสลับแอปพลิเคชันไม่ถูกต้อง",
+  "errorIncorrectAccessToken": "โทเค็นการเข้าถึงไม่ถูกต้อง",
+  "errorIncorrectRefreshToken": "โทเค็นรีเฟรชไม่ถูกต้อง",
+  "errorTokenExpired": "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง",
+  "errorTokenNotExist": "ไม่พบโทเค็น",
+  "errorPaymentRequired": "ต้องชำระเงิน",
+  "errorForbidden": "คุณไม่มีสิทธิ์ดำเนินการนี้",
+  "errorNotFound": "ไม่พบทรัพยากรที่ร้องขอ",
+  "errorUserNotFound": "ไม่พบผู้ใช้",
+  "errorMethodNotAllowed": "ไม่อนุญาตให้ใช้วิธีการ HTTP นี้",
+  "errorNotAcceptable": "คำขอไม่เป็นที่ยอมรับ",
+  "errorProxyAuthenticationRequired": "ต้องยืนยันตัวตนกับพร็อกซี",
+  "errorRequestTimeout": "คำขอหมดเวลา",
+  "errorConflict": "ข้อมูลขัดแย้ง กรุณารีเฟรชแล้วลองอีกครั้ง",
+  "errorGone": "ทรัพยากรไม่พร้อมใช้งานแล้ว",
+  "errorLengthRequired": "ต้องระบุส่วนหัว Content-Length",
+  "errorPreconditionFailed": " เงื่อนไขล่วงหน้าไม่ผ่าน",
+  "errorPayloadTooLarge": "ขนาดข้อมูลคำขอใหญ่เกินไป",
+  "errorUriTooLong": "URI คำขอยาวเกินไป",
+  "errorUnsupportedMediaType": "ไม่รองรับประเภทสื่อ",
+  "errorRangeNotSatisfiable": "ช่วงข้อมูลที่ร้องขอไม่ถูกต้อง",
+  "errorExpectationFailed": "ความคาดหวังล้มเหลว",
+  "errorImATeapot": "เซิร์ฟเวอร์ปฏิเสธการประมวลผลคำขอ",
+  "errorMisdirectedRequest": "คำขอถูกกำหนดเส้นทางผิดพลาด",
+  "errorUnprocessableEntity": "ไม่สามารถประมวลผลข้อมูลคำขอได้",
+  "errorLocked": "ทรัพยากรถูกล็อก",
+  "errorFailedDependency": "การดำเนินการที่เกี่ยวข้องล้มเหลว",
+  "errorTooEarly": "ส่งคำขอเร็วเกินไป",
+  "errorUpgradeRequired": "ต้องอัปเกรด",
+  "errorPreconditionRequired": "ต้องมีเงื่อนไขเบื้องต้น",
+  "errorTooManyRequests": "ส่งคำขอถี่เกินไป กรุณารอสักครู่",
+  "errorRequestHeaderFieldsTooLarge": "ส่วนหัวคำขอใหญ่เกินไป",
+  "errorUnavailableForLegalReasons": "ไม่สามารถใช้งานได้เนื่องจากเหตุผลทางกฎหมาย",
+  "errorInternalServerError": "ข้อผิดพลาดภายในเซิร์ฟเวอร์",
+  "errorNotImplemented": "ยังไม่รองรับการทำงานนี้",
+  "errorBadGateway": "เกตเวย์ผิดพลาด",
+  "errorServiceUnavailable": "บริการไม่พร้อมใช้งานชั่วคราว",
+  "errorGatewayTimeout": "เกตเวย์หมดเวลาเชื่อมต่อ",
+  "errorHttpVersionNotSupported": "ไม่รองรับเวอร์ชัน HTTP นี้",
+  "errorVariantAlsoNegotiates": "ข้อผิดพลาดในการเจรจารูปแบบเนื้อหา",
+  "errorInsufficientStorage": "พื้นที่จัดเก็บไม่เพียงพอ",
+  "errorLoopDetected": "ตรวจพบการวนลูปของคำขอ",
+  "errorNotExtended": "ต้องมีส่วนขยายเพิ่มเติม",
+  "errorNetworkAuthenticationRequired": "ต้องยืนยันตัวตนเครือข่าย",
+  "errorNetworkReadTimeoutError": "การอ่านข้อมูลเครือข่ายหมดเวลา",
+  "errorNetworkConnectTimeoutError": "การเชื่อมต่อเครือข่ายหมดเวลา",
+  "errorAccessTokenNotFound": "ไม่พบโทเค็นการเข้าถึง",
+  "errorRefreshTokenNotFound": "ไม่พบโทเค็นรีเฟรช",
+  "errorDeleteFailed": "ลบล้มเหลว",
+  "errorDepartmentNotFound": "ไม่พบแผนก",
+  "errorDownloadFailed": "ดาวน์โหลดไม่สำเร็จ",
+  "errorFileNotFound": "ไม่พบไฟล์",
+  "errorFileTooLarge": "ไฟล์มีขนาดใหญ่เกินไป",
+  "errorOrganizationNotFound": "ไม่พบองค์กร",
+  "errorPositionNotFound": "ไม่พบตำแหน่ง",
+  "errorRoleNotFound": "ไม่พบบทบาท",
+  "errorTenantNotFound": "ไม่พบผู้เช่า",
+  "errorUploadFailed": "อัปโหลดไม่สำเร็จ"
+}
