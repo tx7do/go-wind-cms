@@ -312,7 +312,9 @@ func (r *DictEntryRepo) Update(ctx context.Context, req *dictV1.UpdateDictEntryR
 		}
 		filteredPaths = append(filteredPaths, p)
 	}
-	req.GetUpdateMask().Paths = filteredPaths
+	if req.UpdateMask != nil {
+		req.UpdateMask.Paths = filteredPaths
+	}
 
 	builder := tx.DictEntry.UpdateOneID(req.GetId())
 	// 租户作用域：仅更新本租户字典项，避免跨租户改他人数据（按 hasTenant 条件加）

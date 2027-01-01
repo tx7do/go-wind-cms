@@ -282,6 +282,10 @@ func (r *NavigationItemRepo) Update(ctx context.Context, req *siteV1.UpdateNavig
 
 	tid, hasTenant := maybeTenantFromViewer(ctx)
 	callerUserID, hasUser := viewerUserIDFromContext(ctx)
+	if req.Data.Id == nil {
+		id := req.GetId()
+		req.Data.Id = &id
+	}
 	builder := r.newUpdateOneBuilder(tx, req.Data)
 	builder.Where(navigationitem.IDEQ(*req.Data.Id))
 	if hasTenant {

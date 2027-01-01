@@ -164,7 +164,7 @@ func applyOne(p patch) error {
 		return err
 	}
 	content := string(raw)
-	if strings.Contains(content, p.skipIf) {
+	if p.skipIf != "" && strings.Contains(content, p.skipIf) {
 		return nil // 已登记,幂等跳过
 	}
 
