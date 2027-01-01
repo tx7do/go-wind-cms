@@ -186,7 +186,7 @@ make test      # 运行测试
 | 内容实验 | A/B 随机分流与受众定向（locale/设备/登录态/参数），带转化统计 |
 | 审批工作流 | 提交审核 → 通过/驳回，自动站内信 + 邮件通知 |
 | 内容建模 | 可视化自定义模型（文本/数字/富文本/图片/文件/关联字段） |
-| 核心内容管理 | 文章、分类、标签、评论、多站点、原生多语言、301/302 重定向（导出 nginx map）、表单收集 |
+| 核心内容管理 | 文章、分类、标签、评论、多站点、原生多语言（五端统一 14 种语言 + RTL `ar-SA`）、301/302 重定向（导出 nginx map）、表单收集 |
 | Headless & GraphQL | 完整 RESTful OpenAPI + 只读 GraphQL（`:6702`）+ HMAC 签名异步 Webhook |
 
 ### 安全、多租户与运维
@@ -266,7 +266,7 @@ go-wind-cms/
 非常欢迎**边界清晰、容易上手的 PR**，例如：
 
 - 新增一个**社交分发平台适配器**
-- 完善多语言翻译（`en` / `zh-CN` / `ja-JP`）与文档
+- 完善多语言翻译（UI 14 种语言 / 文档 `en`・`zh-CN`・`ja-JP`）与文档
 - 提交 Bug 反馈、功能建议或前台 UI 优化
 
 欢迎查看 [Issues](https://github.com/tx7do/go-wind-cms/issues) 或直接发起 [Pull Request](https://github.com/tx7do/go-wind-cms/pulls)。代码生成流程与提交规范请参考 [CONTRIBUTING.md](./CONTRIBUTING.md)。

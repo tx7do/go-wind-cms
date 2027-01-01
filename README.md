@@ -186,7 +186,7 @@ make test      # Run tests
 | Content Experiments | A/B random splits and audience targeting (locale/device/login/params) with conversion tracking |
 | Review Workflow | Submit → approve/reject with author notifications (inbox + email) & role-gated API permissions |
 | Content Modeling | Visual custom models (text, number, rich text, image, file, relations) |
-| Core CMS | Posts, categories, tags, comments, multi-site, native i18n, redirects (nginx map export), form submissions |
+| Core CMS | Posts, categories, tags, comments, multi-site, native i18n (14 languages + RTL `ar-SA` across all 5 frontends), redirects (nginx map export), form submissions |
 | Headless & GraphQL API | RESTful OpenAPI + read-only GraphQL endpoint (`:6702`) + HMAC-signed async Webhooks |
 
 ### Security, Multi-tenancy & Operations

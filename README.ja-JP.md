@@ -186,7 +186,7 @@ make test      # テスト実行
 | コンテンツ実験 | A/B ランダム分割・ターゲット配信（locale/デバイス/ログイン/パラメータ）＆コンバージョン計測 |
 | 承認ワークフロー | レビュー申請 → 承認/却下（受信箱＋メール通知＆API ロール制御） |
 | コンテンツモデリング | カスタムモデル（テキスト/数値/リッチテキスト/画像/ファイル/リレーション） |
-| コア CMS | 記事、カテゴリ、タグ、コメント、マルチサイト、ネイティブ i18n、リダイレクト（nginx map 出力）、フォーム送信 |
+| コア CMS | 記事、カテゴリ、タグ、コメント、マルチサイト、ネイティブ i18n（全 5 フロントエンドで 14 言語＋RTL `ar-SA` 対応）、リダイレクト（nginx map 出力）、フォーム送信 |
 | Headless & GraphQL API | RESTful OpenAPI + 読み取り専用 GraphQL（`:6702`）+ HMAC 署名非同期 Webhook |
 
 ### セキュリティ・マルチテナント・運用
@@ -266,7 +266,7 @@ go-wind-cms/
 以下のような**小さく完結した PR** を歓迎します：
 
 - 新しい **SNS 配信プラットフォームアダプター** の追加
-- 多言語翻訳（`en` / `zh-CN` / `ja-JP`）やドキュメントの改善
+- 多言語翻訳（UI 14 言語 / ドキュメント `en`・`zh-CN`・`ja-JP`）やドキュメントの改善
 - バグ報告、機能提案、フロントエンド UI 改善
 
 [Issues](https://github.com/tx7do/go-wind-cms/issues) や [Pull Requests](https://github.com/tx7do/go-wind-cms/pulls) をご確認ください。コード生成手順と規約は [CONTRIBUTING.md](./CONTRIBUTING.md) にまとめています。
