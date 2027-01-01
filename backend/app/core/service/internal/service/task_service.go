@@ -467,7 +467,7 @@ func (s *TaskService) Update(ctx context.Context, req *taskV1.UpdateTaskRequest)
 	// 先移除调度器中旧的注册项（若存在），避免停用后仍运行、或启用时重复注册。
 	// 直接调用 RemovePeriodicTask 绕过 stopTask 内部的 enable 保护，
 	// 因为 oldTask 可能已是禁用状态，但其注册项可能仍残留在调度器中。
-	if oldTask != nil && oldTask.GetType() == taskV1.Task_PERIODIC && oldTask.GetTypeName() != "" {
+	if s.taskScheduler != nil && oldTask != nil && oldTask.GetType() == taskV1.Task_PERIODIC && oldTask.GetTypeName() != "" {
 		if removeErr := s.taskScheduler.RemovePeriodicTask(oldTask.GetTypeName()); removeErr != nil {
 			s.log.Warnf("移除旧定时任务注册项失败[%s]: %v", oldTask.GetTypeName(), removeErr)
 		}
@@ -657,7 +657,7 @@ func (s *TaskService) stopTask(t *taskV1.Task) error {
 		return taskV1.ErrorServiceUnavailable("task scheduler is not available")
 	}
 
-	if t.GetEnable() == false {
+	if !t.GetEnable() {
 		return errors.New("task is not enable")
 	}
 
@@ -731,7 +731,7 @@ func (s *TaskService) startTask(t *taskV1.Task) error {
 		return taskV1.ErrorServiceUnavailable("task scheduler is not available")
 	}
 
-	if t.GetEnable() == false {
+	if !t.GetEnable() {
 		return errors.New("task is not enable")
 	}
 

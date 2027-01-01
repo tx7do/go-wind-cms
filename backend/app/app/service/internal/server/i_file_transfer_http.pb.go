@@ -79,7 +79,7 @@ func serveUploadFile(ctx http.Context, svc *service.FileTransferService) error {
 				return nil, bindErr
 			}
 		} else {
-			defer file.Close()
+			defer func() { _ = file.Close() }()
 
 			if merr := applyUploadFileFormMeta(ctx, aReq, header); merr != nil {
 				return nil, merr

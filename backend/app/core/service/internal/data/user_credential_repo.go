@@ -5,12 +5,9 @@ import (
 	"encoding/json"
 
 	"encoding/base64"
-	passwordpolicy "github.com/tx7do/go-utils/password"
 	"go-wind-cms/pkg/constants"
 	"strconv"
 	"time"
-
-	pkgcrypto "github.com/tx7do/go-utils/crypto"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/go-kratos/kratos/v2/log"
@@ -455,7 +452,7 @@ func (r *UserCredentialRepo) GetTOTPCredential(ctx context.Context, userID int64
 	if entity.Credential == nil {
 		return "", authenticationV1.ErrorNotFound("totp factor not found")
 	}
-	secret, err := pkgcrypto.DecryptIfNeeded(*entity.Credential)
+	secret, err := crypto.DecryptIfNeeded(*entity.Credential)
 	if err != nil {
 		r.log.Errorf("decrypt totp secret failed: %s", err.Error())
 		return "", authenticationV1.ErrorInternalServerError("decrypt totp secret failed")
@@ -790,7 +787,7 @@ func (r *UserCredentialRepo) ChangeCredential(ctx context.Context, req *authenti
 	}
 
 	// 等保口令复杂度：新明文口令须长度达标且四类取三
-	if err = passwordpolicy.ValidateComplexity(req.GetNewCredential(), r.passwordMinLen(ctx)); err != nil {
+	if err = password.ValidateComplexity(req.GetNewCredential(), r.passwordMinLen(ctx)); err != nil {
 		return authenticationV1.ErrorBadRequest("%s", err.Error())
 	}
 	// 等保口令历史：新口令不得与最近 N 条历史口令相同
@@ -876,7 +873,7 @@ func (r *UserCredentialRepo) ResetCredential(ctx context.Context, req *authentic
 
 	// 等保口令复杂度：重置码重置同样把关（ForgotPassword 链路的 NewCredential
 	// 在 service 层已解密为明文）
-	if err = passwordpolicy.ValidateComplexity(req.GetNewCredential(), r.passwordMinLen(ctx)); err != nil {
+	if err = password.ValidateComplexity(req.GetNewCredential(), r.passwordMinLen(ctx)); err != nil {
 		return authenticationV1.ErrorBadRequest("%s", err.Error())
 	}
 	// 等保口令历史：新口令不得与最近 N 条相同

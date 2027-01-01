@@ -78,7 +78,7 @@ func TestMarshalCredentialsNil(t *testing.T) {
 // ── 平台注册表 ──
 
 // fakeProvider 注册表测试桩。
-type fakeProvider struct{ inbox bool }
+type fakeProvider struct{}
 
 func (f *fakeProvider) ValidateCredentials(ctx context.Context, creds Credentials) error {
 	return nil
@@ -150,7 +150,7 @@ func TestMultipartRequest(t *testing.T) {
 	parser := multipart.NewReader(req.Body, boundary)
 	form, err := parser.ReadForm(1 << 20)
 	require.NoError(t, err)
-	defer form.RemoveAll()
+	defer func() { _ = form.RemoveAll() }()
 
 	file := form.File["photo"]
 	require.Len(t, file, 1)

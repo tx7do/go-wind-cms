@@ -36,7 +36,7 @@ func TestNotificationPreferenceRepoSqlite_UpsertRoundtrip(t *testing.T) {
 	require.Equal(t, []int64{7, 9}, saved.GetMutedCategoryIds())
 
 	// 再次保存：更新同一行
-	saved, err = repo.Upsert(ctx, 1001, &notificationV1.UpdateNotificationPreferenceRequest{
+	_, err = repo.Upsert(ctx, 1001, &notificationV1.UpdateNotificationPreferenceRequest{
 		QuietEnabled:     trans.Ptr(false),
 		QuietStartMinute: trans.Ptr(int32(1260)), // 21:00
 		QuietEndMinute:   trans.Ptr(int32(360)),  // 06:00

@@ -52,7 +52,7 @@ func (s *InteractionAdminService) requireAdminOperator(ctx context.Context) (ope
 	if !exist || vc == nil {
 		return 0, 0, interactionV1.ErrorUnauthorized("operator identity required")
 	}
-	if !(vc.IsPlatformContext() || vc.IsSystemContext()) {
+	if !vc.IsPlatformContext() && !vc.IsSystemContext() {
 		return 0, 0, interactionV1.ErrorForbidden("platform admin only")
 	}
 	return int64(vc.TenantID()), int64(vc.UserID()), nil

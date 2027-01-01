@@ -214,7 +214,9 @@ func (s *PermissionService) appendAPis(
 		FilteringType: &paginationV1.PagingRequest_Query{
 			Query: `{"status":"ON"}`,
 		},
-		OrderBy: trans.Ptr("operation"),
+		Sorting: []*paginationV1.Sorting{
+			{Field: "operation", Direction: paginationV1.Sorting_ASC},
+		},
 	})
 	if err != nil {
 		return err

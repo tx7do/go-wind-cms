@@ -106,7 +106,7 @@ func (s *BackupArchiveService) DownloadBackup(ctx context.Context, req *taskV1.D
 		s.log.Errorf("get backup object failed: %s", err.Error())
 		return nil, fmt.Errorf("get backup object failed")
 	}
-	defer obj.Close()
+	defer func() { _ = obj.Close() }()
 
 	// 备份是 gzip JSON，量级 MB 级；一次性读入（管理面下载低频，不设流式），
 	// 超上限即拒绝——异常膨胀的备份不应被管理页整载进内存。

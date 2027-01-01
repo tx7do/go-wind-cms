@@ -82,7 +82,7 @@ func (e *evalLoggingEngine) IsAuthorized(ctx context.Context, subject authzEngin
 	if traceID := traceIDFromContext(ctx); traceID != "" {
 		rec.TraceId = trans.Ptr(traceID)
 	}
-	if ctxJSON := evaluationContextJSON(e.Authorizer.Name(), subject, action, resource, project, rec); ctxJSON != "" {
+	if ctxJSON := evaluationContextJSON(e.Name(), subject, action, resource, project, rec); ctxJSON != "" {
 		rec.EvaluationContext = trans.Ptr(ctxJSON)
 	}
 	// 反查评估命中的权限点与挂接策略（角色码+路径+方法 → sys_apis →
@@ -195,7 +195,7 @@ func evaluationContextJSON(engine string, subject authzEngine.Subject, action au
 // 记录 engine=noop——将来换真引擎时本层零改动，语义自动升级。
 func (e *evalLoggingEngine) describe(start time.Time, subject authzEngine.Subject, project authzEngine.Project, err error, allowed bool) string {
 	var sb strings.Builder
-	fmt.Fprintf(&sb, "engine=%s subject=%s", e.Authorizer.Name(), subject)
+	fmt.Fprintf(&sb, "engine=%s subject=%s", e.Name(), subject)
 	if project != "" {
 		fmt.Fprintf(&sb, " project=%s", project)
 	}

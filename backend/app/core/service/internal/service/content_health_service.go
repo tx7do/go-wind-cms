@@ -66,13 +66,6 @@ func (s *ContentHealthService) RegisterInternalMessages(sender internalMessageSe
 	s.internalMessages = sender
 }
 
-// healthIssue 单条问题（作者 ID → 行列表的聚合粒度）。
-type healthIssue struct {
-	postID int64
-	title  string
-	detail string
-}
-
 // AsyncContentHealthSweep 周期巡检 worker（asynq 订阅 content.health.sweep）。
 func (s *ContentHealthService) AsyncContentHealthSweep(taskType string, taskData *task.ContentHealthSweepTaskData) error {
 	ctx := appViewer.NewSystemViewerContext(context.Background())
@@ -84,7 +77,9 @@ func (s *ContentHealthService) AsyncContentHealthSweep(taskType string, taskData
 		FilteringType: &paginationV1.PagingRequest_Query{
 			Query: `{"status":"POST_STATUS_PUBLISHED"}`,
 		},
-		OrderBy: trans.Ptr("-publishTime"),
+		Sorting: []*paginationV1.Sorting{
+			{Field: "publish_time", Direction: paginationV1.Sorting_DESC},
+		},
 	})
 	if err != nil {
 		s.log.Errorf("content health sweep: list posts failed: %s", err.Error())
@@ -111,7 +106,7 @@ func (s *ContentHealthService) AsyncContentHealthSweep(taskType string, taskData
 				postChecked++
 				checkedLinks++
 				if status, lerr := s.probeLink(link); lerr != nil || status >= 400 {
-					detail := "无法访问"
+					var detail string
 					if lerr != nil {
 						detail = lerr.Error()
 					} else {
@@ -143,10 +138,10 @@ func (s *ContentHealthService) AsyncContentHealthSweep(taskType string, taskData
 			lines = lines[:contentHealthMaxIssuesPerNotice]
 		}
 		var b strings.Builder
-		b.WriteString(fmt.Sprintf("你的 %d 篇已发布文章存在健康度问题：\n", countDistinctPosts(issues)))
+		fmt.Fprintf(&b, "你的 %d 篇已发布文章存在健康度问题：\n", countDistinctPosts(issues))
 		b.WriteString(strings.Join(lines, "\n"))
 		if omitted > 0 {
-			b.WriteString(fmt.Sprintf("\n…另有 %d 条问题未列出", omitted))
+			fmt.Fprintf(&b, "\n…另有 %d 条问题未列出", omitted)
 		}
 		if _, nerr := s.internalMessages.SendSystemNotification(ctx,
 			"内容健康度提醒", b.String(), []int64{author}); nerr != nil {
@@ -168,7 +163,7 @@ func (s *ContentHealthService) probeLink(link string) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	// 405/501 = 不支持 HEAD：补一发 GET（只读状态码，不读体）
 	if resp.StatusCode == http.StatusMethodNotAllowed || resp.StatusCode == http.StatusNotImplemented {
 		getReq, gerr := http.NewRequest(http.MethodGet, link, nil)
@@ -179,7 +174,7 @@ func (s *ContentHealthService) probeLink(link string) (int, error) {
 		if gerr2 != nil {
 			return 0, gerr2
 		}
-		defer getResp.Body.Close()
+		defer func() { _ = getResp.Body.Close() }()
 		return getResp.StatusCode, nil
 	}
 	return resp.StatusCode, nil

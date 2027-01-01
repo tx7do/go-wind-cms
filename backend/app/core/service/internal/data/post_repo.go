@@ -23,8 +23,6 @@ import (
 
 	"go-wind-cms/app/core/service/internal/data/ent"
 	"go-wind-cms/app/core/service/internal/data/ent/post"
-	"go-wind-cms/app/core/service/internal/data/ent/postcategory"
-	"go-wind-cms/app/core/service/internal/data/ent/posttag"
 	"go-wind-cms/app/core/service/internal/data/ent/predicate"
 	"go-wind-cms/app/core/service/internal/data/ent/user"
 
@@ -206,8 +204,6 @@ func (r *PostRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*
 	}
 
 	if len(excludeConditions) > 0 {
-		var postIDs []int64
-
 		var tagIDs []int64
 		var categoryIDs []int64
 		var titleKeyword string
@@ -244,29 +240,33 @@ func (r *PostRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*
 		}
 
 		if len(tagIDs) > 0 {
-			var tempIDs []int64
-			tempIDs, err = r.postTagRepo.ListPostIDsByTagIDs(ctx, tagIDs)
-			if err != nil {
-				r.log.Errorf("query post IDs by tag IDs failed: %s", err.Error())
+			tempIDs, tErr := r.postTagRepo.ListPostIDsByTagIDs(ctx, tagIDs)
+			if tErr != nil {
+				r.log.Errorf("query post IDs by tag IDs failed: %s", tErr.Error())
 				return nil, contentV1.ErrorInternalServerError("query post IDs by tag IDs failed")
 			}
-			postIDs = append(postIDs, tempIDs...)
+			if len(tempIDs) == 0 {
+				return &contentV1.ListPostResponse{Total: 0, Items: nil}, nil
+			}
+			builder.Where(post.IDIn(tempIDs...))
 		}
 
 		if len(categoryIDs) > 0 {
-			var tempIDs []int64
-			tempIDs, err = r.postCategoryRepo.ListPostIDsByCategoryIDs(ctx, categoryIDs)
-			if err != nil {
-				r.log.Errorf("query post IDs by category IDs failed: %s", err.Error())
+			tempIDs, cErr := r.postCategoryRepo.ListPostIDsByCategoryIDs(ctx, categoryIDs)
+			if cErr != nil {
+				r.log.Errorf("query post IDs by category IDs failed: %s", cErr.Error())
 				return nil, contentV1.ErrorInternalServerError("query post IDs by category IDs failed")
 			}
-			postIDs = append(postIDs, tempIDs...)
+			if len(tempIDs) == 0 {
+				return &contentV1.ListPostResponse{Total: 0, Items: nil}, nil
+			}
+			builder.Where(post.IDIn(tempIDs...))
 		}
 
 		if titleKeyword != "" {
-			matchedIDs, err := r.postTranslationRepo.ListPostIDsByTitleContains(ctx, titleKeyword)
-			if err != nil {
-				r.log.Errorf("query post IDs by title failed: %s", err.Error())
+			matchedIDs, mErr := r.postTranslationRepo.ListPostIDsByTitleContains(ctx, titleKeyword)
+			if mErr != nil {
+				r.log.Errorf("query post IDs by title failed: %s", mErr.Error())
 				return nil, contentV1.ErrorInternalServerError("query post IDs by title failed")
 			}
 			if len(matchedIDs) == 0 {
@@ -274,40 +274,6 @@ func (r *PostRepo) List(ctx context.Context, req *paginationV1.PagingRequest) (*
 			}
 			builder.Where(post.IDIn(matchedIDs...))
 		}
-
-		builder.Modify(func(s *sql.Selector) {
-			if len(tagIDs) > 0 {
-				s.Join(
-					sql.Table(posttag.Table).
-						As("t1"),
-				).
-					On("\"t1\".post_id", "\"posts\".id")
-
-				var ids = make([]any, 0, len(tagIDs))
-				for _, id := range tagIDs {
-					ids = append(ids, id)
-				}
-				s.Where(
-					sql.In("\"t1\".tag_id", ids...),
-				)
-			}
-
-			if len(categoryIDs) > 0 {
-				s.Join(
-					sql.Table(postcategory.Table).
-						As("t1"),
-				).
-					On("\"t1\".post_id", "\"posts\".id")
-
-				var ids = make([]any, 0, len(categoryIDs))
-				for _, id := range categoryIDs {
-					ids = append(ids, id)
-				}
-				s.Where(
-					sql.In("\"t1\".category_id", ids...),
-				)
-			}
-		})
 	}
 
 	if req.FieldMask != nil && len(req.FieldMask.Paths) > 0 {
@@ -979,7 +945,7 @@ func (r *PostRepo) GetReindexDocuments(ctx context.Context, postID int64) ([]Pos
 // 供 SearchService.ReindexAll 周期全量重索引使用。
 func (r *PostRepo) ListPublishedPostIDs(ctx context.Context) ([]int64, error) {
 	entities, err := r.entClient.Client().Post.Query().
-		Select(post.FieldID).
+		Select(post.FieldID, post.FieldStatus).
 		All(ctx)
 	if err != nil {
 		r.log.Errorf("list post ids for reindex failed: %s", err.Error())

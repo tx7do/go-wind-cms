@@ -191,7 +191,7 @@ func (a *Authenticator) Authenticate(ctx context.Context, req *authenticationV1.
 
 	case authenticationV1.TokenCategory_REFRESH:
 		var exist bool
-		if exist, _, err = a.userTokenCache.IsExistRefreshToken(ctx, req.GetClientType(), req.GetUserId(), req.GetToken()); !exist {
+		if exist, _, err = a.userTokenCache.IsExistRefreshToken(ctx, req.GetClientType(), req.GetUserId(), req.GetToken()); err != nil || !exist {
 			return &authenticationV1.ValidateTokenResponse{
 				IsValid: false,
 			}, authenticationV1.ErrorUnauthorized("refresh token not found for user")

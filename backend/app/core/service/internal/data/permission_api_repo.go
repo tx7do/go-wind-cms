@@ -91,7 +91,7 @@ func (r *PermissionApiRepo) AssignApis(
 	}()
 
 	if err = r.CleanNotExistApis(ctx, tx, permissionID, apiIDs); err != nil {
-
+		return err
 	}
 
 	return r.AssignApisWithTx(ctx, tx, permissionID, apiIDs)

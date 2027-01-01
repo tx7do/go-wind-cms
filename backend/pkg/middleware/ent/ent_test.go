@@ -125,11 +125,9 @@ func TestResolveAnonymousViewerNoHost(t *testing.T) {
 	ctx := transport.NewServerContext(context.Background(), &fakeTransporter{headers: headerMap{}})
 	vc := resolveAnonymousViewer(ctx, &stubResolver{tid: 9}, "")
 	require.NotNil(t, vc)
-	noop, ok := vc.(viewer.Context)
-	require.True(t, ok)
-	assert.Equal(t, int64(0), noop.TenantID())
-	assert.False(t, noop.IsTenantContext())
-	assert.False(t, noop.IsSystemContext())
+	assert.Equal(t, int64(0), vc.TenantID())
+	assert.False(t, vc.IsTenantContext())
+	assert.False(t, vc.IsSystemContext())
 }
 
 func TestResolveAnonymousViewerResolveFailure(t *testing.T) {

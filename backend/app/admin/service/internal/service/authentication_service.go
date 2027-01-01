@@ -66,6 +66,9 @@ const (
 // TLS 直连或经可信反代（X-Forwarded-Proto: https）→ true；明文 HTTP → false。
 // 依据：带 Secure 的 cookie 在明文 HTTP 下会被浏览器拒收，导致 refresh token 无法落地。
 func resolveCookieSecure(htr *khttp.Transport) bool {
+	if htr == nil {
+		return true
+	}
 	req := htr.Request()
 	if req == nil {
 		return true

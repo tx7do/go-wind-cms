@@ -183,7 +183,7 @@ func (s *AiContentService) GetSafetyInsights(ctx context.Context, req *aiV1.Safe
 		for _, a := range alerts {
 			alertFacts.WriteString("- [" + a.Severity + "] " + a.Type)
 			for k, v := range a.Facts {
-				alertFacts.WriteString(fmt.Sprintf(" %s=%s", k, v))
+				fmt.Fprintf(&alertFacts, " %s=%s", k, v)
 			}
 			alertFacts.WriteString("\n")
 		}
@@ -207,7 +207,7 @@ func (s *AiContentService) GetSafetyInsights(ctx context.Context, req *aiV1.Safe
 				cancel()
 				if gErr != nil {
 					s.log.Errorf("ai insights assessment failed, alerts still returned: %v", gErr)
-				} else {
+				} else if len(resp.Choices) > 0 {
 					summary = strings.TrimSpace(resp.Choices[0].Message.Content)
 				}
 			}

@@ -49,7 +49,7 @@ func NewRestMiddleware(
 
 	// 策略评估日志：包装鉴权引擎，每次 IsAuthorized 评估判定落
 	// sys_policy_evaluation_logs（CMS 现状引擎为 noop，effect_details 如实记录）
-	var wrappedAuthorizer authzEngine.Authorizer = newEvalLoggingEngine(authorizer, policyEvaluationLogServiceClient)
+	wrappedAuthorizer := newEvalLoggingEngine(authorizer, policyEvaluationLogServiceClient)
 
 	// add white list for authentication.
 	// GenerateCaptcha 和 VerifyCaptcha 必须在白名单中，因为登录需要验证码，

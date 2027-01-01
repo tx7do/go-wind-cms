@@ -190,35 +190,6 @@ func getStatusCode(err error) (uint32, string, bool) {
 	}
 }
 
-// printUserAgent 打印User-Agent信息
-func printUserAgent(strUserAgent string) {
-	ua := useragent.Parse(strUserAgent)
-
-	fmt.Println("User-Agent", ua)
-	fmt.Println()
-	fmt.Println(ua.String)
-	fmt.Println(strings.Repeat("=", len(ua.String)))
-	fmt.Println("Name:", ua.Name, "v", ua.Version)
-	fmt.Println("OS:", ua.OS, "v", ua.OSVersion)
-	fmt.Println("Device:", ua.Device)
-
-	if ua.Mobile {
-		fmt.Println("(Mobile)")
-	}
-	if ua.Tablet {
-		fmt.Println("(Tablet)")
-	}
-	if ua.Desktop {
-		fmt.Println("(Desktop)")
-	}
-	if ua.Bot {
-		fmt.Println("(Bot)")
-	}
-	if ua.URL != "" {
-		fmt.Println(ua.URL)
-	}
-}
-
 var reUsername = regexp.MustCompile(`"username"\s*:\s*"([^"]+)"`)
 
 // parseUsernameFromBytes 从请求体中解析用户名

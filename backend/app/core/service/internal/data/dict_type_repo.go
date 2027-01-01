@@ -88,9 +88,14 @@ func (r *DictTypeRepo) count(ctx context.Context, whereCond []func(s *sql.Select
 func (r *DictTypeRepo) Count(ctx context.Context, req *paginationV1.PagingRequest) (int, error) {
 	builder := r.entClient.Client().DictType.Query()
 
-	whereSelectors, _, err := r.repository.BuildListSelectorWithPaging(builder, req)
-	if len(whereSelectors) != 0 {
-		builder.Modify(whereSelectors...)
+	if req != nil {
+		whereSelectors, _, err := r.repository.BuildListSelectorWithPaging(builder, req)
+		if err != nil {
+			return 0, err
+		}
+		if len(whereSelectors) != 0 {
+			builder.Modify(whereSelectors...)
+		}
 	}
 
 	count, err := builder.Count(ctx)

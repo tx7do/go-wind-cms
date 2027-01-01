@@ -15,7 +15,6 @@ package logging
 
 import (
 	"errors"
-	nethttp "net/http"
 	"testing"
 
 	kerrors "github.com/go-kratos/kratos/v2/errors"
@@ -26,15 +25,6 @@ import (
 
 	auditV1 "go-wind-cms/api/gen/go/audit/service/v1"
 )
-
-// newHeaderOnlyRequest 构造仅带指定头的轻量请求（无 body）。
-func newHeaderOnlyRequest(headers map[string]string) *nethttp.Request {
-	req, _ := nethttp.NewRequest(nethttp.MethodGet, "/probe", nil)
-	for k, v := range headers {
-		req.Header.Set(k, v)
-	}
-	return req
-}
 
 // TestGetClientIDExtra removed: duplicate of TestGetClientID in audit_helpers_test.go.
 

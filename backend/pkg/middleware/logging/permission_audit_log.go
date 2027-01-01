@@ -77,7 +77,7 @@ func parseTargetAndAction(operation string) (string, auditV1.PermissionAuditLog_
 // Handle 请求处理完成后落一行权限变更审计。
 func (p *PermissionAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transport, middleErr error) {
 	// 未配置落库函数（app 服务等复用本包的场景）直接返回，省掉解析与签名开销。
-	if p.op.writePermissionAuditLogFunc == nil {
+	if p.op == nil || p.op.writePermissionAuditLogFunc == nil || htr == nil {
 		return
 	}
 	// 仅对写操作落库。按 HTTP 方法判读请求（比方法名前缀猜测可靠）：

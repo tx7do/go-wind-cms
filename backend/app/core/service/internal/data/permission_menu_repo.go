@@ -87,7 +87,7 @@ func (r *PermissionMenuRepo) AssignMenus(ctx context.Context, permissionID int64
 	}()
 
 	if err = r.CleanNotExistMenus(ctx, tx, permissionID, menuIDs); err != nil {
-
+		return err
 	}
 
 	return r.AssignMenusWithTx(ctx, tx, permissionID, menuIDs)

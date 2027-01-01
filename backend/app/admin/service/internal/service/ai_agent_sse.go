@@ -29,7 +29,10 @@ func (s *AiAgentService) StartAgentRunSubscriber(redisClient *redis.Client, auth
 			select {
 			case <-ctx.Done():
 				return
-			case m := <-sub.Channel():
+			case m, ok := <-sub.Channel():
+				if !ok || m == nil {
+					return
+				}
 				var ev sseevent.AgentRunEvent
 				if err := json.Unmarshal([]byte(m.Payload), &ev); err != nil {
 					log.Errorf("agent run subscriber: unmarshal event failed: %v", err)

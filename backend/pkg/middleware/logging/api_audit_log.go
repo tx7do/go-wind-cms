@@ -99,7 +99,7 @@ func (a *ApiAuditLogMiddleware) Name() string {
 }
 
 func (a *ApiAuditLogMiddleware) Handle(ctx context.Context, htr *http.Transport, middleErr error, latencyMs int64) {
-	if htr.Operation() == a.op.loginOperation {
+	if a.op == nil || htr == nil || htr.Operation() == a.op.loginOperation {
 		return
 	}
 

@@ -511,13 +511,15 @@ func (s *AiContentService) SemanticSearch(ctx context.Context, req *aiV1.Semanti
 			placeholders[i] = fmt.Sprintf("$%d", i+2)
 			args = append(args, id)
 		}
-		args = append(args, limit)
 		args = append(args, tenantId)
+		tenantArg := len(args)
+		args = append(args, limit)
+		limitArg := len(args)
 		sqlText := fmt.Sprintf(
 			"SELECT title, route, item_type, 1 - (embedding <=> $1::vector) AS score FROM sys_ai_search_index WHERE "+
 				"((item_type = 'menu' AND item_id IN (%s)) OR (item_type = 'post' AND tenant_id = $%d)) "+
 				"ORDER BY embedding <=> $1::vector LIMIT $%d",
-			strings.Join(placeholders, ", "), len(args), len(args)+1,
+			strings.Join(placeholders, ", "), tenantArg, limitArg,
 		)
 		rows, dbErr = db.QueryContext(ctx, sqlText, args...)
 	}

@@ -16,6 +16,7 @@ func TestNewContext_FromContext_RoundTrip(t *testing.T) {
 	// 使用空的 OperatorMetadata 做回环测试
 	info := &authenticationV1.OperatorMetadata{}
 	b, err := EncodeOperatorMetadata(info)
+	assert.NoError(t, err)
 	ctx2 := metadata.NewServerContext(context.Background(), metadata.Metadata{
 		mdOperatorKey: []string{b},
 	})
@@ -54,6 +55,7 @@ func TestNewContext_FromContext_InvalidData(t *testing.T) {
 		RoleIds:   []int64{1},
 	}
 	b, err := EncodeOperatorMetadata(info)
+	assert.NoError(t, err)
 	ctx2 := metadata.NewServerContext(context.Background(), metadata.Metadata{
 		mdOperatorKey: []string{b},
 	})

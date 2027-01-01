@@ -15,29 +15,19 @@ import (
 func seedToXML(t *testing.T, htmlContent string) string {
 	t.Helper()
 	doc := crdt.New()
-	seedDocFromHTML(doc, htmlContent)
+	if err := seedDocFromHTML(doc, htmlContent); err != nil {
+		t.Fatalf("seedDocFromHTML failed: %v", err)
+	}
 	return doc.GetXmlFragment("default").ToXML()
 }
 
 func seedDoc(t *testing.T, htmlContent string) *crdt.Doc {
 	t.Helper()
 	doc := crdt.New()
-	seedDocFromHTML(doc, htmlContent)
-	return doc
-}
-
-func fragText(t *testing.T, doc *crdt.Doc) string {
-	t.Helper()
-	frag := doc.GetXmlFragment("default")
-	var b strings.Builder
-	for _, child := range frag.Children() {
-		if txt, ok := child.(*crdt.YXmlText); ok {
-			b.WriteString(txt.ToXML())
-		} else if elem, ok := child.(*crdt.YXmlElement); ok {
-			b.WriteString(elem.ToXML())
-		}
+	if err := seedDocFromHTML(doc, htmlContent); err != nil {
+		t.Fatalf("seedDocFromHTML failed: %v", err)
 	}
-	return b.String()
+	return doc
 }
 
 func TestSeedDocFromHTML_HeadingAndParagraph(t *testing.T) {

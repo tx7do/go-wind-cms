@@ -38,6 +38,9 @@ type MinIOClient struct {
 }
 
 func NewMinIoClient(cfg *conf.Bootstrap, logger log.Logger) *MinIOClient {
+	if cfg == nil {
+		return nil
+	}
 	l := log.NewHelper(log.With(logger, "module", "minio/data/admin-service"))
 	return &MinIOClient{
 		log:  l,

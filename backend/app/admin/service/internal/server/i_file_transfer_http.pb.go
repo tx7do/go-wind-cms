@@ -77,7 +77,7 @@ func serveUploadFile(ctx http.Context, svc *service.FileTransferService) error {
 				return nil, bindErr
 			}
 		} else {
-			defer file.Close()
+			defer func() { _ = file.Close() }()
 
 			if merr := applyUploadFileFormMeta(ctx, aReq, header); merr != nil {
 				return nil, merr
@@ -285,7 +285,7 @@ func _FileTransferService_UploadMediaAsset_HTTP_Handler(svc *service.FileTransfe
 					return nil, qerr
 				}
 			} else {
-				defer file.Close()
+				defer func() { _ = file.Close() }()
 
 				aReq.SourceFileName = trans.Ptr(header.Filename)
 				aReq.MimeType = trans.Ptr(header.Header.Get("Content-Type"))

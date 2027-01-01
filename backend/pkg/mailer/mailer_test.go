@@ -124,7 +124,7 @@ func TestSendRejectsInvalidInput(t *testing.T) {
 // 借库的导出面间接锁行为（WithHTML 存在性 + 配置映射），
 // 端到端报文断言在库 mailer 的假 SMTP 服务器测试里覆盖。
 func TestSendDelegatesToLibWithHTML(t *testing.T) {
-	var opts []libmailer.SendOption = []libmailer.SendOption{libmailer.WithHTML()}
+	opts := []libmailer.SendOption{libmailer.WithHTML()}
 	if len(opts) != 1 {
 		t.Fatalf("WithHTML option missing")
 	}

@@ -609,9 +609,9 @@ func watermarkBody(locale, tenantName string, hits []QuotaWatermarkHit) string {
 	cp := watermarkCopyOf(locale)
 	var sb strings.Builder
 	sb.WriteString(tenantName + "\n")
-	sb.WriteString(fmt.Sprintf(cp.quotaHead, int(math.Round(QuotaWatermarkThreshold*100))))
+	fmt.Fprintf(&sb, cp.quotaHead, int(math.Round(QuotaWatermarkThreshold*100)))
 	for _, h := range hits {
-		sb.WriteString(fmt.Sprintf(cp.quotaLine, h.QuotaType, h.Used, h.Limit, h.RatioPct))
+		fmt.Fprintf(&sb, cp.quotaLine, h.QuotaType, h.Used, h.Limit, h.RatioPct)
 	}
 	sb.WriteString(cp.footer)
 	return sb.String()

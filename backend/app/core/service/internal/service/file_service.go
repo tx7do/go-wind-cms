@@ -92,6 +92,9 @@ func (s *FileService) Update(ctx context.Context, req *storageV1.UpdateFileReque
 }
 
 func (s *FileService) Delete(ctx context.Context, req *storageV1.DeleteFileRequest) (*emptypb.Empty, error) {
+	if req == nil {
+		return nil, storageV1.ErrorBadRequest("invalid parameter")
+	}
 	f, err := s.fileRepo.Get(ctx, &storageV1.GetFileRequest{
 		QueryBy: &storageV1.GetFileRequest_Id{Id: req.GetId()},
 	})
@@ -103,8 +106,8 @@ func (s *FileService) Delete(ctx context.Context, req *storageV1.DeleteFileReque
 		return nil, err
 	}
 
-	// 没有存储定位的记录（经 Create 登记的纯元数据）没有对象可删。
-	if f.GetBucketName() != "" {
+	// 没有存储定位的记录（经 Create 登记的纯元数据）或未配置对象存储客户端时无对象可删。
+	if f.GetBucketName() != "" && s.mc != nil {
 		if err = s.mc.DeleteFile(ctx,
 			f.GetBucketName(),
 			f.GetFileDirectory()+"/"+f.GetSaveFileName(),

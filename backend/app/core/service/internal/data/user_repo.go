@@ -143,9 +143,14 @@ func (r *userRepo) init() {
 func (r *userRepo) Count(ctx context.Context, req *paginationV1.PagingRequest) (int, error) {
 	builder := r.entClient.Client().User.Query()
 
-	whereSelectors, _, err := r.repository.BuildListSelectorWithPaging(builder, req)
-	if len(whereSelectors) != 0 {
-		builder.Modify(whereSelectors...)
+	if req != nil {
+		whereSelectors, _, err := r.repository.BuildListSelectorWithPaging(builder, req)
+		if err != nil {
+			return 0, err
+		}
+		if len(whereSelectors) != 0 {
+			builder.Modify(whereSelectors...)
+		}
 	}
 
 	count, err := builder.Count(ctx)
@@ -668,16 +673,18 @@ func (r *userRepo) Update(ctx context.Context, req *identityV1.UpdateUserRequest
 	}
 	positionIds = sliceutil.Unique(positionIds)
 
-	req.GetUpdateMask().Paths = sliceutil.FilterBlacklist(req.GetUpdateMask().Paths, []string{
-		"role_ids",
-		"position_ids",
-		"org_unit_ids",
-		// 鉴权/会话/锁止状态为服务端管理字段，不可由客户端经 Update 设置
-		"last_login_at",
-		"last_login_ip",
-		"locked_until",
-		"status",
-	})
+	if req.UpdateMask != nil {
+		req.UpdateMask.Paths = sliceutil.FilterBlacklist(req.UpdateMask.Paths, []string{
+			"role_ids",
+			"position_ids",
+			"org_unit_ids",
+			// 鉴权/会话/锁止状态为服务端管理字段，不可由客户端经 Update 设置
+			"last_login_at",
+			"last_login_ip",
+			"locked_until",
+			"status",
+		})
+	}
 
 	var entity *identityV1.User
 	builder := tx.User.UpdateOneID(req.GetId())
@@ -711,6 +718,9 @@ func (r *userRepo) Update(ctx context.Context, req *identityV1.UpdateUserRequest
 			s.Where(sql.EQ(user.FieldID, req.GetId()))
 		},
 	)
+	if err != nil {
+		return err
+	}
 
 	switch constants.DefaultUserTenantRelationType {
 	case constants.UserTenantRelationNone, constants.UserTenantRelationOneToOne:
@@ -738,6 +748,9 @@ func (r *userRepo) Update(ctx context.Context, req *identityV1.UpdateUserRequest
 
 // Delete 删除用户
 func (r *userRepo) Delete(ctx context.Context, req *identityV1.DeleteUserRequest) (err error) {
+	if req == nil {
+		return identityV1.ErrorBadRequest("invalid parameter")
+	}
 	var existResp *identityV1.UserExistsResponse
 	existReq := &identityV1.UserExistsRequest{}
 	switch req.QueryBy.(type) {

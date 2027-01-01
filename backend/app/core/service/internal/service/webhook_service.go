@@ -195,6 +195,11 @@ func (s *WebhookService) FanoutWorker(taskType string, payload *task.WebhookFano
 		s.log.Infof("webhook fanout: pruned %d stale delivery rows", pruned)
 	}
 	for _, wh := range webhooks {
+		if s.taskService == nil {
+			s.log.Warnf("webhook fanout: taskService not configured, skipping deliver for webhook=%d event=%s",
+				wh.GetId(), payload.Event)
+			continue
+		}
 		if err = s.taskService.EnqueueWebhookDeliver(&task.WebhookDeliverPayload{
 			WebhookID: wh.GetId(),
 			Event:     payload.Event,

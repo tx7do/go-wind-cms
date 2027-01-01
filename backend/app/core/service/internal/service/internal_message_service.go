@@ -276,6 +276,9 @@ func (s *InternalMessageService) SendSystemNotification(ctx context.Context, tit
 		s.log.Errorf("system notification: create message failed: %v", err)
 		return 0, err
 	}
+	if s.notifier == nil {
+		return msg.GetId(), nil
+	}
 	for _, uid := range targets {
 		// 单收件人失败不中断其余收件人（与群发口径一致）；台账 ID 一并带进日志便于回查
 		resp, dErr := s.notifier.SendDirect(ctx, &notifyV1.SendDirectNotificationRequest{
@@ -363,6 +366,9 @@ func (s *InternalMessageService) SendSystemNotificationLocalized(ctx context.Con
 	if err != nil {
 		s.log.Errorf("system notification: create message failed: %v", err)
 		return 0, err
+	}
+	if s.notifier == nil {
+		return msg.GetId(), nil
 	}
 	for _, uid := range targets {
 		sendTitle, sendContent := title, content

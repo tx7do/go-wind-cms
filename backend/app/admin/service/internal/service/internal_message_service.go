@@ -334,12 +334,15 @@ func (s *InternalMessageService) StartNotifySubscriber(redisClient *redis.Client
 
 	go func() {
 		sub := redisClient.Subscribe(ctx, sseevent.RedisChannelNotify)
-		defer sub.Close()
+		defer func() { _ = sub.Close() }()
 		for {
 			select {
 			case <-ctx.Done():
 				return
-			case m := <-sub.Channel():
+			case m, ok := <-sub.Channel():
+				if !ok || m == nil {
+					return
+				}
 				var ev sseevent.NotifyEvent
 				if err := json.Unmarshal([]byte(m.Payload), &ev); err != nil {
 					s.log.Errorf("notify subscriber: unmarshal event failed: %v", err)

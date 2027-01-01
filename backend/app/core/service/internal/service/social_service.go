@@ -672,6 +672,9 @@ func (s *SocialService) notifyPublishResult(d *socialV1.SocialDistribution, acco
 // enqueuePublish 把分发记录入队发布：publish_time 在未来 → 按时刻 DELAY；
 // 为空或已过 → 零时刻立即执行。
 func (s *SocialService) enqueuePublish(d *socialV1.SocialDistribution) error {
+	if s.taskService == nil {
+		return nil
+	}
 	var at time.Time
 	if pt := d.GetPublishTime(); pt != nil && pt.IsValid() {
 		at = pt.AsTime()

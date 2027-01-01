@@ -376,7 +376,7 @@ func vectorToLiteral(vec []float32) string {
 		if i > 0 {
 			sb.WriteByte(',')
 		}
-		sb.WriteString(fmt.Sprintf("%g", v))
+		fmt.Fprintf(&sb, "%g", v)
 	}
 	sb.WriteByte(']')
 	return sb.String()

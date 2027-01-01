@@ -189,7 +189,7 @@ func (r *SearchRepo) DeletePost(ctx context.Context, postID int64) error {
 		Body:    bytes.NewReader(bodyBytes),
 	}
 	var delResp opensearchapiV4.DocumentDeleteByQueryResp
-	resp, err := r.esClient.Client.Do(ctx, delReq, &delResp)
+	resp, err := r.esClient.Do(ctx, delReq, &delResp)
 	if err != nil {
 		r.log.Errorf("delete-by-query failed (post_id=%s): %v", pidStr, err)
 		return err
@@ -313,7 +313,7 @@ func (r *SearchRepo) SearchPosts(
 		},
 	}
 	var searchResult opensearchapiV4.SearchResp
-	resp, err := r.esClient.Client.Do(ctx, searchReq, &searchResult)
+	resp, err := r.esClient.Do(ctx, searchReq, &searchResult)
 	if err != nil {
 		r.log.Errorf("search failed: %v", err)
 		return result, err
@@ -449,7 +449,7 @@ func (r *SearchRepo) SearchPostsExpanded(
 		},
 	}
 	var searchResult opensearchapiV4.SearchResp
-	resp, err := r.esClient.Client.Do(ctx, searchReq, &searchResult)
+	resp, err := r.esClient.Do(ctx, searchReq, &searchResult)
 	if err != nil {
 		r.log.Errorf("expanded search failed: %v", err)
 		return result, err
@@ -558,7 +558,7 @@ func (r *SearchRepo) SuggestPostTitles(
 		Body:    bytes.NewReader(bodyBytes),
 	}
 	var searchResult opensearchapiV4.SearchResp
-	resp, err := r.esClient.Client.Do(ctx, searchReq, &searchResult)
+	resp, err := r.esClient.Do(ctx, searchReq, &searchResult)
 	if err != nil {
 		r.log.Errorf("suggest failed: %v", err)
 		return nil, err

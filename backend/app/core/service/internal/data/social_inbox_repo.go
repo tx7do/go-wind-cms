@@ -36,7 +36,7 @@ func NewSocialInboxRepo(ctx *bootstrap.Context, entClient *entCrud.EntClient[*en
 func (r *SocialInboxRepo) CreateIfAbsent(ctx context.Context, req *socialV1.SocialInboxItem, tenantID int64) (bool, error) {
 	exists, err := r.entClient.Client().SocialInboxItem.Query().
 		Where(
-			socialinboxitem.PlatformEQ(socialinboxitem.Platform(*req.Platform)),
+			socialinboxitem.PlatformEQ(socialinboxitem.Platform(req.Platform.String())),
 			socialinboxitem.ExternalIDEQ(req.GetExternalId()),
 		).
 		Exist(ctx)
@@ -74,7 +74,7 @@ func (r *SocialInboxRepo) platformPtrToEntity(p *socialV1.Platform) *socialinbox
 	if p == nil {
 		return nil
 	}
-	v := socialinboxitem.Platform(*p)
+	v := socialinboxitem.Platform(p.String())
 	return &v
 }
 

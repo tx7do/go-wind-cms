@@ -121,6 +121,10 @@ func (r *NavigationItemRepo) List(ctx context.Context, req *paginationV1.PagingR
 }
 
 func (r *NavigationItemRepo) Get(ctx context.Context, req *siteV1.GetNavigationItemRequest) (*siteV1.NavigationItem, error) {
+	if req == nil {
+		return nil, siteV1.ErrorBadRequest("invalid parameter")
+	}
+
 	builder := r.entClient.Client().NavigationItem.Query()
 
 	switch req.QueryBy.(type) {

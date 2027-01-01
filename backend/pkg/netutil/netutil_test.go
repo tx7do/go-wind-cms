@@ -163,7 +163,7 @@ func TestSafeHTTPClientBlocksLoopback(t *testing.T) {
 	// httptest 服务必然监听在 127.0.0.1，SSRF 防护必须拦截。
 	resp, err := client.Get(srv.URL)
 	if err == nil {
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		t.Fatal("fetch to loopback must be blocked, got success")
 	}
 	if !strings.Contains(err.Error(), "blocked") {

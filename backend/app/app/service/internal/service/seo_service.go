@@ -41,11 +41,6 @@ func NewSeoService(ctx *bootstrap.Context, postClient contentV1.PostServiceClien
 	}
 }
 
-type sitemapURL struct {
-	Loc     string
-	LastMod string // W3C date (2006-01-02)
-}
-
 // envPath 取路径模板并把反斜杠归一为斜杠（Windows 环境变量手滑容错）。
 func envPath(key, def string) string {
 	v := strings.ReplaceAll(os.Getenv(key), "\\", "/")

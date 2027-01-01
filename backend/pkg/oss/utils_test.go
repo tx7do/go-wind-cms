@@ -160,7 +160,7 @@ func TestGeneraTimeBaseFileName_NoExt(t *testing.T) {
 	}
 
 	// 归一化到秒：如果数值很大，可能是毫秒或纳秒
-	ts := tsRaw
+	var ts int64
 	switch {
 	case tsRaw > 1e15:
 		// very large -> nanoseconds

@@ -286,7 +286,7 @@ func (s *FileTransferService) downloadFileFromURL(ctx context.Context, downloadU
 	if err != nil {
 		return nil, storageV1.ErrorDownloadFailed("%s", err.Error())
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusPartialContent {
 		return nil, storageV1.ErrorDownloadFailed("unexpected status: %s", resp.Status)

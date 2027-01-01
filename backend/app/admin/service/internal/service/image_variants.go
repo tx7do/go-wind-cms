@@ -110,7 +110,7 @@ func generateImageVariantsAsync(
 		fmt.Println("[img-variant] get object failed:", err)
 		return
 	}
-	defer obj.Close()
+	defer func() { _ = obj.Close() }()
 	var buf bytes.Buffer
 	if _, err := buf.ReadFrom(obj); err != nil {
 		fmt.Println("[img-variant] read object failed:", err)
@@ -118,10 +118,4 @@ func generateImageVariantsAsync(
 	}
 
 	generateImageVariants(ctx, mc, bucket, objName, mimeType, buf.Bytes())
-}
-
-// mediaVariantDeps 变体生成的依赖端口（避免直接依赖 gRPC 客户端具体类型）。
-type mediaVariantDeps struct {
-	// recordVariant 落一条 media_variants 行
-	recordVariant func(ctx context.Context, mediaID int64, fileID int64, variantName string) error
 }

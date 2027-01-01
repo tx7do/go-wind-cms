@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"testing"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/stretchr/testify/require"
@@ -290,13 +289,4 @@ func TestOperationAuditLogRepoSqlite_CountAndIsExist(t *testing.T) {
 	exist, err = repo.IsExist(ctx, 99999)
 	require.NoError(t, err)
 	require.False(t, exist, "不存在的主键 IsExist 应为 false")
-}
-
-
-func repoNowMinus(hours int) (t time.Time) {
-	return time.Now().Add(-time.Duration(hours) * time.Hour)
-}
-
-func repoNowPlus(hours int) (t time.Time) {
-	return time.Now().Add(time.Duration(hours) * time.Hour)
 }

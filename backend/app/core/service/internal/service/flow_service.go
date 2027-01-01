@@ -849,7 +849,7 @@ func (s *FlowService) doHTTPAction(a flowAction, rule *flowV1.FlowRule, payload 
 	if err != nil {
 		return false, 0, err.Error()
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		return false, resp.StatusCode, fmt.Sprintf("unexpected status %d", resp.StatusCode)
 	}
@@ -909,7 +909,7 @@ func (s *FlowService) postWebhook(a flowAction, payload *task.FlowExecutePayload
 	if err != nil {
 		return false, 0, err.Error()
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		return false, resp.StatusCode, fmt.Sprintf("unexpected status %d", resp.StatusCode)
 	}

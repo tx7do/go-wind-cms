@@ -111,30 +111,6 @@ func TestRolePermissionRepoSqlite_EnumReadViewBackfill(t *testing.T) {
 }
 
 
-// seedRoleBinding 直建一条角色授权绑定（绕过 service 层），返回绑定行 id。
-func seedRoleBinding(t *testing.T, client *ent.Client, ctx context.Context,
-	roleID, tenantID, permissionID int64) int {
-	t.Helper()
-	row, err := client.RolePermission.Create().
-		SetRoleID(roleID).
-		SetTenantID(tenantID).
-		SetPermissionID(permissionID).
-		Save(ctx)
-	require.NoError(t, err, "直建角色授权绑定应成功")
-	return int(row.ID)
-}
-
-func countRolePermissionBindingsByPerm(t *testing.T, client *ent.Client, ctx context.Context, permissionID int64) int {
-	t.Helper()
-	cnt, err := client.RolePermission.Query().
-		Where(rolepermission.PermissionIDEQ(permissionID)).
-		Count(ctx)
-	require.NoError(t, err)
-	return cnt
-}
-
-
-
 func TestRolePermissionRepoSqlite_UpsertReplaceListRemove(t *testing.T) {
 	entClient := enttest.NewEntClientForTest(t)
 	repo := newRolePermissionRepoSqlite(t, entClient)
