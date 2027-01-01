@@ -3,6 +3,7 @@ package oss
 import (
 	"bytes"
 	"fmt"
+	"net"
 	"testing"
 	"time"
 
@@ -14,6 +15,17 @@ import (
 
 	conf "github.com/tx7do/kratos-bootstrap/api/gen/go/conf/v1"
 )
+
+// minioAvailable 探测本机 MinIO（127.0.0.1:9000，libs_only 脚本起的服务）。
+// 不可达时集成测试显式跳过——CI 等无依赖环境跳过而非假红。
+func minioAvailable() bool {
+	conn, err := net.DialTimeout("tcp", "127.0.0.1:9000", time.Second)
+	if err != nil {
+		return false
+	}
+	_ = conn.Close()
+	return true
+}
 
 func createTestClient() *MinIOClient {
 	return NewMinIoClient(&conf.Bootstrap{
@@ -30,6 +42,9 @@ func createTestClient() *MinIOClient {
 }
 
 func TestMinIoClient(t *testing.T) {
+	if !minioAvailable() {
+		t.Skip("MinIO not reachable at 127.0.0.1:9000, skipping integration test")
+	}
 	cli := createTestClient()
 	assert.NotNil(t, cli)
 
@@ -44,6 +59,9 @@ func TestMinIoClient(t *testing.T) {
 }
 
 func TestDownloadFile(t *testing.T) {
+	if !minioAvailable() {
+		t.Skip("MinIO not reachable at 127.0.0.1:9000, skipping integration test")
+	}
 	cli := createTestClient()
 	assert.NotNil(t, cli)
 
