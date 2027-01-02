@@ -219,10 +219,10 @@ func (s *AuthenticationService) authorizeAndEnrichUserTokenPayloadUserTenantRela
 	}
 	tokenPayload.Roles = roleCodes
 
-	// 平台管理员标记：持有 sys:platform_admin 权限即视为平台超级管理员。
-	// requirePlatformAdmin 护栏（平台级配置/台账端点）读的是本 claim——此前从不
-	// 写入导致护栏恒拒，权限同步等平台端点对所有账号 403。
-	tokenPayload.IsPlatformAdmin = trans.Ptr(containsPermission(permissionCodes, constants.SystemPlatformAdminPermissionCode))
+	// 平台管理员标记：仅平台租户（tenantID == 0）且持有 sys:platform_admin 权限
+	// 才视为平台超级管理员。防止租户角色误配或恶意注入 sys:platform_admin 后
+	// 获得跨租户的平台管理权限。
+	tokenPayload.IsPlatformAdmin = trans.Ptr(tenantID == 0 && containsPermission(permissionCodes, constants.SystemPlatformAdminPermissionCode))
 
 	return nil
 }

@@ -174,6 +174,65 @@ func hasMaskPath(mask *fieldmaskpb.FieldMask, names ...string) bool {
 	return false
 }
 
+// validatePermissionsSubsetOfCaller 校验请求要授予的权限集必须是操作者自身权限的子集。
+// 平台/系统上下文放行；租户操作者或非平台普通操作者不得为角色授予自己不持有的权限
+//（例如防止租户管理员自建包含 sys:platform_admin 的角色进行权限提升）。
+func (s *RoleService) validatePermissionsSubsetOfCaller(ctx context.Context, wantPerms []int64) error {
+	if len(wantPerms) == 0 {
+		return nil
+	}
+
+	vc, exist := viewer.FromContext(ctx)
+	if !exist || vc == nil {
+		// 兼容直调服务未注入 viewer 但有 auth 上下文的场景
+		if op, opErr := auth.FromContext(ctx); opErr == nil && op != nil {
+			if op.GetTenantId() == 0 && op.GetIsPlatformAdmin() {
+				return nil
+			}
+			if op.GetUserId() > 0 {
+				return s.checkUserHoldsPermissions(ctx, op.GetUserId(), wantPerms)
+			}
+		}
+		return nil
+	}
+
+	if vc.IsPlatformContext() || vc.IsSystemContext() {
+		return nil
+	}
+
+	callerUserID := int64(vc.UserID())
+	if callerUserID == 0 {
+		return permissionV1.ErrorForbidden("operator identity is required")
+	}
+
+	return s.checkUserHoldsPermissions(ctx, callerUserID, wantPerms)
+}
+
+func (s *RoleService) checkUserHoldsPermissions(ctx context.Context, callerUserID int64, wantPerms []int64) error {
+	held, err := s.roleRepo.ListPermissionIDsByUserID(ctx, callerUserID)
+	if err != nil {
+		s.log.Errorf("list operator [%d] permissions failed: %v", callerUserID, err)
+		return err
+	}
+
+	capSet := make(map[int64]struct{}, len(held))
+	for _, id := range held {
+		capSet[id] = struct{}{}
+	}
+
+	var exceeding int
+	for _, id := range wantPerms {
+		if _, ok := capSet[id]; !ok {
+			exceeding++
+		}
+	}
+	if exceeding > 0 {
+		return permissionV1.ErrorForbidden(
+			"%d permission(s) exceed the operator's granted permission set", exceeding)
+	}
+	return nil
+}
+
 // validateParentBinding 校验父子角色绑定的合法性（权限继承核心约束，编辑时校验语义）。
 // parentID 为 0 表示根角色，直接放行。校验：
 //  1. 父角色存在；
@@ -306,10 +365,17 @@ func (s *RoleService) Create(ctx context.Context, req *permissionV1.CreateRoleRe
 		return nil, identityV1.ErrorBadRequest("role code is reserved")
 	}
 
+	// 权限子集校验：禁止非平台操作者为角色授予自己不持有的权限（如 sys:platform_admin）
+	if err := s.validatePermissionsSubsetOfCaller(ctx, req.Data.GetPermissions()); err != nil {
+		return nil, err
+	}
+
 	// 父角色绑定校验（权限继承）。租户操作者的归属租户以操作者上下文为准，
 	// 载荷里的 tenant_id 不可信。
 	roleTenantID := req.Data.GetTenantId()
-	if operator, opErr := auth.FromContext(ctx); opErr == nil && operator.GetTenantId() > 0 {
+	if vc, exist := viewer.FromContext(ctx); exist && vc != nil && vc.TenantID() > 0 {
+		roleTenantID = int64(vc.TenantID())
+	} else if operator, opErr := auth.FromContext(ctx); opErr == nil && operator.GetTenantId() > 0 {
 		roleTenantID = operator.GetTenantId()
 	}
 	if err := s.validateParentBinding(ctx, 0, req.Data.GetParentId(), roleTenantID, req.Data.GetPermissions()); err != nil {
@@ -382,6 +448,11 @@ func (s *RoleService) Update(ctx context.Context, req *permissionV1.UpdateRoleRe
 	// 或换父不动权限，都要重新对齐约束）。
 	parentIDChanged := hasMaskPath(req.UpdateMask, "parent_id", "parentId")
 	permsChanged := hasMaskPath(req.UpdateMask, "permissions")
+	if permsChanged {
+		if err := s.validatePermissionsSubsetOfCaller(ctx, req.Data.GetPermissions()); err != nil {
+			return nil, err
+		}
+	}
 	var effectiveParentID int64
 	var effectivePerms []int64
 	if parentIDChanged {
